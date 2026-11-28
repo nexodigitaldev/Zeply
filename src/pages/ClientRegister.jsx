@@ -31,6 +31,27 @@ const NICHES = [
   { id: 'accesorios', label: 'Accesorios & Bolsos', color: '#10b981' },
 ];
 
+const LATAM_COUNTRIES = [
+  { code: '+57', name: 'Colombia', flag: '🇨🇴' },
+  { code: '+54', name: 'Argentina', flag: '🇦🇷' },
+  { code: '+598', name: 'Uruguay', flag: '🇺🇾' },
+  { code: '+56', name: 'Chile', flag: '🇨🇱' },
+  { code: '+51', name: 'Perú', flag: '🇵🇪' },
+  { code: '+593', name: 'Ecuador', flag: '🇪🇨' },
+  { code: '+52', name: 'México', flag: '🇲🇽' },
+  { code: '+591', name: 'Bolivia', flag: '🇧🇴' },
+  { code: '+595', name: 'Paraguay', flag: '🇵🇾' },
+  { code: '+507', name: 'Panamá', flag: '🇵🇦' },
+  { code: '+506', name: 'Costa Rica', flag: '🇨🇷' },
+  { code: '+1', name: 'Rep. Dominicana', flag: '🇩🇴' },
+  { code: '+502', name: 'Guatemala', flag: '🇬🇹' },
+  { code: '+503', name: 'El Salvador', flag: '🇸🇻' },
+  { code: '+504', name: 'Honduras', flag: '🇭🇳' },
+  { code: '+505', name: 'Nicaragua', flag: '🇳🇮' },
+  { code: '+58', name: 'Venezuela', flag: '🇻🇪' },
+  { code: '+1', name: 'Estados Unidos', flag: '🇺🇸' },
+];
+
 const COLOR_PRESETS = [
   { name: 'Azul Menta Zeply', hex: '#0ea5e9', secondary: '#14b8a6' },
   { name: 'Turquesa Caribe', hex: '#06b6d4', secondary: '#0d9488' },
@@ -495,7 +516,15 @@ export default function ClientRegister() {
                 <div style={{ display: 'flex', gap: '8px' }}>
                   <select
                     value={formData.countryCode}
-                    onChange={(e) => setFormData({ ...formData, countryCode: e.target.value })}
+                    onChange={(e) => {
+                      const selectedCode = e.target.value;
+                      const found = LATAM_COUNTRIES.find((c) => c.code === selectedCode);
+                      setFormData({
+                        ...formData,
+                        countryCode: selectedCode,
+                        country: found ? found.name : 'Colombia',
+                      });
+                    }}
                     style={{
                       padding: '13px 12px',
                       borderRadius: '12px',
@@ -503,14 +532,14 @@ export default function ClientRegister() {
                       fontSize: '0.9rem',
                       fontWeight: 700,
                       backgroundColor: '#f8fafc',
+                      maxWidth: '210px',
                     }}
                   >
-                    <option value="+57">🇨🇴 +57 (Colombia)</option>
-                    <option value="+52">🇲🇽 +52 (México)</option>
-                    <option value="+1">🇺🇸 +1 (USA / PR)</option>
-                    <option value="+51">🇵🇪 +51 (Perú)</option>
-                    <option value="+56">🇨🇱 +56 (Chile)</option>
-                    <option value="+507">🇵🇦 +507 (Panamá)</option>
+                    {LATAM_COUNTRIES.map((c, idx) => (
+                      <option key={`${c.code}-${idx}`} value={c.code}>
+                        {c.flag} {c.code} ({c.name})
+                      </option>
+                    ))}
                   </select>
                   <input
                     type="tel"
