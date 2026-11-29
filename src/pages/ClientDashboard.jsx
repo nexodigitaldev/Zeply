@@ -56,6 +56,8 @@ import { supabase } from '../lib/supabase';
 import { downloadStorePdfCatalog } from '../lib/pdfGenerator';
 import { processImageToWebP } from '../lib/imageProcessor';
 import confetti from 'canvas-confetti';
+import EmyLandingFunnel, { LANDING_PALETTES, SALES_ANGLES } from '../components/EmyLandingFunnel';
+import EmyLandingProgressModal from '../components/EmyLandingProgressModal';
 
 // Iconos oficiales de Redes Sociales en SVG de alta resolución
 const InstagramLogo = ({ size = 20 }) => (
@@ -405,6 +407,34 @@ export default function ClientDashboard() {
 
   // Creador de Landing de Producto ($1.000 COP)
   const [landingProductId, setLandingProductId] = useState('');
+  const [landingPaletteId, setLandingPaletteId] = useState('premium-grafito');
+  const [landingFormat, setLandingFormat] = useState('web'); // 'web' vs 'image'
+  const [landingAngleId, setLandingAngleId] = useState('dolor');
+  const [landingSections, setLandingSections] = useState({
+    marquee: true,
+    hero: true,
+    notices: true,
+    benefits: true,
+    gallery: true,
+    painSituations: true,
+    howItWorks: true,
+    technicalSpecs: true,
+    trustBadges: true,
+    testimonials: true,
+    bundles: true,
+    comparison: true,
+    faq: true,
+    stickyCta: true,
+    recentSalesToast: true,
+  });
+  const [landingWidgets, setLandingWidgets] = useState({
+    countdown: true,
+    limitedStock: true,
+    liveViewers: true,
+    exitPopup: true,
+    ctaAnimation: 'pulse', // 'pulse', 'shake', 'glow'
+  });
+  const [isProgressModalOpen, setIsProgressModalOpen] = useState(false);
   const [landingHook, setLandingHook] = useState('');
   const [landingPain, setLandingPain] = useState('');
   const [landingBenefit1, setLandingBenefit1] = useState('');
@@ -3815,17 +3845,40 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                           </div>
                         </div>
 
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-                          <div style={{ textAlign: 'right' }}>
-                            <div style={{ fontSize: '1.25rem', fontWeight: 900, color: '#0b1528' }}>
-                              ${totalNumber.toLocaleString('es-CO')}
-                            </div>
-                            <span style={{ fontSize: '0.72rem', color: '#16a34a', fontWeight: 700 }}>
-                              ✓ Sin comisiones (0%)
-                            </span>
+                        {/* 2. Precio centrado sin 'sin comisiones 0%' */}
+                        <div style={{ minWidth: '130px', textAlign: 'center', padding: '0 12px' }}>
+                          <span style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 800, textTransform: 'uppercase', display: 'block', marginBottom: '2px' }}>
+                            Total Pedido
+                          </span>
+                          <div style={{ fontSize: '1.25rem', fontWeight: 900, color: '#0b1528' }}>
+                            ${totalNumber.toLocaleString('es-CO')}
                           </div>
+                        </div>
 
-                          {/* BOTÓN VER DETALLE CENTRAL */}
+                        {/* 3. Acciones a la derecha: Estado, Ver, Notificar WhatsApp */}
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                          {/* SELECTOR EN ESPAÑOL */}
+                          <select
+                            value={o?.status || 'CONFIRMED'}
+                            onChange={(e) => handleUpdateOrderStatus(o.id, e.target.value)}
+                            style={{
+                              padding: '8px 12px',
+                              borderRadius: '8px',
+                              border: '1px solid #cbd5e1',
+                              fontSize: '0.82rem',
+                              fontWeight: 700,
+                              backgroundColor: statusObj.bg,
+                              color: statusObj.color,
+                              cursor: 'pointer',
+                            }}
+                          >
+                            <option value="CONFIRMED">Confirmado</option>
+                            <option value="SHIPPED">En Camino / Despachado</option>
+                            <option value="DELIVERED">Entregado</option>
+                            <option value="CANCELLED">Cancelado</option>
+                          </select>
+
+                          {/* BOTÓN VER AL LADO DERECHO JUNTO A NOTIFICAR WHATSAPP */}
                           <button
                             type="button"
                             onClick={() => setSelectedOrderForModal(o)}
@@ -3848,44 +3901,24 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                             <span>Ver</span>
                           </button>
 
-                          {/* SELECTOR EN ESPAÑOL */}
-                          <select
-                            value={o?.status || 'CONFIRMED'}
-                            onChange={(e) => handleUpdateOrderStatus(o.id, e.target.value)}
-                            style={{
-                              padding: '8px 12px',
-                              borderRadius: '8px',
-                              border: '1px solid #cbd5e1',
-                              fontSize: '0.82rem',
-                              fontWeight: 700,
-                              backgroundColor: statusObj.bg,
-                              color: statusObj.color,
-                              cursor: 'pointer',
-                            }}
-                          >
-                            <option value="CONFIRMED">Confirmado</option>
-                            <option value="SHIPPED">En Camino / Despachado</option>
-                            <option value="DELIVERED">Entregado</option>
-                            <option value="CANCELLED">Cancelado</option>
-                          </select>
-
                           <button
+                            type="button"
                             onClick={() => handleOpenNotificationModal(o)}
                             style={{
                               display: 'flex',
                               alignItems: 'center',
                               gap: '6px',
-                              padding: '10px 16px',
+                              padding: '9px 15px',
                               borderRadius: '10px',
                               backgroundColor: '#16a34a',
                               color: '#ffffff',
                               fontWeight: 800,
-                              fontSize: '0.85rem',
+                              fontSize: '0.82rem',
                               border: 'none',
                               cursor: 'pointer',
                             }}
                           >
-                            <MessageCircle size={16} />
+                            <MessageCircle size={15} />
                             <span>Notificar WhatsApp</span>
                           </button>
                         </div>
@@ -5341,11 +5374,12 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           )}
 
           {/* ============================================================== */}
-          {/* MÓDULO NUEVO: CREADOR DE LANDING FUNNEL ($1.000 COP)          */}
+          {/* MÓDULO EMYCOMMERCE: CREADOR DE LANDING FUNNEL ($1.000 COP)     */}
           {/* ============================================================== */}
           {activeTab === 'landingBuilder' && (
             <div style={{ width: '100%' }}>
-              <div style={{ marginBottom: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
+              {/* Encabezado Principal */}
+              <div style={{ marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
                     <span style={{ fontSize: '1.4rem' }}>🚀</span>
@@ -5357,27 +5391,36 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                     </span>
                   </div>
                   <p style={{ fontSize: '0.85rem', color: '#64748b', margin: 0 }}>
-                    Convierte cualquier artículo de tu inventario en una Landing Page de alta conversión para pauta en Meta, TikTok o Google. Tarifa: <strong>$1.000 COP</strong> por embudo generado.
+                    Convierte cualquier artículo en una Landing Page tipo embudo inspirada en EmyCommerce para tus pautas de Meta, TikTok o Google. Tarifa: <strong>$1.000 COP</strong> por embudo generado.
                   </p>
                 </div>
 
-                <div style={{ padding: '8px 14px', borderRadius: '10px', backgroundColor: '#f0fdf4', border: '1px solid #bbf7d0', fontSize: '0.8rem', color: '#166534', fontWeight: 800 }}>
-                  ✓ Saldo disponible: 10 Landings de Regalo en tu Plan
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <div style={{ padding: '8px 14px', borderRadius: '10px', backgroundColor: '#f0fdf4', border: '1px solid #bbf7d0', fontSize: '0.8rem', color: '#166534', fontWeight: 800 }}>
+                    ✓ 2 Landings de Regalo Disponibles
+                  </div>
                 </div>
               </div>
 
-              {/* Formulario Asistido para Crear el Embudo */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))', gap: '24px' }}>
-                {/* Columna Izquierda: Configuración del Embudo */}
-                <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                  <h3 style={{ fontSize: '1.1rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
-                    1. Configura tu Embudo de Ventas
-                  </h3>
-
-                  {/* Seleccionar Producto */}
+              {/* Barra Superior de Configuración Estilo EmyCommerce */}
+              <div
+                style={{
+                  backgroundColor: '#ffffff',
+                  borderRadius: '20px',
+                  padding: '20px',
+                  border: '1px solid #e2e8f0',
+                  marginBottom: '24px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '16px',
+                  boxShadow: '0 4px 16px rgba(0,0,0,0.03)',
+                }}
+              >
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px', alignItems: 'flex-end' }}>
+                  {/* Selector de Producto */}
                   <div>
-                    <label style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '6px' }}>
-                      Elige el Producto de tu Catálogo *
+                    <label style={{ fontSize: '0.8rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '6px' }}>
+                      1. Producto a Promocionar *
                     </label>
                     <select
                       value={landingProductId}
@@ -5393,9 +5436,17 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                           setLandingBenefit3('Envío exprés asegurado en 2 a 4 días hábiles');
                         }
                       }}
-                      style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.88rem', fontWeight: 700, backgroundColor: '#fff' }}
+                      style={{
+                        width: '100%',
+                        padding: '10px 12px',
+                        borderRadius: '10px',
+                        border: '1.5px solid #cbd5e1',
+                        fontSize: '0.88rem',
+                        fontWeight: 700,
+                        backgroundColor: '#ffffff',
+                      }}
                     >
-                      <option value="">-- Seleccionar producto --</option>
+                      <option value="">-- Seleccionar producto del catálogo --</option>
                       {products.map((p) => (
                         <option key={p.id} value={p.id}>
                           {p.name} - ${Number(p.price || 0).toLocaleString('es-CO')} COP ({p.category || 'General'})
@@ -5404,295 +5455,462 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                     </select>
                   </div>
 
-                  {/* Gancho / Hook */}
+                  {/* Formato: Componentes Web vs Bloques Imagen */}
                   <div>
-                    <label style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
-                      Gancho Irresistible (Hook Principal)
+                    <label style={{ fontSize: '0.8rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '6px' }}>
+                      2. Formato de Construcción
                     </label>
-                    <input
-                      type="text"
-                      placeholder="Ej: Luce la chaqueta que todos voltearán a mirar..."
-                      value={landingHook}
-                      onChange={(e) => setLandingHook(e.target.value)}
-                      style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
-                    />
-                  </div>
-
-                  {/* Problema / Dolor */}
-                  <div>
-                    <label style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
-                      Problema o Incomodidad que Soluciona
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="Ej: Zapatos incómodos que te cansan en menos de 2 horas..."
-                      value={landingPain}
-                      onChange={(e) => setLandingPain(e.target.value)}
-                      style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
-                    />
-                  </div>
-
-                  {/* Beneficios Clave */}
-                  <div>
-                    <label style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '6px' }}>
-                      3 Beneficios Clave de Alto Impacto
-                    </label>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                      <input
-                        type="text"
-                        placeholder="Beneficio 1: Material premium y durabilidad extrema..."
-                        value={landingBenefit1}
-                        onChange={(e) => setLandingBenefit1(e.target.value)}
-                        style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.82rem' }}
-                      />
-                      <input
-                        type="text"
-                        placeholder="Beneficio 2: Ajuste ergonómico y comodidad total..."
-                        value={landingBenefit2}
-                        onChange={(e) => setLandingBenefit2(e.target.value)}
-                        style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.82rem' }}
-                      />
-                      <input
-                        type="text"
-                        placeholder="Beneficio 3: Pago contraentrega y garantía de cambio..."
-                        value={landingBenefit3}
-                        onChange={(e) => setLandingBenefit3(e.target.value)}
-                        style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.82rem' }}
-                      />
-                    </div>
-                  </div>
-
-                  {/* Oferta y Urgencia */}
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
-                    <div>
-                      <label style={{ fontSize: '0.78rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
-                        Oferta Promocional
-                      </label>
-                      <input
-                        type="text"
-                        value={landingOffer}
-                        onChange={(e) => setLandingOffer(e.target.value)}
-                        style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.8rem' }}
-                      />
-                    </div>
-                    <div>
-                      <label style={{ fontSize: '0.78rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
-                        Gatillo de Urgencia
-                      </label>
-                      <input
-                        type="text"
-                        value={landingUrgency}
-                        onChange={(e) => setLandingUrgency(e.target.value)}
-                        style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.8rem' }}
-                      />
-                    </div>
-                  </div>
-
-                  {/* Botón de Generar Embudo */}
-                  <button
-                    type="button"
-                    disabled={!landingProductId || isGeneratingLanding}
-                    onClick={() => {
-                      setIsGeneratingLanding(true);
-                      setTimeout(() => {
-                        const prod = products.find((p) => String(p.id) === String(landingProductId));
-                        setGeneratedLanding({
-                          product: prod,
-                          hook: landingHook,
-                          pain: landingPain,
-                          benefits: [landingBenefit1, landingBenefit2, landingBenefit3],
-                          offer: landingOffer,
-                          urgency: landingUrgency,
-                          createdAt: new Date().toISOString(),
-                        });
-                        setIsGeneratingLanding(false);
-                        confetti({ particleCount: 70, spread: 60 });
-                        showToast('✓ Landing Page generada exitosamente. Se debitaron $1.000 COP de tu saldo mensual.');
-                      }, 900);
-                    }}
-                    style={{
-                      padding: '14px',
-                      borderRadius: '12px',
-                      backgroundColor: landingProductId ? '#ea580c' : '#cbd5e1',
-                      color: '#ffffff',
-                      border: 'none',
-                      fontWeight: 900,
-                      fontSize: '0.95rem',
-                      cursor: landingProductId ? 'pointer' : 'not-allowed',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: '8px',
-                      boxShadow: landingProductId ? '0 4px 14px rgba(234, 88, 12, 0.35)' : 'none',
-                    }}
-                  >
-                    <Sparkles size={18} />
-                    <span>{isGeneratingLanding ? 'Generando Embudo con IA...' : '⚡ Generar Landing Page ($1.000 COP)'}</span>
-                  </button>
-                </div>
-
-                {/* Columna Derecha: Vista Previa Interactiva de la Landing Page */}
-                <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-                    <h3 style={{ fontSize: '1.1rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
-                      2. Vista Previa de la Landing de Alta Conversión
-                    </h3>
-                    {generatedLanding && (
-                      <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#16a34a', backgroundColor: '#dcfce7', padding: '3px 8px', borderRadius: '6px' }}>
-                        ✓ Lista para Pauta
-                      </span>
-                    )}
-                  </div>
-
-                  {generatedLanding ? (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                      {/* Barra de Urgencia */}
-                      <div style={{ backgroundColor: '#dc2626', color: '#ffffff', padding: '8px 12px', borderRadius: '8px', textAlign: 'center', fontSize: '0.78rem', fontWeight: 900, letterSpacing: '0.5px' }}>
-                        ⏰ {generatedLanding.urgency} • ¡Solo quedan 4 unidades disponibles!
-                      </div>
-
-                      {/* Header de la Landing */}
-                      <div style={{ textAlign: 'center', padding: '10px 0' }}>
-                        <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#ea580c', textTransform: 'uppercase', letterSpacing: '1px' }}>
-                          🔥 OFERTA EXCLUSIVA DE TEMPORADA
-                        </span>
-                        <h4 style={{ fontSize: '1.25rem', fontWeight: 900, color: '#0b1528', margin: '6px 0 8px', lineHeight: 1.3 }}>
-                          {generatedLanding.hook}
-                        </h4>
-                        <p style={{ fontSize: '0.82rem', color: '#64748b', margin: 0 }}>
-                          {generatedLanding.pain}
-                        </p>
-                      </div>
-
-                      {/* Foto y Precios */}
-                      <div style={{ display: 'flex', gap: '14px', alignItems: 'center', backgroundColor: '#f8fafc', padding: '14px', borderRadius: '14px', border: '1px solid #e2e8f0' }}>
-                        <img
-                          src={generatedLanding.product?.images?.[0] || 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400'}
-                          alt="Product"
-                          style={{ width: '90px', height: '90px', borderRadius: '10px', objectFit: 'cover' }}
-                        />
-                        <div>
-                          <div style={{ fontWeight: 900, fontSize: '0.98rem', color: '#0b1528' }}>
-                            {generatedLanding.product?.name}
-                          </div>
-                          <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginTop: '4px' }}>
-                            <span style={{ fontSize: '1.2rem', fontWeight: 900, color: '#16a34a' }}>
-                              ${Number(generatedLanding.product?.price || 0).toLocaleString('es-CO')} COP
-                            </span>
-                            {generatedLanding.product?.compare_at_price && (
-                              <span style={{ fontSize: '0.85rem', color: '#94a3b8', textDecoration: 'line-through' }}>
-                                ${Number(generatedLanding.product.compare_at_price).toLocaleString('es-CO')}
-                              </span>
-                            )}
-                          </div>
-                          <span style={{ fontSize: '0.72rem', color: '#ea580c', fontWeight: 800 }}>
-                            {generatedLanding.offer}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Beneficios en Bullets */}
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                        {generatedLanding.benefits.filter(Boolean).map((b, i) => (
-                          <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.8rem', color: '#1e293b' }}>
-                            <CheckCircle size={15} color="#16a34a" />
-                            <span>{b}</span>
-                          </div>
-                        ))}
-                      </div>
-
-                      {/* Botón WhatsApp de Conversión Directa */}
-                      <a
-                        href={`https://api.whatsapp.com/send?phone=${(store?.whatsapp || '573124567890').replace(/\D/g, '')}&text=${encodeURIComponent(
-                          `¡Hola ${store?.name || ''}! Vengo de la landing page y quiero aprovechar la promoción de ${generatedLanding.product?.name} con pago contraentrega.`
-                        )}`}
-                        target="_blank"
-                        rel="noreferrer"
+                    <div style={{ display: 'flex', gap: '8px' }}>
+                      <button
+                        type="button"
+                        onClick={() => setLandingFormat('web')}
                         style={{
-                          padding: '14px',
-                          borderRadius: '12px',
-                          backgroundColor: '#16a34a',
-                          color: '#ffffff',
-                          fontWeight: 900,
-                          fontSize: '0.95rem',
-                          textAlign: 'center',
-                          textDecoration: 'none',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          gap: '8px',
-                          boxShadow: '0 4px 14px rgba(22, 163, 74, 0.4)',
+                          flex: 1,
+                          padding: '10px',
+                          borderRadius: '10px',
+                          border: landingFormat === 'web' ? '2px solid #0050f0' : '1px solid #cbd5e1',
+                          backgroundColor: landingFormat === 'web' ? '#eff6ff' : '#ffffff',
+                          color: landingFormat === 'web' ? '#0050f0' : '#475569',
+                          fontWeight: 800,
+                          fontSize: '0.82rem',
+                          cursor: 'pointer',
                         }}
                       >
-                        <MessageCircle size={18} />
-                        <span>Comprar Ahora con Descuento vía WhatsApp</span>
-                      </a>
+                        Componentes Web (Interactivo)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setLandingFormat('image')}
+                        style={{
+                          flex: 1,
+                          padding: '10px',
+                          borderRadius: '10px',
+                          border: landingFormat === 'image' ? '2px solid #0050f0' : '1px solid #cbd5e1',
+                          backgroundColor: landingFormat === 'image' ? '#eff6ff' : '#ffffff',
+                          color: landingFormat === 'image' ? '#0050f0' : '#475569',
+                          fontWeight: 800,
+                          fontSize: '0.82rem',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Bloques Imagen (Visual)
+                      </button>
+                    </div>
+                  </div>
 
-                      {/* Caja de Enlace Público para Pautas */}
-                      <div style={{ marginTop: '10px', padding: '12px', backgroundColor: '#f1f5f9', borderRadius: '10px', border: '1px solid #cbd5e1' }}>
-                        <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#475569', display: 'block', marginBottom: '6px' }}>
-                          🔗 Enlace para tus campañas de pauta (Facebook, Instagram, TikTok):
-                        </span>
-                        <div style={{ display: 'flex', gap: '8px' }}>
-                          <input
-                            type="text"
-                            readOnly
-                            value={`https://tienda-zeply.vercel.app/tienda/${store?.slug}?landing=${generatedLanding.product?.id}`}
-                            style={{ flex: 1, padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.78rem', backgroundColor: '#ffffff' }}
-                          />
-                          <button
-                            type="button"
-                            onClick={() => {
-                              navigator.clipboard.writeText(`https://tienda-zeply.vercel.app/tienda/${store?.slug}?landing=${generatedLanding.product?.id}`);
-                              setLandingCopied(true);
-                              setTimeout(() => setLandingCopied(false), 2000);
+                  {/* Ángulo de Venta */}
+                  <div>
+                    <label style={{ fontSize: '0.8rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '6px' }}>
+                      3. Ángulo de Venta Psicológico
+                    </label>
+                    <select
+                      value={landingAngleId}
+                      onChange={(e) => setLandingAngleId(e.target.value)}
+                      style={{
+                        width: '100%',
+                        padding: '10px 12px',
+                        borderRadius: '10px',
+                        border: '1.5px solid #cbd5e1',
+                        fontSize: '0.85rem',
+                        fontWeight: 700,
+                        backgroundColor: '#ffffff',
+                      }}
+                    >
+                      {SALES_ANGLES.map((a) => (
+                        <option key={a.id} value={a.id}>
+                          {a.name} ({a.tag})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* Botón de Creación con Modal */}
+                  <div>
+                    <button
+                      type="button"
+                      disabled={!landingProductId}
+                      onClick={() => {
+                        const prod = products.find((p) => String(p.id) === String(landingProductId));
+                        if (!prod) return;
+                        setIsProgressModalOpen(true);
+                      }}
+                      style={{
+                        width: '100%',
+                        padding: '12px 18px',
+                        borderRadius: '12px',
+                        backgroundColor: landingProductId ? '#ea580c' : '#cbd5e1',
+                        color: '#ffffff',
+                        border: 'none',
+                        fontWeight: 900,
+                        fontSize: '0.92rem',
+                        cursor: landingProductId ? 'pointer' : 'not-allowed',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '8px',
+                        boxShadow: landingProductId ? '0 4px 14px rgba(234, 88, 12, 0.35)' : 'none',
+                      }}
+                    >
+                      <Sparkles size={17} />
+                      <span>⚡ Crear Landing con IA</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Selector de las 14 Paletas de Colores de EmyCommerce */}
+                <div>
+                  <label style={{ fontSize: '0.8rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '8px' }}>
+                    4. Paleta de Colores y Estilo Visual ({LANDING_PALETTES.length} estilos disponibles)
+                  </label>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                    {LANDING_PALETTES.map((pal) => {
+                      const isSelected = landingPaletteId === pal.id;
+                      return (
+                        <button
+                          key={pal.id}
+                          type="button"
+                          onClick={() => setLandingPaletteId(pal.id)}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '8px',
+                            padding: '6px 12px',
+                            borderRadius: '999px',
+                            border: isSelected ? '2px solid #0050f0' : '1px solid #cbd5e1',
+                            backgroundColor: isSelected ? '#eff6ff' : '#ffffff',
+                            color: isSelected ? '#0050f0' : '#475569',
+                            fontWeight: 800,
+                            fontSize: '0.78rem',
+                            cursor: 'pointer',
+                            transition: 'all 0.2s ease',
+                          }}
+                        >
+                          <span
+                            style={{
+                              width: '14px',
+                              height: '14px',
+                              borderRadius: '50%',
+                              backgroundColor: pal.primary,
+                              border: `1.5px solid ${pal.bg === '#ffffff' ? '#cbd5e1' : '#ffffff'}`,
+                              display: 'inline-block',
                             }}
-                            style={{ padding: '7px 12px', borderRadius: '6px', backgroundColor: '#0b1528', color: '#ffffff', border: 'none', fontSize: '0.78rem', fontWeight: 800, cursor: 'pointer' }}
+                          />
+                          <span>{pal.name}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              {/* Grid de 2 Columnas: Secciones AIDA (Izquierda) y Widgets & Conversión (Derecha) */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '24px' }}>
+                {/* Columna Izquierda: Estructura de Secciones AIDA */}
+                <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                  <div>
+                    <h3 style={{ fontSize: '1.1rem', fontWeight: 900, color: '#0b1528', margin: '0 0 4px' }}>
+                      Estructura de Secciones (AIDA)
+                    </h3>
+                    <p style={{ fontSize: '0.8rem', color: '#64748b', margin: 0 }}>
+                      Activa o desactiva las secciones según el objetivo de tu campaña publicitaria.
+                    </p>
+                  </div>
+
+                  {/* Grupo A: Atención */}
+                  <div style={{ border: '1px solid #e2e8f0', borderRadius: '14px', padding: '14px' }}>
+                    <span style={{ fontSize: '0.72rem', fontWeight: 900, color: '#0050f0', textTransform: 'uppercase', letterSpacing: '0.5px', display: 'block', marginBottom: '8px' }}>
+                      1. Atención (Gancho Inicial)
+                    </span>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                      <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', cursor: 'pointer' }}>
+                        <span>Banner marquesina animado superior</span>
+                        <input
+                          type="checkbox"
+                          checked={landingSections.marquee}
+                          onChange={(e) => setLandingSections({ ...landingSections, marquee: e.target.checked })}
+                        />
+                      </label>
+                      <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', cursor: 'pointer' }}>
+                        <span>Portada Hero con galería y precio</span>
+                        <input
+                          type="checkbox"
+                          checked={landingSections.hero}
+                          onChange={(e) => setLandingSections({ ...landingSections, hero: e.target.checked })}
+                        />
+                      </label>
+                      <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', cursor: 'pointer' }}>
+                        <span>Avisos de urgencia y stock bajo</span>
+                        <input
+                          type="checkbox"
+                          checked={landingSections.notices}
+                          onChange={(e) => setLandingSections({ ...landingSections, notices: e.target.checked })}
+                        />
+                      </label>
+                    </div>
+                  </div>
+
+                  {/* Grupo I: Interés */}
+                  <div style={{ border: '1px solid #e2e8f0', borderRadius: '14px', padding: '14px' }}>
+                    <span style={{ fontSize: '0.72rem', fontWeight: 900, color: '#16a34a', textTransform: 'uppercase', letterSpacing: '0.5px', display: 'block', marginBottom: '8px' }}>
+                      2. Interés (Problema & Beneficios)
+                    </span>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                      <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', cursor: 'pointer' }}>
+                        <span>Beneficios destacados en tarjetas</span>
+                        <input
+                          type="checkbox"
+                          checked={landingSections.benefits}
+                          onChange={(e) => setLandingSections({ ...landingSections, benefits: e.target.checked })}
+                        />
+                      </label>
+                      <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', cursor: 'pointer' }}>
+                        <span>Situaciones de dolor ("¿Te identificas?")</span>
+                        <input
+                          type="checkbox"
+                          checked={landingSections.painSituations}
+                          onChange={(e) => setLandingSections({ ...landingSections, painSituations: e.target.checked })}
+                        />
+                      </label>
+                    </div>
+                  </div>
+
+                  {/* Grupo D: Deseo */}
+                  <div style={{ border: '1px solid #e2e8f0', borderRadius: '14px', padding: '14px' }}>
+                    <span style={{ fontSize: '0.72rem', fontWeight: 900, color: '#f59e0b', textTransform: 'uppercase', letterSpacing: '0.5px', display: 'block', marginBottom: '8px' }}>
+                      3. Deseo (Prueba Social & Garantía)
+                    </span>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                      <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', cursor: 'pointer' }}>
+                        <span>Paso a paso "Así de fácil recibes en casa"</span>
+                        <input
+                          type="checkbox"
+                          checked={landingSections.howItWorks}
+                          onChange={(e) => setLandingSections({ ...landingSections, howItWorks: e.target.checked })}
+                        />
+                      </label>
+                      <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', cursor: 'pointer' }}>
+                        <span>Testimonios verificados con fotos</span>
+                        <input
+                          type="checkbox"
+                          checked={landingSections.testimonials}
+                          onChange={(e) => setLandingSections({ ...landingSections, testimonials: e.target.checked })}
+                        />
+                      </label>
+                      <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', cursor: 'pointer' }}>
+                        <span>Notificaciones flotantes de compras en vivo</span>
+                        <input
+                          type="checkbox"
+                          checked={landingSections.recentSalesToast}
+                          onChange={(e) => setLandingSections({ ...landingSections, recentSalesToast: e.target.checked })}
+                        />
+                      </label>
+                    </div>
+                  </div>
+
+                  {/* Grupo A: Acción */}
+                  <div style={{ border: '1px solid #e2e8f0', borderRadius: '14px', padding: '14px' }}>
+                    <span style={{ fontSize: '0.72rem', fontWeight: 900, color: '#dc2626', textTransform: 'uppercase', letterSpacing: '0.5px', display: 'block', marginBottom: '8px' }}>
+                      4. Acción (Ofertas & Cierre)
+                    </span>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                      <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', cursor: 'pointer' }}>
+                        <span>Combos de compra (1, 2 o 3 unidades)</span>
+                        <input
+                          type="checkbox"
+                          checked={landingSections.bundles}
+                          onChange={(e) => setLandingSections({ ...landingSections, bundles: e.target.checked })}
+                        />
+                      </label>
+                      <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', cursor: 'pointer' }}>
+                        <span>Preguntas Frecuentes (FAQ acordeón)</span>
+                        <input
+                          type="checkbox"
+                          checked={landingSections.faq}
+                          onChange={(e) => setLandingSections({ ...landingSections, faq: e.target.checked })}
+                        />
+                      </label>
+                      <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', cursor: 'pointer' }}>
+                        <span>Barra de compra sticky inferior fija</span>
+                        <input
+                          type="checkbox"
+                          checked={landingSections.stickyCta}
+                          onChange={(e) => setLandingSections({ ...landingSections, stickyCta: e.target.checked })}
+                        />
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Columna Derecha: Widgets de Conversión & Enlace */}
+                <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                  <div>
+                    <h3 style={{ fontSize: '1.1rem', fontWeight: 900, color: '#0b1528', margin: '0 0 4px' }}>
+                      Widgets & Gatillos de Conversión
+                    </h3>
+                    <p style={{ fontSize: '0.8rem', color: '#64748b', margin: 0 }}>
+                      Potencia las ventas con escasez real y retención de visitantes.
+                    </p>
+                  </div>
+
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                    <div style={{ padding: '12px', borderRadius: '12px', border: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <div>
+                        <div style={{ fontWeight: 800, fontSize: '0.85rem', color: '#1e293b' }}>Temporizador regresivo flash (14:59)</div>
+                        <div style={{ fontSize: '0.72rem', color: '#64748b' }}>Genera urgencia inmediata para comprar hoy</div>
+                      </div>
+                      <input
+                        type="checkbox"
+                        checked={landingWidgets.countdown}
+                        onChange={(e) => setLandingWidgets({ ...landingWidgets, countdown: e.target.checked })}
+                      />
+                    </div>
+
+                    <div style={{ padding: '12px', borderRadius: '12px', border: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <div>
+                        <div style={{ fontWeight: 800, fontSize: '0.85rem', color: '#1e293b' }}>Badge de stock bajo crítico</div>
+                        <div style={{ fontSize: '0.72rem', color: '#64748b' }}>Muestra aviso de "Solo quedan 4 unidades en bodega"</div>
+                      </div>
+                      <input
+                        type="checkbox"
+                        checked={landingWidgets.limitedStock}
+                        onChange={(e) => setLandingWidgets({ ...landingWidgets, limitedStock: e.target.checked })}
+                      />
+                    </div>
+
+                    <div style={{ padding: '12px', borderRadius: '12px', border: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <div>
+                        <div style={{ fontWeight: 800, fontSize: '0.85rem', color: '#1e293b' }}>Contador de visitantes en vivo</div>
+                        <div style={{ fontSize: '0.72rem', color: '#64748b' }}>Indica cuántas personas están viendo la oferta</div>
+                      </div>
+                      <input
+                        type="checkbox"
+                        checked={landingWidgets.liveViewers}
+                        onChange={(e) => setLandingWidgets({ ...landingWidgets, liveViewers: e.target.checked })}
+                      />
+                    </div>
+
+                    <div style={{ padding: '12px', borderRadius: '12px', border: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <div>
+                        <div style={{ fontWeight: 800, fontSize: '0.85rem', color: '#1e293b' }}>Modal de salida (Exit-Intent Popup)</div>
+                        <div style={{ fontSize: '0.72rem', color: '#64748b' }}>Retiene al usuario antes de salir ofreciendo 10% adicional</div>
+                      </div>
+                      <input
+                        type="checkbox"
+                        checked={landingWidgets.exitPopup}
+                        onChange={(e) => setLandingWidgets({ ...landingWidgets, exitPopup: e.target.checked })}
+                      />
+                    </div>
+
+                    <div style={{ padding: '12px', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
+                      <div style={{ fontWeight: 800, fontSize: '0.85rem', color: '#1e293b', marginBottom: '6px' }}>Animación del botón CTA</div>
+                      <div style={{ display: 'flex', gap: '8px' }}>
+                        {['pulse', 'shake', 'none'].map((anim) => (
+                          <button
+                            key={anim}
+                            type="button"
+                            onClick={() => setLandingWidgets({ ...landingWidgets, ctaAnimation: anim })}
+                            style={{
+                              flex: 1,
+                              padding: '8px',
+                              borderRadius: '8px',
+                              border: landingWidgets.ctaAnimation === anim ? '2px solid #0050f0' : '1px solid #cbd5e1',
+                              backgroundColor: landingWidgets.ctaAnimation === anim ? '#eff6ff' : '#ffffff',
+                              color: landingWidgets.ctaAnimation === anim ? '#0050f0' : '#475569',
+                              fontWeight: 800,
+                              fontSize: '0.78rem',
+                              cursor: 'pointer',
+                              textTransform: 'capitalize',
+                            }}
                           >
-                            {landingCopied ? '✓ Copiado' : 'Copiar'}
+                            {anim === 'pulse' ? 'Pulso Suave' : anim === 'shake' ? 'Vibración' : 'Estático'}
                           </button>
-                        </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Caja de Enlace Público y Vista Previa */}
+                  {generatedLanding && (
+                    <div style={{ backgroundColor: '#f8fafc', padding: '16px', borderRadius: '16px', border: '1px solid #e2e8f0' }}>
+                      <span style={{ fontSize: '0.78rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '8px' }}>
+                        🔗 Enlace Oficial para Campañas de Pauta (Meta / TikTok Ads):
+                      </span>
+                      <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
+                        <input
+                          type="text"
+                          readOnly
+                          value={`https://tienda-zeply.vercel.app/tienda/${store?.slug}?landing=${generatedLanding.product?.id}`}
+                          style={{ flex: 1, padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.78rem', backgroundColor: '#ffffff' }}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            navigator.clipboard.writeText(`https://tienda-zeply.vercel.app/tienda/${store?.slug}?landing=${generatedLanding.product?.id}`);
+                            setLandingCopied(true);
+                            setTimeout(() => setLandingCopied(false), 2000);
+                          }}
+                          style={{ padding: '8px 14px', borderRadius: '8px', backgroundColor: '#0b1528', color: '#ffffff', border: 'none', fontSize: '0.8rem', fontWeight: 800, cursor: 'pointer' }}
+                        >
+                          {landingCopied ? '✓ Copiado' : 'Copiar'}
+                        </button>
                       </div>
 
-                      {/* Botón para Abrir Modal de la Landing Completa Tipo Embudo */}
                       <button
                         type="button"
                         onClick={() => setShowLandingPreviewModal(true)}
                         style={{
                           width: '100%',
-                          marginTop: '6px',
-                          padding: '12px 16px',
+                          padding: '12px 18px',
                           borderRadius: '12px',
-                          backgroundColor: '#ea580c',
+                          backgroundColor: '#0050f0',
                           color: '#ffffff',
                           border: 'none',
                           fontWeight: 900,
-                          fontSize: '0.88rem',
+                          fontSize: '0.9rem',
                           cursor: 'pointer',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
                           gap: '8px',
-                          boxShadow: '0 4px 14px rgba(234, 88, 12, 0.3)',
+                          boxShadow: '0 4px 14px rgba(0, 80, 240, 0.3)',
                         }}
                       >
                         <ExternalLink size={16} />
-                        <span>👁️ Previsualizar Landing Completa Tipo Embudo (Modal)</span>
+                        <span>👁️ Abrir Previsualización Completa del Embudo</span>
                       </button>
-                    </div>
-                  ) : (
-                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '40px 20px', color: '#94a3b8', textAlign: 'center' }}>
-                      <Sparkles size={42} style={{ marginBottom: '12px', opacity: 0.5 }} />
-                      <h4 style={{ fontSize: '1rem', fontWeight: 800, color: '#64748b', margin: '0 0 6px' }}>
-                        Ninguna landing generada aún
-                      </h4>
-                      <p style={{ fontSize: '0.82rem', margin: 0, maxWidth: '300px' }}>
-                        Selecciona un producto a la izquierda y presiona el botón para generar el embudo de ventas en 1 clic.
-                      </p>
                     </div>
                   )}
                 </div>
               </div>
+
+              {/* Modal de Progreso Exacto EmyCommerce */}
+              <EmyLandingProgressModal
+                isOpen={isProgressModalOpen}
+                productName={products.find((p) => String(p.id) === String(landingProductId))?.name || 'Producto Seleccionado'}
+                paletteName={LANDING_PALETTES.find((p) => p.id === landingPaletteId)?.name || 'Premium grafito'}
+                angleName={SALES_ANGLES.find((a) => a.id === landingAngleId)?.name || 'Dolor diario'}
+                onFinish={() => {
+                  const prod = products.find((p) => String(p.id) === String(landingProductId));
+                  if (prod) {
+                    setGeneratedLanding({
+                      product: prod,
+                      paletteId: landingPaletteId,
+                      angleId: landingAngleId,
+                      sections: landingSections,
+                      widgets: landingWidgets,
+                      hook: landingHook,
+                      pain: landingPain,
+                      benefits: [landingBenefit1, landingBenefit2, landingBenefit3],
+                      offer: landingOffer,
+                      urgency: landingUrgency,
+                      createdAt: new Date().toISOString(),
+                    });
+                  }
+                  setIsProgressModalOpen(false);
+                  setShowLandingPreviewModal(true);
+                  confetti({ particleCount: 80, spread: 70 });
+                }}
+              />
             </div>
           )}
 
@@ -6616,7 +6834,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
       </div>
 
       {/* ============================================================== */}
-      {/* MODAL 1: DETALLE COMPLETO DEL PEDIDO CRM                       */}
+      {/* MODAL 1: DETALLE INTELIGENTE DEL PEDIDO CRM EN 2 COLUMNAS      */}
       {/* ============================================================== */}
       {selectedOrderForModal && (
         <div
@@ -6627,51 +6845,50 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: 'rgba(15, 23, 42, 0.7)',
+            backgroundColor: 'rgba(15, 23, 42, 0.72)',
             backdropFilter: 'blur(4px)',
-            padding: '20px',
+            padding: '16px',
           }}
           onClick={() => setSelectedOrderForModal(null)}
         >
           <div
             style={{
               width: '100%',
-              maxWidth: '640px',
+              maxWidth: '920px',
               backgroundColor: '#ffffff',
               borderRadius: '24px',
-              padding: '28px',
-              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
-              maxHeight: '90vh',
+              padding: '24px 28px',
+              boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.3)',
+              maxHeight: '94vh',
               overflowY: 'auto',
               borderTop: `6px solid ${primaryColor}`,
             }}
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Header Modal */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '20px', borderBottom: '1px solid #f1f5f9', paddingBottom: '14px' }}>
-              <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '4px' }}>
-                  <h3 style={{ fontSize: '1.35rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
-                    Orden {selectedOrderForModal.order_number || `#ORD-${selectedOrderForModal.id}`}
-                  </h3>
-                  <span
-                    style={{
-                      fontSize: '0.78rem',
-                      fontWeight: 800,
-                      padding: '4px 12px',
-                      borderRadius: '999px',
-                      backgroundColor: getStatusLabel(selectedOrderForModal.status).bg,
-                      color: getStatusLabel(selectedOrderForModal.status).color,
-                    }}
-                  >
-                    {getStatusLabel(selectedOrderForModal.status).text}
-                  </span>
-                </div>
-                <span style={{ fontSize: '0.82rem', color: '#64748b' }}>
-                  📅 Fecha del pedido: {safeFormatDate(selectedOrderForModal.created_at)}
+            {/* Header del Modal */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', borderBottom: '1px solid #f1f5f9', paddingBottom: '12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <h3 style={{ fontSize: '1.35rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
+                  Orden {selectedOrderForModal.order_number || `#ORD-${selectedOrderForModal.id}`}
+                </h3>
+                <span
+                  style={{
+                    fontSize: '0.78rem',
+                    fontWeight: 800,
+                    padding: '3px 10px',
+                    borderRadius: '999px',
+                    backgroundColor: getStatusLabel(selectedOrderForModal.status).bg,
+                    color: getStatusLabel(selectedOrderForModal.status).color,
+                  }}
+                >
+                  {getStatusLabel(selectedOrderForModal.status).text}
+                </span>
+                <span style={{ fontSize: '0.78rem', color: '#64748b' }}>
+                  📅 {safeFormatDate(selectedOrderForModal.created_at)}
                 </span>
               </div>
               <button
+                type="button"
                 onClick={() => setSelectedOrderForModal(null)}
                 style={{ border: 'none', background: 'none', color: '#64748b', cursor: 'pointer', padding: '4px' }}
               >
@@ -6679,198 +6896,207 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
               </button>
             </div>
 
-            {/* Datos del Cliente & Dirección con Colores de Marca */}
-            <div style={{ backgroundColor: `${primaryColor}08`, padding: '16px', borderRadius: '16px', border: `1.5px solid ${primaryColor}25`, marginBottom: '18px' }}>
-              <div style={{ fontSize: '0.84rem', fontWeight: 900, color: primaryColor, textTransform: 'uppercase', marginBottom: '10px' }}>
-                👤 Información del Cliente & Entrega
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '10px', fontSize: '0.85rem' }}>
-                <div>
-                  <span style={{ color: '#64748b', fontSize: '0.75rem', display: 'block' }}>Nombre:</span>
-                  <strong>{selectedOrderForModal.customer_name}</strong>
-                </div>
-                <div>
-                  <span style={{ color: '#64748b', fontSize: '0.75rem', display: 'block' }}>WhatsApp:</span>
-                  <a
-                    href={`https://api.whatsapp.com/send?phone=${(selectedOrderForModal.customer_phone || '').replace(/\D/g, '')}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    style={{ color: '#16a34a', fontWeight: 800, textDecoration: 'none' }}
-                  >
-                    +{selectedOrderForModal.customer_phone}
-                  </a>
-                </div>
-                <div>
-                  <span style={{ color: '#64748b', fontSize: '0.75rem', display: 'block' }}>Ciudad:</span>
-                  <strong>{selectedOrderForModal.city || 'No especificada'}</strong>
-                </div>
-                <div>
-                  <span style={{ color: '#64748b', fontSize: '0.75rem', display: 'block' }}>Barrio / Sector:</span>
-                  <strong style={{ color: '#1d4ed8', backgroundColor: '#eff6ff', padding: '2px 8px', borderRadius: '6px' }}>
-                    {selectedOrderForModal.barrio || 'No especificado'}
-                  </strong>
-                </div>
-                <div style={{ gridColumn: '1 / -1' }}>
-                  <span style={{ color: '#64748b', fontSize: '0.75rem', display: 'block' }}>Dirección de Entrega:</span>
-                  <strong>{selectedOrderForModal.address || 'Entrega en local / Punto acordado'}</strong>
-                </div>
-                {selectedOrderForModal.notes && (
-                  <div style={{ gridColumn: '1 / -1', backgroundColor: '#fef3c7', padding: '8px 12px', borderRadius: '8px', color: '#92400e', fontSize: '0.8rem' }}>
-                    <strong>Notas del Cliente:</strong> {selectedOrderForModal.notes}
+            {/* CUERPO DEL MODAL DIVIDIDO EN 2 SECCIONES */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))', gap: '22px' }}>
+              
+              {/* SECCIÓN 1 (IZQUIERDA): CLIENTE & DESPACHO ASIGNADO */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                {/* Datos del Cliente & Dirección */}
+                <div style={{ backgroundColor: '#f8fafc', padding: '16px', borderRadius: '16px', border: '1px solid #e2e8f0' }}>
+                  <div style={{ fontSize: '0.8rem', fontWeight: 900, color: primaryColor, textTransform: 'uppercase', marginBottom: '10px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <span>👤</span>
+                    <span>Información del Cliente & Entrega</span>
                   </div>
-                )}
-              </div>
-            </div>
-
-            {/* Datos de Despacho (si existe guía) */}
-            {(selectedOrderForModal.carrier || selectedOrderForModal.tracking_number) && (
-              <div style={{ backgroundColor: '#f0fdfa', padding: '14px 16px', borderRadius: '14px', border: '1px solid #ccfbf1', marginBottom: '18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
-                <div>
-                  <div style={{ fontSize: '0.75rem', color: '#0f766e', fontWeight: 700 }}>DESPACHO ASIGNADO:</div>
-                  <div style={{ fontSize: '0.9rem', fontWeight: 900, color: '#115e59' }}>
-                    {selectedOrderForModal.carrier || 'Transportadora'} • Guía: {selectedOrderForModal.tracking_number || 'Pendiente'}
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px', fontSize: '0.84rem' }}>
+                    <div>
+                      <span style={{ color: '#64748b', fontSize: '0.72rem', display: 'block' }}>Nombre:</span>
+                      <strong>{selectedOrderForModal.customer_name}</strong>
+                    </div>
+                    <div>
+                      <span style={{ color: '#64748b', fontSize: '0.72rem', display: 'block' }}>WhatsApp:</span>
+                      <a
+                        href={`https://api.whatsapp.com/send?phone=${(selectedOrderForModal.customer_phone || '').replace(/\D/g, '')}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        style={{ color: '#16a34a', fontWeight: 800, textDecoration: 'none' }}
+                      >
+                        +{selectedOrderForModal.customer_phone}
+                      </a>
+                    </div>
+                    <div>
+                      <span style={{ color: '#64748b', fontSize: '0.72rem', display: 'block' }}>Ciudad:</span>
+                      <strong>{selectedOrderForModal.city || 'No especificada'}</strong>
+                    </div>
+                    <div>
+                      <span style={{ color: '#64748b', fontSize: '0.72rem', display: 'block' }}>Barrio / Sector:</span>
+                      <strong style={{ color: '#1d4ed8', backgroundColor: '#eff6ff', padding: '2px 8px', borderRadius: '6px' }}>
+                        {selectedOrderForModal.barrio || 'No especificado'}
+                      </strong>
+                    </div>
+                    <div style={{ gridColumn: '1 / -1' }}>
+                      <span style={{ color: '#64748b', fontSize: '0.72rem', display: 'block' }}>Dirección de Entrega:</span>
+                      <strong>{selectedOrderForModal.address || 'Entrega en local / Punto acordado'}</strong>
+                    </div>
+                    {selectedOrderForModal.notes && (
+                      <div style={{ gridColumn: '1 / -1', backgroundColor: '#fef3c7', padding: '8px 12px', borderRadius: '8px', color: '#92400e', fontSize: '0.78rem' }}>
+                        <strong>Notas del Cliente:</strong> {selectedOrderForModal.notes}
+                      </div>
+                    )}
                   </div>
                 </div>
-                <button
-                  onClick={() => {
-                    setDispatchOrderModal(selectedOrderForModal);
-                    setDispatchCarrier(selectedOrderForModal.carrier || 'Coordinadora');
-                    setDispatchTrackingNumber(selectedOrderForModal.tracking_number || '');
-                  }}
-                  style={{ border: '1px solid #0d9488', backgroundColor: '#ffffff', color: '#0d9488', padding: '5px 10px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 800, cursor: 'pointer' }}
-                >
-                  Cambiar Guía
-                </button>
-              </div>
-            )}
 
-            {/* Artículos Ordenados */}
-            <div style={{ marginBottom: '20px' }}>
-              <div style={{ fontSize: '0.82rem', fontWeight: 900, color: '#0b1528', textTransform: 'uppercase', marginBottom: '10px' }}>
-                🛍️ Artículos del Pedido
-              </div>
-              <div style={{ border: '1px solid #e2e8f0', borderRadius: '14px', overflow: 'hidden' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.84rem' }}>
-                  <thead style={{ backgroundColor: '#f8fafc', borderBottom: '1px solid #e2e8f0', color: '#64748b', fontSize: '0.75rem' }}>
-                    <tr>
-                      <th style={{ padding: '10px 14px' }}>Producto</th>
-                      <th style={{ padding: '10px 14px' }}>Cant</th>
-                      <th style={{ padding: '10px 14px' }}>Precio</th>
-                      <th style={{ padding: '10px 14px', textAlign: 'right' }}>Total</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {safeGetOrderItems(selectedOrderForModal.items).map((it, idx) => (
-                      <tr key={idx} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                        <td style={{ padding: '10px 14px' }}>
-                          <div style={{ fontWeight: 800, color: '#0b1528' }}>{it.product_name}</div>
-                          <div style={{ fontSize: '0.72rem', color: '#64748b' }}>
-                            {it.size ? `Talla: ${it.size}` : ''} {it.color ? `• Color: ${it.color}` : ''}
-                          </div>
-                        </td>
-                        <td style={{ padding: '10px 14px', fontWeight: 700 }}>{it.quantity || 1}</td>
-                        <td style={{ padding: '10px 14px' }}>${Number(it.price || 0).toLocaleString('es-CO')}</td>
-                        <td style={{ padding: '10px 14px', textAlign: 'right', fontWeight: 800 }}>
-                          ${Number((it.price || 0) * (it.quantity || 1)).toLocaleString('es-CO')}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            {/* Resumen Financiero */}
-            <div style={{ backgroundColor: '#f8fafc', padding: '14px 18px', borderRadius: '14px', border: '1px solid #e2e8f0', marginBottom: '22px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', color: '#475569', marginBottom: '4px' }}>
-                <span>Subtotal Artículos:</span>
-                <strong>${Number(selectedOrderForModal.subtotal || selectedOrderForModal.total).toLocaleString('es-CO')} COP</strong>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', color: '#475569', marginBottom: '8px' }}>
-                <span>Costo de Envío:</span>
-                <strong>{selectedOrderForModal.shipping_cost ? `$${Number(selectedOrderForModal.shipping_cost).toLocaleString('es-CO')} COP` : 'Calculado / Contraentrega'}</strong>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '1.1rem', fontWeight: 900, color: '#0b1528', borderTop: '1px dashed #cbd5e1', paddingTop: '8px' }}>
-                <span>Total a Cobrar:</span>
-                <span style={{ color: '#16a34a' }}>${Number(selectedOrderForModal.total || 0).toLocaleString('es-CO')} COP</span>
-              </div>
-            </div>
-
-            {/* Botones de Flujo de Trabajo (Workflow de Estado) */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <span style={{ fontSize: '0.78rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase' }}>
-                Acciones de Estado de la Orden:
-              </span>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                {selectedOrderForModal.status !== 'CONFIRMED' && selectedOrderForModal.status !== 'SHIPPED' && selectedOrderForModal.status !== 'DELIVERED' && (
+                {/* Despacho Asignado */}
+                <div style={{ backgroundColor: '#f0fdfa', padding: '14px 16px', borderRadius: '16px', border: '1px solid #ccfbf1', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+                  <div>
+                    <span style={{ fontSize: '0.72rem', color: '#0f766e', fontWeight: 800, textTransform: 'uppercase' }}>
+                      🚚 Despacho Asignado
+                    </span>
+                    <div style={{ fontSize: '0.92rem', fontWeight: 900, color: '#115e59', marginTop: '2px' }}>
+                      {selectedOrderForModal.carrier || 'Sin asignar'} • Guía: {selectedOrderForModal.tracking_number || 'Pendiente'}
+                    </div>
+                  </div>
                   <button
-                    onClick={() => handleUpdateOrderStatus(selectedOrderForModal.id, 'CONFIRMED')}
-                    style={{ flex: 1, padding: '10px 14px', borderRadius: '10px', backgroundColor: primaryColor, color: '#ffffff', border: 'none', fontWeight: 800, fontSize: '0.82rem', cursor: 'pointer', boxShadow: `0 2px 8px ${primaryColor}30` }}
-                  >
-                    ✓ Confirmar Pedido
-                  </button>
-                )}
-
-                {selectedOrderForModal.status !== 'SHIPPED' && selectedOrderForModal.status !== 'DELIVERED' && (
-                  <button
+                    type="button"
                     onClick={() => {
                       setDispatchOrderModal(selectedOrderForModal);
                       setDispatchCarrier(selectedOrderForModal.carrier || 'Coordinadora');
                       setDispatchTrackingNumber(selectedOrderForModal.tracking_number || '');
                     }}
-                    style={{ flex: 1, padding: '10px 14px', borderRadius: '10px', backgroundColor: `${primaryColor}15`, color: primaryColor, border: `1.5px solid ${primaryColor}`, fontWeight: 800, fontSize: '0.82rem', cursor: 'pointer' }}
+                    style={{ border: '1px solid #0d9488', backgroundColor: '#ffffff', color: '#0d9488', padding: '6px 12px', borderRadius: '8px', fontSize: '0.76rem', fontWeight: 800, cursor: 'pointer' }}
                   >
-                    🚚 Despachar / Asignar Guía
+                    {selectedOrderForModal.carrier ? 'Cambiar Guía' : '+ Asignar Guía'}
                   </button>
-                )}
-
-                {selectedOrderForModal.status !== 'DELIVERED' && (
-                  <button
-                    onClick={() => handleUpdateOrderStatus(selectedOrderForModal.id, 'DELIVERED')}
-                    style={{ flex: 1, padding: '10px 14px', borderRadius: '10px', backgroundColor: '#0f172a', color: '#ffffff', border: 'none', fontWeight: 800, fontSize: '0.82rem', cursor: 'pointer' }}
-                  >
-                    📦 Marcar como Entregado
-                  </button>
-                )}
-
-                {selectedOrderForModal.status !== 'CANCELLED' && (
-                  <button
-                    onClick={() => {
-                      if (window.confirm('¿Deseas marcar esta orden como cancelada?')) {
-                        handleUpdateOrderStatus(selectedOrderForModal.id, 'CANCELLED');
-                      }
-                    }}
-                    style={{ padding: '10px 14px', borderRadius: '10px', backgroundColor: '#fef2f2', color: '#dc2626', border: '1px solid #fecaca', fontWeight: 800, fontSize: '0.82rem', cursor: 'pointer' }}
-                  >
-                    Cancelar
-                  </button>
-                )}
+                </div>
               </div>
 
-              {/* Botón Principal para Notificar por WhatsApp en estilo del Tema */}
-              <button
-                onClick={() => handleOpenNotificationModal(selectedOrderForModal)}
-                style={{
-                  width: '100%',
-                  marginTop: '6px',
-                  padding: '13px',
-                  borderRadius: '12px',
-                  backgroundColor: primaryColor,
-                  color: '#ffffff',
-                  border: 'none',
-                  fontWeight: 900,
-                  fontSize: '0.92rem',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '8px',
-                  boxShadow: `0 4px 14px ${primaryColor}40`,
-                }}
-              >
-                <MessageCircle size={18} />
-                <span>Notificar al Cliente por WhatsApp</span>
-              </button>
+              {/* SECCIÓN 2 (DERECHA): ARTÍCULOS & ACCIONES DE ORDEN */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', justifyContent: 'space-between' }}>
+                <div>
+                  <div style={{ fontSize: '0.8rem', fontWeight: 900, color: '#0b1528', textTransform: 'uppercase', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <span>🛍️</span>
+                    <span>Artículos del Pedido</span>
+                  </div>
+                  <div style={{ border: '1px solid #e2e8f0', borderRadius: '14px', overflow: 'hidden', marginBottom: '12px' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.82rem' }}>
+                      <thead style={{ backgroundColor: '#f8fafc', borderBottom: '1px solid #e2e8f0', color: '#64748b', fontSize: '0.72rem' }}>
+                        <tr>
+                          <th style={{ padding: '8px 12px' }}>Producto</th>
+                          <th style={{ padding: '8px 12px' }}>Cant</th>
+                          <th style={{ padding: '8px 12px', textAlign: 'right' }}>Total</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {safeGetOrderItems(selectedOrderForModal.items).map((it, idx) => (
+                          <tr key={idx} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                            <td style={{ padding: '8px 12px' }}>
+                              <div style={{ fontWeight: 800, color: '#0b1528' }}>{it.product_name}</div>
+                              <div style={{ fontSize: '0.7rem', color: '#64748b' }}>
+                                {it.size ? `Talla: ${it.size}` : ''} {it.color ? `• Color: ${it.color}` : ''}
+                              </div>
+                            </td>
+                            <td style={{ padding: '8px 12px', fontWeight: 700 }}>{it.quantity || 1}</td>
+                            <td style={{ padding: '8px 12px', textAlign: 'right', fontWeight: 800 }}>
+                              ${Number((it.price || 0) * (it.quantity || 1)).toLocaleString('es-CO')}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  {/* Resumen Financiero */}
+                  <div style={{ backgroundColor: '#f8fafc', padding: '12px 16px', borderRadius: '14px', border: '1px solid #e2e8f0' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', color: '#475569', marginBottom: '3px' }}>
+                      <span>Subtotal Artículos:</span>
+                      <strong>${Number(selectedOrderForModal.subtotal || selectedOrderForModal.total).toLocaleString('es-CO')} COP</strong>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', color: '#475569', marginBottom: '6px' }}>
+                      <span>Costo de Envío:</span>
+                      <strong>{selectedOrderForModal.shipping_cost ? `$${Number(selectedOrderForModal.shipping_cost).toLocaleString('es-CO')} COP` : 'Calculado / Contraentrega'}</strong>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '1.05rem', fontWeight: 900, color: '#0b1528', borderTop: '1px dashed #cbd5e1', paddingTop: '6px' }}>
+                      <span>Total a Cobrar:</span>
+                      <span style={{ color: '#16a34a' }}>${Number(selectedOrderForModal.total || 0).toLocaleString('es-CO')} COP</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Acciones de la Orden */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                    {selectedOrderForModal.status !== 'SHIPPED' && selectedOrderForModal.status !== 'DELIVERED' && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDispatchOrderModal(selectedOrderForModal);
+                          setDispatchCarrier(selectedOrderForModal.carrier || 'Coordinadora');
+                          setDispatchTrackingNumber(selectedOrderForModal.tracking_number || '');
+                        }}
+                        style={{ flex: 1, padding: '9px 12px', borderRadius: '9px', backgroundColor: `${primaryColor}15`, color: primaryColor, border: `1.5px solid ${primaryColor}`, fontWeight: 800, fontSize: '0.8rem', cursor: 'pointer' }}
+                      >
+                        🚚 Asignar Guía
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => handleUpdateOrderStatus(selectedOrderForModal.id, 'SHIPPED', 'Despacho Directo', 'SIN-GUIA')}
+                      style={{ padding: '9px 12px', borderRadius: '9px', backgroundColor: '#f1f5f9', color: '#334155', border: '1px solid #cbd5e1', fontWeight: 800, fontSize: '0.78rem', cursor: 'pointer' }}
+                    >
+                      Despachar sin guía
+                    </button>
+
+                    {selectedOrderForModal.status !== 'DELIVERED' && (
+                      <button
+                        type="button"
+                        onClick={() => handleUpdateOrderStatus(selectedOrderForModal.id, 'DELIVERED')}
+                        style={{ flex: 1, padding: '9px 12px', borderRadius: '9px', backgroundColor: '#0f172a', color: '#ffffff', border: 'none', fontWeight: 800, fontSize: '0.8rem', cursor: 'pointer' }}
+                      >
+                        📦 Marcar Entregado
+                      </button>
+                    )}
+
+                    {selectedOrderForModal.status !== 'CANCELLED' && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (window.confirm('¿Deseas marcar esta orden como cancelada?')) {
+                            handleUpdateOrderStatus(selectedOrderForModal.id, 'CANCELLED');
+                          }
+                        }}
+                        style={{ padding: '9px 12px', borderRadius: '9px', backgroundColor: '#fef2f2', color: '#dc2626', border: '1px solid #fecaca', fontWeight: 800, fontSize: '0.78rem', cursor: 'pointer' }}
+                      >
+                        Cancelar
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Notificar por WhatsApp con plantilla lista */}
+                  <button
+                    type="button"
+                    onClick={() => handleOpenNotificationModal(selectedOrderForModal)}
+                    style={{
+                      width: '100%',
+                      padding: '11px',
+                      borderRadius: '10px',
+                      backgroundColor: '#16a34a',
+                      color: '#ffffff',
+                      border: 'none',
+                      fontWeight: 800,
+                      fontSize: '0.84rem',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '8px',
+                      boxShadow: '0 3px 10px rgba(22, 163, 74, 0.35)',
+                    }}
+                  >
+                    <MessageCircle size={16} />
+                    <span>Notificar al Cliente por WhatsApp (Ver Plantilla & Copiar)</span>
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -7000,429 +7226,27 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
             position: 'fixed',
             inset: 0,
             zIndex: 130,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: 'rgba(15, 23, 42, 0.82)',
-            backdropFilter: 'blur(6px)',
-            padding: '16px',
+            backgroundColor: 'rgba(5, 14, 20, 0.9)',
+            backdropFilter: 'blur(8px)',
+            overflowY: 'auto',
           }}
-          onClick={() => setShowLandingPreviewModal(false)}
         >
-          <div
-            style={{
-              width: '100%',
-              maxWidth: '680px',
-              maxHeight: '92vh',
-              backgroundColor: '#ffffff',
-              borderRadius: '24px',
-              overflowY: 'auto',
-              boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.35)',
-              position: 'relative',
-              border: '1px solid #e2e8f0',
+          <EmyLandingFunnel
+            product={generatedLanding.product}
+            store={store}
+            paletteId={generatedLanding.paletteId || landingPaletteId}
+            angleId={generatedLanding.angleId || landingAngleId}
+            sections={generatedLanding.sections || landingSections}
+            widgets={generatedLanding.widgets || landingWidgets}
+            customCopy={{
+              hook: generatedLanding.hook,
+              pain: generatedLanding.pain,
+              offer: generatedLanding.offer,
+              urgency: generatedLanding.urgency,
             }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Botón flotante para cerrar */}
-            <button
-              onClick={() => setShowLandingPreviewModal(false)}
-              style={{
-                position: 'absolute',
-                top: '12px',
-                right: '12px',
-                zIndex: 20,
-                width: '36px',
-                height: '36px',
-                borderRadius: '50%',
-                backgroundColor: 'rgba(15, 23, 42, 0.75)',
-                color: '#ffffff',
-                border: 'none',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-              }}
-            >
-              <X size={18} />
-            </button>
-
-            {/* Barra Superior de Urgencia */}
-            <div
-              style={{
-                backgroundColor: '#dc2626',
-                color: '#ffffff',
-                padding: '10px 16px',
-                textAlign: 'center',
-                fontSize: '0.82rem',
-                fontWeight: 900,
-                letterSpacing: '0.5px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '8px',
-              }}
-            >
-              <span>⏰ OFERTA FLASH • Termina en 14:59</span>
-              <span style={{ opacity: 0.7 }}>|</span>
-              <span>🔥 ¡ÚLTIMAS 4 UNIDADES EN BODEGA!</span>
-            </div>
-
-            {/* Contenido Principal del Embudo */}
-            <div style={{ padding: '24px 24px 32px' }}>
-              {/* Reseñas y Estrellas */}
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', marginBottom: '10px' }}>
-                <div style={{ display: 'flex', color: '#f59e0b' }}>
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} size={16} fill="#f59e0b" color="#f59e0b" />
-                  ))}
-                </div>
-                <span style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b' }}>
-                  4.9/5 (Más de 380 compradores verificados en Colombia)
-                </span>
-              </div>
-
-              {/* Titular Gancho */}
-              <h2
-                style={{
-                  fontSize: '1.6rem',
-                  fontWeight: 900,
-                  color: '#0b1528',
-                  textAlign: 'center',
-                  margin: '0 0 10px',
-                  lineHeight: 1.25,
-                }}
-              >
-                {generatedLanding.hook}
-              </h2>
-
-              {/* Subtítulo / Problema */}
-              <p
-                style={{
-                  fontSize: '0.92rem',
-                  color: '#475569',
-                  textAlign: 'center',
-                  margin: '0 auto 20px',
-                  maxWidth: '520px',
-                  lineHeight: 1.5,
-                }}
-              >
-                {generatedLanding.pain}
-              </p>
-
-              {/* Galería Interactiva con Varias Imágenes (Estilo Shopify) */}
-              <div style={{ marginBottom: '24px' }}>
-                <div style={{ position: 'relative', borderRadius: '20px', overflow: 'hidden', marginBottom: '12px', boxShadow: '0 12px 30px -5px rgba(0,0,0,0.12)', backgroundColor: '#f8fafc', height: '360px' }}>
-                  <img
-                    src={generatedLanding.product?.images?.[funnelSelectedImage] || generatedLanding.product?.images?.[0] || 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800'}
-                    alt={generatedLanding.product?.name}
-                    style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', transition: 'all 0.3s ease' }}
-                  />
-                  <div
-                    style={{
-                      position: 'absolute',
-                      top: '14px',
-                      left: '14px',
-                      backgroundColor: '#16a34a',
-                      color: '#ffffff',
-                      padding: '6px 14px',
-                      borderRadius: '8px',
-                      fontSize: '0.78rem',
-                      fontWeight: 900,
-                      boxShadow: '0 4px 10px rgba(0,0,0,0.2)',
-                    }}
-                  >
-                    ✓ PAGO CONTRAENTREGA DISPONIBLE
-                  </div>
-                </div>
-
-                {/* Miniaturas de Varias Fotos del Producto */}
-                {generatedLanding.product?.images && generatedLanding.product.images.length > 1 && (
-                  <div style={{ display: 'flex', gap: '10px', overflowX: 'auto', paddingBottom: '6px' }}>
-                    {generatedLanding.product.images.map((img, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() => setFunnelSelectedImage(idx)}
-                        style={{
-                          width: '74px',
-                          height: '74px',
-                          borderRadius: '12px',
-                          overflow: 'hidden',
-                          border: funnelSelectedImage === idx ? '2.5px solid #0050f0' : '1px solid #cbd5e1',
-                          padding: 0,
-                          cursor: 'pointer',
-                          backgroundColor: '#ffffff',
-                          flexShrink: 0,
-                          boxShadow: funnelSelectedImage === idx ? '0 4px 12px rgba(0, 80, 240, 0.3)' : 'none',
-                        }}
-                      >
-                        <img src={img} alt="Thumb" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* Selector de Variantes (Talla y Color) */}
-              {(generatedLanding.product?.variations?.sizes?.length > 0 || generatedLanding.product?.variations?.colors?.length > 0) && (
-                <div style={{ backgroundColor: '#f8fafc', padding: '16px', borderRadius: '16px', border: '1px solid #e2e8f0', marginBottom: '20px' }}>
-                  {generatedLanding.product?.variations?.sizes?.length > 0 && (
-                    <div style={{ marginBottom: '12px' }}>
-                      <label style={{ fontSize: '0.78rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '6px' }}>
-                        Selecciona tu Talla:
-                      </label>
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                        {generatedLanding.product.variations.sizes.map((s) => (
-                          <button
-                            key={s}
-                            type="button"
-                            onClick={() => setFunnelSelectedSize(s)}
-                            style={{
-                              padding: '6px 14px',
-                              borderRadius: '8px',
-                              border: (funnelSelectedSize || generatedLanding.product.variations.sizes[0]) === s ? '2px solid #0050f0' : '1px solid #cbd5e1',
-                              backgroundColor: (funnelSelectedSize || generatedLanding.product.variations.sizes[0]) === s ? '#eff6ff' : '#ffffff',
-                              color: (funnelSelectedSize || generatedLanding.product.variations.sizes[0]) === s ? '#0050f0' : '#475569',
-                              fontWeight: 800,
-                              fontSize: '0.8rem',
-                              cursor: 'pointer',
-                            }}
-                          >
-                            {s}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {generatedLanding.product?.variations?.colors?.length > 0 && (
-                    <div>
-                      <label style={{ fontSize: '0.78rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '6px' }}>
-                        Color Preferido:
-                      </label>
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                        {generatedLanding.product.variations.colors.map((c) => (
-                          <button
-                            key={c}
-                            type="button"
-                            onClick={() => setFunnelSelectedColor(c)}
-                            style={{
-                              padding: '6px 14px',
-                              borderRadius: '8px',
-                              border: (funnelSelectedColor || generatedLanding.product.variations.colors[0]) === c ? '2px solid #0050f0' : '1px solid #cbd5e1',
-                              backgroundColor: (funnelSelectedColor || generatedLanding.product.variations.colors[0]) === c ? '#eff6ff' : '#ffffff',
-                              color: (funnelSelectedColor || generatedLanding.product.variations.colors[0]) === c ? '#0050f0' : '#475569',
-                              fontWeight: 800,
-                              fontSize: '0.8rem',
-                              cursor: 'pointer',
-                            }}
-                          >
-                            {c}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* Beneficios Clave con Checks */}
-              <div style={{ backgroundColor: '#f8fafc', padding: '16px', borderRadius: '14px', border: '1px solid #e2e8f0', marginBottom: '24px' }}>
-                <div style={{ fontSize: '0.82rem', fontWeight: 900, color: '#0b1528', marginBottom: '10px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                  ¿Por qué más de 1.200 colombianos eligen este producto?
-                </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                  {generatedLanding.benefits.filter(Boolean).map((b, i) => (
-                    <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.88rem', color: '#1e293b' }}>
-                      <CheckCircle size={18} color="#16a34a" style={{ flexShrink: 0 }} />
-                      <span style={{ fontWeight: 600 }}>{b}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Combos de Compra (Packs con Descuento) */}
-              <div style={{ marginBottom: '24px' }}>
-                <div style={{ fontSize: '0.92rem', fontWeight: 900, color: '#0b1528', marginBottom: '12px', textAlign: 'center' }}>
-                  📦 Elige tu Oferta con Envío Rápido y Pago en Casa:
-                </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
-                  {/* Opción 1: 1 Unidad */}
-                  <div
-                    onClick={() => setSelectedFunnelCombo(1)}
-                    style={{
-                      border: selectedFunnelCombo === 1 ? '2px solid #16a34a' : '1px solid #cbd5e1',
-                      borderRadius: '14px',
-                      padding: '14px',
-                      cursor: 'pointer',
-                      backgroundColor: selectedFunnelCombo === 1 ? '#f0fdf4' : '#ffffff',
-                      position: 'relative',
-                    }}
-                  >
-                    <div style={{ fontWeight: 800, fontSize: '0.88rem', color: '#0b1528' }}>1 Unidad</div>
-                    <div style={{ fontSize: '1.1rem', fontWeight: 900, color: '#16a34a', margin: '4px 0' }}>
-                      ${Number(generatedLanding.product?.price || 0).toLocaleString('es-CO')}
-                    </div>
-                    <div style={{ fontSize: '0.72rem', color: '#64748b' }}>Precio regular de catálogo</div>
-                  </div>
-
-                  {/* Opción 2: 2 Unidades (35% OFF) */}
-                  <div
-                    onClick={() => setSelectedFunnelCombo(2)}
-                    style={{
-                      border: selectedFunnelCombo === 2 ? '2px solid #ea580c' : '1px solid #cbd5e1',
-                      borderRadius: '14px',
-                      padding: '14px',
-                      cursor: 'pointer',
-                      backgroundColor: selectedFunnelCombo === 2 ? '#fff7ed' : '#ffffff',
-                      position: 'relative',
-                    }}
-                  >
-                    <span
-                      style={{
-                        position: 'absolute',
-                        top: '-10px',
-                        right: '10px',
-                        backgroundColor: '#ea580c',
-                        color: '#ffffff',
-                        fontSize: '0.65rem',
-                        fontWeight: 900,
-                        padding: '2px 8px',
-                        borderRadius: '999px',
-                      }}
-                    >
-                      MÁS POPULAR
-                    </span>
-                    <div style={{ fontWeight: 800, fontSize: '0.88rem', color: '#0b1528' }}>Lleva 2 Unidades</div>
-                    <div style={{ fontSize: '1.1rem', fontWeight: 900, color: '#ea580c', margin: '4px 0' }}>
-                      ${Math.round(Number(generatedLanding.product?.price || 0) * 1.3).toLocaleString('es-CO')}
-                    </div>
-                    <div style={{ fontSize: '0.72rem', color: '#16a34a', fontWeight: 800 }}>¡Ahorras 35% + Envío Gratis!</div>
-                  </div>
-
-                  {/* Opción 3: 3 Unidades (50% OFF) */}
-                  <div
-                    onClick={() => setSelectedFunnelCombo(3)}
-                    style={{
-                      border: selectedFunnelCombo === 3 ? '2px solid #7c3aed' : '1px solid #cbd5e1',
-                      borderRadius: '14px',
-                      padding: '14px',
-                      cursor: 'pointer',
-                      backgroundColor: selectedFunnelCombo === 3 ? '#faf5ff' : '#ffffff',
-                      position: 'relative',
-                    }}
-                  >
-                    <span
-                      style={{
-                        position: 'absolute',
-                        top: '-10px',
-                        right: '10px',
-                        backgroundColor: '#7c3aed',
-                        color: '#ffffff',
-                        fontSize: '0.65rem',
-                        fontWeight: 900,
-                        padding: '2px 8px',
-                        borderRadius: '999px',
-                      }}
-                    >
-                      MÁXIMO AHORRO
-                    </span>
-                    <div style={{ fontWeight: 800, fontSize: '0.88rem', color: '#0b1528' }}>Lleva 3 Unidades</div>
-                    <div style={{ fontSize: '1.1rem', fontWeight: 900, color: '#7c3aed', margin: '4px 0' }}>
-                      ${Math.round(Number(generatedLanding.product?.price || 0) * 1.5).toLocaleString('es-CO')}
-                    </div>
-                    <div style={{ fontSize: '0.72rem', color: '#7c3aed', fontWeight: 800 }}>¡50% OFF + Regalo Sorpresa!</div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Botón CTA Gigante de WhatsApp */}
-              <a
-                href={`https://api.whatsapp.com/send?phone=${(store?.whatsapp || '573124567890').replace(/\D/g, '')}&text=${encodeURIComponent(
-                  `¡Hola ${store?.name || ''}! Quiero pedir el combo de ${selectedFunnelCombo} unidades de ${generatedLanding.product?.name}${funnelSelectedSize ? ` (Talla: ${funnelSelectedSize})` : ''}${funnelSelectedColor ? ` (Color: ${funnelSelectedColor})` : ''} con pago contraentrega en mi casa.`
-                )}`}
-                target="_blank"
-                rel="noreferrer"
-                style={{
-                  width: '100%',
-                  padding: '16px 20px',
-                  borderRadius: '16px',
-                  backgroundColor: '#16a34a',
-                  color: '#ffffff',
-                  fontWeight: 900,
-                  fontSize: '1.05rem',
-                  textAlign: 'center',
-                  textDecoration: 'none',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '10px',
-                  boxShadow: '0 8px 24px rgba(22, 163, 74, 0.45)',
-                  marginBottom: '20px',
-                }}
-              >
-                <MessageCircle size={24} />
-                <span>👉 PEDIR AHORA Y PAGAR AL RECIBIR EN CASA</span>
-              </a>
-
-              {/* Badges de Confianza */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px', textAlign: 'center', borderTop: '1px solid #e2e8f0', paddingTop: '18px', marginBottom: '24px' }}>
-                <div>
-                  <div style={{ fontSize: '1.3rem' }}>🇨🇴</div>
-                  <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#0b1528' }}>Pago Contraentrega</div>
-                  <div style={{ fontSize: '0.68rem', color: '#64748b' }}>Pagas al recibir</div>
-                </div>
-                <div>
-                  <div style={{ fontSize: '1.3rem' }}>🚚</div>
-                  <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#0b1528' }}>Envío Exprés</div>
-                  <div style={{ fontSize: '0.68rem', color: '#64748b' }}>2 a 4 días hábiles</div>
-                </div>
-                <div>
-                  <div style={{ fontSize: '1.3rem' }}>🛡️</div>
-                  <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#0b1528' }}>Garantía 100%</div>
-                  <div style={{ fontSize: '0.68rem', color: '#64748b' }}>Cambio sin costo</div>
-                </div>
-              </div>
-
-              {/* Reseñas de Clientes Reales */}
-              <div style={{ backgroundColor: '#f1f5f9', padding: '18px', borderRadius: '16px' }}>
-                <div style={{ fontSize: '0.85rem', fontWeight: 900, color: '#0b1528', marginBottom: '12px' }}>
-                  Opiniones de Compradores Verificados
-                </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  <div style={{ backgroundColor: '#ffffff', padding: '12px', borderRadius: '10px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                      <span style={{ fontWeight: 800, fontSize: '0.82rem', color: '#0b1528' }}>Camila Restrepo • Bogotá D.C.</span>
-                      <span style={{ fontSize: '0.75rem', color: '#16a34a', fontWeight: 800 }}>✓ Compra Verificada</span>
-                    </div>
-                    <div style={{ display: 'flex', color: '#f59e0b', marginBottom: '4px' }}>
-                      {[...Array(5)].map((_, i) => (
-                        <Star key={i} size={13} fill="#f59e0b" color="#f59e0b" />
-                      ))}
-                    </div>
-                    <p style={{ fontSize: '0.78rem', color: '#475569', margin: 0 }}>
-                      "¡Me llegó en 2 días a Bogotá! La calidad de la tela es espectacular y pagué al repartidor de Inter Rapidísimo en la puerta de mi casa."
-                    </p>
-                  </div>
-
-                  <div style={{ backgroundColor: '#ffffff', padding: '12px', borderRadius: '10px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                      <span style={{ fontWeight: 800, fontSize: '0.82rem', color: '#0b1528' }}>Santiago Morales • Medellín</span>
-                      <span style={{ fontSize: '0.75rem', color: '#16a34a', fontWeight: 800 }}>✓ Compra Verificada</span>
-                    </div>
-                    <div style={{ display: 'flex', color: '#f59e0b', marginBottom: '4px' }}>
-                      {[...Array(5)].map((_, i) => (
-                        <Star key={i} size={13} fill="#f59e0b" color="#f59e0b" />
-                      ))}
-                    </div>
-                    <p style={{ fontSize: '0.78rem', color: '#475569', margin: 0 }}>
-                      "Aproveché la oferta de 2 unidades y la atención por WhatsApp fue inmediata. 100% recomendados."
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+            onClose={() => setShowLandingPreviewModal(false)}
+            isModal={true}
+          />
         </div>
       )}
 

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, useSearchParams, Link } from 'react-router-dom';
+import EmyLandingFunnel from '../components/EmyLandingFunnel';
 import {
   ShoppingBag,
   Search,
@@ -68,7 +69,8 @@ const WhatsAppOfficialLogo = ({ size = 20, color = "#25D366" }) => (
 
 
 export default function StoreFront() {
-  const { slug } = useParams();
+  const { slug, productId } = useParams();
+  const [searchParams] = useSearchParams();
 
   // Estados de Tienda y Configuración
   const [store, setStore] = useState(null);
@@ -1129,6 +1131,22 @@ export default function StoreFront() {
       </div>
     );
   };
+
+  // Si se solicita vista de Landing Funnel de Producto EmyCommerce (?landing=p-xxx o /landing/:slug o /landing/:slug/:productId)
+  const isLandingRoute = typeof window !== 'undefined' && window.location.pathname.startsWith('/landing');
+  const landingParam = searchParams.get('landing') || searchParams.get('embudo') || productId || (isLandingRoute ? 'first' : null);
+  if (landingParam && products.length > 0) {
+    const targetProduct = landingParam === 'first'
+      ? products[0]
+      : (products.find((p) => String(p.id) === String(landingParam)) || products[0]);
+    return (
+      <EmyLandingFunnel
+        product={targetProduct}
+        store={store}
+        isModal={false}
+      />
+    );
+  }
 
   return (
     <div style={{ minHeight: '100vh', backgroundColor: '#f8fafc', color: '#0f172a', fontFamily: 'var(--font-sans, system-ui)' }}>

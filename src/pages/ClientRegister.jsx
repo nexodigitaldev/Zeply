@@ -19,44 +19,44 @@ import { supabase } from '../lib/supabase';
 
 const ENTREPRENEUR_PHOTOS = [
   {
-    url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=1200&auto=format&fit=crop&q=80',
-    title: 'Moda & Accesorios Minimalistas',
+    url: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1200&auto=format&fit=crop&q=80',
+    title: 'Moda Femenina & Vestidos de Fiesta',
     brand: 'Aura Boutique • Medellín',
   },
   {
-    url: 'https://images.unsplash.com/photo-1556742049-0a67c5574f73?w=1200&auto=format&fit=crop&q=80',
-    title: 'Tienda de Moda y Calzado',
-    brand: 'Urban Trend • Bogotá',
+    url: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=1200&auto=format&fit=crop&q=80',
+    title: 'Joyería Fina en Oro & Plata 925',
+    brand: 'Lumière Joyas • Bogotá',
   },
   {
-    url: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=1200&auto=format&fit=crop&q=80',
+    url: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=1200&auto=format&fit=crop&q=80',
     title: 'Cosmética & Skincare Natural',
     brand: 'Élixir Botanicals • Cali',
   },
   {
-    url: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=1200&auto=format&fit=crop&q=80',
-    title: 'Relojería & Accesorios de Lujo',
-    brand: 'Cronos Luxury • Barranquilla',
+    url: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?w=1200&auto=format&fit=crop&q=80',
+    title: 'Sneakers & Streetwear Urbano',
+    brand: 'Urban Kicks • Barranquilla',
   },
   {
-    url: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=1200&auto=format&fit=crop&q=80',
-    title: 'Tecnología & Gadgets MagSafe',
-    brand: 'TechNova • Bucaramanga',
+    url: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=1200&auto=format&fit=crop&q=80',
+    title: 'Gafas de Sol & Accesorios de Lujo',
+    brand: 'Optik Studio • Bucaramanga',
   },
   {
-    url: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=1200&auto=format&fit=crop&q=80',
-    title: 'Emprendimiento Textil & Confección',
-    brand: 'Atlántico Studio • Cartagena',
+    url: 'https://images.unsplash.com/photo-1615397349754-cfa2066a298e?w=1200&auto=format&fit=crop&q=80',
+    title: 'Perfumería de Nicho & Fragancias',
+    brand: 'Parfum Privé • Cartagena',
   },
   {
-    url: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1200&auto=format&fit=crop&q=80',
-    title: 'Decoración de Interiores & Hogar',
-    brand: 'Casa Nordika • Manizales',
+    url: 'https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?w=1200&auto=format&fit=crop&q=80',
+    title: 'Decoración & Velas Aromáticas',
+    brand: 'Casa & Hogar • Manizales',
   },
   {
-    url: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=1200&auto=format&fit=crop&q=80',
-    title: 'Joyería Fina & Plata 925',
-    brand: 'Lumière Joyas • Pereira',
+    url: 'https://images.unsplash.com/photo-1556740758-90de374c12ad?w=1200&auto=format&fit=crop&q=80',
+    title: 'Envíos Diarios a Toda Colombia',
+    brand: 'Emprendedores Zeply • Pereira',
   },
 ];
 
@@ -458,11 +458,15 @@ export default function ClientRegister() {
           src={ENTREPRENEUR_PHOTOS[currentPhotoIndex].url}
           alt={ENTREPRENEUR_PHOTOS[currentPhotoIndex].title}
           key={currentPhotoIndex}
+          onError={(e) => {
+            e.currentTarget.src = 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1200&auto=format&fit=crop&q=80';
+          }}
           style={{
             width: '100%',
             height: '100%',
             objectFit: 'cover',
-            opacity: 0.88,
+            objectPosition: 'center 25%',
+            opacity: 0.9,
             transition: 'opacity 0.8s ease-in-out',
           }}
         />

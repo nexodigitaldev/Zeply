@@ -87,6 +87,8 @@ export default function App() {
           {/* Tienda Online Pública con Carrito Lateral y Banners */}
           <Route path="/tienda/:slug" element={<StoreFront />} />
           <Route path="/tienda" element={<StoreFront />} />
+          <Route path="/landing/:slug" element={<StoreFront />} />
+          <Route path="/landing/:slug/:productId" element={<StoreFront />} />
 
           {/* Revista Digital Interactiva (Pública para clientes y tiendas) */}
           <Route path="/revista/:slug" element={<MagazineViewer />} />
