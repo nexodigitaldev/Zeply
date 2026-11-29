@@ -49,7 +49,8 @@ import {
   MapPin,
   Globe,
   FileText,
-  Star
+  Star,
+  Activity
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { downloadStorePdfCatalog } from '../lib/pdfGenerator';
@@ -330,7 +331,29 @@ export default function ClientDashboard() {
     images: ['', '', ''],
     colorImages: {},
     is_active: true,
+    free_shipping: false,
+    tags: '',
+    seo_title: '',
+    seo_description: '',
+    slug: '',
   });
+
+  // Módulo de Cupones y Descuentos (Estilo Tiendanube)
+  const [coupons, setCoupons] = useState([
+    { id: 'c-1', code: 'PROMO10', type: 'percentage', value: 10, minPurchase: 100000, active: true, uses: 14 },
+    { id: 'c-2', code: 'ENVIOGRATIS', type: 'free_shipping', value: 0, minPurchase: 150000, active: true, uses: 32 },
+    { id: 'c-3', code: 'VIP20K', type: 'fixed', value: 20000, minPurchase: 200000, active: true, uses: 8 },
+  ]);
+  const [showNewCouponModal, setShowNewCouponModal] = useState(false);
+  const [newCouponForm, setNewCouponForm] = useState({
+    code: '',
+    type: 'percentage',
+    value: 10,
+    minPurchase: 0,
+  });
+
+  // Módulo Escoge tu Diseño / Temas de Tienda (Estilo Tiendanube)
+  const [selectedTheme, setSelectedTheme] = useState('atlantico-moda');
 
   // Formulario de Banners con soporte de texto en imagen vs overlay
   const [bannerForm, setBannerForm] = useState({
@@ -515,6 +538,28 @@ export default function ClientDashboard() {
     if (storedDomain) {
       setCustomDomainSaved(storedDomain);
       setCustomDomainInput(storedDomain);
+    }
+
+    // Cargar cupones guardados (Estilo Tiendanube)
+    const storedCoupons = localStorage.getItem(`zeply_coupons_${currentStore.slug}`);
+    if (storedCoupons) {
+      try {
+        setCoupons(JSON.parse(storedCoupons));
+      } catch (e) {
+        console.warn(e);
+      }
+    } else {
+      localStorage.setItem(`zeply_coupons_${currentStore.slug}`, JSON.stringify([
+        { id: 'c-1', code: 'PROMO10', type: 'percentage', value: 10, minPurchase: 100000, active: true, uses: 14 },
+        { id: 'c-2', code: 'ENVIOGRATIS', type: 'free_shipping', value: 0, minPurchase: 150000, active: true, uses: 32 },
+        { id: 'c-3', code: 'VIP20K', type: 'fixed', value: 20000, minPurchase: 200000, active: true, uses: 8 },
+      ]));
+    }
+
+    // Cargar tema guardado
+    const storedTheme = localStorage.getItem(`zeply_theme_${currentStore.slug}`);
+    if (storedTheme) {
+      setSelectedTheme(storedTheme);
     }
 
     setProductForm((prev) => ({
@@ -1466,6 +1511,30 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
         <span>Resumen (Dashboard)</span>
       </button>
 
+      {/* MÓDULO NUEVO ESTILO TIENDANUBE: TIEMPO REAL & VISITAS */}
+      <button
+        onClick={() => { setActiveTab('analytics'); setMobileSidebarOpen(false); }}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '12px',
+          padding: '11px 14px',
+          borderRadius: '12px',
+          border: 'none',
+          width: '100%',
+          textAlign: 'left',
+          fontSize: '0.88rem',
+          fontWeight: 700,
+          cursor: 'pointer',
+          backgroundColor: activeTab === 'analytics' ? `${primaryColor}15` : 'transparent',
+          color: activeTab === 'analytics' ? primaryColor : '#475569',
+        }}
+      >
+        <Activity size={18} color="#16a34a" />
+        <span>Tiempo Real & Visitas</span>
+        <span style={{ marginLeft: 'auto', width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#16a34a', boxShadow: '0 0 8px #16a34a' }} />
+      </button>
+
       <button
         onClick={() => { setActiveTab('createProduct'); setMobileSidebarOpen(false); }}
         style={{
@@ -1544,7 +1613,30 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
         <span>Banners de Tienda ({banners.length})</span>
       </button>
 
-      {/* NUEVO MÓDULO: CREADOR DE LANDING FUNNEL */}
+      {/* MÓDULO NUEVO ESTILO TIENDANUBE: ESCOGE TU DISEÑO / TEMAS */}
+      <button
+        onClick={() => { setActiveTab('themes'); setMobileSidebarOpen(false); }}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '12px',
+          padding: '11px 14px',
+          borderRadius: '12px',
+          border: 'none',
+          width: '100%',
+          textAlign: 'left',
+          fontSize: '0.88rem',
+          fontWeight: 700,
+          cursor: 'pointer',
+          backgroundColor: activeTab === 'themes' ? `${primaryColor}15` : 'transparent',
+          color: activeTab === 'themes' ? primaryColor : '#475569',
+        }}
+      >
+        <Layers size={18} color="#6366f1" />
+        <span>Temas & Diseños</span>
+      </button>
+
+      {/* MÓDULO CREADOR DE LANDING CON EMBUDO IA DEBAJO APILADO VERTICAL */}
       <button
         onClick={() => { setActiveTab('landingBuilder'); setMobileSidebarOpen(false); }}
         style={{
@@ -1564,20 +1656,21 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
         }}
       >
         <Sparkles size={18} color="#d97706" />
-        <span>Creador de Landing</span>
-        <span
-          style={{
-            marginLeft: 'auto',
-            fontSize: '0.65rem',
-            fontWeight: 800,
-            backgroundColor: '#fef3c7',
-            color: '#b45309',
-            padding: '2px 6px',
-            borderRadius: '999px',
-          }}
-        >
-          EMBUDO IA
-        </span>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '2px' }}>
+          <span>Creador de Landing</span>
+          <span
+            style={{
+              fontSize: '0.62rem',
+              fontWeight: 800,
+              backgroundColor: '#fef3c7',
+              color: '#b45309',
+              padding: '1px 6px',
+              borderRadius: '999px',
+            }}
+          >
+            EMBUDO IA
+          </span>
+        </div>
       </button>
 
       <button
@@ -1600,6 +1693,29 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
       >
         <ShoppingBag size={18} />
         <span>Pedidos WhatsApp ({orders.length})</span>
+      </button>
+
+      {/* MÓDULO NUEVO ESTILO TIENDANUBE: CUPONES Y DESCUENTOS */}
+      <button
+        onClick={() => { setActiveTab('coupons'); setMobileSidebarOpen(false); }}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '12px',
+          padding: '11px 14px',
+          borderRadius: '12px',
+          border: 'none',
+          width: '100%',
+          textAlign: 'left',
+          fontSize: '0.88rem',
+          fontWeight: 700,
+          cursor: 'pointer',
+          backgroundColor: activeTab === 'coupons' ? `${primaryColor}15` : 'transparent',
+          color: activeTab === 'coupons' ? primaryColor : '#475569',
+        }}
+      >
+        <Percent size={18} color="#ec4899" />
+        <span>Cupones & Descuentos ({coupons.length})</span>
       </button>
 
       {/* NUEVO MÓDULO: COSTOS DE ENVÍO Y TRANSPORTADORAS */}
@@ -2736,7 +2852,142 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                       </div>
                     </div>
 
+                    {/* MÓDULO ESTILO TIENDANUBE: ENVÍO GRATIS TOGGLE */}
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px', backgroundColor: '#f0fdf4', borderRadius: '14px', border: '1.5px solid #bbf7d0' }}>
+                      <div>
+                        <div style={{ fontSize: '0.92rem', fontWeight: 900, color: '#166534', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <Truck size={17} />
+                          <span>Envío gratis</span>
+                        </div>
+                        <div style={{ fontSize: '0.78rem', color: '#15803d', marginTop: '2px' }}>
+                          Ofrece envío gratis en este producto específico para destacar en el catálogo
+                        </div>
+                      </div>
+                      <label style={{ position: 'relative', display: 'inline-block', width: '48px', height: '26px', cursor: 'pointer', flexShrink: 0 }}>
+                        <input
+                          type="checkbox"
+                          checked={productForm.free_shipping || false}
+                          onChange={(e) => setProductForm({ ...productForm, free_shipping: e.target.checked })}
+                          style={{ opacity: 0, width: 0, height: 0 }}
+                        />
+                        <span
+                          style={{
+                            position: 'absolute',
+                            inset: 0,
+                            backgroundColor: productForm.free_shipping ? '#16a34a' : '#cbd5e1',
+                            borderRadius: '999px',
+                            transition: '0.2s',
+                          }}
+                        >
+                          <span
+                            style={{
+                              position: 'absolute',
+                              content: '""',
+                              height: '20px',
+                              width: '20px',
+                              left: productForm.free_shipping ? '24px' : '3px',
+                              bottom: '3px',
+                              backgroundColor: 'white',
+                              borderRadius: '50%',
+                              transition: '0.2s',
+                              boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
+                            }}
+                          />
+                        </span>
+                      </label>
+                    </div>
 
+                    {/* MÓDULO ESTILO TIENDANUBE: SEO Y BÚSQUEDA EN LA TIENDA */}
+                    <div style={{ backgroundColor: '#ffffff', borderRadius: '16px', padding: '20px', border: '1px solid #e2e8f0', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
+                        <div style={{ fontSize: '0.95rem', fontWeight: 900, color: '#0b1528' }}>
+                          SEO y búsqueda en la tienda
+                        </div>
+                        <span style={{ fontSize: '0.72rem', color: '#64748b', backgroundColor: '#f1f5f9', padding: '2px 8px', borderRadius: '6px' }}>
+                          Google & Tienda
+                        </span>
+                      </div>
+                      <p style={{ fontSize: '0.78rem', color: '#64748b', margin: '0 0 16px' }}>
+                        Muestra tu producto en las búsquedas de Google y de tu tienda web.
+                      </p>
+
+                      {/* Tags */}
+                      <div style={{ marginBottom: '14px' }}>
+                        <label style={{ fontSize: '0.8rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
+                          Tags (Palabras clave)
+                        </label>
+                        <p style={{ fontSize: '0.74rem', color: '#64748b', margin: '0 0 6px' }}>
+                          Palabras clave que ayudan a los clientes a encontrar este producto en la tienda.
+                        </p>
+                        <input
+                          type="text"
+                          placeholder="Ej: chaqueta, cuero, moda, aviator, invierno"
+                          value={productForm.tags || ''}
+                          onChange={(e) => setProductForm({ ...productForm, tags: e.target.value })}
+                          style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
+                        />
+                      </div>
+
+                      {/* Título SEO */}
+                      <div style={{ marginBottom: '14px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                          <label style={{ fontSize: '0.8rem', fontWeight: 800, color: '#1e293b' }}>
+                            Título SEO
+                          </label>
+                          <span style={{ fontSize: '0.72rem', color: (productForm.seo_title || '').length > 60 ? '#f59e0b' : '#64748b' }}>
+                            {(productForm.seo_title || '').length}/70 caracteres
+                          </span>
+                        </div>
+                        <input
+                          type="text"
+                          maxLength={70}
+                          placeholder="Ej: Chaqueta Bomber Aviator Cuero Genuino | Envío Colombia"
+                          value={productForm.seo_title || ''}
+                          onChange={(e) => setProductForm({ ...productForm, seo_title: e.target.value })}
+                          style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
+                        />
+                      </div>
+
+                      {/* Descripción SEO */}
+                      <div style={{ marginBottom: '14px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                          <label style={{ fontSize: '0.8rem', fontWeight: 800, color: '#1e293b' }}>
+                            Descripción SEO
+                          </label>
+                          <span style={{ fontSize: '0.72rem', color: (productForm.seo_description || '').length > 140 ? '#f59e0b' : '#64748b' }}>
+                            {(productForm.seo_description || '').length}/160 caracteres
+                          </span>
+                        </div>
+                        <textarea
+                          rows={2}
+                          maxLength={160}
+                          placeholder="Ej: Compra la chaqueta bomber aviator de cuero genuino. Paga al recibir en la puerta de tu casa con envío rápido a toda Colombia."
+                          value={productForm.seo_description || ''}
+                          onChange={(e) => setProductForm({ ...productForm, seo_description: e.target.value })}
+                          style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
+                        />
+                      </div>
+
+                      {/* URL del producto */}
+                      <div>
+                        <label style={{ fontSize: '0.8rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
+                          URL del producto
+                        </label>
+                        <p style={{ fontSize: '0.74rem', color: '#64748b', margin: '0 0 6px' }}>
+                          Crea una URL corta para el producto.
+                        </p>
+                        <div style={{ display: 'flex', alignItems: 'center', backgroundColor: '#f8fafc', borderRadius: '8px', border: '1px solid #cbd5e1', padding: '0 12px' }}>
+                          <span style={{ fontSize: '0.78rem', color: '#94a3b8' }}>https://zeply.co/p/</span>
+                          <input
+                            type="text"
+                            placeholder="chaqueta-bomber-aviator"
+                            value={productForm.slug || ''}
+                            onChange={(e) => setProductForm({ ...productForm, slug: e.target.value.toLowerCase().replace(/[\s_]+/g, '-') })}
+                            style={{ flex: 1, padding: '10px 6px', border: 'none', backgroundColor: 'transparent', fontSize: '0.85rem', fontWeight: 700, outline: 'none' }}
+                          />
+                        </div>
+                      </div>
+                    </div>
                   </div>
 
                   {/* COLUMNA DERECHA: FOTOS CONVERTIDAS A WEBP 500x500 */}
@@ -3290,16 +3541,35 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                         }}
                       >
                         <div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px' }}>
-                            <span style={{ fontSize: '1.1rem', fontWeight: 900, color: '#0b1528' }}>
-                              {o?.order_number || `#ORD-${o?.id || '100'}`}
+                          {/* Fila superior: Teléfono y Fecha */}
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px', fontSize: '0.82rem' }}>
+                            <span style={{ fontWeight: 800, color: '#0b1528' }}>
+                              📱 Teléfono: +{o?.customer_phone || ''}
                             </span>
-                            <span style={{ fontSize: '0.75rem', color: '#64748b', backgroundColor: '#f1f5f9', padding: '3px 8px', borderRadius: '6px' }}>
-                              📅 {safeFormatDate(o?.created_at)}
+                            <span style={{ color: '#cbd5e1' }}>•</span>
+                            <span style={{ fontSize: '0.78rem', color: '#64748b', backgroundColor: '#f1f5f9', padding: '3px 8px', borderRadius: '6px', fontWeight: 600 }}>
+                              📅 Fecha: {safeFormatDate(o?.created_at)}
                             </span>
                           </div>
-                          <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#1e293b' }}>
-                            👤 {o?.customer_name || 'Cliente'} • 📱 +{o?.customer_phone || ''}
+
+                          {/* Fila principal: Nombre del cliente y número de orden a la derecha */}
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '6px' }}>
+                            <span style={{ fontSize: '1.08rem', fontWeight: 900, color: '#0b1528' }}>
+                              👤 {o?.customer_name || 'Cliente'}
+                            </span>
+                            <span
+                              style={{
+                                fontSize: '0.85rem',
+                                fontWeight: 900,
+                                color: primaryColor,
+                                backgroundColor: `${primaryColor}15`,
+                                padding: '3px 10px',
+                                borderRadius: '999px',
+                                letterSpacing: '0.5px',
+                              }}
+                            >
+                              {o?.order_number || `#ORD-${o?.id || '100'}`}
+                            </span>
                           </div>
                           {(o?.city || o?.barrio || o?.address) && (
                             <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: '3px', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
@@ -3731,7 +4001,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                 </div>
               </div>
 
-              {/* ALIANZA ESTRATÉGICA CON ENVÍA Y TRANSPORTADORAS */}
+              {/* ALIANZA ESTRATÉGICA CON ENVÍA Y TRANSPORTADORAS (2 COLUMNAS PERFECTAS) */}
               <div
                 style={{
                   marginTop: '28px',
@@ -3740,53 +4010,68 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                   padding: '28px',
                   border: '2px solid #10b981',
                   boxShadow: '0 8px 25px rgba(16, 185, 129, 0.08)',
-                  display: 'flex',
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))',
+                  gap: '24px',
                   alignItems: 'center',
-                  justifyContent: 'space-between',
-                  flexWrap: 'wrap',
-                  gap: '20px',
                 }}
               >
-                <div style={{ maxWidth: '720px' }}>
+                {/* Columna Izquierda: Información del Convenio */}
+                <div>
                   <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: '#ecfdf5', color: '#047857', padding: '4px 10px', borderRadius: '6px', fontSize: '0.74rem', fontWeight: 800, marginBottom: '8px' }}>
                     <ShieldCheck size={14} />
                     <span>ALIANZA CORPORATIVA OFICIAL ZEPLY</span>
                   </div>
-                  <h3 style={{ fontSize: '1.25rem', fontWeight: 900, color: '#0b1528', margin: '0 0 6px' }}>
+                  <h3 style={{ fontSize: '1.25rem', fontWeight: 900, color: '#0b1528', margin: '0 0 8px' }}>
                     Convenio Logístico con Envía & Transportadoras Nacionales
                   </h3>
-                  <p style={{ fontSize: '0.86rem', color: '#475569', margin: '0 0 14px', lineHeight: 1.5 }}>
-                    Por tener tu tienda activa en Zeply, obtienes tarifas corporativas con descuento en tus guías de <strong>Envía, Coordinadora e Inter Rapidísimo</strong>. Recogida en la puerta de tu bodega o casa sin costo adicional y liquidación contraentrega directa.
+                  <p style={{ fontSize: '0.86rem', color: '#475569', margin: 0, lineHeight: 1.6 }}>
+                    Por tener tu tienda activa en Zeply, obtienes tarifas corporativas preferenciales con descuento exclusivo en tus guías de <strong>Envía, Coordinadora e Inter Rapidísimo</strong>. Recogida programada directamente en la puerta de tu bodega o casa sin costo adicional y liquidación contraentrega directa.
                   </p>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px', fontSize: '0.8rem', color: '#0f766e', fontWeight: 700 }}>
-                    <span>✓ Recogidas programadas gratis</span>
-                    <span>✓ Tarifas corporativas desde $8.500 COP</span>
-                    <span>✓ Rastreo en vivo de cada paquete</span>
-                    <span>✓ Pago contraentrega en todo el país</span>
-                  </div>
                 </div>
 
-                <div>
+                {/* Columna Derecha: Beneficios + Botón de WhatsApp */}
+                <div style={{ backgroundColor: '#f0fdf4', borderRadius: '16px', padding: '20px', border: '1px solid #bbf7d0', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.82rem', color: '#166534', fontWeight: 800 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <CheckCircle size={16} color="#16a34a" />
+                      <span>Recogidas programadas gratis en tu puerta</span>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <CheckCircle size={16} color="#16a34a" />
+                      <span>Tarifas corporativas desde $8.500 COP</span>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <CheckCircle size={16} color="#16a34a" />
+                      <span>Rastreo en vivo de cada paquete</span>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <CheckCircle size={16} color="#16a34a" />
+                      <span>Pago contraentrega en todo el país</span>
+                    </div>
+                  </div>
+
                   <a
-                    href="https://api.whatsapp.com/send?phone=573000000000&text=Hola,%20soy%20cliente%20de%20Zeply%20y%20quiero%20activar%20las%20tarifas%20corporativas%20de%20la%20Alianza%20con%20Env%C3%ADa%20para%20mi%20tienda"
+                    href="https://api.whatsapp.com/send?phone=573124567890&text=Hola,%20soy%20cliente%20de%20Zeply%20y%20quiero%20activar%20las%20tarifas%20corporativas%20de%20la%20Alianza%20con%20Env%C3%ADa%20para%20mi%20tienda"
                     target="_blank"
                     rel="noreferrer"
                     style={{
-                      display: 'inline-flex',
+                      display: 'flex',
                       alignItems: 'center',
+                      justifyContent: 'center',
                       gap: '8px',
-                      padding: '13px 22px',
+                      padding: '13px 20px',
                       borderRadius: '12px',
-                      backgroundColor: '#10b981',
+                      backgroundColor: '#16a34a',
                       color: '#ffffff',
                       fontWeight: 800,
                       fontSize: '0.88rem',
                       textDecoration: 'none',
-                      boxShadow: '0 4px 14px rgba(16, 185, 129, 0.3)',
+                      boxShadow: '0 4px 14px rgba(22, 163, 74, 0.3)',
                     }}
                   >
-                    <MessageCircle size={17} />
-                    <span>Activar Alianza con Asesor Envía</span>
+                    <MessageCircle size={18} />
+                    <span>Activar Alianza con Asesor Envía por WhatsApp</span>
                   </a>
                 </div>
               </div>
@@ -5517,6 +5802,586 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
               </div>
             </div>
           )}
+
+          {/* ============================================================== */}
+          {/* MÓDULO NUEVO: TIEMPO REAL & VISITAS (ESTILO EXACTO TIENDANUBE) */}
+          {/* ============================================================== */}
+          {activeTab === 'analytics' && (
+            <div style={{ width: '100%' }}>
+              <div style={{ marginBottom: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                    <span style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: '#16a34a', boxShadow: '0 0 10px #16a34a' }} />
+                    <h2 style={{ fontSize: '1.5rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
+                      Tiempo real
+                    </h2>
+                  </div>
+                  <p style={{ fontSize: '0.86rem', color: '#64748b', margin: 0 }}>
+                    Actividad de compradores en vivo en tu catálogo en los últimos 5 minutos
+                  </p>
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: '#f0fdf4', border: '1px solid #bbf7d0', padding: '8px 16px', borderRadius: '999px', fontSize: '0.82rem', fontWeight: 800, color: '#166534' }}>
+                  <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#16a34a' }} />
+                  <span>18 Compradores Activos Ahora</span>
+                </div>
+              </div>
+
+              {/* Grid 1: Comportamiento en los últimos 5 min y Visitantes Activos */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '20px', marginBottom: '24px' }}>
+                {/* Tarjeta 1: Comportamiento */}
+                <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+                  <h3 style={{ fontSize: '0.96rem', fontWeight: 800, color: '#1e293b', marginBottom: '16px' }}>
+                    Comportamiento de los visitantes (Últimos 5 min)
+                  </h3>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                    {[
+                      { min: 'Hace 1 min', visits: 18, pct: 100 },
+                      { min: 'Hace 2 min', visits: 14, pct: 78 },
+                      { min: 'Hace 3 min', visits: 11, pct: 61 },
+                      { min: 'Hace 4 min', visits: 8, pct: 44 },
+                      { min: 'Hace 5 min', visits: 12, pct: 67 },
+                    ].map((row, i) => (
+                      <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                        <span style={{ fontSize: '0.78rem', color: '#64748b', width: '70px', flexShrink: 0 }}>{row.min}</span>
+                        <div style={{ flex: 1, height: '14px', backgroundColor: '#eff6ff', borderRadius: '999px', overflow: 'hidden' }}>
+                          <div style={{ width: `${row.pct}%`, height: '100%', backgroundColor: '#0050f0', borderRadius: '999px' }} />
+                        </div>
+                        <span style={{ fontSize: '0.82rem', fontWeight: 800, color: '#0b1528', width: '40px', textAlign: 'right' }}>
+                          {row.visits}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Tarjeta 2: Métricas de Tráfico en Vivo */}
+                <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+                  <h3 style={{ fontSize: '0.96rem', fontWeight: 800, color: '#1e293b', marginBottom: '16px' }}>
+                    Resumen de Sesiones en Vivo
+                  </h3>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+                    <div style={{ backgroundColor: '#f8fafc', padding: '16px', borderRadius: '14px', border: '1px solid #e2e8f0' }}>
+                      <span style={{ fontSize: '0.75rem', color: '#64748b', display: 'block', marginBottom: '4px' }}>Viendo Catálogo</span>
+                      <span style={{ fontSize: '1.6rem', fontWeight: 900, color: '#0050f0' }}>12</span>
+                      <span style={{ fontSize: '0.7rem', color: '#16a34a', display: 'block', marginTop: '2px', fontWeight: 700 }}>Explorando productos</span>
+                    </div>
+
+                    <div style={{ backgroundColor: '#f0fdf4', padding: '16px', borderRadius: '14px', border: '1px solid #bbf7d0' }}>
+                      <span style={{ fontSize: '0.75rem', color: '#166534', display: 'block', marginBottom: '4px' }}>En Carrito / WhatsApp</span>
+                      <span style={{ fontSize: '1.6rem', fontWeight: 900, color: '#16a34a' }}>6</span>
+                      <span style={{ fontSize: '0.7rem', color: '#15803d', display: 'block', marginTop: '2px', fontWeight: 700 }}>A punto de confirmar</span>
+                    </div>
+
+                    <div style={{ backgroundColor: '#fff7ed', padding: '16px', borderRadius: '14px', border: '1px solid #fed7aa' }}>
+                      <span style={{ fontSize: '0.75rem', color: '#9a3412', display: 'block', marginBottom: '4px' }}>Desde Celulares</span>
+                      <span style={{ fontSize: '1.6rem', fontWeight: 900, color: '#ea580c' }}>88%</span>
+                      <span style={{ fontSize: '0.7rem', color: '#c2410c', display: 'block', marginTop: '2px', fontWeight: 700 }}>Tráfico móvil prioritario</span>
+                    </div>
+
+                    <div style={{ backgroundColor: '#faf5ff', padding: '16px', borderRadius: '14px', border: '1px solid #e9d5ff' }}>
+                      <span style={{ fontSize: '0.75rem', color: '#6b21a8', display: 'block', marginBottom: '4px' }}>Canal Principal</span>
+                      <span style={{ fontSize: '1.2rem', fontWeight: 900, color: '#7c3aed' }}>WhatsApp</span>
+                      <span style={{ fontSize: '0.7rem', color: '#7e22ce', display: 'block', marginTop: '2px', fontWeight: 700 }}>52% de compradores</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Sección 2: Acumulado de hoy (Distribución de accesos y Canales) */}
+              <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '26px', border: '1px solid #e2e8f0', marginBottom: '24px' }}>
+                <h3 style={{ fontSize: '1.1rem', fontWeight: 900, color: '#0b1528', marginBottom: '16px' }}>
+                  Acumulado de hoy • Visitantes y Canales de Venta
+                </h3>
+
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px' }}>
+                  {/* Canales de origen */}
+                  <div>
+                    <h4 style={{ fontSize: '0.84rem', fontWeight: 800, color: '#475569', marginBottom: '12px' }}>
+                      VISITANTES POR ORIGEN (CANALES)
+                    </h4>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                      {[
+                        { name: 'WhatsApp Directo / Enlaces en Chat', visits: '158 visitas', pct: 52, color: '#16a34a' },
+                        { name: 'Instagram Bio & Stories', visits: '86 visitas', pct: 28, color: '#ec4899' },
+                        { name: 'TikTok Ads / Reels', visits: '44 visitas', pct: 14, color: '#0b1528' },
+                        { name: 'Búsqueda Directa / Dominio', visits: '18 visitas', pct: 6, color: '#0050f0' },
+                      ].map((c, i) => (
+                        <div key={i}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', fontWeight: 700, marginBottom: '4px' }}>
+                            <span style={{ color: '#1e293b' }}>{c.name}</span>
+                            <span style={{ color: c.color }}>{c.visits} ({c.pct}%)</span>
+                          </div>
+                          <div style={{ height: '8px', backgroundColor: '#f1f5f9', borderRadius: '999px', overflow: 'hidden' }}>
+                            <div style={{ width: `${c.pct}%`, height: '100%', backgroundColor: c.color, borderRadius: '999px' }} />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Top productos en tiempo real */}
+                  <div>
+                    <h4 style={{ fontSize: '0.84rem', fontWeight: 800, color: '#475569', marginBottom: '12px' }}>
+                      TOP PRODUCTOS MÁS VISTOS HOY EN CATÁLOGO
+                    </h4>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                      {products.slice(0, 4).map((p, idx) => (
+                        <div key={p.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 12px', borderRadius: '10px', backgroundColor: '#f8fafc', border: '1px solid #e2e8f0' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                            <span style={{ fontWeight: 900, color: '#94a3b8', fontSize: '0.82rem' }}>#{idx + 1}</span>
+                            <div>
+                              <div style={{ fontWeight: 800, fontSize: '0.82rem', color: '#0b1528' }}>{p.name}</div>
+                              <div style={{ fontSize: '0.72rem', color: '#16a34a', fontWeight: 700 }}>${Number(p.price || 0).toLocaleString('es-CO')} COP</div>
+                            </div>
+                          </div>
+                          <span style={{ fontSize: '0.78rem', fontWeight: 800, color: '#0050f0', backgroundColor: '#eff6ff', padding: '3px 8px', borderRadius: '6px' }}>
+                            {48 - idx * 11} visitas
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ============================================================== */}
+          {/* MÓDULO NUEVO: TEMAS & DISEÑOS (ESTILO EXACTO TIENDANUBE)       */}
+          {/* ============================================================== */}
+          {activeTab === 'themes' && (
+            <div style={{ width: '100%' }}>
+              <div style={{ marginBottom: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+                <div>
+                  <h2 style={{ fontSize: '1.5rem', fontWeight: 900, color: '#0b1528', margin: '0 0 4px' }}>
+                    Escoge tu Diseño & Plantilla
+                  </h2>
+                  <p style={{ fontSize: '0.86rem', color: '#64748b', margin: 0 }}>
+                    Plantillas profesionales optimizadas para alta conversión móvil y ventas fluidas por WhatsApp.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => window.open(`/tienda/${store?.slug}`, '_blank')}
+                  style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 18px', borderRadius: '999px', backgroundColor: '#0050f0', color: '#ffffff', fontWeight: 800, fontSize: '0.84rem', border: 'none', cursor: 'pointer', boxShadow: '0 4px 14px rgba(0, 80, 240, 0.3)' }}
+                >
+                  <Eye size={16} />
+                  <span>Ver Tienda Pública</span>
+                </button>
+              </div>
+
+              {/* Grid de Temas Inspirado en Tiendanube */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '24px' }}>
+                {[
+                  {
+                    id: 'toluca-electronics',
+                    name: 'Toluca (Electrónica & Mega Menú)',
+                    niche: 'Tecnología, Audio & Gadgets',
+                    tag: 'Mega Menú Activo',
+                    color: '#0050f0',
+                    img: 'https://images.unsplash.com/photo-1550009158-9ebf69173e03?w=700&auto=format&fit=crop&q=80',
+                    desc: 'Incluye Mega Menú horizontal desplegable por categorías (limpieza, sonido, celulares, electrodomésticos).',
+                  },
+                  {
+                    id: 'atlantico-moda',
+                    name: 'Atlántico (Indumentaria & Boutique)',
+                    niche: 'Moda, Ropa & Streetwear',
+                    tag: 'Gratis',
+                    color: '#db2777',
+                    img: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=700&auto=format&fit=crop&q=80',
+                    desc: 'Fotografía amplia estilo editorial, selector de tallas y colores visual y botón directo de compra por WhatsApp.',
+                  },
+                  {
+                    id: 'ipanema-sports',
+                    name: 'Ipanema (Ropa Deportiva & Calzado)',
+                    niche: 'Sneakers, Calzado & Fitness',
+                    tag: 'Nuevo editor',
+                    color: '#059669',
+                    img: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=700&auto=format&fit=crop&q=80',
+                    desc: 'Diseño enérgico con llamadas a la acción en alto contraste, badges de descuentos y envío rápido garantizado.',
+                  },
+                  {
+                    id: 'recife-deco',
+                    name: 'Recife (Deco & Hogar)',
+                    niche: 'Muebles, Plantas & Decoración',
+                    tag: 'Gratis',
+                    color: '#1b4332',
+                    img: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=700&auto=format&fit=crop&q=80',
+                    desc: 'Paleta orgánica minimalista, tipografía refinada y visualizador de ambientes para el hogar.',
+                  },
+                  {
+                    id: 'baires-jewelry',
+                    name: 'Baires (Joyería & Relojes)',
+                    niche: 'Joyería de Lujo & Accesorios',
+                    tag: 'Exclusivo',
+                    color: '#d97706',
+                    img: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=700&auto=format&fit=crop&q=80',
+                    desc: 'Tonos dorados y negros con tarjetas elegantes para resaltar joyas, gemas y relojes de alta gama.',
+                  },
+                ].map((thm) => {
+                  const isCurrent = selectedTheme === thm.id;
+                  return (
+                    <div
+                      key={thm.id}
+                      style={{
+                        backgroundColor: '#ffffff',
+                        borderRadius: '20px',
+                        border: isCurrent ? `3px solid ${thm.color}` : '1px solid #e2e8f0',
+                        overflow: 'hidden',
+                        boxShadow: isCurrent ? '0 12px 30px rgba(0, 80, 240, 0.15)' : '0 4px 12px rgba(0,0,0,0.03)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        transition: 'all 0.25s ease',
+                      }}
+                    >
+                      {/* Imagen Preview */}
+                      <div style={{ height: '220px', position: 'relative', overflow: 'hidden', backgroundColor: '#f1f5f9' }}>
+                        <img
+                          src={thm.img}
+                          alt={thm.name}
+                          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                        />
+                        <span
+                          style={{
+                            position: 'absolute',
+                            top: '12px',
+                            left: '12px',
+                            backgroundColor: 'rgba(15, 23, 42, 0.85)',
+                            color: '#ffffff',
+                            fontSize: '0.72rem',
+                            fontWeight: 800,
+                            padding: '3px 8px',
+                            borderRadius: '6px',
+                          }}
+                        >
+                          {thm.tag}
+                        </span>
+
+                        {isCurrent && (
+                          <span
+                            style={{
+                              position: 'absolute',
+                              top: '12px',
+                              right: '12px',
+                              backgroundColor: '#16a34a',
+                              color: '#ffffff',
+                              fontSize: '0.72rem',
+                              fontWeight: 900,
+                              padding: '3px 10px',
+                              borderRadius: '999px',
+                              boxShadow: '0 2px 8px rgba(0,0,0,0.2)',
+                            }}
+                          >
+                            ✓ DISEÑO ACTUAL
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Info del Tema */}
+                      <div style={{ padding: '20px', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                        <div>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                            <h3 style={{ fontSize: '1.05rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
+                              {thm.name}
+                            </h3>
+                          </div>
+                          <div style={{ fontSize: '0.78rem', color: thm.color, fontWeight: 800, marginBottom: '8px' }}>
+                            {thm.niche}
+                          </div>
+                          <p style={{ fontSize: '0.82rem', color: '#64748b', margin: '0 0 16px', lineHeight: 1.5 }}>
+                            {thm.desc}
+                          </p>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedTheme(thm.id);
+                            localStorage.setItem(`zeply_theme_${store?.slug}`, thm.id);
+                            // También actualizar primary color para armonizar
+                            setPrimaryColor(thm.color);
+                            setBrandColors({ ...brandColors, primary: thm.color, cartButton: thm.color, addToCart: thm.color });
+                            localStorage.setItem(`zeply_store_colors_${store?.slug}`, JSON.stringify({ ...brandColors, primary: thm.color }));
+                            confetti({ particleCount: 60, spread: 60 });
+                            showToast(`✓ Tema ${thm.name} aplicado a tu tienda con éxito.`);
+                          }}
+                          style={{
+                            width: '100%',
+                            padding: '11px',
+                            borderRadius: '12px',
+                            backgroundColor: isCurrent ? '#f1f5f9' : thm.color,
+                            color: isCurrent ? '#475569' : '#ffffff',
+                            fontWeight: 800,
+                            fontSize: '0.86rem',
+                            border: 'none',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: '6px',
+                          }}
+                        >
+                          {isCurrent ? '✓ Tema Seleccionado' : '⚡ Aplicar este Tema a mi Tienda'}
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* ============================================================== */}
+          {/* MÓDULO NUEVO: CUPONES Y DESCUENTOS (ESTILO EXACTO TIENDANUBE)  */}
+          {/* ============================================================== */}
+          {activeTab === 'coupons' && (
+            <div style={{ width: '100%' }}>
+              <div style={{ marginBottom: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+                <div>
+                  <h2 style={{ fontSize: '1.5rem', fontWeight: 900, color: '#0b1528', margin: '0 0 4px' }}>
+                    Crea cupones para vender más y fidelizar clientes
+                  </h2>
+                  <p style={{ fontSize: '0.86rem', color: '#64748b', margin: 0 }}>
+                    Ofrece descuentos porcentuales o montos fijos para fechas especiales, pautas o clientes VIP.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setShowNewCouponModal(true)}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    padding: '11px 20px',
+                    borderRadius: '999px',
+                    backgroundColor: '#0050f0',
+                    color: '#ffffff',
+                    fontWeight: 800,
+                    fontSize: '0.88rem',
+                    border: 'none',
+                    cursor: 'pointer',
+                    boxShadow: '0 4px 14px rgba(0, 80, 240, 0.3)',
+                  }}
+                >
+                  <Plus size={16} />
+                  <span>+ Crear cupón</span>
+                </button>
+              </div>
+
+              {/* Lista de Cupones */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '16px' }}>
+                {coupons.map((c) => (
+                  <div
+                    key={c.id}
+                    style={{
+                      backgroundColor: '#ffffff',
+                      borderRadius: '16px',
+                      padding: '20px',
+                      border: '1px solid #e2e8f0',
+                      boxShadow: '0 2px 8px rgba(0,0,0,0.02)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'space-between',
+                      gap: '12px',
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                      <div>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: '#eff6ff', color: '#0050f0', padding: '4px 10px', borderRadius: '8px', fontWeight: 900, fontSize: '1rem', letterSpacing: '1px', marginBottom: '6px' }}>
+                          <Tag size={15} />
+                          <span>{c.code}</span>
+                        </div>
+                        <div style={{ fontSize: '0.88rem', fontWeight: 800, color: '#0b1528' }}>
+                          {c.type === 'percentage' && `${c.value}% de Descuento en Carrito`}
+                          {c.type === 'fixed' && `$${Number(c.value).toLocaleString('es-CO')} COP de Descuento Directo`}
+                          {c.type === 'free_shipping' && '¡Envío Gratis Total en Todo el Pedido!'}
+                        </div>
+                        {c.minPurchase > 0 && (
+                          <div style={{ fontSize: '0.74rem', color: '#64748b', marginTop: '2px' }}>
+                            Aplica en compras superiores a ${Number(c.minPurchase).toLocaleString('es-CO')} COP
+                          </div>
+                        )}
+                      </div>
+
+                      <span style={{ fontSize: '0.72rem', fontWeight: 800, color: c.active ? '#166534' : '#64748b', backgroundColor: c.active ? '#dcfce7' : '#f1f5f9', padding: '3px 8px', borderRadius: '6px' }}>
+                        {c.active ? 'Activo' : 'Pausado'}
+                      </span>
+                    </div>
+
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid #f1f5f9', paddingTop: '10px' }}>
+                      <span style={{ fontSize: '0.76rem', color: '#64748b' }}>
+                        🎯 Usado {c.uses || 0} veces en WhatsApp
+                      </span>
+
+                      <div style={{ display: 'flex', gap: '8px' }}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const updated = coupons.map((item) => item.id === c.id ? { ...item, active: !item.active } : item);
+                            setCoupons(updated);
+                            localStorage.setItem(`zeply_coupons_${store?.slug}`, JSON.stringify(updated));
+                          }}
+                          style={{ border: '1px solid #cbd5e1', backgroundColor: '#fff', padding: '5px 10px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}
+                        >
+                          {c.active ? 'Pausar' : 'Activar'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const updated = coupons.filter((item) => item.id !== c.id);
+                            setCoupons(updated);
+                            localStorage.setItem(`zeply_coupons_${store?.slug}`, JSON.stringify(updated));
+                          }}
+                          style={{ border: 'none', backgroundColor: '#fee2e2', color: '#dc2626', padding: '5px 10px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}
+                        >
+                          Eliminar
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Modal Crear Cupón */}
+              {showNewCouponModal && (
+                <div
+                  style={{
+                    position: 'fixed',
+                    inset: 0,
+                    zIndex: 140,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backgroundColor: 'rgba(15, 23, 42, 0.75)',
+                    backdropFilter: 'blur(4px)',
+                    padding: '20px',
+                  }}
+                  onClick={() => setShowNewCouponModal(false)}
+                >
+                  <div
+                    style={{
+                      width: '100%',
+                      maxWidth: '440px',
+                      backgroundColor: '#ffffff',
+                      borderRadius: '20px',
+                      padding: '24px',
+                      boxShadow: '0 20px 40px rgba(0,0,0,0.25)',
+                    }}
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                      <h3 style={{ fontSize: '1.15rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
+                        Crear Nuevo Cupón
+                      </h3>
+                      <button onClick={() => setShowNewCouponModal(false)} style={{ border: 'none', background: 'none', color: '#64748b', cursor: 'pointer' }}>
+                        <X size={18} />
+                      </button>
+                    </div>
+
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        if (!newCouponForm.code) return;
+                        const newC = {
+                          id: `c-${Date.now()}`,
+                          code: newCouponForm.code.toUpperCase().trim(),
+                          type: newCouponForm.type,
+                          value: Number(newCouponForm.value || 0),
+                          minPurchase: Number(newCouponForm.minPurchase || 0),
+                          active: true,
+                          uses: 0,
+                        };
+                        const updated = [newC, ...coupons];
+                        setCoupons(updated);
+                        localStorage.setItem(`zeply_coupons_${store?.slug}`, JSON.stringify(updated));
+                        setShowNewCouponModal(false);
+                        setNewCouponForm({ code: '', type: 'percentage', value: 10, minPurchase: 0 });
+                        showToast(`✓ Cupón ${newC.code} creado exitosamente.`);
+                      }}
+                      style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}
+                    >
+                      <div>
+                        <label style={{ fontSize: '0.8rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
+                          Código del Cupón (En mayúsculas) *
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          placeholder="Ej: NAVIDAD20, BLACKFRIDAY, BIENVENIDO10"
+                          value={newCouponForm.code}
+                          onChange={(e) => setNewCouponForm({ ...newCouponForm, code: e.target.value.toUpperCase() })}
+                          style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.9rem', fontWeight: 800 }}
+                        />
+                      </div>
+
+                      <div>
+                        <label style={{ fontSize: '0.8rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
+                          Tipo de Beneficio *
+                        </label>
+                        <select
+                          value={newCouponForm.type}
+                          onChange={(e) => setNewCouponForm({ ...newCouponForm, type: e.target.value })}
+                          style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.85rem', backgroundColor: '#fff' }}
+                        >
+                          <option value="percentage">Porcentaje de Descuento (%)</option>
+                          <option value="fixed">Monto Fijo en COP ($)</option>
+                          <option value="free_shipping">Envío Gratis Total</option>
+                        </select>
+                      </div>
+
+                      {newCouponForm.type !== 'free_shipping' && (
+                        <div>
+                          <label style={{ fontSize: '0.8rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
+                            {newCouponForm.type === 'percentage' ? 'Porcentaje (%)' : 'Monto de Descuento ($ COP)'} *
+                          </label>
+                          <input
+                            type="number"
+                            required
+                            min="1"
+                            value={newCouponForm.value}
+                            onChange={(e) => setNewCouponForm({ ...newCouponForm, value: e.target.value })}
+                            style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
+                          />
+                        </div>
+                      )}
+
+                      <div>
+                        <label style={{ fontSize: '0.8rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
+                          Compra Mínima Requerida ($ COP)
+                        </label>
+                        <input
+                          type="number"
+                          placeholder="0 para sin mínimo"
+                          value={newCouponForm.minPurchase}
+                          onChange={(e) => setNewCouponForm({ ...newCouponForm, minPurchase: e.target.value })}
+                          style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
+                        />
+                      </div>
+
+                      <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
+                        <button
+                          type="button"
+                          onClick={() => setShowNewCouponModal(false)}
+                          style={{ flex: 1, padding: '10px', borderRadius: '8px', border: '1px solid #cbd5e1', backgroundColor: '#fff', color: '#64748b', fontWeight: 700, cursor: 'pointer' }}
+                        >
+                          Cancelar
+                        </button>
+                        <button
+                          type="submit"
+                          style={{ flex: 1.5, padding: '10px', borderRadius: '8px', border: 'none', backgroundColor: '#0050f0', color: '#ffffff', fontWeight: 800, cursor: 'pointer' }}
+                        >
+                          Guardar Cupón
+                        </button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </main>
       </div>
 
@@ -5548,6 +6413,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
               boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
               maxHeight: '90vh',
               overflowY: 'auto',
+              borderTop: `6px solid ${primaryColor}`,
             }}
             onClick={(e) => e.stopPropagation()}
           >
@@ -5555,14 +6421,14 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '20px', borderBottom: '1px solid #f1f5f9', paddingBottom: '14px' }}>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '4px' }}>
-                  <h3 style={{ fontSize: '1.3rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
+                  <h3 style={{ fontSize: '1.35rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
                     Orden {selectedOrderForModal.order_number || `#ORD-${selectedOrderForModal.id}`}
                   </h3>
                   <span
                     style={{
-                      fontSize: '0.75rem',
+                      fontSize: '0.78rem',
                       fontWeight: 800,
-                      padding: '4px 10px',
+                      padding: '4px 12px',
                       borderRadius: '999px',
                       backgroundColor: getStatusLabel(selectedOrderForModal.status).bg,
                       color: getStatusLabel(selectedOrderForModal.status).color,
@@ -5571,8 +6437,8 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                     {getStatusLabel(selectedOrderForModal.status).text}
                   </span>
                 </div>
-                <span style={{ fontSize: '0.8rem', color: '#64748b' }}>
-                  Fecha: {safeFormatDate(selectedOrderForModal.created_at)}
+                <span style={{ fontSize: '0.82rem', color: '#64748b' }}>
+                  📅 Fecha del pedido: {safeFormatDate(selectedOrderForModal.created_at)}
                 </span>
               </div>
               <button
@@ -5583,9 +6449,9 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
               </button>
             </div>
 
-            {/* Datos del Cliente & Dirección */}
-            <div style={{ backgroundColor: '#f8fafc', padding: '16px', borderRadius: '16px', border: '1px solid #e2e8f0', marginBottom: '18px' }}>
-              <div style={{ fontSize: '0.82rem', fontWeight: 900, color: '#0b1528', textTransform: 'uppercase', marginBottom: '10px' }}>
+            {/* Datos del Cliente & Dirección con Colores de Marca */}
+            <div style={{ backgroundColor: `${primaryColor}08`, padding: '16px', borderRadius: '16px', border: `1.5px solid ${primaryColor}25`, marginBottom: '18px' }}>
+              <div style={{ fontSize: '0.84rem', fontWeight: 900, color: primaryColor, textTransform: 'uppercase', marginBottom: '10px' }}>
                 👤 Información del Cliente & Entrega
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '10px', fontSize: '0.85rem' }}>

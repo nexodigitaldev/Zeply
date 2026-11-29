@@ -142,12 +142,12 @@ export default function HeroSection() {
           {/* H1 Principal con el nicho DEBAJO en su propia línea */}
           <h1
             style={{
-              fontFamily: 'var(--font-display)',
-              fontSize: 'clamp(2.4rem, 4.6vw, 3.6rem)',
-              fontWeight: 900,
-              lineHeight: 1.15,
+              fontFamily: "'Inter', 'Plus Jakarta Sans', system-ui, sans-serif",
+              fontSize: 'clamp(2.1rem, 4.2vw, 3.2rem)',
+              fontWeight: 800,
+              lineHeight: 1.18,
               letterSpacing: '-0.03em',
-              color: '#0b1528',
+              color: '#0f172a',
               marginBottom: '20px',
             }}
           >
@@ -155,10 +155,15 @@ export default function HeroSection() {
             <div
               style={{
                 color: activeColor,
-                minHeight: '1.22em',
+                fontSize: 'clamp(1.8rem, 3.5vw, 2.6rem)',
+                minHeight: '1.25em',
                 marginTop: '4px',
                 marginBottom: '4px',
                 fontWeight: 900,
+                letterSpacing: '-0.02em',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
               }}
             >
               {displayedText}
@@ -167,9 +172,9 @@ export default function HeroSection() {
             <span
               style={{
                 display: 'block',
-                fontSize: 'clamp(1.9rem, 3.8vw, 2.7rem)',
+                fontSize: 'clamp(1.7rem, 3.4vw, 2.4rem)',
                 color: '#0050f0',
-                fontWeight: 900,
+                fontWeight: 800,
               }}
             >
               Vende Más por WhatsApp
@@ -319,7 +324,7 @@ export default function HeroSection() {
                   ))}
                 </div>
                 <div style={{ fontWeight: 800, fontSize: '0.85rem' }}>+35 pedidos diarios</div>
-                <div style={{ fontSize: '0.7rem', color: '#cbd5e1' }}>Aura Moda • Bogotá</div>
+                <div style={{ fontSize: '0.7rem', color: '#cbd5e1' }}>Marca Destacada • Colombia</div>
               </div>
             </div>
 
@@ -339,7 +344,7 @@ export default function HeroSection() {
               {/* Header de la Tienda Móvil */}
               <div style={{ padding: '12px 14px', backgroundColor: '#ffffff', borderBottom: '1px solid #f1f5f9', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span style={{ fontWeight: 900, fontSize: '0.95rem', color: '#f97316', letterSpacing: '-0.5px' }}>
-                  AURA
+                  TU MARCA
                 </span>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.72rem', color: '#475569' }}>
                   <span>🔍</span>

@@ -97,6 +97,11 @@ export default function StoreFront() {
   const [cartBadgeBouncing, setCartBadgeBouncing] = useState(false);
   const [addedToCartToast, setAddedToCartToast] = useState('');
 
+  // Cupones de descuento en carrito (Estilo Tiendanube)
+  const [couponCode, setCouponCode] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const [couponError, setCouponError] = useState('');
+
   // Filtros de Catálogo Completo y Paginación
   const [filterCategory, setFilterCategory] = useState('ALL');
   const [filterBrand, setFilterBrand] = useState('ALL');
@@ -620,15 +625,63 @@ export default function StoreFront() {
   const cartSubtotal = cart.reduce((acc, item) => acc + item.unitPrice * item.quantity, 0);
   const cartTotalItems = cart.reduce((acc, item) => acc + item.quantity, 0);
 
+  // Descuento por cupón aplicado (Estilo Tiendanube)
+  const couponDiscountAmount = useMemo(() => {
+    if (!appliedCoupon) return 0;
+    if (appliedCoupon.type === 'percentage') {
+      return Math.round((cartSubtotal * appliedCoupon.value) / 100);
+    }
+    if (appliedCoupon.type === 'fixed') {
+      return Math.min(cartSubtotal, appliedCoupon.value);
+    }
+    return 0; // free_shipping se refleja en costo de envío
+  }, [appliedCoupon, cartSubtotal]);
+
   // Calcular costo de envío según ciudad y umbral de envío gratis
   const selectedShippingRate = useMemo(() => {
     if (customerInfo.deliveryMethod === 'pickup') return { price: 0, text: 'Gratis (Retiro en Local)' };
+    if (appliedCoupon?.type === 'free_shipping') return { price: 0, text: '¡Envío Gratis con Cupón!' };
     if (cartSubtotal >= 150000) return { price: 0, text: '¡Envío Gratis Aplicado!' };
     const matched = shippingRates.find((r) => r.city === customerInfo.city) || shippingRates[0];
     return { price: matched?.price || 12000, text: `$${(matched?.price || 12000).toLocaleString('es-CO')} COP` };
-  }, [customerInfo.city, customerInfo.deliveryMethod, cartSubtotal, shippingRates]);
+  }, [customerInfo.city, customerInfo.deliveryMethod, cartSubtotal, shippingRates, appliedCoupon]);
 
-  const cartGrandTotal = cartSubtotal + selectedShippingRate.price;
+  const cartGrandTotal = Math.max(0, cartSubtotal - couponDiscountAmount + selectedShippingRate.price);
+
+  const handleApplyCoupon = (e) => {
+    if (e) e.preventDefault();
+    setCouponError('');
+    const code = couponCode.trim().toUpperCase();
+    if (!code) return;
+
+    let storeCoupons = [];
+    try {
+      const stored = localStorage.getItem(`zeply_coupons_${slug}`);
+      if (stored) storeCoupons = JSON.parse(stored);
+    } catch (err) {}
+
+    if (!storeCoupons || storeCoupons.length === 0) {
+      storeCoupons = [
+        { code: 'PROMO10', type: 'percentage', value: 10, minPurchase: 0, active: true },
+        { code: 'ENVIOGRATIS', type: 'free_shipping', value: 0, minPurchase: 0, active: true },
+        { code: 'VIP20K', type: 'fixed', value: 20000, minPurchase: 0, active: true },
+      ];
+    }
+
+    const matched = storeCoupons.find((c) => c.code.toUpperCase() === code && c.active);
+    if (!matched) {
+      setCouponError('Cupón inválido o expirado.');
+      return;
+    }
+
+    if (matched.minPurchase && cartSubtotal < matched.minPurchase) {
+      setCouponError(`Este cupón requiere una compra mínima de $${Number(matched.minPurchase).toLocaleString('es-CO')} COP.`);
+      return;
+    }
+
+    setAppliedCoupon(matched);
+    setCouponError('');
+  };
 
   // Enviar Pedido a WhatsApp
   const handleSendWhatsAppOrder = async (e) => {
@@ -665,6 +718,10 @@ export default function StoreFront() {
       orderText += `   • Cantidad: ${item.quantity} x $${item.unitPrice.toLocaleString('es-CO')} COP\n`;
       orderText += `   • Subtotal: $${(item.unitPrice * item.quantity).toLocaleString('es-CO')} COP\n`;
     });
+
+    if (appliedCoupon) {
+      orderText += `\n🎟️ *Cupón Aplicado:* ${appliedCoupon.code} (-$${couponDiscountAmount.toLocaleString('es-CO')} COP)`;
+    }
 
     orderText += `\n💰 *TOTAL A PAGAR: $${cartGrandTotal.toLocaleString('es-CO')} COP*\n\n`;
     orderText += `Hola, deseo confirmar este pedido para coordinar el pago y la entrega. ¡Muchas gracias!`;
@@ -897,9 +954,34 @@ export default function StoreFront() {
                 padding: '4px 8px',
                 borderRadius: '8px',
                 boxShadow: '0 2px 8px rgba(239, 68, 68, 0.4)',
+                zIndex: 2,
               }}
             >
               -{discount}%
+            </div>
+          )}
+
+          {/* BADGE ENVÍO GRATIS */}
+          {p.free_shipping && (
+            <div
+              style={{
+                position: 'absolute',
+                top: discount > 0 ? '42px' : '10px',
+                left: '10px',
+                backgroundColor: '#10b981',
+                color: '#ffffff',
+                fontSize: '0.7rem',
+                fontWeight: 900,
+                padding: '3px 8px',
+                borderRadius: '8px',
+                boxShadow: '0 2px 8px rgba(16, 185, 129, 0.35)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px',
+                zIndex: 2,
+              }}
+            >
+              <span>🚚 Envío Gratis</span>
             </div>
           )}
 
@@ -1191,57 +1273,78 @@ export default function StoreFront() {
                     marginTop: '8px',
                     backgroundColor: '#ffffff',
                     borderRadius: '16px',
-                    padding: '10px',
+                    padding: '16px',
                     boxShadow: '0 20px 40px -10px rgba(0,0,0,0.18)',
                     border: '1px solid #e2e8f0',
-                    minWidth: '220px',
+                    minWidth: '380px',
                     zIndex: 60,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '4px',
                   }}
                 >
-                  {categories.map((c) => (
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px', paddingBottom: '8px', borderBottom: '1px solid #f1f5f9' }}>
+                    <span style={{ fontSize: '0.75rem', fontWeight: 900, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                      Explorar Categorías ({categories.length})
+                    </span>
                     <button
-                      key={c}
                       onClick={() => {
-                        setFilterCategory(c);
+                        setFilterCategory('ALL');
                         setViewMode('catalog');
                         setIsCategoriesDropdownOpen(false);
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
                       }}
-                      style={{
-                        textAlign: 'left',
-                        padding: '10px 14px',
-                        borderRadius: '10px',
-                        border: 'none',
-                        backgroundColor: filterCategory === c ? `${primaryColor}15` : 'transparent',
-                        color: filterCategory === c ? primaryColor : '#334155',
-                        fontWeight: filterCategory === c ? 800 : 600,
-                        fontSize: '0.86rem',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        transition: 'all 0.15s ease',
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.backgroundColor = `${primaryColor}15`;
-                        e.currentTarget.style.color = primaryColor;
-                      }}
-                      onMouseLeave={(e) => {
-                        if (filterCategory !== c) {
-                          e.currentTarget.style.backgroundColor = 'transparent';
-                          e.currentTarget.style.color = '#334155';
-                        }
-                      }}
+                      style={{ border: 'none', background: 'none', color: primaryColor, fontSize: '0.72rem', fontWeight: 800, cursor: 'pointer' }}
                     >
-                      <span>• {c}</span>
-                      <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>
-                        {products.filter((p) => p.category === c).length}
-                      </span>
+                      Ver todo →
                     </button>
-                  ))}
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '6px' }}>
+                    {categories.map((c) => (
+                      <button
+                        key={c}
+                        onClick={() => {
+                          setFilterCategory(c);
+                          setViewMode('catalog');
+                          setIsCategoriesDropdownOpen(false);
+                          window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
+                        style={{
+                          textAlign: 'left',
+                          padding: '10px 12px',
+                          borderRadius: '10px',
+                          border: '1px solid',
+                          borderColor: filterCategory === c ? primaryColor : '#f1f5f9',
+                          backgroundColor: filterCategory === c ? `${primaryColor}15` : '#f8fafc',
+                          color: filterCategory === c ? primaryColor : '#334155',
+                          fontWeight: filterCategory === c ? 800 : 700,
+                          fontSize: '0.84rem',
+                          cursor: 'pointer',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          transition: 'all 0.15s ease',
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.backgroundColor = `${primaryColor}15`;
+                          e.currentTarget.style.borderColor = primaryColor;
+                          e.currentTarget.style.color = primaryColor;
+                        }}
+                        onMouseLeave={(e) => {
+                          if (filterCategory !== c) {
+                            e.currentTarget.style.backgroundColor = '#f8fafc';
+                            e.currentTarget.style.borderColor = '#f1f5f9';
+                            e.currentTarget.style.color = '#334155';
+                          }
+                        }}
+                      >
+                        <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <span style={{ color: primaryColor }}>•</span>
+                          <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '110px' }}>{c}</span>
+                        </span>
+                        <span style={{ fontSize: '0.7rem', color: '#94a3b8', backgroundColor: '#ffffff', padding: '2px 6px', borderRadius: '4px', border: '1px solid #e2e8f0' }}>
+                          {products.filter((p) => p.category === c).length}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
@@ -2123,6 +2226,11 @@ export default function StoreFront() {
                   <span style={{ fontSize: '0.75rem', fontWeight: 800, color: primaryColor, backgroundColor: `${primaryColor}15`, padding: '3px 10px', borderRadius: '6px' }}>
                     {selectedProductDetail.category}
                   </span>
+                  {selectedProductDetail.free_shipping && (
+                    <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#15803d', backgroundColor: '#dcfce7', padding: '3px 10px', borderRadius: '6px' }}>
+                      🚚 Envío Gratis
+                    </span>
+                  )}
                   <span style={{ fontSize: '0.75rem', color: '#64748b' }}>Ref: {selectedProductDetail.sku}</span>
                 </div>
 
@@ -2407,11 +2515,53 @@ export default function StoreFront() {
                 </div>
 
                 {cart.length > 0 && (
-                  <div style={{ padding: '18px 20px', borderTop: '1px solid #e2e8f0', backgroundColor: '#ffffff' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '0.88rem' }}>
+                  <div style={{ padding: '16px 20px', borderTop: '1px solid #e2e8f0', backgroundColor: '#ffffff' }}>
+                    {/* Caja de Cupón de Descuento */}
+                    <div style={{ marginBottom: '12px', backgroundColor: '#f8fafc', padding: '10px 12px', borderRadius: '10px', border: '1px solid #e2e8f0' }}>
+                      <div style={{ display: 'flex', gap: '8px' }}>
+                        <input
+                          type="text"
+                          placeholder="Cupón (ej. PROMO10)"
+                          value={couponCode}
+                          onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                          style={{ flex: 1, padding: '7px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.8rem', fontWeight: 700 }}
+                        />
+                        <button
+                          type="button"
+                          onClick={handleApplyCoupon}
+                          style={{ padding: '7px 12px', borderRadius: '8px', backgroundColor: primaryColor, color: '#ffffff', border: 'none', fontWeight: 800, fontSize: '0.78rem', cursor: 'pointer' }}
+                        >
+                          Aplicar
+                        </button>
+                      </div>
+                      {couponError && (
+                        <div style={{ fontSize: '0.72rem', color: '#dc2626', marginTop: '5px', fontWeight: 600 }}>{couponError}</div>
+                      )}
+                      {appliedCoupon && (
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '6px', fontSize: '0.75rem', color: '#16a34a', fontWeight: 800 }}>
+                          <span>✓ Cupón {appliedCoupon.code} aplicado</span>
+                          <button
+                            type="button"
+                            onClick={() => { setAppliedCoupon(null); setCouponCode(''); }}
+                            style={{ border: 'none', background: 'none', color: '#ef4444', cursor: 'pointer', fontSize: '0.7rem', textDecoration: 'underline' }}
+                          >
+                            Quitar
+                          </button>
+                        </div>
+                      )}
+                    </div>
+
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', fontSize: '0.88rem' }}>
                       <span style={{ color: '#64748b' }}>Subtotal Productos:</span>
                       <strong>${cartSubtotal.toLocaleString('es-CO')} COP</strong>
                     </div>
+
+                    {appliedCoupon && (
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '0.84rem', color: '#16a34a', fontWeight: 800 }}>
+                        <span>Descuento Cupón ({appliedCoupon.code}):</span>
+                        <span>-{appliedCoupon.type === 'free_shipping' ? 'Envío Gratis' : `$${couponDiscountAmount.toLocaleString('es-CO')} COP`}</span>
+                      </div>
+                    )}
                     <button
                       onClick={() => setCheckoutStep('checkout')}
                       style={{
@@ -2572,6 +2722,12 @@ export default function StoreFront() {
                       <span>Subtotal:</span>
                       <strong>${cartSubtotal.toLocaleString('es-CO')} COP</strong>
                     </div>
+                    {appliedCoupon && (
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', color: '#15803d', fontWeight: 800, marginBottom: '3px' }}>
+                        <span>Cupón ({appliedCoupon.code}):</span>
+                        <span>-{appliedCoupon.type === 'free_shipping' ? 'Envío Gratis' : `$${couponDiscountAmount.toLocaleString('es-CO')} COP`}</span>
+                      </div>
+                    )}
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', color: '#166534', marginBottom: '6px' }}>
                       <span>Costo de Envío:</span>
                       <strong>{selectedShippingRate.text}</strong>

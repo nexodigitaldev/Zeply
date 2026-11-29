@@ -89,13 +89,13 @@ const TEMPLATES_MARQUEE = [
     niche: 'Muebles & Sillas',
     type: 'desktop',
     frameColor: '#334155',
-    image: 'https://images.unsplash.com/photo-1580481077195-c328a37db71a?w=800&auto=format&fit=crop&q=80',
+    image: 'https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=800&auto=format&fit=crop&q=80',
     productName: 'Silla Eames Signature Black',
     price: '$380.000 COP',
   },
   {
-    id: 'aura-street',
-    name: 'Aura Streetwear',
+    id: 'nexo-street',
+    name: 'Nexo Streetwear',
     niche: 'Moda Urbana',
     type: 'phone',
     frameColor: '#0050f0',
@@ -241,6 +241,7 @@ export default function StoreShowcase() {
                 <img
                   src={step.previewImg}
                   alt={step.previewTitle}
+                  onError={(e) => { e.currentTarget.src = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600'; }}
                   style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                 />
               </div>
@@ -355,6 +356,7 @@ export default function StoreShowcase() {
                   <img
                     src={tmpl.image}
                     alt={tmpl.productName}
+                    onError={(e) => { e.currentTarget.src = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600'; }}
                     style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                   />
                 </div>
