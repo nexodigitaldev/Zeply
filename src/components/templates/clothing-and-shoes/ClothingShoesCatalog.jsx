@@ -523,48 +523,47 @@ export default function ClothingShoesCatalog({
                       }}
                     />
 
-                    <div style={{ position: 'absolute', top: '12px', left: '12px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                      <span 
-                        style={{
-                          backgroundColor: 'rgba(15, 23, 42, 0.9)',
-                          color: '#ffffff',
-                          fontSize: '0.68rem',
-                          fontWeight: 900,
-                          textTransform: 'uppercase',
-                          padding: '4px 8px',
-                          borderRadius: '6px'
-                        }}
-                      >
-                        {p.badge}
-                      </span>
-                      {p.discount && (
+                    {/* Badge discreto y compacto que no tapa la foto */}
+                    <div style={{ position: 'absolute', top: '10px', left: '10px', zIndex: 5 }}>
+                      {p.discount ? (
                         <span 
                           style={{
                             backgroundColor: '#e11d48',
                             color: '#ffffff',
-                            fontSize: '0.68rem',
+                            fontSize: '0.65rem',
                             fontWeight: 900,
                             textTransform: 'uppercase',
-                            padding: '4px 8px',
+                            padding: '3px 8px',
+                            borderRadius: '6px',
+                            boxShadow: '0 2px 6px rgba(225, 29, 72, 0.4)'
+                          }}
+                        >
+                          {p.discount} OFF
+                        </span>
+                      ) : p.badge ? (
+                        <span 
+                          style={{
+                            backgroundColor: 'rgba(15, 23, 42, 0.85)',
+                            color: '#ffffff',
+                            fontSize: '0.65rem',
+                            fontWeight: 900,
+                            textTransform: 'uppercase',
+                            padding: '3px 8px',
                             borderRadius: '6px'
                           }}
                         >
-                          {p.discount}
+                          {p.badge}
                         </span>
-                      )}
+                      ) : null}
                     </div>
                   </div>
 
                   {/* Info de Producto */}
-                  <div style={{ padding: '18px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', flex: 1 }}>
+                  <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', flex: 1 }}>
                     <div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                         <span style={{ fontSize: '0.7rem', fontWeight: 800, textTransform: 'uppercase', color: '#94a3b8', letterSpacing: '0.04em' }}>
                           {p.category === 'calzado' ? '👟 Calzado' : '👕 Ropa'}
-                        </span>
-                        <span style={{ fontSize: '0.78rem', fontWeight: 900, color: '#f59e0b', display: 'flex', alignItems: 'center', gap: '3px' }}>
-                          <Star size={13} className="fill-amber-400 text-amber-400" />
-                          <span>{p.rating}</span>
                         </span>
                       </div>
 

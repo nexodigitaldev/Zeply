@@ -7,6 +7,8 @@ export default function ClothingShoesCartDrawer({
   onClose,
   items,
   currency = 'COP',
+  primaryColor = '#0f172a',
+  customFreeShippingThreshold = null,
   onUpdateQty,
   onRemoveItem,
   onCheckoutShopify
@@ -14,7 +16,9 @@ export default function ClothingShoesCartDrawer({
   if (!isOpen) return null;
 
   const subtotal = items.reduce((acc, item) => acc + item.price * item.quantity, 0);
-  const freeShippingThreshold = currency === 'COP' ? 150000 : currency === 'MXN' ? 999 : 60;
+  const freeShippingThreshold = customFreeShippingThreshold !== null && customFreeShippingThreshold > 0
+    ? Number(customFreeShippingThreshold)
+    : (currency === 'COP' ? 150000 : currency === 'MXN' ? 999 : 60);
   const shippingCost = currency === 'COP' ? 12000 : currency === 'MXN' ? 120 : 5;
   const isFreeShipping = subtotal >= freeShippingThreshold;
   const remainingForFreeShipping = Math.max(0, freeShippingThreshold - subtotal);
@@ -220,7 +224,7 @@ export default function ClothingShoesCartDrawer({
             style={{
               width: '100%',
               padding: '16px',
-              backgroundColor: items.length > 0 ? '#059669' : '#cbd5e1',
+              backgroundColor: items.length > 0 ? primaryColor : '#cbd5e1',
               color: '#ffffff',
               fontWeight: 900,
               fontSize: '0.92rem',
@@ -231,16 +235,16 @@ export default function ClothingShoesCartDrawer({
               alignItems: 'center',
               justifyContent: 'center',
               gap: '8px',
-              boxShadow: items.length > 0 ? '0 10px 25px rgba(5, 150, 105, 0.3)' : 'none',
-              transition: 'background-color 0.2s'
+              boxShadow: items.length > 0 ? `0 10px 25px ${primaryColor}40` : 'none',
+              transition: 'background-color 0.2s, transform 0.2s'
             }}
           >
             <Zap size={18} className="fill-white" />
-            <span>Pagar con Shopify Checkout →</span>
+            <span>Finalizar Pedido / Pagar Seguro →</span>
           </button>
 
           <p style={{ fontSize: '0.7rem', textAlign: 'center', color: '#94a3b8', margin: 0 }}>
-            Impuestos y cupones se calculan en el checkout oficial cifrado de Shopify.
+            Transacción 100% segura y encriptada • Pagos directos y Contra Entrega.
           </p>
         </div>
 

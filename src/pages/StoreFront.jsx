@@ -1147,6 +1147,7 @@ export default function StoreFront() {
     let customBanners = store?.promotional_banners;
     let customCurrency = store?.currency || 'COP';
     let announcementText = null;
+    let freeShippingThreshold = null;
 
     if (store?.slug && typeof window !== 'undefined') {
       try {
@@ -1157,6 +1158,7 @@ export default function StoreFront() {
           const parsed = JSON.parse(storedConfig);
           if (parsed.currency) customCurrency = parsed.currency;
           if (parsed.announcementText) announcementText = parsed.announcementText;
+          if (parsed.freeShippingThreshold) freeShippingThreshold = parsed.freeShippingThreshold;
         }
       } catch (e) {}
     }
@@ -1165,7 +1167,8 @@ export default function StoreFront() {
       ...store,
       promotional_banners: customBanners,
       currency: customCurrency,
-      announcement_text: announcementText || store?.announcement_text
+      announcement_text: announcementText || store?.announcement_text,
+      free_shipping_threshold: freeShippingThreshold || store?.free_shipping_threshold
     };
 
     return (

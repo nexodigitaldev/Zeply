@@ -169,7 +169,7 @@ export default function ClothingShoesPDP({
               }}
             >
               <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#10b981' }} />
-              <span>Shopify Sync: <strong style={{ fontFamily: 'monospace', color: '#0f172a' }}>{product?.sku || 'SKU-001'}</strong></span>
+              <span>Referencia SKU: <strong style={{ fontFamily: 'monospace', color: '#0f172a' }}>{product?.sku || 'SKU-001'}</strong></span>
             </div>
           </div>
 
@@ -497,7 +497,7 @@ export default function ClothingShoesPDP({
               style={{
                 width: '100%',
                 height: '54px',
-                backgroundColor: '#059669',
+                backgroundColor: '#0f172a',
                 color: '#ffffff',
                 fontWeight: 900,
                 fontSize: '0.92rem',
@@ -508,14 +508,14 @@ export default function ClothingShoesPDP({
                 justifyContent: 'center',
                 gap: '8px',
                 cursor: 'pointer',
-                boxShadow: '0 10px 25px rgba(5, 150, 105, 0.35)',
+                boxShadow: '0 10px 25px rgba(15, 23, 42, 0.3)',
                 transition: 'background-color 0.2s'
               }}
-              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#047857'}
-              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#059669'}
+              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#1e293b'}
+              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#0f172a'}
             >
               <Zap size={20} className="fill-white" />
-              <span>COMPRAR AHORA (Shopify 1-Click Checkout)</span>
+              <span>COMPRAR AHORA (Pago Seguro 1-Clic)</span>
             </button>
           </div>
 
@@ -525,9 +525,9 @@ export default function ClothingShoesPDP({
               Pago 100% Protegido con Encriptación SSL
             </p>
             <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap', gap: '8px', fontSize: '0.74rem', fontWeight: 800, color: '#475569' }}>
-              <span style={{ padding: '4px 10px', backgroundColor: '#f1f5f9', borderRadius: '8px', border: '1px solid #e2e8f0' }}>Shop Pay</span>
+              <span style={{ padding: '4px 10px', backgroundColor: '#f1f5f9', borderRadius: '8px', border: '1px solid #e2e8f0' }}>Nequi / Bre-B</span>
               <span style={{ padding: '4px 10px', backgroundColor: '#f1f5f9', borderRadius: '8px', border: '1px solid #e2e8f0' }}>Visa / Mastercard</span>
-              <span style={{ padding: '4px 10px', backgroundColor: '#f1f5f9', borderRadius: '8px', border: '1px solid #e2e8f0' }}>Apple Pay</span>
+              <span style={{ padding: '4px 10px', backgroundColor: '#f1f5f9', borderRadius: '8px', border: '1px solid #e2e8f0' }}>PSE</span>
               <span style={{ padding: '4px 10px', backgroundColor: '#f1f5f9', borderRadius: '8px', border: '1px solid #e2e8f0' }}>Contra Entrega</span>
             </div>
           </div>

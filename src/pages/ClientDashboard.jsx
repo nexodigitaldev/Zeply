@@ -565,7 +565,8 @@ export default function ClientDashboard() {
           .update({
             currency: clothingCustomConfig.currency,
             promotional_banners: updatedBanners,
-            selected_theme: 'clothing-and-shoes'
+            selected_theme: 'clothing-and-shoes',
+            free_shipping_threshold: clothingCustomConfig.freeShippingThreshold
           })
           .eq('id', store.id);
       } catch (err) {
@@ -576,12 +577,13 @@ export default function ClientDashboard() {
     setStore((prev) => ({
       ...prev,
       currency: clothingCustomConfig.currency,
+      free_shipping_threshold: clothingCustomConfig.freeShippingThreshold,
       promotional_banners: updatedBanners,
       selected_theme: 'clothing-and-shoes'
     }));
 
     confetti({ particleCount: 70, spread: 70 });
-    showToast('✓ Ajustes de la landing, banners y moneda guardados correctamente.');
+    showToast('✓ Ajustes de la landing, banners, envío gratis y moneda guardados correctamente.');
   };
 
   const loadSessionAndData = async () => {
@@ -6055,13 +6057,13 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                 {[
                   {
                     id: 'clothing-and-shoes',
-                    name: 'Urbano (Ropa, Sneakers & Shopify)',
+                    name: 'Urbano (Ropa, Sneakers & Streetwear)',
                     niche: 'Moda Urbana, Sneakers & Streetwear',
                     tag: '🔥 Nueva Landing Especializada',
                     plan: 'STARTER',
                     color: '#0f172a',
                     img: 'https://images.unsplash.com/photo-1552346154-21d32810aba3?w=700&auto=format&fit=crop&q=80',
-                    desc: 'Landing independiente en React + Tailwind con banners de ofertas (2x1, -40%, envío gratis), catálogo con filtros de tallas (EUR/letras) y ficha de producto con checkout de Shopify.',
+                    desc: 'Landing independiente en React + Tailwind con banners de ofertas (2x1, -40%, envío gratis), catálogo con filtros de tallas (EUR/letras) y checkout optimizado.',
                   },
                   {
                     id: 'toluca-electronics',
@@ -6374,14 +6376,14 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                       </div>
                     </div>
 
-                    {/* Conexión Dominio Shopify */}
+                    {/* Conexión de Checkout Externo */}
                     <div style={{ padding: '16px', borderRadius: '16px', backgroundColor: '#f8fafc', border: '1px solid #e2e8f0' }}>
                       <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 800, color: '#334155', marginBottom: '6px' }}>
-                        🛍️ Dominio Shopify (Checkout):
+                        💳 Pasarela o URL de Checkout (Opcional):
                       </label>
                       <input
                         type="text"
-                        placeholder="tu-tienda.myshopify.com"
+                        placeholder="checkout.tutienda.com o URL de pasarela externa"
                         value={store?.shopify_domain || ''}
                         onChange={(e) => {
                           const val = e.target.value;
@@ -6390,6 +6392,25 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                         }}
                         style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.85rem', fontWeight: 600, color: '#0f172a', boxSizing: 'border-box' }}
                       />
+                    </div>
+
+                    {/* Regla de Envío Gratis por Monto Mínimo */}
+                    <div style={{ padding: '16px', borderRadius: '16px', backgroundColor: '#ecfdf5', border: '1.5px solid #a7f3d0' }}>
+                      <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 800, color: '#065f46', marginBottom: '6px' }}>
+                        🚚 Monto Mínimo para Envío Gratis ({clothingCustomConfig.currency}):
+                      </label>
+                      <input
+                        type="number"
+                        min="0"
+                        step="5000"
+                        value={clothingCustomConfig.freeShippingThreshold || 150000}
+                        onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, freeShippingThreshold: Number(e.target.value) })}
+                        style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1.5px solid #10b981', fontSize: '0.9rem', fontWeight: 800, color: '#065f46', boxSizing: 'border-box' }}
+                        placeholder="150000"
+                      />
+                      <span style={{ fontSize: '0.72rem', color: '#047857', display: 'block', marginTop: '4px' }}>
+                        Al superar este valor en la bolsa, el carrito aplica Envío Gratis automáticamente.
+                      </span>
                     </div>
                   </div>
 

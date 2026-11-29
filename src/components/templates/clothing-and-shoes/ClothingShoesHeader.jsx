@@ -6,7 +6,8 @@ export default function ClothingShoesHeader({
   currentTab,
   onSwitchTab,
   onOpenCart,
-  cartItemsCount
+  cartItemsCount,
+  cartBadgeBounce = false
 }) {
   const storeName = storeConfig?.storeName || 'TIENDA OFICIAL';
   const logoInitial = storeConfig?.logoInitial || storeName.charAt(0).toUpperCase();
@@ -208,7 +209,7 @@ export default function ClothingShoesHeader({
             </nav>
           </div>
 
-          {/* Botón Carrito de Compras */}
+          {/* Botón Carrito de Compras con Animación Bounce */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
             <button
               type="button"
@@ -218,14 +219,15 @@ export default function ClothingShoesHeader({
                 width: '44px',
                 height: '44px',
                 borderRadius: '50%',
-                backgroundColor: '#f1f5f9',
+                backgroundColor: cartBadgeBounce ? '#e2e8f0' : '#f1f5f9',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 color: '#0f172a',
                 border: 'none',
                 cursor: 'pointer',
-                transition: 'background-color 0.2s'
+                transform: cartBadgeBounce ? 'scale(1.22)' : 'scale(1)',
+                transition: 'all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275)'
               }}
               title="Ver Bolsa de Compras"
             >
@@ -247,7 +249,9 @@ export default function ClothingShoesHeader({
                     alignItems: 'center',
                     justifyContent: 'center',
                     border: '2px solid #ffffff',
-                    boxShadow: '0 2px 6px rgba(0,0,0,0.2)'
+                    boxShadow: '0 2px 6px rgba(0,0,0,0.2)',
+                    transform: cartBadgeBounce ? 'scale(1.25)' : 'scale(1)',
+                    transition: 'transform 0.25s'
                   }}
                 >
                   {cartItemsCount}

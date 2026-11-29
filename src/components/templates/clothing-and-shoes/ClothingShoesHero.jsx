@@ -1,5 +1,5 @@
-import React from 'react';
-import { ArrowRight, Flame, ShieldCheck, Truck, RefreshCw, Check } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { ArrowRight, Flame, ShieldCheck, Truck, RefreshCw, Check, ChevronLeft, ChevronRight } from 'lucide-react';
 import { formatCurrency } from './defaultClothingShoesData';
 
 export default function ClothingShoesHero({
@@ -14,8 +14,32 @@ export default function ClothingShoesHero({
     title: "Runner Pro Street V2 (Sneakers)",
     price: 249000,
     comparePrice: 350000,
-    image: "https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&w=800&q=80"
+    image: "https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&w=800&q=80",
+    images: [
+      "https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1579338559194-a162d19bf842?auto=format&fit=crop&w=800&q=80"
+    ]
   };
+
+  const heroImages = displayProduct.images && displayProduct.images.length > 0
+    ? displayProduct.images
+    : [
+        displayProduct.image,
+        "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=800&q=80",
+        "https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?auto=format&fit=crop&w=800&q=80"
+      ];
+
+  const [activeImageIdx, setActiveImageIdx] = useState(0);
+
+  useEffect(() => {
+    if (heroImages.length <= 1) return;
+    const interval = setInterval(() => {
+      setActiveImageIdx((prev) => (prev + 1) % heroImages.length);
+    }, 4000);
+    return () => clearInterval(interval);
+  }, [heroImages.length]);
 
   return (
     <section 
@@ -117,7 +141,7 @@ export default function ClothingShoesHero({
               fontWeight: 400
             }}
           >
-            Descubre sneakers de alto rendimiento y prendas streetwear fabricadas con tejidos pesados de máxima durabilidad. Tallas exactas, entrega rápida y checkout seguro con Shopify.
+            Descubre sneakers de alto rendimiento y prendas streetwear fabricadas con tejidos pesados de máxima durabilidad. Tallas exactas, entrega rápida y pago 100% seguro.
           </p>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '14px', paddingTop: '6px' }}>
@@ -194,13 +218,13 @@ export default function ClothingShoesHero({
               <p style={{ fontSize: '0.76rem', color: '#94a3b8', margin: '2px 0 0' }}>Garantía de calce</p>
             </div>
             <div>
-              <p style={{ fontWeight: 800, fontSize: '0.92rem', color: '#ffffff', margin: 0 }}>Shopify Checkout</p>
-              <p style={{ fontSize: '0.76rem', color: '#94a3b8', margin: '2px 0 0' }}>Pago 100% blindado</p>
+              <p style={{ fontWeight: 800, fontSize: '0.92rem', color: '#ffffff', margin: 0 }}>Pago Seguro</p>
+              <p style={{ fontSize: '0.76rem', color: '#94a3b8', margin: '2px 0 0' }}>Contra Entrega / Online</p>
             </div>
           </div>
         </div>
 
-        {/* Columna Derecha: Tarjeta Visual de Producto Estrella */}
+        {/* Columna Derecha: Tarjeta Visual de Producto Estrella con Carrusel de Imágenes */}
         <div style={{ position: 'relative' }}>
           <div 
             style={{
@@ -221,15 +245,18 @@ export default function ClothingShoesHero({
                 backgroundColor: '#18181b'
               }}
             >
+              {/* Imagen del Carrusel con Transición Suave */}
               <img
-                src={displayProduct.image}
+                key={heroImages[activeImageIdx]}
+                src={heroImages[activeImageIdx]}
                 alt={displayProduct.title}
                 style={{
                   width: '100%',
                   height: '100%',
                   objectFit: 'cover',
                   objectPosition: 'center',
-                  display: 'block'
+                  display: 'block',
+                  transition: 'opacity 0.4s ease-in-out'
                 }}
               />
               <div 
@@ -240,6 +267,7 @@ export default function ClothingShoesHero({
                 }} 
               />
               
+              {/* Badge sutil de descuento */}
               <div 
                 style={{
                   position: 'absolute',
@@ -258,6 +286,55 @@ export default function ClothingShoesHero({
                 -35% OFERTA FLASH
               </div>
 
+              {/* Controles del Carrusel (Flechas y Puntos) */}
+              {heroImages.length > 1 && (
+                <div style={{ position: 'absolute', top: '16px', right: '16px', display: 'flex', alignItems: 'center', gap: '6px', zIndex: 10 }}>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setActiveImageIdx((prev) => (prev - 1 + heroImages.length) % heroImages.length);
+                    }}
+                    style={{
+                      width: '28px',
+                      height: '28px',
+                      borderRadius: '50%',
+                      backgroundColor: 'rgba(0,0,0,0.5)',
+                      border: '1px solid rgba(255,255,255,0.2)',
+                      color: '#ffffff',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    <ChevronLeft size={16} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setActiveImageIdx((prev) => (prev + 1) % heroImages.length);
+                    }}
+                    style={{
+                      width: '28px',
+                      height: '28px',
+                      borderRadius: '50%',
+                      backgroundColor: 'rgba(0,0,0,0.5)',
+                      border: '1px solid rgba(255,255,255,0.2)',
+                      color: '#ffffff',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    <ChevronRight size={16} />
+                  </button>
+                </div>
+              )}
+
+              {/* Barra inferior del Producto Estrella */}
               <div 
                 style={{
                   position: 'absolute',
@@ -267,7 +344,8 @@ export default function ClothingShoesHero({
                   display: 'flex',
                   alignItems: 'flex-end',
                   justifyContent: 'space-between',
-                  color: '#ffffff'
+                  color: '#ffffff',
+                  zIndex: 10
                 }}
               >
                 <div>
@@ -310,44 +388,6 @@ export default function ClothingShoesHero({
                   Ver Modelo
                 </button>
               </div>
-            </div>
-          </div>
-
-          {/* Insignia flotante en esquina */}
-          <div 
-            style={{
-              position: 'absolute',
-              bottom: '-20px',
-              left: '-16px',
-              backgroundColor: '#ffffff',
-              color: '#0f172a',
-              borderRadius: '16px',
-              padding: '12px 18px',
-              boxShadow: '0 12px 30px rgba(0,0,0,0.18)',
-              border: '1px solid #f1f5f9',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '12px'
-            }}
-          >
-            <div 
-              style={{
-                width: '36px',
-                height: '36px',
-                borderRadius: '10px',
-                backgroundColor: '#ecfdf5',
-                color: '#059669',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontWeight: 900
-              }}
-            >
-              ✓
-            </div>
-            <div>
-              <p style={{ fontSize: '0.78rem', fontWeight: 900, margin: 0, color: '#0f172a' }}>Tallas Disponibles</p>
-              <p style={{ fontSize: '0.7rem', color: '#64748b', margin: '2px 0 0' }}>Calzado: 37 al 44 | Ropa: S al XL</p>
             </div>
           </div>
         </div>
