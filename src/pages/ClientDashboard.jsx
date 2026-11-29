@@ -6267,20 +6267,30 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                 })}
               </div>
 
-              {/* Panel de Personalización Exclusivo de la Plantilla de Ropa y Zapatos */}
-              {selectedTheme === 'clothing-and-shoes' && (
+              {/* Panel de Personalización y Administrador de Secciones del Tema Activo */}
+              {selectedTheme && (
                 <div style={{ marginTop: '32px', padding: '28px', backgroundColor: '#ffffff', borderRadius: '24px', border: '1.5px solid #0f172a', boxShadow: '0 12px 40px rgba(15, 23, 42, 0.08)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '16px', borderBottom: '1px solid #e2e8f0', paddingBottom: '20px' }}>
                     <div>
                       <span style={{ fontSize: '0.72rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#e11d48', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
                         <span>⚡</span>
-                        <span>Plantilla Seleccionada • Ropa, Sneakers & Streetwear</span>
+                        <span>
+                          Tema Seleccionado • {
+                            selectedTheme === 'clothing-and-shoes' ? 'Urbano (Ropa, Sneakers & Streetwear)' :
+                            selectedTheme === 'toluca-electronics' ? 'Toluca (Electrónica & Mega Menú)' :
+                            selectedTheme === 'baires-jewelry' ? 'Baires (Joyería Fina & Relojes)' :
+                            selectedTheme === 'elixir-perfume' ? 'Élixir París (Alta Perfumería)' :
+                            selectedTheme === 'atlantico-moda' ? 'Atlántico (Indumentaria & Boutique)' :
+                            selectedTheme === 'ipanema-sports' ? 'Ipanema (Ropa Deportiva & Calzado)' :
+                            'Recife (Deco & Hogar)'
+                          }
+                        </span>
                       </span>
                       <h3 style={{ fontSize: '1.4rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
                         Administrador de Secciones, Ofertas & Moneda
                       </h3>
                       <p style={{ fontSize: '0.84rem', color: '#64748b', margin: '4px 0 0' }}>
-                        Modifica los títulos, textos de las zonas promocionales (2x1, -40%, Envíos) y la moneda de tu tienda en tiempo real.
+                        Modifica los títulos, textos de las zonas promocionales (2x1, -40%, Envíos), contador de oferta y la moneda de tu tienda en tiempo real.
                       </p>
                     </div>
 
@@ -6410,6 +6420,25 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                       />
                       <span style={{ fontSize: '0.72rem', color: '#047857', display: 'block', marginTop: '4px' }}>
                         Al superar este valor en la bolsa, el carrito aplica Envío Gratis automáticamente.
+                      </span>
+                    </div>
+
+                    {/* Tiempo del Contador de Oferta */}
+                    <div style={{ padding: '16px', borderRadius: '16px', backgroundColor: '#fff1f2', border: '1.5px solid #fecdd3' }}>
+                      <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 800, color: '#9f1239', marginBottom: '6px' }}>
+                        ⏱️ Duración del Contador de Oferta (Horas):
+                      </label>
+                      <input
+                        type="number"
+                        min="1"
+                        max="72"
+                        value={clothingCustomConfig.promoTimerHours || 4}
+                        onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, promoTimerHours: Number(e.target.value) })}
+                        style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1.5px solid #e11d48', fontSize: '0.9rem', fontWeight: 800, color: '#9f1239', boxSizing: 'border-box' }}
+                        placeholder="4"
+                      />
+                      <span style={{ fontSize: '0.72rem', color: '#9f1239', display: 'block', marginTop: '4px' }}>
+                        Tiempo de urgencia en la ficha de producto antes de volver al precio regular.
                       </span>
                     </div>
                   </div>

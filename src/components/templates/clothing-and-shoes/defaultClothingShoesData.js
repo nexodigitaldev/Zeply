@@ -23,8 +23,8 @@ export const defaultClothingShoesConfig = {
   promoColor: "#e11d48",   // Rose 600
   announcementText: "⚡ OFERTA DE TEMPORADA: Hasta 40% OFF en Calzado y 2x1 en Ropa Seleccionada • Envío Gratis en compras mayores a $150.000",
   freeShippingThreshold: 150000,
-  shopifyDomain: "",
-  shopifyToken: "",
+  promoTimerHours: 4,
+  externalCheckoutDomain: "",
   banners: [
     {
       id: "b1",

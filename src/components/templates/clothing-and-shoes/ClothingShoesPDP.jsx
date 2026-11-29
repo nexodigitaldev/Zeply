@@ -15,10 +15,14 @@ import { formatCurrency } from './defaultClothingShoesData';
 export default function ClothingShoesPDP({
   product,
   currency = 'COP',
+  primaryColor = '#0f172a',
+  allProducts = [],
+  promoTimerHours = 4,
   onBackToCatalog,
   onAddToCart,
   onBuyNowShopify,
-  onOpenSizeGuide
+  onOpenSizeGuide,
+  onSelectProduct
 }) {
   const images = product?.images && product.images.length > 0 
     ? product.images 
@@ -33,8 +37,10 @@ export default function ClothingShoesPDP({
   );
   const [quantity, setQuantity] = useState(1);
 
-  // Temporizador regresivo
-  const [timeLeft, setTimeLeft] = useState({ hours: 3, minutes: 42, seconds: 19 });
+  // Temporizador regresivo administrable
+  const targetHours = Number(product?.offerHours || promoTimerHours || 4);
+  const [timeLeft, setTimeLeft] = useState({ hours: Math.max(0, targetHours - 1), minutes: 58, seconds: 45 });
+  const [isOfferExpired, setIsOfferExpired] = useState(false);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -42,11 +48,22 @@ export default function ClothingShoesPDP({
         if (prev.seconds > 0) return { ...prev, seconds: prev.seconds - 1 };
         if (prev.minutes > 0) return { ...prev, minutes: 59, seconds: 59 };
         if (prev.hours > 0) return { hours: prev.hours - 1, minutes: 59, seconds: 59 };
+        setIsOfferExpired(true);
         return { hours: 0, minutes: 0, seconds: 0 };
       });
     }, 1000);
     return () => clearInterval(timer);
   }, []);
+
+  const isOfferActive = !isOfferExpired && (timeLeft.hours > 0 || timeLeft.minutes > 0 || timeLeft.seconds > 0);
+  const effectivePrice = isOfferActive ? product?.price : (product?.comparePrice || product?.price);
+
+  // Productos sugeridos aleatorios únicos (sin repetir el producto actual)
+  const suggestedProducts = React.useMemo(() => {
+    if (!allProducts || allProducts.length === 0) return [];
+    const others = allProducts.filter((p) => String(p.id) !== String(product?.id));
+    return [...others].sort(() => 0.5 - Math.random()).slice(0, 4);
+  }, [product?.id, allProducts]);
 
   const formatTwoDigits = (num) => String(num).padStart(2, '0');
   const isShoe = product?.category === 'calzado';
@@ -258,7 +275,7 @@ export default function ClothingShoesPDP({
             </p>
           </div>
 
-          {/* Tarjeta de Precios con Contador Regresivo */}
+          {/* Tarjeta de Precios con Contador Regresivo Administrable */}
           <div 
             style={{
               padding: '18px 22px',
@@ -270,29 +287,47 @@ export default function ClothingShoesPDP({
               gap: '8px'
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: '12px' }}>
-              <span style={{ fontSize: '2.2rem', fontWeight: 900, color: '#e11d48' }}>
-                {formatCurrency(product?.price, currency)}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
+              <span style={{ fontSize: '2.2rem', fontWeight: 900, color: '#e11d48', lineHeight: 1 }}>
+                {formatCurrency(effectivePrice, currency)}
               </span>
-              {product?.comparePrice && (
-                <>
-                  <span style={{ fontSize: '1.05rem', color: '#94a3b8', textDecoration: 'line-through', fontWeight: 600 }}>
-                    {formatCurrency(product.comparePrice, currency)}
-                  </span>
-                  <span style={{ fontSize: '0.72rem', fontWeight: 900, color: '#ffffff', backgroundColor: '#e11d48', padding: '3px 8px', borderRadius: '6px' }}>
-                    Ahorras {formatCurrency(product.comparePrice - product.price, currency)}
-                  </span>
-                </>
+              {product?.comparePrice && isOfferActive && (
+                <span style={{ fontSize: '1.15rem', color: '#94a3b8', textDecoration: 'line-through', fontWeight: 700, lineHeight: 1 }}>
+                  {formatCurrency(product.comparePrice, currency)}
+                </span>
+              )}
+              {product?.comparePrice && isOfferActive && (
+                <span 
+                  style={{ 
+                    marginLeft: 'auto', 
+                    fontSize: '0.78rem', 
+                    fontWeight: 900, 
+                    color: '#ffffff', 
+                    backgroundColor: '#e11d48', 
+                    padding: '5px 12px', 
+                    borderRadius: '8px', 
+                    letterSpacing: '0.02em', 
+                    boxShadow: '0 2px 8px rgba(225, 29, 72, 0.25)' 
+                  }}
+                >
+                  Ahorras {formatCurrency(product.comparePrice - product.price, currency)}
+                </span>
               )}
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.78rem', fontWeight: 800, color: '#9f1239', paddingTop: '6px', borderTop: '1px solid rgba(225, 29, 72, 0.15)' }}>
-              <Clock size={15} color="#e11d48" />
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.78rem', fontWeight: 800, color: isOfferActive ? '#9f1239' : '#475569', paddingTop: '6px', borderTop: '1px solid rgba(225, 29, 72, 0.15)' }}>
+              <Clock size={15} color={isOfferActive ? '#e11d48' : '#64748b'} />
               <span>
-                ¡La oferta finaliza en{' '}
-                <strong style={{ fontFamily: 'monospace', fontWeight: 900, color: '#881337' }}>
-                  {formatTwoDigits(timeLeft.hours)}h {formatTwoDigits(timeLeft.minutes)}m {formatTwoDigits(timeLeft.seconds)}s
-                </strong>!
+                {isOfferActive ? (
+                  <>
+                    ¡La oferta finaliza en{' '}
+                    <strong style={{ fontFamily: 'monospace', fontWeight: 900, color: '#881337' }}>
+                      {formatTwoDigits(timeLeft.hours)}h {formatTwoDigits(timeLeft.minutes)}m {formatTwoDigits(timeLeft.seconds)}s
+                    </strong>!
+                  </>
+                ) : (
+                  <span>Oferta finalizada • Precio regular aplicado</span>
+                )}
               </span>
             </div>
           </div>
@@ -464,25 +499,34 @@ export default function ClothingShoesPDP({
                 </button>
               </div>
 
-              {/* Botón Añadir a la Bolsa */}
+              {/* Botón Añadir a la Bolsa (Blanco con Borde Oscuro Alto Contraste) */}
               <button
                 type="button"
-                onClick={() => onAddToCart(product, selectedSize, selectedColor?.name, quantity)}
+                onClick={(e) => onAddToCart(product, selectedSize, selectedColor?.name, quantity, e)}
                 style={{
                   flex: 1,
                   height: '48px',
-                  backgroundColor: '#0f172a',
-                  color: '#ffffff',
-                  fontWeight: 800,
+                  backgroundColor: '#ffffff',
+                  color: '#0f172a',
+                  fontWeight: 900,
                   fontSize: '0.88rem',
                   borderRadius: '14px',
-                  border: 'none',
+                  border: '2px solid #0f172a',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: '8px',
                   cursor: 'pointer',
-                  boxShadow: '0 4px 14px rgba(15, 23, 42, 0.25)'
+                  boxShadow: '0 2px 6px rgba(0, 0, 0, 0.05)',
+                  transition: 'all 0.2s'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = '#f1f5f9';
+                  e.currentTarget.style.transform = 'translateY(-1px)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = '#ffffff';
+                  e.currentTarget.style.transform = 'translateY(0)';
                 }}
               >
                 <ShoppingBag size={18} />
@@ -490,17 +534,17 @@ export default function ClothingShoesPDP({
               </button>
             </div>
 
-            {/* Botón Principal: Compra Rápida en 1 Clic con Shopify Checkout */}
+            {/* Botón Principal: Compra Rápida en 1 Clic (Color de Marca Destacado) */}
             <button
               type="button"
               onClick={() => onBuyNowShopify(product, selectedSize, selectedColor?.name, quantity)}
               style={{
                 width: '100%',
                 height: '54px',
-                backgroundColor: '#0f172a',
+                backgroundColor: primaryColor || '#e11d48',
                 color: '#ffffff',
                 fontWeight: 900,
-                fontSize: '0.92rem',
+                fontSize: '0.94rem',
                 borderRadius: '14px',
                 border: 'none',
                 display: 'flex',
@@ -508,33 +552,143 @@ export default function ClothingShoesPDP({
                 justifyContent: 'center',
                 gap: '8px',
                 cursor: 'pointer',
-                boxShadow: '0 10px 25px rgba(15, 23, 42, 0.3)',
-                transition: 'background-color 0.2s'
+                boxShadow: `0 8px 24px ${(primaryColor || '#e11d48')}50`,
+                transition: 'transform 0.2s, box-shadow 0.2s'
               }}
-              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#1e293b'}
-              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#0f172a'}
+              onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-2px)'}
+              onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0)'}
             >
               <Zap size={20} className="fill-white" />
               <span>COMPRAR AHORA (Pago Seguro 1-Clic)</span>
             </button>
           </div>
 
-          {/* Garantías de Pago Encriptado */}
+          {/* Garantías de Pago Seguro y Logos Oficiales */}
           <div style={{ paddingTop: '16px', borderTop: '1px solid #e2e8f0', textAlign: 'center' }}>
-            <p style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 800, color: '#94a3b8', margin: '0 0 8px' }}>
-              Pago 100% Protegido con Encriptación SSL
+            <p style={{ fontSize: '0.74rem', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 900, color: '#64748b', margin: '0 0 10px' }}>
+              Pago 100% Protegido
             </p>
-            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap', gap: '8px', fontSize: '0.74rem', fontWeight: 800, color: '#475569' }}>
-              <span style={{ padding: '4px 10px', backgroundColor: '#f1f5f9', borderRadius: '8px', border: '1px solid #e2e8f0' }}>Nequi / Bre-B</span>
-              <span style={{ padding: '4px 10px', backgroundColor: '#f1f5f9', borderRadius: '8px', border: '1px solid #e2e8f0' }}>Visa / Mastercard</span>
-              <span style={{ padding: '4px 10px', backgroundColor: '#f1f5f9', borderRadius: '8px', border: '1px solid #e2e8f0' }}>PSE</span>
-              <span style={{ padding: '4px 10px', backgroundColor: '#f1f5f9', borderRadius: '8px', border: '1px solid #e2e8f0' }}>Contra Entrega</span>
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+              <div style={{ height: '32px', padding: '4px 10px', backgroundColor: '#ffffff', borderRadius: '8px', border: '1px solid #cbd5e1', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 1px 3px rgba(0,0,0,0.06)' }}>
+                <img src="/assets/payments/nequi.png" alt="Nequi" style={{ height: '18px', width: 'auto', maxWidth: '60px', objectFit: 'contain' }} />
+              </div>
+              <div style={{ height: '32px', padding: '4px 10px', backgroundColor: '#ffffff', borderRadius: '8px', border: '1px solid #cbd5e1', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 1px 3px rgba(0,0,0,0.06)' }}>
+                <img src="/assets/payments/bre-b.png" alt="Bre-B" style={{ height: '18px', width: 'auto', maxWidth: '60px', objectFit: 'contain' }} />
+              </div>
+              <div style={{ height: '32px', padding: '4px 10px', backgroundColor: '#ffffff', borderRadius: '8px', border: '1px solid #cbd5e1', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 1px 3px rgba(0,0,0,0.06)' }}>
+                <img src="/assets/payments/mastercard.png" alt="Mastercard" style={{ height: '18px', width: 'auto', maxWidth: '52px', objectFit: 'contain' }} />
+              </div>
+              <div style={{ height: '32px', padding: '4px 10px', backgroundColor: '#ffffff', borderRadius: '8px', border: '1px solid #cbd5e1', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 1px 3px rgba(0,0,0,0.06)' }}>
+                <img src="/assets/payments/visa.png" alt="Visa" style={{ height: '16px', width: 'auto', maxWidth: '52px', objectFit: 'contain' }} />
+              </div>
+              <div style={{ height: '32px', padding: '0 12px', backgroundColor: '#059669', color: '#ffffff', borderRadius: '8px', border: '1px solid #047857', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontWeight: 900, fontSize: '0.76rem', letterSpacing: '0.03em', textTransform: 'uppercase', boxShadow: '0 2px 6px rgba(5, 150, 105, 0.25)' }}>
+                Contra Entrega
+              </div>
             </div>
           </div>
 
         </div>
 
       </div>
+
+      {/* SECCIÓN DE PRODUCTOS SUGERIDOS ALEATORIOS (NUNCA SE REPITEN) */}
+      {suggestedProducts.length > 0 && (
+        <section style={{ marginTop: '72px', paddingTop: '48px', borderTop: '1px solid #e2e8f0' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '28px', flexWrap: 'wrap', gap: '12px' }}>
+            <div>
+              <span style={{ fontSize: '0.72rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#e11d48', display: 'block', marginBottom: '4px' }}>
+                Recomendados Para Ti
+              </span>
+              <h3 style={{ fontSize: '1.6rem', fontWeight: 900, color: '#0b1528', margin: 0, letterSpacing: '-0.02em' }}>
+                Completa tu Outfit & Calzado
+              </h3>
+            </div>
+            <button
+              type="button"
+              onClick={onBackToCatalog}
+              style={{
+                background: 'none',
+                border: 'none',
+                color: '#0f172a',
+                fontWeight: 800,
+                fontSize: '0.84rem',
+                cursor: 'pointer',
+                textDecoration: 'underline'
+              }}
+            >
+              Ver todo el catálogo →
+            </button>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '20px' }}>
+            {suggestedProducts.map((sp) => (
+              <div
+                key={sp.id}
+                onClick={() => onSelectProduct ? onSelectProduct(sp) : null}
+                style={{
+                  backgroundColor: '#ffffff',
+                  borderRadius: '18px',
+                  border: '1px solid #e2e8f0',
+                  overflow: 'hidden',
+                  cursor: 'pointer',
+                  boxShadow: '0 4px 12px rgba(0,0,0,0.03)',
+                  transition: 'transform 0.2s, box-shadow 0.2s'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.transform = 'translateY(-4px)';
+                  e.currentTarget.style.boxShadow = '0 12px 24px rgba(0,0,0,0.08)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.transform = 'translateY(0)';
+                  e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.03)';
+                }}
+              >
+                <div style={{ height: '220px', backgroundColor: '#f1f5f9', position: 'relative', overflow: 'hidden' }}>
+                  <img src={sp.image} alt={sp.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  {sp.discount && (
+                    <span style={{ position: 'absolute', top: '10px', left: '10px', backgroundColor: '#e11d48', color: '#ffffff', fontSize: '0.65rem', fontWeight: 900, padding: '3px 7px', borderRadius: '6px' }}>
+                      {sp.discount} OFF
+                    </span>
+                  )}
+                </div>
+                <div style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <span style={{ fontSize: '0.68rem', fontWeight: 800, textTransform: 'uppercase', color: '#94a3b8' }}>
+                    {sp.category === 'calzado' ? '👟 Calzado' : '👕 Ropa'}
+                  </span>
+                  <h4 style={{ margin: 0, fontSize: '0.92rem', fontWeight: 800, color: '#0b1528', lineHeight: 1.3 }}>
+                    {sp.title}
+                  </h4>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '6px' }}>
+                    <span style={{ fontWeight: 900, fontSize: '1rem', color: '#0f172a' }}>
+                      {formatCurrency(sp.price, currency)}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onAddToCart(sp, sp.sizes?.[0] || 'M', sp.colors?.[0]?.name || 'Negro', 1, e);
+                      }}
+                      style={{
+                        padding: '6px 12px',
+                        borderRadius: '10px',
+                        backgroundColor: '#0f172a',
+                        color: '#ffffff',
+                        fontSize: '0.78rem',
+                        fontWeight: 800,
+                        border: 'none',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      Añadir
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
     </div>
   );
 }

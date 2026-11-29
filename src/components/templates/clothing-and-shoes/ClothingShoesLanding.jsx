@@ -3,6 +3,7 @@ import ClothingShoesHeader from './ClothingShoesHeader';
 import ClothingShoesHero from './ClothingShoesHero';
 import ClothingShoesPromoBanners from './ClothingShoesPromoBanners';
 import ClothingShoesCategories from './ClothingShoesCategories';
+import ClothingShoesVerticalShowcase from './ClothingShoesVerticalShowcase';
 import ClothingShoesCatalog from './ClothingShoesCatalog';
 import ClothingShoesPDP from './ClothingShoesPDP';
 import ClothingShoesCartDrawer from './ClothingShoesCartDrawer';
@@ -29,6 +30,7 @@ export default function ClothingShoesLanding({
       announcementText: store?.announcement_text || defaultClothingShoesConfig.announcementText,
       currency: store?.currency || defaultClothingShoesConfig.currency || 'COP',
       freeShippingThreshold: store?.free_shipping_threshold || defaultClothingShoesConfig.freeShippingThreshold || 150000,
+      promoTimerHours: store?.promo_timer_hours || 4,
       banners: store?.promotional_banners || defaultClothingShoesConfig.banners,
       shopifyDomain: store?.shopify_domain || defaultClothingShoesConfig.shopifyDomain
     };
@@ -91,6 +93,7 @@ export default function ClothingShoesLanding({
   const [selectedProduct, setSelectedProduct] = useState(catalogProducts[0]);
   const [isSizeGuideOpen, setIsSizeGuideOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [toastNotification, setToastNotification] = useState(null);
 
   // Animación de lanzar canasta al carrito
   const [flyingItem, setFlyingItem] = useState(null);
@@ -151,7 +154,7 @@ export default function ClothingShoesLanding({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Carrito con soporte de animación de canasta
+  // Carrito con soporte de animación de canasta y confirmación Toast (sin abrir el drawer)
   const handleAddToCart = (prod, size, color, qty = 1, event = null) => {
     if (event) {
       triggerFlyToCartAnimation(event);
@@ -178,7 +181,19 @@ export default function ClothingShoesLanding({
         }
       ];
     });
-    setIsCartOpen(true);
+
+    // Mensaje toast de confirmación sin abrir el carrito
+    setToastNotification({
+      title: '¡Añadido a tu bolsa!',
+      product: prod.title,
+      image: prod.image,
+      size,
+      color,
+      quantity: qty
+    });
+    setTimeout(() => {
+      setToastNotification(null);
+    }, 3200);
   };
 
   const handleUpdateCartQty = (item, newQty) => {
@@ -271,6 +286,14 @@ export default function ClothingShoesLanding({
               handleSwitchTab('catalog');
             }}
             onExploreAll={() => handleSwitchTab('catalog')}
+          />
+
+          {/* Banners Verticales Editoriales y Carrusel de Outfits */}
+          <ClothingShoesVerticalShowcase
+            onExploreCatalog={() => handleSwitchTab('catalog')}
+            onOpenProductDetail={handleOpenProductDetail}
+            products={catalogProducts}
+            currency={storeConfig.currency || 'COP'}
           />
 
           {/* Tendencias de la Semana (Home Grid de 4 productos) */}
@@ -471,9 +494,13 @@ export default function ClothingShoesLanding({
       {currentTab === 'product' && (
         <ClothingShoesPDP
           product={selectedProduct}
+          currency={storeConfig.currency || 'COP'}
+          primaryColor={storeConfig.primaryColor}
+          allProducts={catalogProducts}
+          promoTimerHours={storeConfig.promoTimerHours || 4}
           onBackToCatalog={() => setCurrentTab('catalog')}
           onAddToCart={(prod, sz, clr, qty, e) => handleAddToCart(prod, sz, clr, qty, e)}
-          currency={storeConfig.currency || 'COP'}
+          onSelectProduct={handleOpenProductDetail}
           onBuyNowShopify={(prod, size, color, qty) => {
             handleAddToCart(prod, size, color, qty);
             handleShopifyCheckout([
@@ -543,6 +570,62 @@ export default function ClothingShoesLanding({
           }}
         >
           <span style={{ fontSize: '18px' }}>🛍️</span>
+        </div>
+      )}
+
+      {/* Notificación Toast: Añadido al Carrito (Sin abrir el drawer) */}
+      {toastNotification && (
+        <div
+          style={{
+            position: 'fixed',
+            bottom: '24px',
+            right: '24px',
+            zIndex: 99998,
+            backgroundColor: '#090d16',
+            color: '#ffffff',
+            padding: '12px 18px',
+            borderRadius: '16px',
+            border: '1px solid rgba(255, 255, 255, 0.15)',
+            boxShadow: '0 16px 40px rgba(0,0,0,0.35)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '12px',
+            animation: 'fadeInUp 0.3s cubic-bezier(0.16, 1, 0.3, 1)'
+          }}
+        >
+          {toastNotification.image && (
+            <img
+              src={toastNotification.image}
+              alt=""
+              style={{ width: '42px', height: '42px', objectFit: 'cover', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.2)' }}
+            />
+          )}
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <span style={{ color: '#4ade80', fontSize: '0.82rem', fontWeight: 900 }}>✓ {toastNotification.title}</span>
+            </div>
+            <p style={{ margin: 0, fontSize: '0.78rem', color: '#cbd5e1', fontWeight: 600, maxWidth: '240px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              {toastNotification.product}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setIsCartOpen(true)}
+            style={{
+              padding: '6px 12px',
+              borderRadius: '8px',
+              backgroundColor: storeConfig.primaryColor || '#e11d48',
+              color: '#ffffff',
+              border: 'none',
+              fontWeight: 800,
+              fontSize: '0.74rem',
+              cursor: 'pointer',
+              marginLeft: '6px',
+              whiteSpace: 'nowrap'
+            }}
+          >
+            Ver Bolsa
+          </button>
         </div>
       )}
 

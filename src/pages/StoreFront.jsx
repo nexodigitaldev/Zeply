@@ -289,8 +289,9 @@ export default function StoreFront() {
 
     setStore(foundStore);
 
-    // Cargar Tema Seleccionado
-    const storedTheme = localStorage.getItem(`zeply_theme_${foundStore.slug}`);
+    // Cargar Tema Seleccionado (Prioridad: ?theme= de la URL para modo demo)
+    const urlTheme = searchParams.get('theme');
+    const storedTheme = urlTheme || localStorage.getItem(`zeply_theme_${foundStore.slug}`);
     if (storedTheme) {
       setActiveThemeId(storedTheme);
     }
@@ -1133,21 +1134,25 @@ export default function StoreFront() {
   }
 
   // Plantilla independiente de alto rendimiento para el nicho de Ropa y Calzado (React + Tailwind)
-  const isClothingAndShoesTheme =
-    activeThemeId === 'clothing-and-shoes' ||
-    store?.selected_theme === 'clothing-and-shoes' ||
-    searchParams.get('theme') === 'clothing-and-shoes' ||
-    searchParams.get('plantilla') === 'ropa-calzado' ||
-    (typeof window !== 'undefined' && (
-      window.location.pathname.includes('ropa-calzado') ||
-      window.location.pathname.includes('clothing-and-shoes')
-    ));
+  const explicitThemeParam = searchParams.get('theme');
+  const isClothingAndShoesTheme = explicitThemeParam
+    ? (explicitThemeParam === 'clothing-and-shoes' || explicitThemeParam === 'urbano')
+    : (
+        activeThemeId === 'clothing-and-shoes' ||
+        store?.selected_theme === 'clothing-and-shoes' ||
+        searchParams.get('plantilla') === 'ropa-calzado' ||
+        (typeof window !== 'undefined' && (
+          window.location.pathname.includes('ropa-calzado') ||
+          window.location.pathname.includes('clothing-and-shoes')
+        ))
+      );
 
   if (isClothingAndShoesTheme) {
     let customBanners = store?.promotional_banners;
     let customCurrency = store?.currency || 'COP';
     let announcementText = null;
     let freeShippingThreshold = null;
+    let promoTimerHours = null;
 
     if (store?.slug && typeof window !== 'undefined') {
       try {
@@ -1159,6 +1164,7 @@ export default function StoreFront() {
           if (parsed.currency) customCurrency = parsed.currency;
           if (parsed.announcementText) announcementText = parsed.announcementText;
           if (parsed.freeShippingThreshold) freeShippingThreshold = parsed.freeShippingThreshold;
+          if (parsed.promoTimerHours) promoTimerHours = parsed.promoTimerHours;
         }
       } catch (e) {}
     }
@@ -1168,7 +1174,8 @@ export default function StoreFront() {
       promotional_banners: customBanners,
       currency: customCurrency,
       announcement_text: announcementText || store?.announcement_text,
-      free_shipping_threshold: freeShippingThreshold || store?.free_shipping_threshold
+      free_shipping_threshold: freeShippingThreshold || store?.free_shipping_threshold,
+      promo_timer_hours: promoTimerHours || store?.promo_timer_hours || 4
     };
 
     return (

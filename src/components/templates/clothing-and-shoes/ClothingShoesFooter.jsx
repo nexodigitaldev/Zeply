@@ -1,115 +1,63 @@
 import React from 'react';
 import { Truck, RefreshCw, ShieldCheck, MessageCircle, ArrowRight } from 'lucide-react';
 
-// Logos oficiales en SVG
-const NequiLogo = () => (
+// Logos oficiales de métodos de pago con dimensiones uniformes
+const PaymentBadge = ({ src, alt, maxWidth = '65px' }) => (
   <div
     style={{
-      display: 'inline-flex',
-      alignItems: 'center',
-      gap: '6px',
-      backgroundColor: '#20002c',
-      padding: '6px 12px',
-      borderRadius: '8px',
-      border: '1px solid rgba(255, 255, 255, 0.15)',
-      boxShadow: '0 2px 6px rgba(0,0,0,0.2)'
-    }}
-    title="Nequi Colombia"
-  >
-    <svg width="18" height="18" viewBox="0 0 32 32" fill="none">
-      <rect width="32" height="32" rx="8" fill="#20002c" />
-      <path d="M7 8h5.5l7 10.5V8H24v16h-5.5l-7-10.5V24H7V8z" fill="#ff007a" />
-      <circle cx="24" cy="9" r="2.5" fill="#00d2c6" />
-    </svg>
-    <span style={{ color: '#ffffff', fontWeight: 900, fontSize: '0.82rem', letterSpacing: '-0.02em' }}>
-      nequi
-    </span>
-  </div>
-);
-
-const BreBLogo = () => (
-  <div
-    style={{
-      display: 'inline-flex',
-      alignItems: 'center',
-      gap: '6px',
-      backgroundColor: '#0a0f1d',
-      padding: '6px 12px',
-      borderRadius: '8px',
-      border: '1px solid rgba(255, 255, 255, 0.15)',
-      boxShadow: '0 2px 6px rgba(0,0,0,0.2)'
-    }}
-    title="Bre-B Sistema de Pagos Inmediatos Colombia"
-  >
-    <svg width="20" height="18" viewBox="0 0 36 24" fill="none">
-      <path d="M4 12C4 7.58 7.58 4 12 4h6a8 8 0 0 1 8 8 8 8 0 0 1-8 8h-6c-4.42 0-8-3.58-8-8z" stroke="#00e5ff" strokeWidth="3" />
-      <path d="M14 8h4a4 4 0 0 1 4 4 4 4 0 0 1-4 4h-4V8z" fill="#ff0055" />
-      <circle cx="28" cy="12" r="2.5" fill="#facc15" />
-    </svg>
-    <span style={{ color: '#ffffff', fontWeight: 900, fontSize: '0.82rem', letterSpacing: '0.02em' }}>
-      Bre<span style={{ color: '#00e5ff' }}>-B</span>
-    </span>
-  </div>
-);
-
-const MastercardLogo = () => (
-  <div
-    style={{
-      display: 'inline-flex',
-      alignItems: 'center',
+      height: '32px',
+      padding: '4px 10px',
       backgroundColor: '#ffffff',
-      padding: '6px 10px',
       borderRadius: '8px',
-      border: '1px solid #e2e8f0',
-      boxShadow: '0 2px 6px rgba(0,0,0,0.1)'
+      border: '1px solid rgba(255, 255, 255, 0.2)',
+      display: 'inline-flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      boxShadow: '0 2px 6px rgba(0, 0, 0, 0.2)',
+      boxSizing: 'border-box'
     }}
-    title="Mastercard"
+    title={alt}
   >
-    <svg width="28" height="18" viewBox="0 0 36 22" fill="none">
-      <circle cx="12" cy="11" r="10" fill="#EB001B" />
-      <circle cx="24" cy="11" r="10" fill="#F79E1B" />
-      <path d="M18 4.2a9.96 9.96 0 0 1 3.8 6.8c0 2.6-1.5 4.9-3.8 6.8a9.96 9.96 0 0 1-3.8-6.8c0-2.6 1.5-4.9 3.8-6.8z" fill="#FF5F00" />
-    </svg>
+    <img
+      src={src}
+      alt={alt}
+      style={{
+        height: '18px',
+        width: 'auto',
+        maxWidth: maxWidth,
+        objectFit: 'contain',
+        display: 'block'
+      }}
+    />
   </div>
 );
 
-const VisaLogo = () => (
+const ContraEntregaFooterBadge = () => (
   <div
     style={{
+      height: '32px',
       display: 'inline-flex',
       alignItems: 'center',
-      backgroundColor: '#ffffff',
-      padding: '6px 12px',
+      padding: '0 12px',
       borderRadius: '8px',
-      border: '1px solid #e2e8f0',
-      boxShadow: '0 2px 6px rgba(0,0,0,0.1)'
-    }}
-    title="Visa"
-  >
-    <svg width="34" height="16" viewBox="0 0 50 18" fill="none">
-      <path d="M19.5 2.5l-4.7 13h-3.1l2.8-13h5zm15.7 8.5c0-3.3-4.6-3.5-4.6-5 0-.5.5-1 1.6-1.1 1.2 0 3.3.4 4.4 1l.8-3.7c-1.1-.4-2.8-.8-4.8-.8-4.7 0-7.7 2.4-7.7 5.7 0 2.6 2.3 4 4.1 4.9 1.8.9 2.5 1.5 2.4 2.3 0 1.2-1.5 1.7-2.9 1.7-2.4 0-4.1-.5-5.2-1l-.8 3.8c1.3.6 3.4 1 5.7 1 5.2 0 8.2-2.5 8.2-5.8zm11.3 4.5l3.2-13h-3.2l-2 9.8-1.3-9.8h-4.8l-4.7 13h3.3l.7-2.1h4.1l.4 2.1h4.3zm-3.6-4.6h-2.5l1.6-7.3.9 7.3zM9.4 2.5L5.7 11.5 5.3 9.4C4.6 7 2.8 4.7.7 3.5l2.8 12h3.4l5.1-13H9.4z" fill="#1A1F71" />
-    </svg>
-  </div>
-);
-
-const ContraEntregaLogo = () => (
-  <div
-    style={{
-      display: 'inline-flex',
-      alignItems: 'center',
-      gap: '6px',
-      backgroundColor: '#052e16',
-      color: '#4ade80',
-      padding: '6px 12px',
-      borderRadius: '8px',
-      border: '1px solid rgba(74, 222, 128, 0.3)',
-      boxShadow: '0 2px 6px rgba(0,0,0,0.2)'
+      backgroundColor: '#1e293b',
+      border: '1.5px solid rgba(255, 255, 255, 0.35)',
+      boxShadow: '0 2px 8px rgba(0, 0, 0, 0.35)',
+      boxSizing: 'border-box'
     }}
     title="Pago Contra Entrega en Efectivo al Recibir"
   >
-    <span style={{ fontSize: '0.95rem' }}>💵</span>
-    <span style={{ fontWeight: 800, fontSize: '0.78rem', letterSpacing: '0.01em', color: '#ffffff' }}>
-      Contra Entrega
+    <span
+      style={{
+        fontWeight: 900,
+        fontSize: '0.78rem',
+        letterSpacing: '0.04em',
+        textTransform: 'uppercase',
+        color: '#ffffff',
+        whiteSpace: 'nowrap'
+      }}
+    >
+      Pago Contra Entrega
     </span>
   </div>
 );
@@ -287,11 +235,11 @@ export default function ClothingShoesFooter({
             Medios de Pago Seguros:
           </span>
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
-            <NequiLogo />
-            <BreBLogo />
-            <MastercardLogo />
-            <VisaLogo />
-            <ContraEntregaLogo />
+            <PaymentBadge src="/assets/payments/nequi.png" alt="Nequi" maxWidth="60px" />
+            <PaymentBadge src="/assets/payments/bre-b.png" alt="Bre-B" maxWidth="60px" />
+            <PaymentBadge src="/assets/payments/mastercard.png" alt="Mastercard" maxWidth="52px" />
+            <PaymentBadge src="/assets/payments/visa.png" alt="Visa" maxWidth="52px" />
+            <ContraEntregaFooterBadge />
           </div>
         </div>
       </div>
