@@ -421,6 +421,17 @@ export default function ClientDashboard() {
   const [funnelSelectedSize, setFunnelSelectedSize] = useState('');
   const [funnelSelectedColor, setFunnelSelectedColor] = useState('');
 
+  // Banner Intermedio / Temático de Sección
+  const [interstitialBannerForm, setInterstitialBannerForm] = useState({
+    tag: 'ALTA TECNOLOGÍA & AUDIO',
+    title: 'Sonido Inmersivo de Alta Fidelidad',
+    subtitle: 'Cancelación de ruido activa y hasta 40 horas de batería continua.',
+    btnText: 'Ver Audífonos & Sonido →',
+    category: 'Accesorios',
+    bg: 'linear-gradient(135deg, #0284c7 0%, #1e1b4b 100%)',
+    img: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&auto=format&fit=crop&q=80',
+  });
+
   // Formulario de Perfil & Ajustes de Tienda
   const [profileForm, setProfileForm] = useState({
     name: '',
@@ -563,6 +574,16 @@ export default function ClientDashboard() {
     const storedTheme = localStorage.getItem(`zeply_theme_${currentStore.slug}`);
     if (storedTheme) {
       setSelectedTheme(storedTheme);
+    }
+
+    // Cargar banner intermedio guardado
+    const storedInterstitial = localStorage.getItem(`zeply_interstitial_${currentStore.slug}`);
+    if (storedInterstitial) {
+      try {
+        setInterstitialBannerForm(JSON.parse(storedInterstitial));
+      } catch (e) {
+        console.warn(e);
+      }
     }
 
     setProductForm((prev) => ({
@@ -1906,8 +1927,36 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
               <NavLinks />
             </div>
 
-            <div style={{ padding: '16px', borderTop: '1px solid #f1f5f9', fontSize: '0.72rem', color: '#64748b' }}>
-              ⚡ Impulsado por Zeply
+            <div style={{ padding: '16px', borderTop: '1px solid #f1f5f9', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <button
+                type="button"
+                onClick={() => {
+                  if (window.confirm('¿Deseas cerrar la sesión de tu tienda?')) {
+                    localStorage.removeItem('zeply_client_session');
+                    window.location.href = '/portal/login';
+                  }
+                }}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  width: '100%',
+                  padding: '9px 12px',
+                  borderRadius: '10px',
+                  border: '1px solid #fee2e2',
+                  backgroundColor: '#fff5f5',
+                  color: '#ef4444',
+                  fontWeight: 800,
+                  fontSize: '0.84rem',
+                  cursor: 'pointer',
+                }}
+              >
+                <LogOut size={16} />
+                <span>Cerrar Sesión</span>
+              </button>
+              <div style={{ fontSize: '0.72rem', color: '#64748b' }}>
+                ⚡ Impulsado por Zeply
+              </div>
             </div>
           </div>
         </div>
@@ -1988,9 +2037,43 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           <NavLinks />
         </div>
 
-        {/* PIE DE PÁGINA DEL SIDEBAR: BRANDING DISCRETO ZEPLY */}
-        <div style={{ padding: '16px 18px', borderTop: '1px solid #f1f5f9', backgroundColor: '#fcfdfe' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+        {/* PIE DE PÁGINA DEL SIDEBAR: BOTÓN CERRAR SESIÓN Y BRANDING */}
+        <div style={{ padding: '16px 18px', borderTop: '1px solid #f1f5f9', backgroundColor: '#fcfdfe', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <button
+            type="button"
+            onClick={() => {
+              if (window.confirm('¿Deseas cerrar la sesión de tu tienda?')) {
+                localStorage.removeItem('zeply_client_session');
+                window.location.href = '/portal/login';
+              }
+            }}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '10px',
+              width: '100%',
+              padding: '10px 14px',
+              borderRadius: '10px',
+              border: '1px solid #fee2e2',
+              backgroundColor: '#fff5f5',
+              color: '#ef4444',
+              fontWeight: 800,
+              fontSize: '0.85rem',
+              cursor: 'pointer',
+              transition: 'all 0.2s ease',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = '#fee2e2';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = '#fff5f5';
+            }}
+          >
+            <LogOut size={16} />
+            <span>Cerrar Sesión</span>
+          </button>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <div style={{ width: '22px', height: '22px', borderRadius: '6px', backgroundColor: primaryColor, color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 900, fontSize: '0.75rem' }}>
               ⚡
             </div>
@@ -3258,6 +3341,132 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                       </div>
                     </div>
                   ))}
+                </div>
+              </div>
+
+              {/* SECCIÓN ADICIONAL: BANNER DESTACADO INTERMEDIO ENTRE PRODUCTOS */}
+              <div style={{ marginTop: '36px', backgroundColor: '#ffffff', borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
+                  <div>
+                    <h3 style={{ fontSize: '1.15rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
+                      Banner Destacado Intermedio (Nicho & Colección Especial)
+                    </h3>
+                    <p style={{ fontSize: '0.82rem', color: '#64748b', margin: '4px 0 0' }}>
+                      Este banner divide las secciones de tu tienda pública y promueve una categoría de alto impacto (Tecnología, Moda, Joyería, etc.).
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const updatedStore = {
+                        ...store,
+                        interstitial_banner: interstitialBannerForm,
+                      };
+                      setStore(updatedStore);
+                      localStorage.setItem(`zeply_interstitial_${store.slug}`, JSON.stringify(interstitialBannerForm));
+                      const customProfile = localStorage.getItem('zeply_custom_store_profile');
+                      let prof = customProfile ? JSON.parse(customProfile) : {};
+                      prof.interstitial_banner = interstitialBannerForm;
+                      localStorage.setItem('zeply_custom_store_profile', JSON.stringify(prof));
+                      showToast('✓ Banner intermedio actualizado correctamente.');
+                    }}
+                    style={{
+                      padding: '10px 20px',
+                      borderRadius: '10px',
+                      backgroundColor: primaryColor,
+                      color: '#ffffff',
+                      fontWeight: 800,
+                      fontSize: '0.85rem',
+                      border: 'none',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Guardar Banner Intermedio
+                  </button>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
+                  <div>
+                    <label style={{ fontSize: '0.78rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
+                      Tag Superior (ej. ALTA TECNOLOGÍA & AUDIO)
+                    </label>
+                    <input
+                      type="text"
+                      value={interstitialBannerForm.tag}
+                      onChange={(e) => setInterstitialBannerForm({ ...interstitialBannerForm, tag: e.target.value })}
+                      style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ fontSize: '0.78rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
+                      Título Principal
+                    </label>
+                    <input
+                      type="text"
+                      value={interstitialBannerForm.title}
+                      onChange={(e) => setInterstitialBannerForm({ ...interstitialBannerForm, title: e.target.value })}
+                      style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ fontSize: '0.78rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
+                      Subtítulo Descriptivo
+                    </label>
+                    <input
+                      type="text"
+                      value={interstitialBannerForm.subtitle}
+                      onChange={(e) => setInterstitialBannerForm({ ...interstitialBannerForm, subtitle: e.target.value })}
+                      style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ fontSize: '0.78rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
+                      Texto del Botón CTA
+                    </label>
+                    <input
+                      type="text"
+                      value={interstitialBannerForm.btnText}
+                      onChange={(e) => setInterstitialBannerForm({ ...interstitialBannerForm, btnText: e.target.value })}
+                      style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ fontSize: '0.78rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
+                      URL de la Foto de Fondo
+                    </label>
+                    <input
+                      type="text"
+                      value={interstitialBannerForm.img}
+                      onChange={(e) => setInterstitialBannerForm({ ...interstitialBannerForm, img: e.target.value })}
+                      style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ fontSize: '0.78rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
+                      Fondo Degradado / Color CSS
+                    </label>
+                    <input
+                      type="text"
+                      value={interstitialBannerForm.bg}
+                      onChange={(e) => setInterstitialBannerForm({ ...interstitialBannerForm, bg: e.target.value })}
+                      placeholder="linear-gradient(135deg, #0284c7 0%, #1e1b4b 100%)"
+                      style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
+                    />
+                  </div>
+                </div>
+
+                {/* Previsualización del banner intermedio */}
+                <div style={{ marginTop: '20px', borderRadius: '16px', overflow: 'hidden', background: interstitialBannerForm.bg || 'linear-gradient(135deg, #0284c7 0%, #1e1b4b 100%)', padding: '24px', color: '#ffffff', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
+                  <div style={{ maxWidth: '520px' }}>
+                    <span style={{ fontSize: '0.7rem', fontWeight: 900, textTransform: 'uppercase', color: '#facc15', backgroundColor: 'rgba(250,204,21,0.2)', padding: '3px 10px', borderRadius: '999px', display: 'inline-block', marginBottom: '8px' }}>
+                      {interstitialBannerForm.tag || 'COLECCIÓN ESPECIAL'}
+                    </span>
+                    <h4 style={{ margin: '0 0 6px', fontSize: '1.2rem', fontWeight: 900 }}>{interstitialBannerForm.title || 'Título del banner'}</h4>
+                    <p style={{ margin: 0, fontSize: '0.82rem', opacity: 0.9 }}>{interstitialBannerForm.subtitle || 'Subtítulo del banner'}</p>
+                  </div>
+                  {interstitialBannerForm.img && (
+                    <img src={interstitialBannerForm.img} alt="Preview" style={{ width: '110px', height: '110px', borderRadius: '12px', objectFit: 'cover' }} />
+                  )}
                 </div>
               </div>
             </div>

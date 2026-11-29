@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import {
   ShoppingBag,
@@ -95,6 +95,15 @@ export default function StoreFront() {
   const [suggestedSlideIndex, setSuggestedSlideIndex] = useState(0);
   // Tema Seleccionado (Toluca, Baires, Élixir, Atlántico, Ipanema, Recife)
   const [activeThemeId, setActiveThemeId] = useState('toluca-electronics');
+  const categoriesMenuTimeoutRef = useRef(null);
+  const [isMobileScreen, setIsMobileScreen] = useState(typeof window !== 'undefined' ? window.innerWidth < 768 : false);
+  const [isWhatsAppTooltipHovered, setIsWhatsAppTooltipHovered] = useState(false);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobileScreen(window.innerWidth < 768);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   // Animación de Bolsito Volador al Carrito
   const [flyingBag, setFlyingBag] = useState(null);
@@ -927,6 +936,8 @@ export default function StoreFront() {
           overflow: 'hidden',
           display: 'flex',
           flexDirection: 'column',
+          justifyContent: 'space-between',
+          height: '100%',
           boxShadow: '0 2px 10px rgba(0,0,0,0.02)',
           transition: 'transform 0.2s, box-shadow 0.2s',
           cursor: 'pointer',
@@ -1018,34 +1029,38 @@ export default function StoreFront() {
         </div>
 
         {/* Detalles del Producto con la Categoría debajo */}
-        <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', flex: 1, justifyContent: 'space-between' }}>
+        <div style={{ padding: '14px', display: 'flex', flexDirection: 'column', flex: 1, justifyContent: 'space-between' }}>
           <div>
             {/* CATEGORÍA AL LADO DEL TÍTULO */}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
               <span
                 style={{
-                  fontSize: '0.72rem',
+                  fontSize: '0.7rem',
                   fontWeight: 800,
                   color: primaryColor,
                   backgroundColor: `${primaryColor}15`,
-                  padding: '3px 8px',
+                  padding: '2px 7px',
                   borderRadius: '6px',
+                  maxWidth: '120px',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
                 }}
               >
                 {p.category}
               </span>
-              <span style={{ fontSize: '0.7rem', color: '#16a34a', fontWeight: 700 }}>
+              <span style={{ fontSize: '0.68rem', color: '#16a34a', fontWeight: 700 }}>
                 ● En Stock
               </span>
             </div>
 
-            <h3 style={{ fontSize: '0.98rem', fontWeight: 800, color: titlesColor, margin: '0 0 4px', lineHeight: 1.3 }}>
+            <h3 style={{ fontSize: '0.94rem', fontWeight: 800, color: titlesColor, margin: '0 0 4px', lineHeight: 1.3, height: '2.6rem', overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>
               {p.name}
             </h3>
 
-            {/* Selector de Tallas */}
-            {p.variations?.sizes && p.variations.sizes.length > 0 && (
-              <div style={{ margin: '8px 0 6px' }} onClick={(e) => e.stopPropagation()}>
+            {/* Selector de Tallas con Altura Uniforme */}
+            <div style={{ minHeight: '26px', margin: '4px 0 6px' }} onClick={(e) => e.stopPropagation()}>
+              {p.variations?.sizes && p.variations.sizes.length > 0 && (
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
                   {p.variations.sizes.map((s) => (
                     <button
@@ -1053,8 +1068,8 @@ export default function StoreFront() {
                       type="button"
                       onClick={() => handleVariantSelect(p.id, 'size', s)}
                       style={{
-                        padding: '3px 7px',
-                        fontSize: '0.7rem',
+                        padding: '2px 6px',
+                        fontSize: '0.68rem',
                         fontWeight: 800,
                         borderRadius: '5px',
                         border: activeSize === s ? `2px solid ${primaryColor}` : '1px solid #cbd5e1',
@@ -1067,18 +1082,18 @@ export default function StoreFront() {
                     </button>
                   ))}
                 </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
 
           <div>
-            {/* Precios */}
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', margin: '10px 0 12px' }}>
-              <span style={{ fontSize: '1.25rem', fontWeight: 900, color: '#0b1528', fontFamily: 'var(--font-display)' }}>
+            {/* Precios con Altura Uniforme */}
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', margin: '6px 0 10px', minHeight: '26px' }}>
+              <span style={{ fontSize: '1.2rem', fontWeight: 900, color: '#0b1528', fontFamily: 'var(--font-display)' }}>
                 ${p.price?.toLocaleString('es-CO')}
               </span>
               {p.compare_at_price && p.compare_at_price > p.price && (
-                <span style={{ fontSize: '0.82rem', color: '#94a3b8', textDecoration: 'line-through' }}>
+                <span style={{ fontSize: '0.8rem', color: '#94a3b8', textDecoration: 'line-through' }}>
                   ${p.compare_at_price.toLocaleString('es-CO')}
                 </span>
               )}
@@ -1094,19 +1109,19 @@ export default function StoreFront() {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                gap: '8px',
-                padding: '10px',
+                gap: '6px',
+                padding: '9px',
                 borderRadius: '10px',
                 backgroundColor: addToCartColor,
                 color: '#ffffff',
                 border: 'none',
                 fontWeight: 800,
-                fontSize: '0.85rem',
+                fontSize: '0.82rem',
                 cursor: 'pointer',
                 boxShadow: `0 4px 12px ${addToCartColor}30`,
               }}
             >
-              <ShoppingBag size={16} />
+              <ShoppingBag size={15} />
               <span>Agregar al Carrito</span>
             </button>
           </div>
@@ -1238,11 +1253,18 @@ export default function StoreFront() {
               Inicio
             </button>
 
-            {/* Menú Desplegable de Categorías */}
+            {/* Menú Desplegable de Categorías con Debounce Hover */}
             <div
               style={{ position: 'relative' }}
-              onMouseEnter={() => setIsCategoriesDropdownOpen(true)}
-              onMouseLeave={() => setIsCategoriesDropdownOpen(false)}
+              onMouseEnter={() => {
+                if (categoriesMenuTimeoutRef.current) clearTimeout(categoriesMenuTimeoutRef.current);
+                setIsCategoriesDropdownOpen(true);
+              }}
+              onMouseLeave={() => {
+                categoriesMenuTimeoutRef.current = setTimeout(() => {
+                  setIsCategoriesDropdownOpen(false);
+                }, 220);
+              }}
             >
               <button
                 onClick={() => setIsCategoriesDropdownOpen(!isCategoriesDropdownOpen)}
@@ -1282,87 +1304,100 @@ export default function StoreFront() {
                     position: 'absolute',
                     top: '100%',
                     left: 0,
-                    marginTop: '8px',
-                    backgroundColor: '#ffffff',
-                    borderRadius: '20px',
-                    padding: '24px',
-                    boxShadow: '0 25px 50px -12px rgba(0,0,0,0.22)',
-                    border: '1px solid #e2e8f0',
-                    minWidth: '720px',
-                    maxWidth: '850px',
+                    paddingTop: '8px',
                     zIndex: 60,
                   }}
+                  onMouseEnter={() => {
+                    if (categoriesMenuTimeoutRef.current) clearTimeout(categoriesMenuTimeoutRef.current);
+                  }}
+                  onMouseLeave={() => {
+                    categoriesMenuTimeoutRef.current = setTimeout(() => {
+                      setIsCategoriesDropdownOpen(false);
+                    }, 220);
+                  }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', paddingBottom: '12px', borderBottom: '1px solid #f1f5f9' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <span style={{ fontSize: '0.85rem', fontWeight: 900, color: '#0b1528', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                        Departamentos & Categorías ({categories.length})
-                      </span>
-                      <span style={{ fontSize: '0.72rem', backgroundColor: `${primaryColor}15`, color: primaryColor, padding: '3px 10px', borderRadius: '999px', fontWeight: 800 }}>
-                        Catálogo Completo
-                      </span>
-                    </div>
-                    <button
-                      onClick={() => {
-                        setFilterCategory('ALL');
-                        setViewMode('catalog');
-                        setIsCategoriesDropdownOpen(false);
-                      }}
-                      style={{ border: 'none', background: 'none', color: primaryColor, fontSize: '0.8rem', fontWeight: 800, cursor: 'pointer' }}
-                    >
-                      Ver todos los productos →
-                    </button>
-                  </div>
-
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}>
-                    {categories.map((c) => (
+                  <div
+                    style={{
+                      backgroundColor: '#ffffff',
+                      borderRadius: '20px',
+                      padding: '24px',
+                      boxShadow: '0 25px 50px -12px rgba(0,0,0,0.22)',
+                      border: '1px solid #e2e8f0',
+                      minWidth: '720px',
+                      maxWidth: '850px',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', paddingBottom: '12px', borderBottom: '1px solid #f1f5f9' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <span style={{ fontSize: '0.85rem', fontWeight: 900, color: '#0b1528', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                          Departamentos & Categorías ({categories.length})
+                        </span>
+                        <span style={{ fontSize: '0.72rem', backgroundColor: `${primaryColor}15`, color: primaryColor, padding: '3px 10px', borderRadius: '999px', fontWeight: 800 }}>
+                          Catálogo Completo
+                        </span>
+                      </div>
                       <button
-                        key={c}
                         onClick={() => {
-                          setFilterCategory(c);
+                          setFilterCategory('ALL');
                           setViewMode('catalog');
                           setIsCategoriesDropdownOpen(false);
-                          window.scrollTo({ top: 0, behavior: 'smooth' });
                         }}
-                        style={{
-                          textAlign: 'left',
-                          padding: '12px 14px',
-                          borderRadius: '12px',
-                          border: '1px solid',
-                          borderColor: filterCategory === c ? primaryColor : '#f1f5f9',
-                          backgroundColor: filterCategory === c ? `${primaryColor}15` : '#f8fafc',
-                          color: filterCategory === c ? primaryColor : '#1e293b',
-                          fontWeight: filterCategory === c ? 800 : 700,
-                          fontSize: '0.86rem',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          gap: '8px',
-                          transition: 'all 0.15s ease',
-                        }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.backgroundColor = `${primaryColor}15`;
-                          e.currentTarget.style.borderColor = primaryColor;
-                          e.currentTarget.style.color = primaryColor;
-                        }}
-                        onMouseLeave={(e) => {
-                          if (filterCategory !== c) {
-                            e.currentTarget.style.backgroundColor = '#f8fafc';
-                            e.currentTarget.style.borderColor = '#f1f5f9';
-                            e.currentTarget.style.color = '#1e293b';
-                          }
-                        }}
+                        style={{ border: 'none', background: 'none', color: primaryColor, fontSize: '0.8rem', fontWeight: 800, cursor: 'pointer' }}
                       >
-                        <span style={{ display: 'flex', alignItems: 'center', gap: '8px', whiteSpace: 'normal', wordBreak: 'break-word', lineHeight: 1.25 }}>
-                          <span style={{ color: primaryColor, fontSize: '1.2rem', lineHeight: 1 }}>•</span>
-                          <span style={{ fontWeight: 800 }}>{c}</span>
-                        </span>
-                        <span style={{ fontSize: '0.72rem', color: '#64748b', backgroundColor: '#ffffff', padding: '2px 8px', borderRadius: '6px', border: '1px solid #e2e8f0', fontWeight: 800, flexShrink: 0 }}>
-                          {products.filter((p) => p.category === c).length}
-                        </span>
+                        Ver todos los productos →
                       </button>
-                    ))}
+                    </div>
+
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}>
+                      {categories.map((c) => (
+                        <button
+                          key={c}
+                          onClick={() => {
+                            setFilterCategory(c);
+                            setViewMode('catalog');
+                            setIsCategoriesDropdownOpen(false);
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
+                          style={{
+                            textAlign: 'left',
+                            padding: '12px 14px',
+                            borderRadius: '12px',
+                            border: '1px solid',
+                            borderColor: filterCategory === c ? primaryColor : '#f1f5f9',
+                            backgroundColor: filterCategory === c ? `${primaryColor}15` : '#f8fafc',
+                            color: filterCategory === c ? primaryColor : '#1e293b',
+                            fontWeight: filterCategory === c ? 800 : 700,
+                            fontSize: '0.86rem',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: '8px',
+                            transition: 'all 0.15s ease',
+                          }}
+                          onMouseEnter={(e) => {
+                            e.currentTarget.style.backgroundColor = `${primaryColor}15`;
+                            e.currentTarget.style.borderColor = primaryColor;
+                            e.currentTarget.style.color = primaryColor;
+                          }}
+                          onMouseLeave={(e) => {
+                            if (filterCategory !== c) {
+                              e.currentTarget.style.backgroundColor = '#f8fafc';
+                              e.currentTarget.style.borderColor = '#f1f5f9';
+                              e.currentTarget.style.color = '#1e293b';
+                            }
+                          }}
+                        >
+                          <span style={{ display: 'flex', alignItems: 'center', gap: '8px', whiteSpace: 'normal', wordBreak: 'break-word', lineHeight: 1.25 }}>
+                            <span style={{ color: primaryColor, fontSize: '1.2rem', lineHeight: 1 }}>•</span>
+                            <span style={{ fontWeight: 800 }}>{c}</span>
+                          </span>
+                          <span style={{ fontSize: '0.72rem', color: '#64748b', backgroundColor: '#ffffff', padding: '2px 8px', borderRadius: '6px', border: '1px solid #e2e8f0', fontWeight: 800, flexShrink: 0 }}>
+                            {products.filter((p) => p.category === c).length}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
               )}
@@ -1832,7 +1867,7 @@ export default function StoreFront() {
                 img: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=800&auto=format&fit=crop&q=80',
               },
             };
-            const currentThemeBanner = themeBanners[activeThemeId] || themeBanners['toluca-electronics'];
+            const currentThemeBanner = store.interstitial_banner || themeBanners[activeThemeId] || themeBanners['toluca-electronics'];
             return (
               <div
                 style={{
@@ -1943,7 +1978,7 @@ export default function StoreFront() {
               </p>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '24px', marginBottom: '32px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: isMobileScreen ? 'repeat(2, 1fr)' : 'repeat(auto-fill, minmax(280px, 1fr))', gap: isMobileScreen ? '10px' : '24px', marginBottom: '32px' }}>
               {newArrivalProducts.map((p) => (
                 <ProductCard key={p.id} p={p} />
               ))}
@@ -1992,20 +2027,20 @@ export default function StoreFront() {
             <span style={{ fontSize: '0.85rem', color: '#64748b' }}>Catálogo Completo</span>
           </div>
 
-          <div style={{ display: 'flex', gap: '32px', alignItems: 'flex-start' }} className="flex-col md:flex-row">
-            {/* SIDEBAR DE FILTROS A LA IZQUIERDA */}
-            <aside style={{ width: '270px', flexShrink: 0 }} className="w-full md:w-64 lg:w-72">
+          <div style={{ display: 'flex', flexDirection: isMobileScreen ? 'column' : 'row', gap: isMobileScreen ? '16px' : '32px', alignItems: 'flex-start' }}>
+            {/* SIDEBAR DE FILTROS A LA IZQUIERDA (O ARRIBA EN MÓVIL) */}
+            <aside style={{ width: isMobileScreen ? '100%' : '270px', flexShrink: 0 }}>
               <div
                 style={{
                   backgroundColor: '#ffffff',
                   borderRadius: '20px',
-                  padding: '24px',
+                  padding: isMobileScreen ? '16px' : '24px',
                   border: '1px solid #e2e8f0',
-                  position: 'sticky',
+                  position: isMobileScreen ? 'static' : 'sticky',
                   top: '100px',
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: '20px',
+                  gap: isMobileScreen ? '14px' : '20px',
                   boxShadow: '0 2px 10px rgba(0,0,0,0.02)',
                 }}
               >
@@ -2024,26 +2059,37 @@ export default function StoreFront() {
                   )}
                 </div>
 
-                {/* Filtro por Categorías */}
+                {/* Filtro por Categorías (Horizontal scroll en móvil) */}
                 <div>
                   <label style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '8px' }}>
                     Categorías:
                   </label>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexDirection: isMobileScreen ? 'row' : 'column',
+                      overflowX: isMobileScreen ? 'auto' : 'visible',
+                      gap: isMobileScreen ? '8px' : '5px',
+                      paddingBottom: isMobileScreen ? '6px' : 0,
+                      whiteSpace: isMobileScreen ? 'nowrap' : 'normal',
+                    }}
+                  >
                     <button
                       onClick={() => setFilterCategory('ALL')}
                       style={{
                         textAlign: 'left',
-                        padding: '6px 10px',
-                        borderRadius: '8px',
-                        border: 'none',
-                        backgroundColor: filterCategory === 'ALL' ? `${primaryColor}15` : 'transparent',
+                        padding: isMobileScreen ? '7px 14px' : '6px 10px',
+                        borderRadius: isMobileScreen ? '999px' : '8px',
+                        border: isMobileScreen ? (filterCategory === 'ALL' ? `1.5px solid ${primaryColor}` : '1px solid #cbd5e1') : 'none',
+                        backgroundColor: filterCategory === 'ALL' ? `${primaryColor}15` : (isMobileScreen ? '#ffffff' : 'transparent'),
                         color: filterCategory === 'ALL' ? primaryColor : '#475569',
                         fontWeight: filterCategory === 'ALL' ? 800 : 500,
                         fontSize: '0.82rem',
                         cursor: 'pointer',
-                        display: 'flex',
-                        justifyContent: 'space-between',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        flexShrink: 0,
                       }}
                     >
                       <span>Todas</span>
@@ -2058,16 +2104,18 @@ export default function StoreFront() {
                           onClick={() => setFilterCategory(c)}
                           style={{
                             textAlign: 'left',
-                            padding: '6px 10px',
-                            borderRadius: '8px',
-                            border: 'none',
-                            backgroundColor: isSelected ? `${primaryColor}15` : 'transparent',
+                            padding: isMobileScreen ? '7px 14px' : '6px 10px',
+                            borderRadius: isMobileScreen ? '999px' : '8px',
+                            border: isMobileScreen ? (isSelected ? `1.5px solid ${primaryColor}` : '1px solid #cbd5e1') : 'none',
+                            backgroundColor: isSelected ? `${primaryColor}15` : (isMobileScreen ? '#ffffff' : 'transparent'),
                             color: isSelected ? primaryColor : '#475569',
                             fontWeight: isSelected ? 800 : 500,
                             fontSize: '0.82rem',
                             cursor: 'pointer',
-                            display: 'flex',
-                            justifyContent: 'space-between',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '6px',
+                            flexShrink: 0,
                           }}
                         >
                           <span>{c}</span>
@@ -2203,8 +2251,8 @@ export default function StoreFront() {
                   <div
                     style={{
                       display: 'grid',
-                      gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
-                      gap: '20px',
+                      gridTemplateColumns: isMobileScreen ? 'repeat(2, 1fr)' : 'repeat(auto-fill, minmax(220px, 1fr))',
+                      gap: isMobileScreen ? '10px' : '20px',
                     }}
                   >
                     {paginatedProducts.map((p) => (
@@ -2997,24 +3045,24 @@ export default function StoreFront() {
         </div>
       )}
 
-      {/* Footer */}
-      <footer style={{ borderTop: '1px solid #e2e8f0', backgroundColor: '#ffffff', padding: '36px 20px', marginTop: '60px' }}>
-        <div style={{ maxWidth: '1360px', margin: '0 auto', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '20px' }}>
+      {/* Footer Centrado */}
+      <footer style={{ borderTop: '1px solid #e2e8f0', backgroundColor: '#ffffff', padding: '40px 20px', marginTop: '60px' }}>
+        <div style={{ maxWidth: '800px', margin: '0 auto', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: '18px' }}>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-              <div style={{ width: '24px', height: '24px', borderRadius: '6px', backgroundColor: primaryColor, color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '0.75rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', marginBottom: '6px' }}>
+              <div style={{ width: '28px', height: '28px', borderRadius: '8px', backgroundColor: primaryColor, color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '0.82rem' }}>
                 {store.name?.charAt(0)}
               </div>
-              <span style={{ fontWeight: 800, fontSize: '0.95rem', color: '#0b1528' }}>{store.name}</span>
+              <span style={{ fontWeight: 800, fontSize: '1.05rem', color: '#0b1528' }}>{store.name}</span>
             </div>
-            <p style={{ fontSize: '0.78rem', color: '#64748b', margin: 0 }}>
+            <p style={{ fontSize: '0.8rem', color: '#64748b', margin: 0 }}>
               Tienda Oficial Online • Envíos a toda Colombia
             </p>
           </div>
 
           {/* Redes Sociales Oficiales */}
           {store.social && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '16px' }}>
               {store.social.whatsapp && (
                 <a
                   href={`https://api.whatsapp.com/send?phone=${store.social.whatsapp.replace(/\D/g, '')}`}
@@ -3063,22 +3111,24 @@ export default function StoreFront() {
           )}
 
           {/* Enlaces a Políticas de Tienda */}
-          <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center' }}>
             <button
               onClick={() => setPolicyModalType('shipping')}
-              style={{ border: 'none', background: 'none', color: '#64748b', fontSize: '0.78rem', cursor: 'pointer', textDecoration: 'underline' }}
+              style={{ border: 'none', background: 'none', color: '#64748b', fontSize: '0.8rem', cursor: 'pointer', textDecoration: 'underline' }}
             >
               Políticas de Envío
             </button>
+            <span style={{ color: '#cbd5e1' }}>•</span>
             <button
               onClick={() => setPolicyModalType('returns')}
-              style={{ border: 'none', background: 'none', color: '#64748b', fontSize: '0.78rem', cursor: 'pointer', textDecoration: 'underline' }}
+              style={{ border: 'none', background: 'none', color: '#64748b', fontSize: '0.8rem', cursor: 'pointer', textDecoration: 'underline' }}
             >
               Cambios & Devoluciones
             </button>
+            <span style={{ color: '#cbd5e1' }}>•</span>
             <button
               onClick={() => setPolicyModalType('terms')}
-              style={{ border: 'none', background: 'none', color: '#64748b', fontSize: '0.78rem', cursor: 'pointer', textDecoration: 'underline' }}
+              style={{ border: 'none', background: 'none', color: '#64748b', fontSize: '0.8rem', cursor: 'pointer', textDecoration: 'underline' }}
             >
               Términos & Privacidad
             </button>
@@ -3436,31 +3486,35 @@ export default function StoreFront() {
             gap: '8px',
           }}
         >
-          {/* Chatbot Bubble Tooltip */}
-          <div
-            style={{
-              backgroundColor: '#ffffff',
-              padding: '10px 14px',
-              borderRadius: '16px 16px 4px 16px',
-              boxShadow: '0 8px 24px rgba(0,0,0,0.14)',
-              border: '1px solid #e2e8f0',
-              maxWidth: '220px',
-              fontSize: '0.78rem',
-              color: '#0b1528',
-              lineHeight: 1.35,
-            }}
-          >
-            <span style={{ fontWeight: 800, color: '#16a34a', display: 'block', marginBottom: '2px' }}>
-              👋 ¡Hola! ¿Tienes dudas?
-            </span>
-            Escríbenos directamente a WhatsApp y te asesoramos al instante.
-          </div>
+          {/* Chatbot Bubble Tooltip (Solo en hover desktop) */}
+          {!isMobileScreen && isWhatsAppTooltipHovered && (
+            <div
+              style={{
+                backgroundColor: '#ffffff',
+                padding: '10px 14px',
+                borderRadius: '16px 16px 4px 16px',
+                boxShadow: '0 8px 24px rgba(0,0,0,0.14)',
+                border: '1px solid #e2e8f0',
+                maxWidth: '220px',
+                fontSize: '0.78rem',
+                color: '#0b1528',
+                lineHeight: 1.35,
+              }}
+            >
+              <span style={{ fontWeight: 800, color: '#16a34a', display: 'block', marginBottom: '2px' }}>
+                👋 ¡Hola! ¿Tienes dudas?
+              </span>
+              Escríbenos directamente a WhatsApp y te asesoramos al instante.
+            </div>
+          )}
 
           <a
             href={`https://api.whatsapp.com/send?phone=${(store.whatsapp || '573124567890').replace(/\D/g, '')}&text=${encodeURIComponent(`Hola ${store.name}, tengo una consulta sobre sus productos.`)}`}
             target="_blank"
             rel="noreferrer"
             title="Chatea con nosotros por WhatsApp"
+            onMouseEnter={() => setIsWhatsAppTooltipHovered(true)}
+            onMouseLeave={() => setIsWhatsAppTooltipHovered(false)}
             style={{
               width: '60px',
               height: '60px',

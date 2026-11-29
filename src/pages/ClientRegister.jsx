@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import confetti from 'canvas-confetti';
 import { 
@@ -11,9 +11,54 @@ import {
   Globe,
   Share2,
   Building,
-  Check
+  Check,
+  Eye,
+  EyeOff
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+
+const ENTREPRENEUR_PHOTOS = [
+  {
+    url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=1200&auto=format&fit=crop&q=80',
+    title: 'Moda & Accesorios Minimalistas',
+    brand: 'Aura Boutique • Medellín',
+  },
+  {
+    url: 'https://images.unsplash.com/photo-1556742049-0a67c5574f73?w=1200&auto=format&fit=crop&q=80',
+    title: 'Tienda de Moda y Calzado',
+    brand: 'Urban Trend • Bogotá',
+  },
+  {
+    url: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=1200&auto=format&fit=crop&q=80',
+    title: 'Cosmética & Skincare Natural',
+    brand: 'Élixir Botanicals • Cali',
+  },
+  {
+    url: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=1200&auto=format&fit=crop&q=80',
+    title: 'Relojería & Accesorios de Lujo',
+    brand: 'Cronos Luxury • Barranquilla',
+  },
+  {
+    url: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=1200&auto=format&fit=crop&q=80',
+    title: 'Tecnología & Gadgets MagSafe',
+    brand: 'TechNova • Bucaramanga',
+  },
+  {
+    url: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=1200&auto=format&fit=crop&q=80',
+    title: 'Emprendimiento Textil & Confección',
+    brand: 'Atlántico Studio • Cartagena',
+  },
+  {
+    url: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1200&auto=format&fit=crop&q=80',
+    title: 'Decoración de Interiores & Hogar',
+    brand: 'Casa Nordika • Manizales',
+  },
+  {
+    url: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=1200&auto=format&fit=crop&q=80',
+    title: 'Joyería Fina & Plata 925',
+    brand: 'Lumière Joyas • Pereira',
+  },
+];
 
 export default function ClientRegister() {
   const navigate = useNavigate();
@@ -22,6 +67,15 @@ export default function ClientRegister() {
 
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [currentPhotoIndex, setCurrentPhotoIndex] = useState(0);
+
+  useEffect(() => {
+    const photoTimer = setInterval(() => {
+      setCurrentPhotoIndex((prev) => (prev + 1) % ENTREPRENEUR_PHOTOS.length);
+    }, 4500);
+    return () => clearInterval(photoTimer);
+  }, []);
 
   // Form State Inicial
   const [formData, setFormData] = useState({
@@ -240,89 +294,27 @@ export default function ClientRegister() {
           >
             Crea tu tienda gratis
           </h1>
-          <p style={{ fontSize: '0.84rem', color: '#64748b', margin: '0 0 16px', lineHeight: 1.35 }}>
+          <p style={{ fontSize: '0.84rem', color: '#64748b', margin: '0 0 12px', lineHeight: 1.35 }}>
             Todo lo que necesitas para impulsar tu marca por WhatsApp y web.
           </p>
 
-          {/* Botones de Registro Rápido */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px', marginBottom: '14px' }}>
-            <button
-              type="button"
-              onClick={() => {
-                setFormData({
-                  ...formData,
-                  ownerName: 'Comerciante Zeply',
-                  email: 'demo@zeply.co',
-                  storeName: 'Mi Tienda Online',
-                  password: 'password123',
-                  whatsapp: '573124567890',
-                });
-                setShowOnboarding(true);
-              }}
-              style={{
-                padding: '9px 12px',
-                borderRadius: '999px',
-                backgroundColor: '#0050f0',
-                color: '#ffffff',
-                border: 'none',
-                fontWeight: 700,
-                fontSize: '0.8rem',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '6px',
-                boxShadow: '0 2px 8px rgba(0, 80, 240, 0.2)',
-              }}
-            >
-              <span>Google</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setFormData({
-                  ...formData,
-                  ownerName: 'Comerciante Zeply',
-                  email: 'demo@zeply.co',
-                  storeName: 'Mi Tienda Online',
-                  password: 'password123',
-                  whatsapp: '573124567890',
-                });
-                setShowOnboarding(true);
-              }}
-              style={{
-                padding: '9px 12px',
-                borderRadius: '999px',
-                backgroundColor: '#0f172a',
-                color: '#ffffff',
-                border: 'none',
-                fontWeight: 700,
-                fontSize: '0.8rem',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '6px',
-              }}
-            >
-              <span>Apple</span>
-            </button>
-          </div>
-
+          {/* Insignia de 7 Días de Prueba Gratis */}
           <div
             style={{
-              display: 'flex',
+              display: 'inline-flex',
               alignItems: 'center',
-              gap: '10px',
-              margin: '12px 0',
-              color: '#94a3b8',
-              fontSize: '0.78rem',
+              gap: '6px',
+              backgroundColor: '#ecfdf5',
+              border: '1px solid #a7f3d0',
+              padding: '6px 12px',
+              borderRadius: '999px',
+              marginBottom: '14px',
             }}
           >
-            <div style={{ flex: 1, height: '1px', backgroundColor: '#e2e8f0' }} />
-            <span>o con tus datos</span>
-            <div style={{ flex: 1, height: '1px', backgroundColor: '#e2e8f0' }} />
+            <Sparkles size={14} color="#059669" />
+            <span style={{ fontSize: '0.76rem', fontWeight: 800, color: '#065f46' }}>
+              7 Días de Prueba Gratis sin Tarjeta
+            </span>
           </div>
 
           {errorMsg && (
@@ -341,7 +333,7 @@ export default function ClientRegister() {
             </div>
           )}
 
-          {/* Formulario Tradicional Compacto Sin Scroll */}
+          {/* Formulario Tradicional Manual Compacto Sin Scroll */}
           <form onSubmit={handleRegisterSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '9px' }}>
             <div>
               <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#1e293b', display: 'block', marginBottom: '2px' }}>
@@ -376,14 +368,24 @@ export default function ClientRegister() {
                 <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#1e293b', display: 'block', marginBottom: '2px' }}>
                   Contraseña *
                 </label>
-                <input
-                  type="password"
-                  required
-                  placeholder="Mínimo 6 car."
-                  value={formData.password}
-                  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                  style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1.5px solid #cbd5e1', fontSize: '0.82rem', outline: 'none', boxSizing: 'border-box' }}
-                />
+                <div style={{ position: 'relative' }}>
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    placeholder="Mínimo 6 car."
+                    value={formData.password}
+                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                    style={{ width: '100%', padding: '8px 34px 8px 12px', borderRadius: '8px', border: '1.5px solid #cbd5e1', fontSize: '0.82rem', outline: 'none', boxSizing: 'border-box' }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    style={{ position: 'absolute', right: '8px', top: '50%', transform: 'translateY(-50%)', border: 'none', background: 'none', cursor: 'pointer', color: '#64748b', display: 'flex', alignItems: 'center', padding: '2px' }}
+                    title={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
+                  >
+                    {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -440,7 +442,7 @@ export default function ClientRegister() {
       </div>
 
       {/* ============================================================== */}
-      {/* COLUMNA DERECHA: FOTO EDITORIAL ESTILO TIENDANUBE              */}
+      {/* COLUMNA DERECHA: CARRUSEL DE 8 FOTOS EDITORIALES MINIMALISTAS   */}
       {/* ============================================================== */}
       <div
         style={{
@@ -453,15 +455,22 @@ export default function ClientRegister() {
         className="hide-mobile"
       >
         <img
-          src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=1200&auto=format&fit=crop&q=80"
-          alt="Emprendedora Zeply"
-          style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.88 }}
+          src={ENTREPRENEUR_PHOTOS[currentPhotoIndex].url}
+          alt={ENTREPRENEUR_PHOTOS[currentPhotoIndex].title}
+          key={currentPhotoIndex}
+          style={{
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+            opacity: 0.88,
+            transition: 'opacity 0.8s ease-in-out',
+          }}
         />
         <div
           style={{
             position: 'absolute',
             inset: 0,
-            background: 'linear-gradient(180deg, rgba(0,0,0,0.1) 40%, rgba(11,21,40,0.85) 100%)',
+            background: 'linear-gradient(180deg, rgba(0,0,0,0.15) 30%, rgba(11,21,40,0.92) 100%)',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'flex-end',
@@ -469,8 +478,37 @@ export default function ClientRegister() {
             color: '#ffffff',
           }}
         >
-          <div style={{ fontSize: '0.85rem', fontWeight: 700, opacity: 0.85 }}>
-            Más de 180 mil marcas en América Latina están en Zeply
+          <div style={{ marginBottom: '14px' }}>
+            <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#38bdf8', textTransform: 'uppercase', letterSpacing: '1px', display: 'block', marginBottom: '4px' }}>
+              ✦ Marcas Creadas en Zeply
+            </span>
+            <h3 style={{ fontSize: '1.25rem', fontWeight: 900, margin: '0 0 4px', lineHeight: 1.3 }}>
+              {ENTREPRENEUR_PHOTOS[currentPhotoIndex].title}
+            </h3>
+            <p style={{ fontSize: '0.82rem', color: '#cbd5e1', margin: 0 }}>
+              {ENTREPRENEUR_PHOTOS[currentPhotoIndex].brand}
+            </p>
+          </div>
+
+          {/* Indicadores de las 8 Fotos */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            {ENTREPRENEUR_PHOTOS.map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => setCurrentPhotoIndex(i)}
+                style={{
+                  width: i === currentPhotoIndex ? '20px' : '6px',
+                  height: '6px',
+                  borderRadius: '999px',
+                  backgroundColor: i === currentPhotoIndex ? '#38bdf8' : 'rgba(255,255,255,0.3)',
+                  border: 'none',
+                  cursor: 'pointer',
+                  padding: 0,
+                  transition: 'all 0.3s ease',
+                }}
+              />
+            ))}
           </div>
         </div>
       </div>
