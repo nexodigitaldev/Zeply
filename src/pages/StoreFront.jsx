@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import {
   ShoppingBag,
@@ -9,7 +9,6 @@ import {
   Minus,
   Trash2,
   Check,
-  BookOpen,
   ArrowRight,
   ShieldCheck,
   Truck,
@@ -21,7 +20,13 @@ import {
   MapPin,
   Clock,
   CreditCard,
-  QrCode
+  QrCode,
+  Filter,
+  Sliders,
+  Menu,
+  Eye,
+  Star,
+  Share2
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import confetti from 'canvas-confetti';
@@ -36,21 +41,52 @@ export default function StoreFront() {
   const [banners, setBanners] = useState([]);
   const [activeBannerIndex, setActiveBannerIndex] = useState(0);
 
-  // Filtros y Búsqueda
-  const [selectedCategory, setSelectedCategory] = useState('ALL');
+  // Modo de Vista: 'home' (Destacados + Novedades), 'catalog' (Catálogo completo con sidebar de filtros), 'product' (Detalle individual)
+  const [viewMode, setViewMode] = useState('home');
+  const [selectedProductDetail, setSelectedProductDetail] = useState(null);
+  const [detailSelectedImage, setDetailSelectedImage] = useState(0);
+
+  // Menú Hamburguesa Móvil
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  // Filtros de Catálogo Completo
+  const [filterCategory, setFilterCategory] = useState('ALL');
+  const [filterSize, setFilterSize] = useState('ALL');
+  const [filterColor, setFilterColor] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
+  const [sortBy, setSortBy] = useState('featured'); // 'featured', 'price-asc', 'price-desc', 'name'
   const [categories, setCategories] = useState([]);
+
+  // Configuración de Envíos
+  const [shippingRates, setShippingRates] = useState([
+    { city: 'Bogotá D.C. (Local)', price: 9500, time: '1 a 2 días hábiles' },
+    { city: 'Medellín & Valle de Aburrá', price: 12000, time: '1 a 2 días hábiles' },
+    { city: 'Cali & Valle del Cauca', price: 13000, time: '2 a 3 días hábiles' },
+    { city: 'Barranquilla & Costa Atlántica', price: 14500, time: '2 a 3 días hábiles' },
+    { city: 'Bucaramanga & Santanderes', price: 13500, time: '2 días hábiles' },
+    { city: 'Eje Cafetero (Pereira, Manizales, Armenia)', price: 12500, time: '2 días hábiles' },
+    { city: 'Resto del País / Destinos Especiales', price: 18000, time: '3 a 5 días hábiles' },
+  ]);
+  const [activeCarriers, setActiveCarriers] = useState([
+    'Inter Rapidísimo',
+    'Coordinadora',
+    'Servientrega',
+  ]);
 
   // Carrito de Compras (Drawer lateral)
   const [cart, setCart] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [checkoutStep, setCheckoutStep] = useState('cart'); // 'cart', 'details', 'success'
+  const [checkoutStep, setCheckoutStep] = useState('cart'); // 'cart', 'checkout', 'success'
+  
+  // Formulario Inteligente de Checkout
   const [customerInfo, setCustomerInfo] = useState({
     name: '',
     phone: '',
+    department: 'Cundinamarca',
+    city: 'Bogotá D.C. (Local)',
     address: '',
-    city: 'Bogotá',
     deliveryMethod: 'delivery', // 'delivery', 'pickup'
+    carrier: 'Inter Rapidísimo',
     notes: '',
   });
 
@@ -66,7 +102,7 @@ export default function StoreFront() {
     if (banners.length <= 1) return;
     const timer = setInterval(() => {
       setActiveBannerIndex((prev) => (prev + 1) % banners.length);
-    }, 5000);
+    }, 5500);
     return () => clearInterval(timer);
   }, [banners.length]);
 
@@ -74,7 +110,7 @@ export default function StoreFront() {
     setLoading(true);
     const targetSlug = slug || 'aura-moda';
 
-    // 1. Intentar cargar desde localStorage de sesión de tienda
+    // 1. Cargar desde sesión o Supabase
     const localSession = localStorage.getItem('zeply_client_session');
     let foundStore = null;
 
@@ -89,7 +125,6 @@ export default function StoreFront() {
       }
     }
 
-    // 2. Si no, consultar Supabase
     if (!foundStore) {
       try {
         const { data: dbStore } = await supabase
@@ -97,16 +132,12 @@ export default function StoreFront() {
           .select('*')
           .eq('slug', targetSlug)
           .single();
-
-        if (dbStore) {
-          foundStore = dbStore;
-        }
+        if (dbStore) foundStore = dbStore;
       } catch (err) {
         console.warn('Fallback tienda:', err);
       }
     }
 
-    // Tienda por defecto si no existe
     if (!foundStore) {
       foundStore = {
         id: 'tenant-demo',
@@ -123,7 +154,21 @@ export default function StoreFront() {
 
     setStore(foundStore);
 
-    // 3. Cargar Productos
+    // Cargar envíos personalizados
+    const storedShipping = localStorage.getItem(`zeply_store_shipping_${foundStore.slug}`);
+    if (storedShipping) {
+      try {
+        const parsedShip = JSON.parse(storedShipping);
+        if (parsedShip.rates) setShippingRates(parsedShip.rates);
+        if (parsedShip.carriers) {
+          setActiveCarriers(parsedShip.carriers.filter((c) => c.active).map((c) => c.name));
+        }
+      } catch (e) {
+        console.warn(e);
+      }
+    }
+
+    // 2. Cargar Productos
     const localProds = localStorage.getItem(`zeply_store_products_${foundStore.slug}`);
     let loadedProds = [];
 
@@ -136,7 +181,6 @@ export default function StoreFront() {
     }
 
     if (!loadedProds || loadedProds.length === 0) {
-      // Mock inicial adaptado
       loadedProds = [
         {
           id: 'prod-1',
@@ -152,7 +196,6 @@ export default function StoreFront() {
             'https://images.unsplash.com/photo-1520975916090-3105956dac38?w=600&auto=format&fit=crop&q=80',
           ],
           variations: { sizes: ['S', 'M', 'L', 'XL'], colors: ['Negro', 'Beige'] },
-          cost_price: 150000,
           is_active: true,
         },
         {
@@ -168,7 +211,6 @@ export default function StoreFront() {
             'https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=600&auto=format&fit=crop&q=80',
           ],
           variations: { sizes: ['XS', 'S', 'M'], colors: ['Rosa Pastel', 'Azul Navy'] },
-          cost_price: 90000,
           is_active: true,
         },
         {
@@ -184,7 +226,6 @@ export default function StoreFront() {
             'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80',
           ],
           variations: { sizes: ['Única'], colors: ['Negro Mate', 'Plata'] },
-          cost_price: 210000,
           is_active: true,
         },
         {
@@ -200,19 +241,76 @@ export default function StoreFront() {
             'https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=600&auto=format&fit=crop&q=80',
           ],
           variations: { sizes: ['Talla 6', 'Talla 7', 'Talla 8'], colors: ['Oro Amarillo', 'Oro Blanco'] },
-          cost_price: 140000,
+          is_active: true,
+        },
+        {
+          id: 'prod-5',
+          name: 'Pantalón Cargo Wide-Leg Oversize Drill',
+          description: 'Algodón drill de alto gramaje con bolsillos funcionales y ajuste tobillero.',
+          price: 165000,
+          compare_at_price: 210000,
+          category: 'Pantalones & Jeans',
+          stock: 22,
+          sku: 'CAR-05',
+          images: [
+            'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=600&auto=format&fit=crop&q=80',
+          ],
+          variations: { sizes: ['S', 'M', 'L'], colors: ['Verde Militar', 'Negro'] },
+          is_active: true,
+        },
+        {
+          id: 'prod-6',
+          name: 'Blazer Entallado Crepe Elegance',
+          description: 'Sastrería contemporánea con solapas italianas y botones dorados de colección.',
+          price: 245000,
+          compare_at_price: 320000,
+          category: 'Chaquetas & Abrigos',
+          stock: 9,
+          sku: 'BLZ-06',
+          images: [
+            'https://images.unsplash.com/photo-1548624149-f9b1859aa9d0?w=600&auto=format&fit=crop&q=80',
+          ],
+          variations: { sizes: ['XS', 'S', 'M', 'L'], colors: ['Blanco', 'Negro'] },
+          is_active: true,
+        },
+        {
+          id: 'prod-7',
+          name: 'Camisa Lino Italiano Relaxed Fit',
+          description: 'Fibra 100% natural transpirable con cuello francés y botones de nácar.',
+          price: 149000,
+          compare_at_price: 190000,
+          category: 'Camisas & Tops',
+          stock: 25,
+          sku: 'CAM-07',
+          images: [
+            'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=600&auto=format&fit=crop&q=80',
+          ],
+          variations: { sizes: ['S', 'M', 'L', 'XL'], colors: ['Beige', 'Blanco', 'Azul Navy'] },
+          is_active: true,
+        },
+        {
+          id: 'prod-8',
+          name: 'Cadena Eslabón Cubano Plata Ley 925',
+          description: 'Eslabones macizos diamantados de 55cm con broche de seguridad reforzado.',
+          price: 185000,
+          compare_at_price: 220000,
+          category: 'Joyería Fina',
+          stock: 15,
+          sku: 'CAD-08',
+          images: [
+            'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600&auto=format&fit=crop&q=80',
+          ],
+          variations: { sizes: ['50 cm', '55 cm', '60 cm'], colors: ['Plata Brillante'] },
           is_active: true,
         },
       ];
     }
 
     setProducts(loadedProds);
-
-    // Extraer categorías
     const cats = Array.from(new Set(loadedProds.map((p) => p.category).filter(Boolean)));
     setCategories(cats);
 
-    // 4. Cargar Banners configurados
+    // 3. Cargar Banners
     const localBanners = localStorage.getItem(`zeply_store_banners_${foundStore.slug}`);
     let loadedBanners = [];
     if (localBanners) {
@@ -248,7 +346,6 @@ export default function StoreFront() {
     setLoading(false);
   };
 
-  // Manejador de selección de variantes para un producto
   const handleVariantSelect = (productId, key, value) => {
     setSelectedVariants((prev) => ({
       ...prev,
@@ -311,29 +408,42 @@ export default function StoreFront() {
     setCart((prevCart) => prevCart.filter((item) => item.cartItemId !== cartItemId));
   };
 
-  const cartTotal = cart.reduce((acc, item) => acc + item.unitPrice * item.quantity, 0);
+  const cartSubtotal = cart.reduce((acc, item) => acc + item.unitPrice * item.quantity, 0);
   const cartTotalItems = cart.reduce((acc, item) => acc + item.quantity, 0);
+
+  // Calcular costo de envío según ciudad y umbral de envío gratis
+  const selectedShippingRate = useMemo(() => {
+    if (customerInfo.deliveryMethod === 'pickup') return { price: 0, text: 'Gratis (Retiro en Local)' };
+    if (cartSubtotal >= 150000) return { price: 0, text: '¡Envío Gratis Aplicado!' };
+    const matched = shippingRates.find((r) => r.city === customerInfo.city) || shippingRates[0];
+    return { price: matched?.price || 12000, text: `$${(matched?.price || 12000).toLocaleString('es-CO')} COP` };
+  }, [customerInfo.city, customerInfo.deliveryMethod, cartSubtotal, shippingRates]);
+
+  const cartGrandTotal = cartSubtotal + selectedShippingRate.price;
 
   // Enviar Pedido a WhatsApp
   const handleSendWhatsAppOrder = async (e) => {
     if (e) e.preventDefault();
 
     if (!customerInfo.name || !customerInfo.phone) {
-      alert('Por favor ingresa tu nombre y número de teléfono.');
+      alert('Por favor ingresa tu nombre y número de WhatsApp.');
       return;
     }
 
     const orderNumber = Math.floor(1000 + Math.random() * 9000);
 
-    // Formatear mensaje para WhatsApp
     let orderText = `🛍️ *¡NUEVO PEDIDO DESDE TIENDA ONLINE!*\n`;
     orderText += `*Tienda:* ${store.name}\n`;
-    orderText += `*Orden #:* ${orderNumber}\n\n`;
+    orderText += `*Orden #:* #${orderNumber}\n\n`;
     orderText += `👤 *Cliente:* ${customerInfo.name}\n`;
-    orderText += `📱 *Teléfono:* ${customerInfo.phone}\n`;
-    orderText += `📍 *Dirección:* ${customerInfo.address || 'A acordar por chat'}\n`;
-    orderText += `🏙️ *Ciudad:* ${customerInfo.city || 'Colombia'}\n`;
-    orderText += `🚚 *Método de Entrega:* ${customerInfo.deliveryMethod === 'delivery' ? 'Envío a Domicilio' : 'Retiro en Tienda'}\n`;
+    orderText += `📱 *WhatsApp:* ${customerInfo.phone}\n`;
+    orderText += `🏙️ *Ciudad / Dpto:* ${customerInfo.city} (${customerInfo.department})\n`;
+    orderText += `📍 *Dirección:* ${customerInfo.address || 'Acordar por chat'}\n`;
+    orderText += `🚚 *Método:* ${customerInfo.deliveryMethod === 'delivery' ? 'Envío a Domicilio' : 'Retiro en Tienda'}\n`;
+    if (customerInfo.deliveryMethod === 'delivery') {
+      orderText += `📦 *Transportadora:* ${customerInfo.carrier}\n`;
+      orderText += `💵 *Costo Envío:* ${selectedShippingRate.text}\n`;
+    }
     if (customerInfo.notes) {
       orderText += `📝 *Notas:* ${customerInfo.notes}\n`;
     }
@@ -346,17 +456,16 @@ export default function StoreFront() {
       orderText += `   • Subtotal: $${(item.unitPrice * item.quantity).toLocaleString('es-CO')} COP\n`;
     });
 
-    orderText += `\n💰 *TOTAL A PAGAR: $${cartTotal.toLocaleString('es-CO')} COP*\n\n`;
+    orderText += `\n💰 *TOTAL A PAGAR: $${cartGrandTotal.toLocaleString('es-CO')} COP*\n\n`;
     orderText += `Hola, deseo confirmar este pedido para coordinar el pago y la entrega. ¡Muchas gracias!`;
 
-    // Guardar la orden en el localStorage de la tienda para que se refleje inmediatamente en el ClientDashboard
+    // Guardar orden en el dashboard de la tienda
     const newOrderObj = {
       id: `ord-${Date.now()}`,
       order_number: `#${orderNumber}`,
-      customer_name: customerInfo.name,
+      customer_name: `${customerInfo.name} (${customerInfo.city})`,
       customer_phone: customerInfo.phone,
       address: customerInfo.address,
-      city: customerInfo.city,
       items: cart.map((i) => ({
         product_name: i.product.name,
         quantity: i.quantity,
@@ -364,7 +473,7 @@ export default function StoreFront() {
         color: i.color,
         price: i.unitPrice,
       })),
-      total: cartTotal,
+      total: cartGrandTotal,
       status: 'CONFIRMED',
       created_at: new Date().toISOString(),
     };
@@ -372,16 +481,9 @@ export default function StoreFront() {
     const existingOrders = JSON.parse(localStorage.getItem(`zeply_store_orders_${store.slug}`) || '[]');
     localStorage.setItem(`zeply_store_orders_${store.slug}`, JSON.stringify([newOrderObj, ...existingOrders]));
 
-    // Disparar confeti de celebración
-    confetti({
-      particleCount: 80,
-      spread: 60,
-      origin: { y: 0.6 },
-    });
-
+    confetti({ particleCount: 80, spread: 60, origin: { y: 0.6 } });
     setCheckoutStep('success');
 
-    // Abrir WhatsApp en una nueva pestaña
     const cleanPhone = (store.whatsapp || '573124567890').replace(/\D/g, '');
     const encodedMsg = encodeURIComponent(orderText);
     const waUrl = `https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodedMsg}`;
@@ -391,17 +493,31 @@ export default function StoreFront() {
     }, 400);
   };
 
-  // Filtrado de productos
-  const filteredProducts = products.filter((p) => {
-    if (!p.is_active) return false;
-    const matchesCategory = selectedCategory === 'ALL' || p.category === selectedCategory;
-    const matchesSearch =
-      !searchQuery ||
-      p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      p.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      p.sku?.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCategory && matchesSearch;
-  });
+  // Filtrado de productos para el Catálogo Completo
+  const filteredProducts = useMemo(() => {
+    let result = products.filter((p) => {
+      if (!p.is_active) return false;
+      const matchesCat = filterCategory === 'ALL' || p.category === filterCategory;
+      const matchesSize = filterSize === 'ALL' || p.variations?.sizes?.includes(filterSize);
+      const matchesColor = filterColor === 'ALL' || p.variations?.colors?.includes(filterColor);
+      const matchesSearch =
+        !searchQuery ||
+        p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        p.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        p.sku?.toLowerCase().includes(searchQuery.toLowerCase());
+      return matchesCat && matchesSize && matchesColor && matchesSearch;
+    });
+
+    if (sortBy === 'price-asc') result.sort((a, b) => a.price - b.price);
+    if (sortBy === 'price-desc') result.sort((a, b) => b.price - a.price);
+    if (sortBy === 'name') result.sort((a, b) => a.name.localeCompare(b.name));
+
+    return result;
+  }, [products, filterCategory, filterSize, filterColor, searchQuery, sortBy]);
+
+  // División para el Home: 8 destacados y 5 novedades
+  const featuredProducts = products.slice(0, 8);
+  const newArrivalProducts = products.slice(8, 13).length > 0 ? products.slice(8, 13) : products.slice(2, 7);
 
   if (loading || !store) {
     return (
@@ -416,10 +532,189 @@ export default function StoreFront() {
 
   const primaryColor = store.primary_color || '#0284c7';
 
+  // Componente de Tarjeta de Producto Reutilizable con Badge Cuadrado Rojo y Categoría abajo
+  const ProductCard = ({ p }) => {
+    const currentVariant = selectedVariants[p.id] || {};
+    const activeSize = currentVariant.size || p.variations?.sizes?.[0];
+    const activeColor = currentVariant.color || p.variations?.colors?.[0];
+
+    const discount =
+      p.compare_at_price && p.compare_at_price > p.price
+        ? Math.round(((p.compare_at_price - p.price) / p.compare_at_price) * 100)
+        : 0;
+
+    return (
+      <div
+        style={{
+          backgroundColor: '#ffffff',
+          borderRadius: '20px',
+          border: '1px solid #e2e8f0',
+          overflow: 'hidden',
+          display: 'flex',
+          flexDirection: 'column',
+          boxShadow: '0 2px 10px rgba(0,0,0,0.02)',
+          transition: 'transform 0.2s, box-shadow 0.2s',
+          cursor: 'pointer',
+        }}
+        className="product-card"
+        onClick={() => {
+          setSelectedProductDetail(p);
+          setDetailSelectedImage(0);
+          setViewMode('product');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+      >
+        {/* Foto Cuadrada 500x500 WebP */}
+        <div style={{ position: 'relative', width: '100%', paddingTop: '100%', backgroundColor: '#f1f5f9' }}>
+          <img
+            src={p.images?.[0] || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80'}
+            alt={p.name}
+            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
+            loading="lazy"
+          />
+
+          {/* BADGE CUADRADO ROJO COMPACTO (SOLO SI TIENE DESCUENTO) */}
+          {discount > 0 && (
+            <div
+              style={{
+                position: 'absolute',
+                top: '10px',
+                left: '10px',
+                backgroundColor: '#ef4444',
+                color: '#ffffff',
+                fontSize: '0.78rem',
+                fontWeight: 900,
+                padding: '4px 8px',
+                borderRadius: '8px',
+                boxShadow: '0 2px 8px rgba(239, 68, 68, 0.4)',
+              }}
+            >
+              -{discount}%
+            </div>
+          )}
+
+          {/* SKU */}
+          {p.sku && (
+            <span
+              style={{
+                position: 'absolute',
+                bottom: '8px',
+                right: '10px',
+                backgroundColor: 'rgba(255,255,255,0.9)',
+                color: '#475569',
+                fontSize: '0.68rem',
+                fontWeight: 800,
+                padding: '2px 6px',
+                borderRadius: '4px',
+              }}
+            >
+              Ref: {p.sku}
+            </span>
+          )}
+        </div>
+
+        {/* Detalles del Producto con la Categoría debajo */}
+        <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', flex: 1, justifyContent: 'space-between' }}>
+          <div>
+            {/* CATEGORÍA AL LADO DEL TÍTULO */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
+              <span
+                style={{
+                  fontSize: '0.72rem',
+                  fontWeight: 800,
+                  color: primaryColor,
+                  backgroundColor: `${primaryColor}15`,
+                  padding: '3px 8px',
+                  borderRadius: '6px',
+                }}
+              >
+                {p.category}
+              </span>
+              <span style={{ fontSize: '0.7rem', color: '#16a34a', fontWeight: 700 }}>
+                ● En Stock
+              </span>
+            </div>
+
+            <h3 style={{ fontSize: '0.98rem', fontWeight: 800, color: '#0b1528', margin: '0 0 4px', lineHeight: 1.3 }}>
+              {p.name}
+            </h3>
+
+            {/* Selector de Tallas */}
+            {p.variations?.sizes && p.variations.sizes.length > 0 && (
+              <div style={{ margin: '8px 0 6px' }} onClick={(e) => e.stopPropagation()}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+                  {p.variations.sizes.map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => handleVariantSelect(p.id, 'size', s)}
+                      style={{
+                        padding: '3px 7px',
+                        fontSize: '0.7rem',
+                        fontWeight: 800,
+                        borderRadius: '5px',
+                        border: activeSize === s ? `2px solid ${primaryColor}` : '1px solid #cbd5e1',
+                        backgroundColor: activeSize === s ? `${primaryColor}15` : '#ffffff',
+                        color: activeSize === s ? primaryColor : '#475569',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div>
+            {/* Precios */}
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', margin: '10px 0 12px' }}>
+              <span style={{ fontSize: '1.25rem', fontWeight: 900, color: '#0b1528', fontFamily: 'var(--font-display)' }}>
+                ${p.price?.toLocaleString('es-CO')}
+              </span>
+              {p.compare_at_price && p.compare_at_price > p.price && (
+                <span style={{ fontSize: '0.82rem', color: '#94a3b8', textDecoration: 'line-through' }}>
+                  ${p.compare_at_price.toLocaleString('es-CO')}
+                </span>
+              )}
+            </div>
+
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                addToCart(p);
+              }}
+              style={{
+                width: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '8px',
+                padding: '10px',
+                borderRadius: '10px',
+                backgroundColor: primaryColor,
+                color: '#ffffff',
+                border: 'none',
+                fontWeight: 800,
+                fontSize: '0.85rem',
+                cursor: 'pointer',
+                boxShadow: `0 4px 12px ${primaryColor}30`,
+              }}
+            >
+              <ShoppingBag size={16} />
+              <span>Agregar al Carrito</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div style={{ minHeight: '100vh', backgroundColor: '#f8fafc', color: '#0f172a', fontFamily: 'var(--font-sans, system-ui)' }}>
       {/* ============================================================== */}
-      {/* 1. BARRA SUPERIOR / HEADER DE LA TIENDA                         */}
+      {/* 1. BARRA SUPERIOR / MENÚ DE LA TIENDA                           */}
       {/* ============================================================== */}
       <header
         style={{
@@ -431,7 +726,7 @@ export default function StoreFront() {
           boxShadow: '0 2px 10px rgba(0,0,0,0.03)',
         }}
       >
-        {/* Banner informativo superior */}
+        {/* Banner Superior Promocional */}
         <div
           style={{
             backgroundColor: primaryColor,
@@ -447,132 +742,103 @@ export default function StoreFront() {
           }}
         >
           <Sparkles size={14} />
-          <span>¡Bienvenidos a {store.name}! Pedidos rápidos y seguros directo a WhatsApp</span>
+          <span>¡Bienvenidos a {store.name}! Envíos seguros a toda Colombia directo a WhatsApp</span>
         </div>
 
-        {/* Navegación Principal */}
+        {/* Barra de Navegación */}
         <div
           style={{
             maxWidth: '1360px',
             margin: '0 auto',
-            padding: '14px 20px',
+            padding: '12px 20px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: '16px',
           }}
         >
-          {/* Logo y Nombre de Tienda */}
-          <Link
-            to={`/tienda/${store.slug}`}
-            style={{ display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none' }}
-          >
-            <div
-              style={{
-                width: '42px',
-                height: '42px',
-                borderRadius: '12px',
-                backgroundColor: primaryColor,
-                color: '#ffffff',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontWeight: 900,
-                fontSize: '1.25rem',
-                fontFamily: 'var(--font-display)',
-                boxShadow: `0 4px 12px ${primaryColor}40`,
-              }}
+          {/* Logo y Botón Hamburguesa Móvil */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <button
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              className="md:hidden"
+              style={{ border: 'none', background: 'none', cursor: 'pointer', color: '#0b1528', padding: '4px' }}
             >
-              {store.name?.charAt(0) || 'Z'}
-            </div>
-            <div>
-              <h1 style={{ fontSize: '1.2rem', fontWeight: 900, color: '#0b1528', margin: 0, lineHeight: 1.1 }}>
-                {store.name}
-              </h1>
-              <span style={{ fontSize: '0.72rem', color: '#16a34a', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#16a34a' }} />
-                Tienda Oficial Verificada
-              </span>
-            </div>
-          </Link>
+              <Menu size={24} />
+            </button>
 
-          {/* Barra de Búsqueda (Desktop) */}
-          <div
-            style={{
-              flex: 1,
-              maxWidth: '480px',
-              position: 'relative',
-              display: 'none',
-            }}
-            className="search-desktop"
-          >
-            <Search
-              size={18}
-              style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }}
-            />
-            <input
-              type="text"
-              placeholder="Buscar por prenda, código SKU, material..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '10px 16px 10px 42px',
-                borderRadius: '999px',
-                border: '1px solid #cbd5e1',
-                fontSize: '0.88rem',
-                backgroundColor: '#f1f5f9',
-                outline: 'none',
-              }}
-            />
+            <div
+              onClick={() => { setViewMode('home'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+              style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}
+            >
+              <div
+                style={{
+                  width: '42px',
+                  height: '42px',
+                  borderRadius: '12px',
+                  backgroundColor: primaryColor,
+                  color: '#ffffff',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontWeight: 900,
+                  fontSize: '1.25rem',
+                  fontFamily: 'var(--font-display)',
+                  boxShadow: `0 4px 12px ${primaryColor}40`,
+                }}
+              >
+                {store.name?.charAt(0) || 'Z'}
+              </div>
+              <div>
+                <h1 style={{ fontSize: '1.15rem', fontWeight: 900, color: '#0b1528', margin: 0, lineHeight: 1.1 }}>
+                  {store.name}
+                </h1>
+                <span style={{ fontSize: '0.7rem', color: '#16a34a', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
+                  <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#16a34a' }} />
+                  Tienda Verificada
+                </span>
+              </div>
+            </div>
           </div>
 
-          {/* Acciones Derecha: Revista Flipbook + Carrito */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            {/* Botón a la Revista Flipbook 3D */}
-            <Link
-              to={`/revista/${store.slug}`}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '7px',
-                padding: '8px 14px',
-                borderRadius: '10px',
-                border: '1px solid #e2e8f0',
-                backgroundColor: '#ffffff',
-                color: '#475569',
-                fontSize: '0.82rem',
-                fontWeight: 700,
-                textDecoration: 'none',
-              }}
+          {/* Enlaces de Navegación Desktop */}
+          <div style={{ display: 'none', gap: '20px', alignItems: 'center' }} className="nav-desktop">
+            <button
+              onClick={() => { setViewMode('home'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+              style={{ border: 'none', background: 'none', fontSize: '0.88rem', fontWeight: viewMode === 'home' ? 900 : 600, color: viewMode === 'home' ? primaryColor : '#475569', cursor: 'pointer' }}
             >
-              <BookOpen size={16} color={primaryColor} />
-              <span className="hidden sm:inline">Ver Revista Flipbook</span>
-            </Link>
-
-            {/* Botón WhatsApp Directo */}
+              Inicio
+            </button>
+            <button
+              onClick={() => { setViewMode('catalog'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+              style={{ border: 'none', background: 'none', fontSize: '0.88rem', fontWeight: viewMode === 'catalog' ? 900 : 600, color: viewMode === 'catalog' ? primaryColor : '#475569', cursor: 'pointer' }}
+            >
+              Catálogo Completo
+            </button>
             <a
               href={`https://api.whatsapp.com/send?phone=${(store.whatsapp || '573124567890').replace(/\D/g, '')}&text=${encodeURIComponent(`Hola ${store.name}, tengo una consulta sobre sus productos.`)}`}
               target="_blank"
               rel="noreferrer"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '8px 14px',
-                borderRadius: '10px',
-                backgroundColor: '#dcfce7',
-                color: '#16a34a',
-                fontSize: '0.82rem',
-                fontWeight: 800,
-                textDecoration: 'none',
-              }}
+              style={{ fontSize: '0.88rem', fontWeight: 600, color: '#475569', textDecoration: 'none' }}
             >
-              <MessageCircle size={16} />
-              <span className="hidden md:inline">WhatsApp</span>
+              Contacto WhatsApp
             </a>
+          </div>
 
-            {/* BOTÓN DEL CARRITO CON CONTADOR */}
+          {/* Buscador & Carrito */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <div style={{ position: 'relative', display: 'none' }} className="search-desktop">
+              <Search size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }} />
+              <input
+                type="text"
+                placeholder="Buscar prendas..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                style={{ width: '220px', padding: '8px 12px 8px 36px', borderRadius: '999px', border: '1px solid #cbd5e1', fontSize: '0.82rem', backgroundColor: '#f8fafc' }}
+              />
+            </div>
+
+            {/* BOTÓN DEL CARRITO */}
             <button
               onClick={() => setIsCartOpen(true)}
               style={{
@@ -588,7 +854,6 @@ export default function StoreFront() {
                 fontSize: '0.88rem',
                 cursor: 'pointer',
                 boxShadow: `0 4px 14px ${primaryColor}40`,
-                position: 'relative',
               }}
             >
               <ShoppingBag size={18} />
@@ -615,87 +880,104 @@ export default function StoreFront() {
           </div>
         </div>
 
-        {/* Barra de Búsqueda Móvil */}
-        <div style={{ padding: '0 16px 12px', display: 'block' }} className="search-mobile">
-          <div style={{ position: 'relative' }}>
-            <Search
-              size={16}
-              style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }}
-            />
-            <input
-              type="text"
-              placeholder="Buscar productos, tallas o categorías..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '9px 14px 9px 38px',
-                borderRadius: '999px',
-                border: '1px solid #e2e8f0',
-                fontSize: '0.84rem',
-                backgroundColor: '#f8fafc',
-                outline: 'none',
-              }}
-            />
-          </div>
-        </div>
-
-        {/* Píldoras de Categorías */}
-        {categories.length > 0 && (
+        {/* Menú Hamburguesa Drawer para Celulares */}
+        {isMobileMenuOpen && (
           <div
             style={{
-              maxWidth: '1360px',
-              margin: '0 auto',
-              padding: '0 20px 10px',
+              position: 'fixed',
+              inset: 0,
+              zIndex: 50,
+              backgroundColor: 'rgba(15, 23, 42, 0.6)',
+              backdropFilter: 'blur(4px)',
               display: 'flex',
-              gap: '8px',
-              overflowX: 'auto',
-              scrollbarWidth: 'none',
             }}
+            onClick={() => setIsMobileMenuOpen(false)}
           >
-            <button
-              onClick={() => setSelectedCategory('ALL')}
+            <div
               style={{
-                padding: '6px 14px',
-                borderRadius: '999px',
-                fontSize: '0.8rem',
-                fontWeight: 700,
-                border: 'none',
-                cursor: 'pointer',
-                whiteSpace: 'nowrap',
-                backgroundColor: selectedCategory === 'ALL' ? primaryColor : '#f1f5f9',
-                color: selectedCategory === 'ALL' ? '#ffffff' : '#475569',
+                width: '290px',
+                backgroundColor: '#ffffff',
+                height: '100%',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                padding: '24px 20px',
+                boxShadow: '4px 0 25px rgba(0,0,0,0.15)',
               }}
+              onClick={(e) => e.stopPropagation()}
             >
-              Todos los Productos ({products.length})
-            </button>
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                onClick={() => setSelectedCategory(cat)}
-                style={{
-                  padding: '6px 14px',
-                  borderRadius: '999px',
-                  fontSize: '0.8rem',
-                  fontWeight: 700,
-                  border: 'none',
-                  cursor: 'pointer',
-                  whiteSpace: 'nowrap',
-                  backgroundColor: selectedCategory === cat ? primaryColor : '#f1f5f9',
-                  color: selectedCategory === cat ? '#ffffff' : '#475569',
-                }}
-              >
-                {cat}
-              </button>
-            ))}
+              <div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <div style={{ width: '32px', height: '32px', borderRadius: '8px', backgroundColor: primaryColor, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 900 }}>
+                      {store.name?.charAt(0)}
+                    </div>
+                    <strong style={{ fontSize: '1rem', color: '#0b1528' }}>{store.name}</strong>
+                  </div>
+                  <button onClick={() => setIsMobileMenuOpen(false)} style={{ border: 'none', background: 'none', color: '#64748b' }}>
+                    <X size={20} />
+                  </button>
+                </div>
+
+                <div style={{ marginBottom: '20px' }}>
+                  <input
+                    type="text"
+                    placeholder="Buscar producto..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
+                  />
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  <button
+                    onClick={() => { setViewMode('home'); setIsMobileMenuOpen(false); }}
+                    style={{ textAlign: 'left', border: 'none', background: 'none', fontSize: '0.95rem', fontWeight: 800, color: '#0b1528' }}
+                  >
+                    🏠 Inicio
+                  </button>
+                  <button
+                    onClick={() => { setViewMode('catalog'); setIsMobileMenuOpen(false); }}
+                    style={{ textAlign: 'left', border: 'none', background: 'none', fontSize: '0.95rem', fontWeight: 800, color: primaryColor }}
+                  >
+                    🛍️ Ver Catálogo Completo ({products.length})
+                  </button>
+
+                  <div style={{ height: '1px', backgroundColor: '#e2e8f0', margin: '8px 0' }} />
+                  <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase' }}>Categorías</span>
+
+                  {categories.map((c) => (
+                    <button
+                      key={c}
+                      onClick={() => { setFilterCategory(c); setViewMode('catalog'); setIsMobileMenuOpen(false); }}
+                      style={{ textAlign: 'left', border: 'none', background: 'none', fontSize: '0.88rem', color: '#475569', fontWeight: 600 }}
+                    >
+                      • {c}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div style={{ borderTop: '1px solid #e2e8f0', paddingTop: '16px' }}>
+                <a
+                  href={`https://api.whatsapp.com/send?phone=${(store.whatsapp || '573124567890').replace(/\D/g, '')}&text=${encodeURIComponent(`Hola ${store.name}, tengo una consulta.`)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '12px', borderRadius: '10px', backgroundColor: '#10b981', color: '#fff', fontWeight: 800, textDecoration: 'none', fontSize: '0.85rem' }}
+                >
+                  <MessageCircle size={18} />
+                  <span>Hablar por WhatsApp</span>
+                </a>
+              </div>
+            </div>
           </div>
         )}
       </header>
 
       {/* ============================================================== */}
-      {/* 2. SLIDER / CARROUSEL DE BANNERS ADAPTABLES                     */}
+      {/* 2. BANNERS PROMOCIONALES                                        */}
       {/* ============================================================== */}
-      {banners.length > 0 && (
+      {banners.length > 0 && viewMode !== 'product' && (
         <section style={{ maxWidth: '1360px', margin: '20px auto 0', padding: '0 20px' }}>
           <div
             style={{
@@ -703,7 +985,7 @@ export default function StoreFront() {
               borderRadius: '24px',
               overflow: 'hidden',
               minHeight: '260px',
-              maxHeight: '420px',
+              maxHeight: '400px',
               boxShadow: '0 6px 20px rgba(0,0,0,0.06)',
             }}
           >
@@ -721,12 +1003,7 @@ export default function StoreFront() {
                 <img
                   src={b.image}
                   alt={b.title}
-                  style={{
-                    width: '100%',
-                    height: '360px',
-                    objectFit: 'cover',
-                    filter: 'brightness(0.68)',
-                  }}
+                  style={{ width: '100%', height: '360px', objectFit: 'cover', filter: 'brightness(0.68)' }}
                 />
                 <div
                   style={{
@@ -740,43 +1017,14 @@ export default function StoreFront() {
                     maxWidth: '680px',
                   }}
                 >
-                  <span
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      backgroundColor: 'rgba(255,255,255,0.2)',
-                      backdropFilter: 'blur(8px)',
-                      padding: '4px 12px',
-                      borderRadius: '999px',
-                      fontSize: '0.75rem',
-                      fontWeight: 800,
-                      textTransform: 'uppercase',
-                      marginBottom: '10px',
-                      width: 'fit-content',
-                    }}
-                  >
-                    ⭐ Destacado Oficial
-                  </span>
-                  <h2
-                    style={{
-                      fontSize: 'clamp(1.6rem, 3.5vw, 2.6rem)',
-                      fontWeight: 900,
-                      lineHeight: 1.15,
-                      marginBottom: '10px',
-                      fontFamily: 'var(--font-display)',
-                    }}
-                  >
+                  <h2 style={{ fontSize: 'clamp(1.6rem, 3.5vw, 2.5rem)', fontWeight: 900, lineHeight: 1.15, marginBottom: '10px', fontFamily: 'var(--font-display)' }}>
                     {b.title}
                   </h2>
                   <p style={{ fontSize: '1rem', color: '#f1f5f9', marginBottom: '18px', lineHeight: 1.4 }}>
                     {b.subtitle}
                   </p>
                   <button
-                    onClick={() => {
-                      const el = document.getElementById('catalogo-grid');
-                      if (el) el.scrollIntoView({ behavior: 'smooth' });
-                    }}
+                    onClick={() => { setViewMode('catalog'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -790,7 +1038,6 @@ export default function StoreFront() {
                       border: 'none',
                       cursor: 'pointer',
                       width: 'fit-content',
-                      boxShadow: '0 4px 14px rgba(0,0,0,0.2)',
                     }}
                   >
                     <span>{b.buttonText || 'Ver Colección'}</span>
@@ -799,344 +1046,526 @@ export default function StoreFront() {
                 </div>
               </div>
             ))}
-
-            {/* Controles de banner */}
-            {banners.length > 1 && (
-              <div
-                style={{
-                  position: 'absolute',
-                  bottom: '16px',
-                  right: '24px',
-                  display: 'flex',
-                  gap: '8px',
-                }}
-              >
-                {banners.map((_, i) => (
-                  <button
-                    key={i}
-                    onClick={() => setActiveBannerIndex(i)}
-                    style={{
-                      width: i === activeBannerIndex ? '28px' : '8px',
-                      height: '8px',
-                      borderRadius: '999px',
-                      backgroundColor: i === activeBannerIndex ? '#ffffff' : 'rgba(255,255,255,0.4)',
-                      border: 'none',
-                      cursor: 'pointer',
-                      transition: 'all 0.3s',
-                    }}
-                  />
-                ))}
-              </div>
-            )}
           </div>
         </section>
       )}
 
       {/* ============================================================== */}
-      {/* 3. GRID DE PRODUCTOS EN ANCHO COMPLETO                         */}
+      {/* 3. VISTA HOME: 8 PRODUCTOS DESTACADOS + 5 NOVEDADES            */}
       {/* ============================================================== */}
-      <main
-        id="catalogo-grid"
-        style={{
-          maxWidth: '1360px',
-          margin: '36px auto',
-          padding: '0 20px',
-        }}
-      >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-          <div>
-            <h2 style={{ fontSize: '1.5rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
-              {selectedCategory === 'ALL' ? 'Catálogo Completo' : selectedCategory}
-            </h2>
-            <p style={{ fontSize: '0.85rem', color: '#64748b', margin: '4px 0 0' }}>
-              Mostrando {filteredProducts.length} productos disponibles con entrega inmediata
-            </p>
+      {viewMode === 'home' && (
+        <main style={{ maxWidth: '1360px', margin: '40px auto', padding: '0 20px' }}>
+          {/* SECCIÓN 1: 8 PRODUCTOS DESTACADOS */}
+          <div style={{ marginBottom: '48px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+              <div>
+                <h2 style={{ fontSize: '1.6rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
+                  ✨ Productos Más Destacados
+                </h2>
+                <p style={{ fontSize: '0.85rem', color: '#64748b', margin: '4px 0 0' }}>
+                  Las referencias más cotizadas con disponibilidad inmediata
+                </p>
+              </div>
+
+              <button
+                onClick={() => { setViewMode('catalog'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  backgroundColor: 'transparent',
+                  border: 'none',
+                  color: primaryColor,
+                  fontWeight: 800,
+                  fontSize: '0.9rem',
+                  cursor: 'pointer',
+                }}
+              >
+                <span>Ver Catálogo Completo</span>
+                <ArrowRight size={16} />
+              </button>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '24px' }}>
+              {featuredProducts.map((p) => (
+                <ProductCard key={p.id} p={p} />
+              ))}
+            </div>
           </div>
 
-          <div style={{ fontSize: '0.82rem', color: '#64748b' }}>
-            Precios en <strong>{store.currency || 'COP'}</strong>
-          </div>
-        </div>
-
-        {filteredProducts.length === 0 ? (
+          {/* BANNER INTERMEDIO DE VALOR AGREGADO */}
           <div
             style={{
               backgroundColor: '#ffffff',
               borderRadius: '20px',
-              padding: '60px 20px',
-              textAlign: 'center',
+              padding: '28px',
               border: '1px solid #e2e8f0',
-            }}
-          >
-            <ShoppingBag size={48} style={{ color: '#94a3b8', margin: '0 auto 12px' }} />
-            <h3 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#1e293b' }}>
-              No se encontraron productos en esta categoría
-            </h3>
-            <p style={{ color: '#64748b', fontSize: '0.88rem', margin: '6px 0 16px' }}>
-              Prueba cambiando los filtros o buscando con otra palabra clave.
-            </p>
-            <button
-              onClick={() => {
-                setSelectedCategory('ALL');
-                setSearchQuery('');
-              }}
-              style={{
-                padding: '10px 20px',
-                borderRadius: '10px',
-                backgroundColor: primaryColor,
-                color: '#ffffff',
-                border: 'none',
-                fontWeight: 700,
-                cursor: 'pointer',
-              }}
-            >
-              Ver todos los productos
-            </button>
-          </div>
-        ) : (
-          <div
-            style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-              gap: '24px',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+              gap: '20px',
+              marginBottom: '48px',
             }}
           >
-            {filteredProducts.map((p) => {
-              const currentVariant = selectedVariants[p.id] || {};
-              const activeSize = currentVariant.size || p.variations?.sizes?.[0];
-              const activeColor = currentVariant.color || p.variations?.colors?.[0];
+            <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+              <div style={{ width: '44px', height: '44px', borderRadius: '12px', backgroundColor: `${primaryColor}15`, color: primaryColor, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <Truck size={22} />
+              </div>
+              <div>
+                <strong style={{ fontSize: '0.92rem', color: '#0b1528' }}>Envíos a Nivel Nacional</strong>
+                <p style={{ margin: 0, fontSize: '0.78rem', color: '#64748b' }}>Inter Rapidísimo, Coordinadora y Servientrega</p>
+              </div>
+            </div>
 
-              const discount =
-                p.compare_at_price && p.compare_at_price > p.price
-                  ? Math.round(((p.compare_at_price - p.price) / p.compare_at_price) * 100)
-                  : 0;
+            <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+              <div style={{ width: '44px', height: '44px', borderRadius: '12px', backgroundColor: '#dcfce7', color: '#16a34a', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <MessageCircle size={22} />
+              </div>
+              <div>
+                <strong style={{ fontSize: '0.92rem', color: '#0b1528' }}>Pedidos Directos a WhatsApp</strong>
+                <p style={{ margin: 0, fontSize: '0.78rem', color: '#64748b' }}>Atención personalizada y confirmación en minutos</p>
+              </div>
+            </div>
 
-              return (
-                <div
-                  key={p.id}
-                  style={{
-                    backgroundColor: '#ffffff',
-                    borderRadius: '20px',
-                    border: '1px solid #e2e8f0',
-                    overflow: 'hidden',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    boxShadow: '0 2px 10px rgba(0,0,0,0.02)',
-                    transition: 'transform 0.2s, box-shadow 0.2s',
-                  }}
-                  className="product-card"
-                >
-                  {/* Foto Cuadrada 500x500 WebP */}
-                  <div style={{ position: 'relative', width: '100%', paddingTop: '100%', backgroundColor: '#f1f5f9' }}>
-                    <img
-                      src={p.images?.[0] || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80'}
-                      alt={p.name}
-                      style={{
-                        position: 'absolute',
-                        inset: 0,
-                        width: '100%',
-                        height: '100%',
-                        objectFit: 'cover',
-                      }}
-                      loading="lazy"
-                    />
-
-                    {/* Badges superiores */}
-                    <div style={{ position: 'absolute', top: '12px', left: '12px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                      {discount > 0 && (
-                        <span
-                          style={{
-                            backgroundColor: '#dc2626',
-                            color: '#ffffff',
-                            fontSize: '0.72rem',
-                            fontWeight: 900,
-                            padding: '3px 8px',
-                            borderRadius: '6px',
-                            letterSpacing: '0.04em',
-                          }}
-                        >
-                          -{discount}%
-                        </span>
-                      )}
-                      <span
-                        style={{
-                          backgroundColor: 'rgba(15, 23, 42, 0.75)',
-                          backdropFilter: 'blur(4px)',
-                          color: '#ffffff',
-                          fontSize: '0.68rem',
-                          fontWeight: 700,
-                          padding: '3px 8px',
-                          borderRadius: '6px',
-                        }}
-                      >
-                        {p.category}
-                      </span>
-                    </div>
-
-                    {/* SKU */}
-                    {p.sku && (
-                      <span
-                        style={{
-                          position: 'absolute',
-                          bottom: '10px',
-                          right: '12px',
-                          backgroundColor: 'rgba(255,255,255,0.85)',
-                          backdropFilter: 'blur(4px)',
-                          color: '#475569',
-                          fontSize: '0.68rem',
-                          fontWeight: 700,
-                          padding: '2px 6px',
-                          borderRadius: '4px',
-                        }}
-                      >
-                        Ref: {p.sku}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Detalles del Producto */}
-                  <div style={{ padding: '18px', display: 'flex', flexDirection: 'column', flex: 1, justifyContent: 'space-between' }}>
-                    <div>
-                      <h3
-                        style={{
-                          fontSize: '1rem',
-                          fontWeight: 800,
-                          color: '#0b1528',
-                          margin: '0 0 6px',
-                          lineHeight: 1.3,
-                        }}
-                      >
-                        {p.name}
-                      </h3>
-                      <p
-                        style={{
-                          fontSize: '0.8rem',
-                          color: '#64748b',
-                          margin: '0 0 12px',
-                          lineHeight: 1.4,
-                          display: '-webkit-box',
-                          WebkitLineClamp: 2,
-                          WebkitBoxOrient: 'vertical',
-                          overflow: 'hidden',
-                        }}
-                      >
-                        {p.description}
-                      </p>
-
-                      {/* Selector de Tallas */}
-                      {p.variations?.sizes && p.variations.sizes.length > 0 && (
-                        <div style={{ marginBottom: '10px' }}>
-                          <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#475569', display: 'block', marginBottom: '4px' }}>
-                            Talla: <strong>{activeSize}</strong>
-                          </span>
-                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px' }}>
-                            {p.variations.sizes.map((s) => (
-                              <button
-                                key={s}
-                                type="button"
-                                onClick={() => handleVariantSelect(p.id, 'size', s)}
-                                style={{
-                                  padding: '4px 8px',
-                                  fontSize: '0.72rem',
-                                  fontWeight: 800,
-                                  borderRadius: '6px',
-                                  border: activeSize === s ? `2px solid ${primaryColor}` : '1px solid #cbd5e1',
-                                  backgroundColor: activeSize === s ? `${primaryColor}15` : '#ffffff',
-                                  color: activeSize === s ? primaryColor : '#475569',
-                                  cursor: 'pointer',
-                                }}
-                              >
-                                {s}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Selector de Colores */}
-                      {p.variations?.colors && p.variations.colors.length > 0 && (
-                        <div style={{ marginBottom: '14px' }}>
-                          <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#475569', display: 'block', marginBottom: '4px' }}>
-                            Color: <strong>{activeColor}</strong>
-                          </span>
-                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                            {p.variations.colors.map((c) => (
-                              <button
-                                key={c}
-                                type="button"
-                                onClick={() => handleVariantSelect(p.id, 'color', c)}
-                                style={{
-                                  padding: '3px 8px',
-                                  fontSize: '0.72rem',
-                                  fontWeight: 700,
-                                  borderRadius: '999px',
-                                  border: activeColor === c ? `2px solid ${primaryColor}` : '1px solid #cbd5e1',
-                                  backgroundColor: activeColor === c ? `${primaryColor}15` : '#ffffff',
-                                  color: activeColor === c ? primaryColor : '#475569',
-                                  cursor: 'pointer',
-                                }}
-                              >
-                                {c}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Precios y Botón de Agregar */}
-                    <div>
-                      <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginBottom: '14px' }}>
-                        <span style={{ fontSize: '1.28rem', fontWeight: 900, color: '#0b1528', fontFamily: 'var(--font-display)' }}>
-                          ${p.price?.toLocaleString('es-CO')}
-                        </span>
-                        {p.compare_at_price && p.compare_at_price > p.price && (
-                          <span style={{ fontSize: '0.85rem', color: '#94a3b8', textDecoration: 'line-through' }}>
-                            ${p.compare_at_price.toLocaleString('es-CO')}
-                          </span>
-                        )}
-                      </div>
-
-                      <button
-                        onClick={() => addToCart(p)}
-                        style={{
-                          width: '100%',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          gap: '8px',
-                          padding: '11px',
-                          borderRadius: '12px',
-                          backgroundColor: primaryColor,
-                          color: '#ffffff',
-                          border: 'none',
-                          fontWeight: 800,
-                          fontSize: '0.88rem',
-                          cursor: 'pointer',
-                          boxShadow: `0 4px 12px ${primaryColor}30`,
-                        }}
-                      >
-                        <ShoppingBag size={16} />
-                        <span>Agregar al Carrito</span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+              <div style={{ width: '44px', height: '44px', borderRadius: '12px', backgroundColor: '#fef3c7', color: '#d97706', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <ShieldCheck size={22} />
+              </div>
+              <div>
+                <strong style={{ fontSize: '0.92rem', color: '#0b1528' }}>Garantía 100% Asegurada</strong>
+                <p style={{ margin: 0, fontSize: '0.78rem', color: '#64748b' }}>Cambio fácil de talla o devolución garantizada</p>
+              </div>
+            </div>
           </div>
-        )}
-      </main>
+
+          {/* SECCIÓN 2: 5 NOVEDADES DE TEMPORADA */}
+          <div>
+            <div style={{ marginBottom: '24px' }}>
+              <h2 style={{ fontSize: '1.6rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
+                🔥 Novedades & Tendencias de Temporada
+              </h2>
+              <p style={{ fontSize: '0.85rem', color: '#64748b', margin: '4px 0 0' }}>
+                Recién ingresados al catálogo de {store.name}
+              </p>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '24px', marginBottom: '32px' }}>
+              {newArrivalProducts.map((p) => (
+                <ProductCard key={p.id} p={p} />
+              ))}
+            </div>
+
+            {/* BOTÓN GRANDE PARA IR AL CATÁLOGO COMPLETO */}
+            <div style={{ textAlign: 'center', padding: '20px 0' }}>
+              <button
+                onClick={() => { setViewMode('catalog'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                style={{
+                  padding: '14px 32px',
+                  borderRadius: '999px',
+                  backgroundColor: primaryColor,
+                  color: '#ffffff',
+                  fontSize: '1rem',
+                  fontWeight: 900,
+                  border: 'none',
+                  cursor: 'pointer',
+                  boxShadow: `0 6px 20px ${primaryColor}40`,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '10px',
+                }}
+              >
+                <span>Explorar Catálogo Completo con Filtros ({products.length} Productos)</span>
+                <ArrowRight size={18} />
+              </button>
+            </div>
+          </div>
+        </main>
+      )}
 
       {/* ============================================================== */}
-      {/* 4. CARRITO LATERAL DESLIZANTE (DRAWER EN LADO DERECHO)          */}
+      {/* 4. VISTA DE CATÁLOGO COMPLETO CON SIDEBAR DE FILTROS A LA IZQ  */}
+      {/* ============================================================== */}
+      {viewMode === 'catalog' && (
+        <main style={{ maxWidth: '1360px', margin: '30px auto', padding: '0 20px' }}>
+          <div style={{ marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <button
+              onClick={() => setViewMode('home')}
+              style={{ border: 'none', background: 'none', color: primaryColor, fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
+            >
+              <ChevronLeft size={16} />
+              <span>Volver a Inicio</span>
+            </button>
+            <span style={{ color: '#cbd5e1' }}>/</span>
+            <span style={{ fontSize: '0.85rem', color: '#64748b' }}>Catálogo Completo</span>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '28px' }}>
+            {/* SIDEBAR DE FILTROS EN LADO IZQUIERDO */}
+            <aside style={{ gridColumn: 'span 3' }} className="hidden md:block">
+              <div
+                style={{
+                  backgroundColor: '#ffffff',
+                  borderRadius: '20px',
+                  padding: '24px',
+                  border: '1px solid #e2e8f0',
+                  position: 'sticky',
+                  top: '100px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '20px',
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <h3 style={{ fontSize: '1.05rem', fontWeight: 900, color: '#0b1528', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <Sliders size={18} color={primaryColor} />
+                    <span>Filtros</span>
+                  </h3>
+                  {(filterCategory !== 'ALL' || filterSize !== 'ALL' || filterColor !== 'ALL') && (
+                    <button
+                      onClick={() => { setFilterCategory('ALL'); setFilterSize('ALL'); setFilterColor('ALL'); }}
+                      style={{ border: 'none', background: 'none', color: '#ef4444', fontSize: '0.75rem', fontWeight: 800, cursor: 'pointer' }}
+                    >
+                      Limpiar
+                    </button>
+                  )}
+                </div>
+
+                {/* Filtro por Categorías */}
+                <div>
+                  <label style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '8px' }}>
+                    Categorías:
+                  </label>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                    <button
+                      onClick={() => setFilterCategory('ALL')}
+                      style={{
+                        textAlign: 'left',
+                        padding: '6px 10px',
+                        borderRadius: '8px',
+                        border: 'none',
+                        backgroundColor: filterCategory === 'ALL' ? `${primaryColor}15` : 'transparent',
+                        color: filterCategory === 'ALL' ? primaryColor : '#475569',
+                        fontWeight: filterCategory === 'ALL' ? 800 : 500,
+                        fontSize: '0.82rem',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Todas ({products.length})
+                    </button>
+                    {categories.map((c) => {
+                      const count = products.filter((p) => p.category === c).length;
+                      return (
+                        <button
+                          key={c}
+                          onClick={() => setFilterCategory(c)}
+                          style={{
+                            textAlign: 'left',
+                            padding: '6px 10px',
+                            borderRadius: '8px',
+                            border: 'none',
+                            backgroundColor: filterCategory === c ? `${primaryColor}15` : 'transparent',
+                            color: filterCategory === c ? primaryColor : '#475569',
+                            fontWeight: filterCategory === c ? 800 : 500,
+                            fontSize: '0.82rem',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                          }}
+                        >
+                          <span>{c}</span>
+                          <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>({count})</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Filtro por Talla */}
+                <div>
+                  <label style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '8px' }}>
+                    Filtrar por Talla:
+                  </label>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                    {['ALL', 'XS', 'S', 'M', 'L', 'XL', 'XXL'].map((s) => (
+                      <button
+                        key={s}
+                        onClick={() => setFilterSize(s)}
+                        style={{
+                          padding: '4px 8px',
+                          borderRadius: '6px',
+                          fontSize: '0.75rem',
+                          fontWeight: 800,
+                          border: filterSize === s ? `2px solid ${primaryColor}` : '1px solid #cbd5e1',
+                          backgroundColor: filterSize === s ? `${primaryColor}15` : '#ffffff',
+                          color: filterSize === s ? primaryColor : '#475569',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {s === 'ALL' ? 'Todas' : s}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Ordenar Por */}
+                <div>
+                  <label style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '6px' }}>
+                    Ordenar Por:
+                  </label>
+                  <select
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value)}
+                    style={{ width: '100%', padding: '8px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.82rem', backgroundColor: '#ffffff' }}
+                  >
+                    <option value="featured">Destacados</option>
+                    <option value="price-asc">Menor Precio</option>
+                    <option value="price-desc">Mayor Precio</option>
+                    <option value="name">Alfabético A-Z</option>
+                  </select>
+                </div>
+              </div>
+            </aside>
+
+            {/* GRID DE PRODUCTOS FILTRADOS */}
+            <div style={{ gridColumn: 'span 12' }} className="md:col-span-9">
+              <div style={{ marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span style={{ fontSize: '0.9rem', color: '#64748b' }}>
+                  Mostrando <strong>{filteredProducts.length}</strong> productos
+                </span>
+              </div>
+
+              {filteredProducts.length === 0 ? (
+                <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '60px 20px', textAlign: 'center', border: '1px solid #e2e8f0' }}>
+                  <ShoppingBag size={48} style={{ color: '#cbd5e1', margin: '0 auto 12px' }} />
+                  <h4 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#1e293b' }}>No hay productos con estos filtros</h4>
+                  <p style={{ fontSize: '0.82rem', color: '#64748b', margin: '6px 0 16px' }}>Intenta cambiando la categoría o talla seleccionada.</p>
+                  <button
+                    onClick={() => { setFilterCategory('ALL'); setFilterSize('ALL'); setSearchQuery(''); }}
+                    style={{ padding: '8px 16px', borderRadius: '8px', backgroundColor: primaryColor, color: '#ffffff', border: 'none', fontWeight: 800, cursor: 'pointer' }}
+                  >
+                    Restablecer Filtros
+                  </button>
+                </div>
+              ) : (
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '20px' }}>
+                  {filteredProducts.map((p) => (
+                    <ProductCard key={p.id} p={p} />
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </main>
+      )}
+
+      {/* ============================================================== */}
+      {/* 5. VISTA INDIVIDUAL DE PRODUCTO CON DETALLES & ENVÍO           */}
+      {/* ============================================================== */}
+      {viewMode === 'product' && selectedProductDetail && (
+        <main style={{ maxWidth: '1200px', margin: '30px auto', padding: '0 20px' }}>
+          <button
+            onClick={() => setViewMode('home')}
+            style={{ border: 'none', background: 'none', color: primaryColor, fontWeight: 800, fontSize: '0.88rem', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px', marginBottom: '24px' }}
+          >
+            <ChevronLeft size={18} />
+            <span>Volver al Catálogo</span>
+          </button>
+
+          <div style={{ backgroundColor: '#ffffff', borderRadius: '24px', border: '1px solid #e2e8f0', padding: '32px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '36px' }}>
+            {/* Galería de Fotos del Producto */}
+            <div>
+              <div style={{ width: '100%', paddingTop: '100%', position: 'relative', borderRadius: '20px', overflow: 'hidden', backgroundColor: '#f1f5f9', marginBottom: '14px' }}>
+                <img
+                  src={selectedProductDetail.images?.[detailSelectedImage] || selectedProductDetail.images?.[0]}
+                  alt={selectedProductDetail.name}
+                  style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
+                />
+              </div>
+
+              {/* Miniaturas */}
+              {selectedProductDetail.images && selectedProductDetail.images.length > 1 && (
+                <div style={{ display: 'flex', gap: '10px' }}>
+                  {selectedProductDetail.images.map((img, idx) => (
+                    <div
+                      key={idx}
+                      onClick={() => setDetailSelectedImage(idx)}
+                      style={{
+                        width: '70px',
+                        height: '70px',
+                        borderRadius: '12px',
+                        overflow: 'hidden',
+                        cursor: 'pointer',
+                        border: detailSelectedImage === idx ? `2px solid ${primaryColor}` : '1px solid #cbd5e1',
+                      }}
+                    >
+                      <img src={img} alt="Thumb" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Información, Variantes y Botones de Compra */}
+            <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+                  <span style={{ fontSize: '0.75rem', fontWeight: 800, color: primaryColor, backgroundColor: `${primaryColor}15`, padding: '3px 10px', borderRadius: '6px' }}>
+                    {selectedProductDetail.category}
+                  </span>
+                  <span style={{ fontSize: '0.75rem', color: '#64748b' }}>Ref: {selectedProductDetail.sku}</span>
+                </div>
+
+                <h1 style={{ fontSize: '1.8rem', fontWeight: 900, color: '#0b1528', margin: '0 0 12px' }}>
+                  {selectedProductDetail.name}
+                </h1>
+
+                {/* Precios */}
+                <div style={{ display: 'flex', alignItems: 'baseline', gap: '12px', marginBottom: '18px' }}>
+                  <span style={{ fontSize: '1.8rem', fontWeight: 900, color: '#0b1528', fontFamily: 'var(--font-display)' }}>
+                    ${selectedProductDetail.price.toLocaleString('es-CO')} COP
+                  </span>
+                  {selectedProductDetail.compare_at_price && (
+                    <span style={{ fontSize: '1rem', color: '#94a3b8', textDecoration: 'line-through' }}>
+                      ${selectedProductDetail.compare_at_price.toLocaleString('es-CO')}
+                    </span>
+                  )}
+                </div>
+
+                <p style={{ fontSize: '0.9rem', color: '#475569', lineHeight: 1.6, marginBottom: '24px' }}>
+                  {selectedProductDetail.description}
+                </p>
+
+                {/* Tallas */}
+                {selectedProductDetail.variations?.sizes && (
+                  <div style={{ marginBottom: '18px' }}>
+                    <label style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '6px' }}>
+                      Selecciona tu Talla:
+                    </label>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                      {selectedProductDetail.variations.sizes.map((s) => (
+                        <button
+                          key={s}
+                          onClick={() => handleVariantSelect(selectedProductDetail.id, 'size', s)}
+                          style={{
+                            padding: '6px 14px',
+                            borderRadius: '8px',
+                            fontWeight: 800,
+                            fontSize: '0.82rem',
+                            border: (selectedVariants[selectedProductDetail.id]?.size || selectedProductDetail.variations.sizes[0]) === s ? `2px solid ${primaryColor}` : '1px solid #cbd5e1',
+                            backgroundColor: (selectedVariants[selectedProductDetail.id]?.size || selectedProductDetail.variations.sizes[0]) === s ? `${primaryColor}15` : '#ffffff',
+                            color: (selectedVariants[selectedProductDetail.id]?.size || selectedProductDetail.variations.sizes[0]) === s ? primaryColor : '#475569',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {s}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Colores */}
+                {selectedProductDetail.variations?.colors && (
+                  <div style={{ marginBottom: '24px' }}>
+                    <label style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '6px' }}>
+                      Color:
+                    </label>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                      {selectedProductDetail.variations.colors.map((c) => (
+                        <button
+                          key={c}
+                          onClick={() => handleVariantSelect(selectedProductDetail.id, 'color', c)}
+                          style={{
+                            padding: '6px 12px',
+                            borderRadius: '999px',
+                            fontWeight: 700,
+                            fontSize: '0.78rem',
+                            border: (selectedVariants[selectedProductDetail.id]?.color || selectedProductDetail.variations.colors[0]) === c ? `2px solid ${primaryColor}` : '1px solid #cbd5e1',
+                            backgroundColor: (selectedVariants[selectedProductDetail.id]?.color || selectedProductDetail.variations.colors[0]) === c ? `${primaryColor}15` : '#ffffff',
+                            color: (selectedVariants[selectedProductDetail.id]?.color || selectedProductDetail.variations.colors[0]) === c ? primaryColor : '#475569',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {c}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Botones de Compra & WhatsApp */}
+              <div>
+                <div style={{ display: 'flex', gap: '12px', marginBottom: '20px' }}>
+                  <button
+                    onClick={() => addToCart(selectedProductDetail)}
+                    style={{
+                      flex: 1,
+                      padding: '14px',
+                      borderRadius: '12px',
+                      backgroundColor: primaryColor,
+                      color: '#ffffff',
+                      border: 'none',
+                      fontWeight: 900,
+                      fontSize: '0.95rem',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '8px',
+                      boxShadow: `0 4px 14px ${primaryColor}40`,
+                    }}
+                  >
+                    <ShoppingBag size={18} />
+                    <span>Agregar al Carrito</span>
+                  </button>
+
+                  <a
+                    href={`https://api.whatsapp.com/send?phone=${(store.whatsapp || '573124567890').replace(/\D/g, '')}&text=${encodeURIComponent(`Hola ${store.name}, deseo comprar el producto: *${selectedProductDetail.name}* (Ref: ${selectedProductDetail.sku}) por $${selectedProductDetail.price.toLocaleString('es-CO')} COP.`)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{
+                      padding: '14px 20px',
+                      borderRadius: '12px',
+                      backgroundColor: '#10b981',
+                      color: '#ffffff',
+                      textDecoration: 'none',
+                      fontWeight: 800,
+                      fontSize: '0.95rem',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                    }}
+                  >
+                    <MessageCircle size={18} />
+                    <span>Pedir Directo</span>
+                  </a>
+                </div>
+
+                {/* Cobertura de Envíos */}
+                <div style={{ backgroundColor: '#f8fafc', padding: '16px', borderRadius: '14px', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.82rem', fontWeight: 800, color: '#0b1528' }}>
+                    <Truck size={16} color={primaryColor} />
+                    <span>Envíos rápidos a todo el país</span>
+                  </div>
+                  <span style={{ fontSize: '0.78rem', color: '#64748b' }}>
+                    Bogotá (1-2 días) • Medellín y Cali (2 días) • Costa y Santanderes (2-3 días) con {activeCarriers.join(', ')}.
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+      )}
+
+      {/* ============================================================== */}
+      {/* 6. CARRITO INTELIGENTE LATERAL SIN SCROLL EXCESIVO             */}
       {/* ============================================================== */}
       {isCartOpen && (
         <div
           style={{
             position: 'fixed',
             inset: 0,
-            zIndex: 50,
+            zIndex: 60,
             display: 'flex',
             justifyContent: 'flex-end',
             backgroundColor: 'rgba(15, 23, 42, 0.6)',
@@ -1147,165 +1576,58 @@ export default function StoreFront() {
           <div
             style={{
               width: '100%',
-              maxWidth: '440px',
+              maxWidth: '430px',
               height: '100%',
               backgroundColor: '#ffffff',
               boxShadow: '-4px 0 25px rgba(0,0,0,0.15)',
               display: 'flex',
               flexDirection: 'column',
-              animation: 'slideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
+              justifyContent: 'space-between',
             }}
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Header del Carrito */}
-            <div
-              style={{
-                padding: '20px 24px',
-                borderBottom: '1px solid #e2e8f0',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <div
-                  style={{
-                    width: '36px',
-                    height: '36px',
-                    borderRadius: '10px',
-                    backgroundColor: `${primaryColor}15`,
-                    color: primaryColor,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <ShoppingBag size={18} />
-                </div>
-                <div>
-                  <h3 style={{ fontSize: '1.1rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
-                    Tu Carrito de Compras
-                  </h3>
-                  <span style={{ fontSize: '0.75rem', color: '#64748b' }}>
-                    {cartTotalItems} {cartTotalItems === 1 ? 'producto' : 'productos'} seleccionados
-                  </span>
-                </div>
+            {/* Header */}
+            <div style={{ padding: '18px 20px', borderBottom: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <ShoppingBag size={20} color={primaryColor} />
+                <h3 style={{ fontSize: '1.05rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
+                  Tu Carrito ({cartTotalItems})
+                </h3>
               </div>
-
-              <button
-                onClick={() => setIsCartOpen(false)}
-                style={{
-                  border: 'none',
-                  backgroundColor: '#f1f5f9',
-                  borderRadius: '50%',
-                  width: '32px',
-                  height: '32px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                  color: '#64748b',
-                }}
-              >
-                <X size={18} />
+              <button onClick={() => setIsCartOpen(false)} style={{ border: 'none', background: 'none', color: '#64748b', cursor: 'pointer' }}>
+                <X size={20} />
               </button>
             </div>
 
-            {/* Contenido según Step */}
+            {/* VISTA 1: LISTA DE PRODUCTOS */}
             {checkoutStep === 'cart' && (
               <>
-                {/* Lista de Items */}
-                <div style={{ flex: 1, overflowY: 'auto', padding: '16px 24px' }}>
+                <div style={{ flex: 1, overflowY: 'auto', padding: '16px 20px' }}>
                   {cart.length === 0 ? (
                     <div style={{ textAlign: 'center', padding: '60px 10px' }}>
                       <ShoppingBag size={48} style={{ color: '#cbd5e1', margin: '0 auto 12px' }} />
-                      <h4 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#1e293b' }}>
-                        Tu carrito está vacío
-                      </h4>
-                      <p style={{ fontSize: '0.82rem', color: '#64748b', margin: '6px 0 16px' }}>
-                        Explora la tienda y agrega los productos que más te gusten.
-                      </p>
-                      <button
-                        onClick={() => setIsCartOpen(false)}
-                        style={{
-                          padding: '9px 18px',
-                          borderRadius: '8px',
-                          backgroundColor: primaryColor,
-                          color: '#ffffff',
-                          border: 'none',
-                          fontWeight: 700,
-                          fontSize: '0.85rem',
-                          cursor: 'pointer',
-                        }}
-                      >
-                        Continuar Comprando
-                      </button>
+                      <h4 style={{ fontWeight: 800, margin: '0 0 6px' }}>Tu carrito está vacío</h4>
+                      <p style={{ fontSize: '0.82rem', color: '#64748b' }}>Agrega prendas o artículos para armar tu orden.</p>
                     </div>
                   ) : (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                       {cart.map((item) => (
-                        <div
-                          key={item.cartItemId}
-                          style={{
-                            display: 'flex',
-                            gap: '12px',
-                            padding: '12px',
-                            borderRadius: '14px',
-                            border: '1px solid #e2e8f0',
-                            backgroundColor: '#f8fafc',
-                          }}
-                        >
-                          <img
-                            src={item.product.images?.[0] || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80'}
-                            alt={item.product.name}
-                            style={{ width: '70px', height: '70px', borderRadius: '10px', objectFit: 'cover' }}
-                          />
+                        <div key={item.cartItemId} style={{ display: 'flex', gap: '12px', padding: '10px', borderRadius: '12px', border: '1px solid #e2e8f0', backgroundColor: '#f8fafc' }}>
+                          <img src={item.product.images?.[0]} alt="Item" style={{ width: '60px', height: '60px', borderRadius: '8px', objectFit: 'cover' }} />
                           <div style={{ flex: 1 }}>
-                            <h4 style={{ fontSize: '0.88rem', fontWeight: 800, color: '#0b1528', margin: '0 0 3px' }}>
-                              {item.product.name}
-                            </h4>
-                            <div style={{ fontSize: '0.72rem', color: '#64748b', marginBottom: '8px' }}>
-                              Talla: <strong>{item.size}</strong> • Color: <strong>{item.color}</strong>
+                            <h4 style={{ fontSize: '0.85rem', fontWeight: 800, margin: '0 0 2px' }}>{item.product.name}</h4>
+                            <div style={{ fontSize: '0.72rem', color: '#64748b', marginBottom: '6px' }}>
+                              Talla: {item.size} • Color: {item.color}
                             </div>
                             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                              <span style={{ fontSize: '0.92rem', fontWeight: 900, color: '#0b1528' }}>
-                                ${(item.unitPrice * item.quantity).toLocaleString('es-CO')}
-                              </span>
-
-                              {/* Controles de cantidad */}
-                              <div
-                                style={{
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  gap: '8px',
-                                  backgroundColor: '#ffffff',
-                                  borderRadius: '8px',
-                                  border: '1px solid #cbd5e1',
-                                  padding: '2px 6px',
-                                }}
-                              >
-                                <button
-                                  onClick={() => updateCartQuantity(item.cartItemId, -1)}
-                                  style={{ border: 'none', background: 'none', cursor: 'pointer', color: '#475569', padding: '2px' }}
-                                >
-                                  <Minus size={13} />
-                                </button>
-                                <span style={{ fontSize: '0.82rem', fontWeight: 800, minWidth: '16px', textAlign: 'center' }}>
-                                  {item.quantity}
-                                </span>
-                                <button
-                                  onClick={() => updateCartQuantity(item.cartItemId, 1)}
-                                  style={{ border: 'none', background: 'none', cursor: 'pointer', color: '#475569', padding: '2px' }}
-                                >
-                                  <Plus size={13} />
-                                </button>
+                              <span style={{ fontWeight: 900, fontSize: '0.9rem' }}>${(item.unitPrice * item.quantity).toLocaleString('es-CO')}</span>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: '#fff', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '2px 6px' }}>
+                                <button onClick={() => updateCartQuantity(item.cartItemId, -1)} style={{ border: 'none', background: 'none', cursor: 'pointer' }}><Minus size={12} /></button>
+                                <span style={{ fontSize: '0.78rem', fontWeight: 800 }}>{item.quantity}</span>
+                                <button onClick={() => updateCartQuantity(item.cartItemId, 1)} style={{ border: 'none', background: 'none', cursor: 'pointer' }}><Plus size={12} /></button>
                               </div>
-
-                              <button
-                                onClick={() => removeFromCart(item.cartItemId)}
-                                style={{ border: 'none', background: 'none', color: '#ef4444', cursor: 'pointer', padding: '4px' }}
-                              >
-                                <Trash2 size={15} />
+                              <button onClick={() => removeFromCart(item.cartItemId)} style={{ border: 'none', background: 'none', color: '#ef4444', cursor: 'pointer' }}>
+                                <Trash2 size={14} />
                               </button>
                             </div>
                           </div>
@@ -1315,24 +1637,14 @@ export default function StoreFront() {
                   )}
                 </div>
 
-                {/* Footer del Carrito con Subtotal y Botón Siguiente */}
                 {cart.length > 0 && (
-                  <div style={{ padding: '20px 24px', borderTop: '1px solid #e2e8f0', backgroundColor: '#ffffff' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '0.85rem', color: '#64748b' }}>
-                      <span>Subtotal</span>
-                      <span style={{ fontWeight: 700, color: '#0b1528' }}>${cartTotal.toLocaleString('es-CO')} COP</span>
+                  <div style={{ padding: '18px 20px', borderTop: '1px solid #e2e8f0', backgroundColor: '#ffffff' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '0.88rem' }}>
+                      <span style={{ color: '#64748b' }}>Subtotal Productos:</span>
+                      <strong>${cartSubtotal.toLocaleString('es-CO')} COP</strong>
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '16px', fontSize: '0.85rem', color: '#64748b' }}>
-                      <span>Envío estimado</span>
-                      <span style={{ fontWeight: 700, color: '#16a34a' }}>Por acordar en WhatsApp</span>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '18px', fontSize: '1.1rem', fontWeight: 900, color: '#0b1528' }}>
-                      <span>Total</span>
-                      <span style={{ color: primaryColor }}>${cartTotal.toLocaleString('es-CO')} COP</span>
-                    </div>
-
                     <button
-                      onClick={() => setCheckoutStep('details')}
+                      onClick={() => setCheckoutStep('checkout')}
                       style={{
                         width: '100%',
                         padding: '13px',
@@ -1347,48 +1659,37 @@ export default function StoreFront() {
                         alignItems: 'center',
                         justifyContent: 'center',
                         gap: '8px',
-                        boxShadow: `0 4px 14px ${primaryColor}40`,
                       }}
                     >
-                      <span>Continuar con Datos de Entrega</span>
-                      <ArrowRight size={18} />
+                      <span>Ingresar Datos de Entrega</span>
+                      <ArrowRight size={16} />
                     </button>
                   </div>
                 )}
               </>
             )}
 
-            {/* Step 2: Formulario de Entrega y Enviar a WhatsApp */}
-            {checkoutStep === 'details' && (
-              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflowY: 'auto' }}>
-                <div style={{ flex: 1, padding: '20px 24px', overflowY: 'auto' }}>
+            {/* VISTA 2: FORMULARIO INTELIGENTE SIN SCROLL EXCESIVO */}
+            {checkoutStep === 'checkout' && (
+              <form onSubmit={handleSendWhatsAppOrder} style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                <div style={{ padding: '16px 20px', flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '10px' }}>
                   <button
+                    type="button"
                     onClick={() => setCheckoutStep('cart')}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      border: 'none',
-                      background: 'none',
-                      color: primaryColor,
-                      fontSize: '0.82rem',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                      marginBottom: '16px',
-                      padding: 0,
-                    }}
+                    style={{ border: 'none', background: 'none', color: primaryColor, fontSize: '0.78rem', fontWeight: 800, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', padding: 0, marginBottom: '6px' }}
                   >
-                    <ChevronLeft size={16} />
-                    <span>Volver a revisar productos</span>
+                    <ChevronLeft size={14} />
+                    <span>Revisar artículos</span>
                   </button>
 
-                  <h4 style={{ fontSize: '1.05rem', fontWeight: 900, color: '#0b1528', marginBottom: '14px' }}>
-                    Datos para tu Pedido
+                  <h4 style={{ fontSize: '1rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
+                    Datos del Cliente & Despacho
                   </h4>
 
-                  <form onSubmit={handleSendWhatsAppOrder} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                  {/* Nombre y WhatsApp */}
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px' }}>
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#475569', marginBottom: '4px' }}>
+                      <label style={{ fontSize: '0.72rem', fontWeight: 800, color: '#475569', display: 'block', marginBottom: '3px' }}>
                         Nombre Completo *
                       </label>
                       <input
@@ -1397,140 +1698,150 @@ export default function StoreFront() {
                         placeholder="Ej: Carolina Restrepo"
                         value={customerInfo.name}
                         onChange={(e) => setCustomerInfo({ ...customerInfo, name: e.target.value })}
-                        style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
+                        style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.82rem' }}
                       />
                     </div>
 
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#475569', marginBottom: '4px' }}>
-                        Número de Teléfono / WhatsApp *
+                      <label style={{ fontSize: '0.72rem', fontWeight: 800, color: '#475569', display: 'block', marginBottom: '3px' }}>
+                        WhatsApp *
                       </label>
                       <input
                         type="tel"
                         required
-                        placeholder="Ej: 312 456 7890"
+                        placeholder="312 456 7890"
                         value={customerInfo.phone}
                         onChange={(e) => setCustomerInfo({ ...customerInfo, phone: e.target.value })}
-                        style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
+                        style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.82rem' }}
                       />
                     </div>
+                  </div>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px' }}>
-                      <div>
-                        <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#475569', marginBottom: '4px' }}>
-                          Ciudad *
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          placeholder="Bogotá, Medellín..."
-                          value={customerInfo.city}
-                          onChange={(e) => setCustomerInfo({ ...customerInfo, city: e.target.value })}
-                          style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
-                        />
-                      </div>
-                      <div>
-                        <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#475569', marginBottom: '4px' }}>
-                          Método de Entrega
-                        </label>
-                        <select
-                          value={customerInfo.deliveryMethod}
-                          onChange={(e) => setCustomerInfo({ ...customerInfo, deliveryMethod: e.target.value })}
-                          style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.84rem', backgroundColor: '#ffffff' }}
-                        >
-                          <option value="delivery">Envío a Domicilio</option>
-                          <option value="pickup">Retiro en Local</option>
-                        </select>
-                      </div>
+                  {/* Ciudad y Departamento (Calcula el envío automáticamente) */}
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px' }}>
+                    <div>
+                      <label style={{ fontSize: '0.72rem', fontWeight: 800, color: '#475569', display: 'block', marginBottom: '3px' }}>
+                        Ciudad de Destino *
+                      </label>
+                      <select
+                        value={customerInfo.city}
+                        onChange={(e) => setCustomerInfo({ ...customerInfo, city: e.target.value })}
+                        style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.8rem', backgroundColor: '#fff' }}
+                      >
+                        {shippingRates.map((r) => (
+                          <option key={r.city} value={r.city}>
+                            {r.city} (${r.price.toLocaleString('es-CO')})
+                          </option>
+                        ))}
+                      </select>
                     </div>
 
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#475569', marginBottom: '4px' }}>
-                        Dirección y Barrio de Entrega
+                      <label style={{ fontSize: '0.72rem', fontWeight: 800, color: '#475569', display: 'block', marginBottom: '3px' }}>
+                        Método de Entrega
                       </label>
-                      <input
-                        type="text"
-                        placeholder="Ej: Calle 127 # 15-45 Apto 302"
-                        value={customerInfo.address}
-                        onChange={(e) => setCustomerInfo({ ...customerInfo, address: e.target.value })}
-                        style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
-                      />
+                      <select
+                        value={customerInfo.deliveryMethod}
+                        onChange={(e) => setCustomerInfo({ ...customerInfo, deliveryMethod: e.target.value })}
+                        style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.8rem', backgroundColor: '#fff' }}
+                      >
+                        <option value="delivery">Envío a Domicilio</option>
+                        <option value="pickup">Retiro en Local (Gratis)</option>
+                      </select>
                     </div>
+                  </div>
 
+                  {/* Dirección */}
+                  <div>
+                    <label style={{ fontSize: '0.72rem', fontWeight: 800, color: '#475569', display: 'block', marginBottom: '3px' }}>
+                      Dirección y Barrio de Entrega
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Calle 127 # 15-45 Apto 302"
+                      value={customerInfo.address}
+                      onChange={(e) => setCustomerInfo({ ...customerInfo, address: e.target.value })}
+                      style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.82rem' }}
+                    />
+                  </div>
+
+                  {/* Transportadora */}
+                  {customerInfo.deliveryMethod === 'delivery' && activeCarriers.length > 0 && (
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#475569', marginBottom: '4px' }}>
-                        Notas adicionales (opcional)
+                      <label style={{ fontSize: '0.72rem', fontWeight: 800, color: '#475569', display: 'block', marginBottom: '3px' }}>
+                        Transportadora Aliada
                       </label>
-                      <textarea
-                        rows={2}
-                        placeholder="Ej: Timbre dañado, dejar en portería..."
-                        value={customerInfo.notes}
-                        onChange={(e) => setCustomerInfo({ ...customerInfo, notes: e.target.value })}
-                        style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.84rem' }}
-                      />
+                      <select
+                        value={customerInfo.carrier}
+                        onChange={(e) => setCustomerInfo({ ...customerInfo, carrier: e.target.value })}
+                        style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.8rem', backgroundColor: '#fff' }}
+                      >
+                        {activeCarriers.map((c) => (
+                          <option key={c} value={c}>{c}</option>
+                        ))}
+                      </select>
                     </div>
+                  )}
 
-                    <div style={{ backgroundColor: '#f0fdf4', padding: '12px', borderRadius: '10px', border: '1px solid #bbf7d0', fontSize: '0.78rem', color: '#166534', lineHeight: 1.4 }}>
-                      ✓ Al pulsar el botón, se generará la orden y se abrirá WhatsApp con el resumen listo para despachar.
+                  {/* Resumen Compacto */}
+                  <div style={{ backgroundColor: '#f0fdf4', padding: '12px', borderRadius: '10px', border: '1px solid #bbf7d0', marginTop: '4px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', color: '#166534', marginBottom: '3px' }}>
+                      <span>Subtotal:</span>
+                      <strong>${cartSubtotal.toLocaleString('es-CO')} COP</strong>
                     </div>
-
-                    <button
-                      type="submit"
-                      style={{
-                        marginTop: '10px',
-                        width: '100%',
-                        padding: '14px',
-                        borderRadius: '12px',
-                        backgroundColor: '#16a34a',
-                        color: '#ffffff',
-                        border: 'none',
-                        fontWeight: 900,
-                        fontSize: '0.98rem',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: '8px',
-                        boxShadow: '0 4px 14px rgba(22, 163, 74, 0.4)',
-                      }}
-                    >
-                      <MessageCircle size={20} />
-                      <span>Confirmar Pedido en WhatsApp</span>
-                    </button>
-                  </form>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', color: '#166534', marginBottom: '6px' }}>
+                      <span>Costo de Envío:</span>
+                      <strong>{selectedShippingRate.text}</strong>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.95rem', fontWeight: 900, color: '#14532d', borderTop: '1px dashed #86efac', paddingTop: '6px' }}>
+                      <span>Total Final:</span>
+                      <span>${cartGrandTotal.toLocaleString('es-CO')} COP</span>
+                    </div>
+                  </div>
                 </div>
-              </div>
+
+                <div style={{ padding: '14px 20px', borderTop: '1px solid #e2e8f0', backgroundColor: '#ffffff' }}>
+                  <button
+                    type="submit"
+                    style={{
+                      width: '100%',
+                      padding: '13px',
+                      borderRadius: '12px',
+                      backgroundColor: '#16a34a',
+                      color: '#ffffff',
+                      border: 'none',
+                      fontWeight: 900,
+                      fontSize: '0.95rem',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '8px',
+                      boxShadow: '0 4px 14px rgba(22, 163, 74, 0.4)',
+                    }}
+                  >
+                    <MessageCircle size={18} />
+                    <span>Confirmar Pedido en WhatsApp</span>
+                  </button>
+                </div>
+              </form>
             )}
 
-            {/* Step 3: Éxito */}
+            {/* VISTA 3: ÉXITO */}
             {checkoutStep === 'success' && (
-              <div style={{ flex: 1, padding: '40px 24px', textAlign: 'center', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
-                <div style={{ width: '64px', height: '64px', borderRadius: '50%', backgroundColor: '#dcfce7', color: '#16a34a', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
-                  <Check size={36} />
+              <div style={{ flex: 1, padding: '30px 20px', textAlign: 'center', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
+                <div style={{ width: '56px', height: '56px', borderRadius: '50%', backgroundColor: '#dcfce7', color: '#16a34a', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '14px' }}>
+                  <Check size={32} />
                 </div>
-                <h3 style={{ fontSize: '1.3rem', fontWeight: 900, color: '#0b1528', marginBottom: '8px' }}>
-                  ¡Pedido Enviado con Éxito!
-                </h3>
-                <p style={{ fontSize: '0.88rem', color: '#64748b', lineHeight: 1.5, marginBottom: '24px' }}>
-                  El chat de WhatsApp se ha abierto con el detalle de tu compra. El equipo de <strong>{store.name}</strong> te responderá en breve.
+                <h3 style={{ fontSize: '1.2rem', fontWeight: 900, color: '#0b1528', marginBottom: '6px' }}>¡Pedido Enviado a WhatsApp!</h3>
+                <p style={{ fontSize: '0.82rem', color: '#64748b', lineHeight: 1.4, marginBottom: '20px' }}>
+                  El chat de WhatsApp se ha abierto con los detalles y dirección de entrega. El equipo de <strong>{store.name}</strong> te responderá al instante.
                 </p>
                 <button
-                  onClick={() => {
-                    setCart([]);
-                    setCheckoutStep('cart');
-                    setIsCartOpen(false);
-                  }}
-                  style={{
-                    padding: '12px 24px',
-                    borderRadius: '10px',
-                    backgroundColor: primaryColor,
-                    color: '#ffffff',
-                    border: 'none',
-                    fontWeight: 800,
-                    cursor: 'pointer',
-                  }}
+                  onClick={() => { setCart([]); setCheckoutStep('cart'); setIsCartOpen(false); }}
+                  style={{ padding: '10px 20px', borderRadius: '10px', backgroundColor: primaryColor, color: '#ffffff', border: 'none', fontWeight: 800, cursor: 'pointer' }}
                 >
-                  Seguir Viendo la Tienda
+                  Seguir Comprando
                 </button>
               </div>
             )}
@@ -1538,7 +1849,7 @@ export default function StoreFront() {
         </div>
       )}
 
-      {/* Pie de página de la Tienda */}
+      {/* Footer */}
       <footer style={{ borderTop: '1px solid #e2e8f0', backgroundColor: '#ffffff', padding: '36px 20px', marginTop: '60px' }}>
         <div style={{ maxWidth: '1360px', margin: '0 auto', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '20px' }}>
           <div>
@@ -1549,45 +1860,21 @@ export default function StoreFront() {
               <span style={{ fontWeight: 800, fontSize: '0.95rem', color: '#0b1528' }}>{store.name}</span>
             </div>
             <p style={{ fontSize: '0.78rem', color: '#64748b', margin: 0 }}>
-              Tienda Oficial Online • Envíos seguros a nivel nacional
+              Tienda Oficial Online • Envíos a toda Colombia
             </p>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-            <Link
-              to={`/revista/${store.slug}`}
-              style={{ fontSize: '0.82rem', fontWeight: 700, color: primaryColor, textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '6px' }}
-            >
-              <BookOpen size={16} />
-              <span>Ver Catálogo Revista 3D</span>
-            </Link>
-
-            <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>•</span>
-
-            <a
-              href="https://tienda-zeply.vercel.app/"
-              target="_blank"
-              rel="noreferrer"
-              style={{ fontSize: '0.78rem', color: '#64748b', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '4px' }}
-            >
-              <span>⚡ Impulsado por</span>
-              <strong style={{ color: '#0284c7' }}>Zeply</strong>
-            </a>
-          </div>
+          <a href="https://tienda-zeply.vercel.app/" target="_blank" rel="noreferrer" style={{ fontSize: '0.78rem', color: '#64748b', textDecoration: 'none' }}>
+            <span>⚡ Impulsado por </span><strong style={{ color: primaryColor }}>Zeply</strong>
+          </a>
         </div>
       </footer>
 
       <style>{`
-        @keyframes spin {
-          to { transform: rotate(360deg); }
-        }
-        @keyframes slideInRight {
-          from { transform: translateX(100%); }
-          to { transform: translateX(0); }
-        }
+        @keyframes spin { to { transform: rotate(360deg); } }
         @media (min-width: 768px) {
+          .nav-desktop { display: flex !important; }
           .search-desktop { display: block !important; }
-          .search-mobile { display: none !important; }
         }
         .product-card:hover {
           transform: translateY(-4px);

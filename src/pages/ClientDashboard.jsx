@@ -42,7 +42,8 @@ import {
   BarChart3,
   PieChart,
   Sliders,
-  HelpCircle
+  HelpCircle,
+  MapPin
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { downloadStorePdfCatalog } from '../lib/pdfGenerator';
@@ -141,12 +142,29 @@ const MONTH_NAMES = [
   'Diciembre',
 ];
 
+// Datos simulados por mes para que el filtro de meses sea 100% interactivo
+const MONTH_MULTIPLIERS = {
+  'Todo el Año': { factor: 1.0, ordersCount: 14, visits: 2450, growth: '+18.4%' },
+  'Enero': { factor: 0.65, ordersCount: 7, visits: 1350, growth: '+8.2%' },
+  'Febrero': { factor: 0.78, ordersCount: 9, visits: 1600, growth: '+12.1%' },
+  'Marzo': { factor: 0.92, ordersCount: 11, visits: 1950, growth: '+15.3%' },
+  'Abril': { factor: 0.88, ordersCount: 10, visits: 1820, growth: '+10.5%' },
+  'Mayo': { factor: 1.25, ordersCount: 16, visits: 2780, growth: '+28.0%' }, // Mes de Madres
+  'Junio': { factor: 1.05, ordersCount: 13, visits: 2200, growth: '+14.2%' },
+  'Julio': { factor: 0.95, ordersCount: 11, visits: 1900, growth: '+9.8%' },
+  'Agosto': { factor: 0.90, ordersCount: 10, visits: 1850, growth: '+11.0%' },
+  'Septiembre': { factor: 1.15, ordersCount: 14, visits: 2400, growth: '+21.5%' }, // Amor y Amistad
+  'Octubre': { factor: 1.10, ordersCount: 13, visits: 2350, growth: '+17.3%' },
+  'Noviembre': { factor: 1.45, ordersCount: 19, visits: 3200, growth: '+35.6%' }, // Black Friday
+  'Diciembre': { factor: 1.85, ordersCount: 26, visits: 4500, growth: '+52.4%' }, // Navidad
+};
+
 export default function ClientDashboard() {
   const navigate = useNavigate();
 
   // Estados de Tienda y Navegación
   const [store, setStore] = useState(null);
-  const [activeTab, setActiveTab] = useState('overview'); // overview, createProduct, inventory, banners, orders, magazine, branding, plan
+  const [activeTab, setActiveTab] = useState('overview'); // overview, createProduct, inventory, banners, orders, shipping, branding, plan
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   // Productos, Pedidos y Banners
@@ -156,7 +174,6 @@ export default function ClientDashboard() {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterCategory, setFilterCategory] = useState('ALL');
   const [toastMsg, setToastMsg] = useState('');
-  const [isQrModalOpen, setIsQrModalOpen] = useState(false);
 
   // Filtros del Dashboard Analítico
   const [dashboardMonth, setDashboardMonth] = useState('Todo el Año');
@@ -175,6 +192,32 @@ export default function ClientDashboard() {
 
   // Estados de carga de imágenes a WebP
   const [isConvertingImage, setIsConvertingImage] = useState(false);
+  const [isConvertingBanner, setIsConvertingBanner] = useState(false);
+
+  // Módulo de Configuración de Envíos y Transportadoras
+  const [shippingConfig, setShippingConfig] = useState({
+    freeShippingThreshold: 150000,
+    rates: [
+      { id: '1', city: 'Bogotá D.C. (Local)', price: 9500, time: '1 a 2 días hábiles' },
+      { id: '2', city: 'Medellín & Valle de Aburrá', price: 12000, time: '1 a 2 días hábiles' },
+      { id: '3', city: 'Cali & Valle del Cauca', price: 13000, time: '2 a 3 días hábiles' },
+      { id: '4', city: 'Barranquilla & Costa Atlántica', price: 14500, time: '2 a 3 días hábiles' },
+      { id: '5', city: 'Bucaramanga & Santanderes', price: 13500, time: '2 días hábiles' },
+      { id: '6', city: 'Eje Cafetero (Pereira, Manizales, Armenia)', price: 12500, time: '2 días hábiles' },
+      { id: '7', city: 'Resto del País / Destinos Especiales', price: 18000, time: '3 a 5 días hábiles' },
+    ],
+    carriers: [
+      { name: 'Inter Rapidísimo', active: true },
+      { name: 'Coordinadora', active: true },
+      { name: 'Servientrega', active: true },
+      { name: 'Envía', active: true },
+      { name: 'TCC', active: true },
+      { name: 'Domicilio Express en Moto', active: true },
+    ],
+  });
+
+  const [newCityRate, setNewCityRate] = useState({ city: '', price: '', time: '2 a 3 días hábiles' });
+  const [newCarrierName, setNewCarrierName] = useState('');
 
   // Formulario Dinámico de Creación de Producto
   const [productForm, setProductForm] = useState({
@@ -183,7 +226,7 @@ export default function ClientDashboard() {
     category: '',
     price: '',
     compare_at_price: '',
-    cost_price: '', // Costo de proveedor
+    cost_price: '',
     sku: '',
     stock: 15,
     selectedSizes: ['S', 'M', 'L'],
@@ -201,7 +244,6 @@ export default function ClientDashboard() {
     image: '',
     active: true,
   });
-  const [isConvertingBanner, setIsConvertingBanner] = useState(false);
 
   useEffect(() => {
     loadSessionAndData();
@@ -262,6 +304,16 @@ export default function ClientDashboard() {
       category: initialCats[0] || 'General',
       images: [nicheConf.defaultImage, '', ''],
     }));
+
+    // Cargar envíos
+    const storedShipping = localStorage.getItem(`zeply_store_shipping_${currentStore.slug}`);
+    if (storedShipping) {
+      try {
+        setShippingConfig(JSON.parse(storedShipping));
+      } catch (e) {
+        console.warn(e);
+      }
+    }
 
     // 2. Cargar productos
     const localProducts = localStorage.getItem(`zeply_store_products_${currentStore.slug}`);
@@ -341,14 +393,48 @@ export default function ClientDashboard() {
           },
           {
             id: 'prod-3',
-            name: 'Pantalón Cargo Wide-Leg Oversize',
+            name: 'Reloj Cronógrafo Signature Black Edition',
+            description: 'Maquinaria de cuarzo japonesa, cristal de zafiro antirreflejo y correa de cuero genuino.',
+            price: 420000,
+            compare_at_price: 490000,
+            cost_price: 210000,
+            category: 'Relojes & Accesorios',
+            stock: 8,
+            sku: 'REL-03',
+            images: [
+              'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80',
+            ],
+            variations: { sizes: ['Única'], colors: ['Negro Mate', 'Plata'] },
+            sales_count: 15,
+            is_active: true,
+          },
+          {
+            id: 'prod-4',
+            name: 'Anillo Solitario Oro 18K & Circonia Suiza',
+            description: 'Engaste clásico de 6 uñas con gema central de 2 quilates certificada.',
+            price: 289000,
+            compare_at_price: 350000,
+            cost_price: 130000,
+            category: 'Joyería Fina',
+            stock: 14,
+            sku: 'ANI-04',
+            images: [
+              'https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=600&auto=format&fit=crop&q=80',
+            ],
+            variations: { sizes: ['Talla 6', 'Talla 7', 'Talla 8'], colors: ['Oro Amarillo', 'Plata'] },
+            sales_count: 16,
+            is_active: true,
+          },
+          {
+            id: 'prod-5',
+            name: 'Pantalón Cargo Wide-Leg Oversize Drill',
             description: 'Algodón drill de alto gramaje con bolsillos funcionales y ajuste tobillero.',
             price: 165000,
             compare_at_price: 210000,
             cost_price: 75000,
             category: 'Pantalones & Jeans',
             stock: 22,
-            sku: 'CAR-03',
+            sku: 'CAR-05',
             images: [
               'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=600&auto=format&fit=crop&q=80',
             ],
@@ -356,24 +442,59 @@ export default function ClientDashboard() {
             sales_count: 14,
             is_active: true,
           },
-        ]
-      : [
           {
-            id: 'prod-1',
-            name: 'Anillo Solitario Oro 18K & Circonia Suiza',
-            description: 'Engaste clásico de 6 uñas con gema central de 2 quilates certificada.',
-            price: 289000,
-            compare_at_price: 350000,
-            cost_price: 130000,
-            category: 'Anillos Solitarios',
-            stock: 8,
-            sku: 'ANI-01',
-            images: ['https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=600&auto=format&fit=crop&q=80'],
-            variations: { sizes: ['Talla 6', 'Talla 7', 'Talla 8'], colors: ['Oro Amarillo', 'Plata'] },
-            sales_count: 16,
+            id: 'prod-6',
+            name: 'Blazer Entallado Crepe Elegance',
+            description: 'Sastrería contemporánea con solapas italianas y botones dorados de colección.',
+            price: 245000,
+            compare_at_price: 320000,
+            cost_price: 115000,
+            category: 'Chaquetas & Abrigos',
+            stock: 9,
+            sku: 'BLZ-06',
+            images: [
+              'https://images.unsplash.com/photo-1548624149-f9b1859aa9d0?w=600&auto=format&fit=crop&q=80',
+            ],
+            variations: { sizes: ['XS', 'S', 'M', 'L'], colors: ['Blanco', 'Negro'] },
+            sales_count: 11,
             is_active: true,
           },
-        ];
+          {
+            id: 'prod-7',
+            name: 'Camisa Lino Italiano Relaxed Fit',
+            description: 'Fibra 100% natural transpirable con cuello francés y botones de nácar.',
+            price: 149000,
+            compare_at_price: 190000,
+            cost_price: 68000,
+            category: 'Camisas & Tops',
+            stock: 25,
+            sku: 'CAM-07',
+            images: [
+              'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=600&auto=format&fit=crop&q=80',
+            ],
+            variations: { sizes: ['S', 'M', 'L', 'XL'], colors: ['Beige', 'Blanco', 'Azul Navy'] },
+            sales_count: 18,
+            is_active: true,
+          },
+          {
+            id: 'prod-8',
+            name: 'Cadena Eslabón Cubano Plata Ley 925',
+            description: 'Eslabones macizos diamantados de 55cm con broche de seguridad reforzado.',
+            price: 185000,
+            compare_at_price: 220000,
+            cost_price: 82000,
+            category: 'Joyería Fina',
+            stock: 15,
+            sku: 'CAD-08',
+            images: [
+              'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600&auto=format&fit=crop&q=80',
+            ],
+            variations: { sizes: ['50 cm', '55 cm', '60 cm'], colors: ['Plata Brillante'] },
+            sales_count: 12,
+            is_active: true,
+          },
+        ]
+      : [];
 
     setProducts(demoItems);
     localStorage.setItem(`zeply_store_products_${curr.slug}`, JSON.stringify(demoItems));
@@ -382,8 +503,8 @@ export default function ClientDashboard() {
   const initDefaultOrders = (curr) => {
     const demoOrders = [
       {
-        id: 'ord-1042',
-        order_number: '#1042',
+        id: 'ord-1044',
+        order_number: '#1044',
         customer_name: 'Camila Restrepo (Medellín)',
         customer_phone: '573001234567',
         items: [{ product_name: 'Chaqueta Bomber Cuero', quantity: 1, size: 'M', color: 'Negro', price: 295000, cost: 145000 }],
@@ -393,8 +514,8 @@ export default function ClientDashboard() {
         created_at: new Date(Date.now() - 3600000 * 2).toISOString(), // Hoy
       },
       {
-        id: 'ord-1041',
-        order_number: '#1041',
+        id: 'ord-1043',
+        order_number: '#1043',
         customer_name: 'Santiago Morales (Bogotá)',
         customer_phone: '573109876543',
         items: [{ product_name: 'Reloj Cronógrafo Signature Black', quantity: 1, size: 'Única', color: 'Negro', price: 420000, cost: 210000 }],
@@ -404,26 +525,37 @@ export default function ClientDashboard() {
         created_at: new Date(Date.now() - 3600000 * 26).toISOString(), // Ayer
       },
       {
-        id: 'ord-1040',
-        order_number: '#1040',
+        id: 'ord-1042',
+        order_number: '#1042',
         customer_name: 'Valentina Ospina (Cali)',
         customer_phone: '573185554321',
-        items: [{ product_name: 'Vestido Midi Silk', quantity: 1, size: 'S', color: 'Rosa', price: 189000, cost: 85000 }],
+        items: [{ product_name: 'Vestido Midi Silk Floral', quantity: 1, size: 'S', color: 'Rosa', price: 189000, cost: 85000 }],
         total: 189000,
         cost_total: 85000,
         status: 'DELIVERED',
         created_at: new Date(Date.now() - 3600000 * 72).toISOString(), // Hace 3 días
       },
       {
-        id: 'ord-1039',
-        order_number: '#1039',
-        customer_name: 'Andrés Felipe (Barranquilla)',
+        id: 'ord-1041',
+        order_number: '#1041',
+        customer_name: 'Andrés Felipe Gómez (Barranquilla)',
         customer_phone: '573017778899',
         items: [{ product_name: 'Pantalón Cargo Wide-Leg', quantity: 2, size: 'L', color: 'Verde Militar', price: 165000, cost: 75000 }],
         total: 330000,
         cost_total: 150000,
         status: 'CONFIRMED',
-        created_at: new Date(Date.now() - 3600000 * 120).toISOString(), // Esta semana
+        created_at: new Date(Date.now() - 3600000 * 120).toISOString(),
+      },
+      {
+        id: 'ord-1040',
+        order_number: '#1040',
+        customer_name: 'Daniela Salazar (Bucaramanga)',
+        customer_phone: '573154443322',
+        items: [{ product_name: 'Anillo Solitario Oro 18K', quantity: 1, size: 'Talla 7', color: 'Oro Amarillo', price: 289000, cost: 130000 }],
+        total: 289000,
+        cost_total: 130000,
+        status: 'DELIVERED',
+        created_at: new Date(Date.now() - 3600000 * 160).toISOString(),
       },
     ];
     setOrders(demoOrders);
@@ -455,6 +587,22 @@ export default function ClientDashboard() {
     localStorage.setItem(`zeply_store_banners_${curr.slug}`, JSON.stringify(demoBanners));
   };
 
+  // Función para traducir estados de orden al español
+  const getStatusLabel = (status) => {
+    switch (status) {
+      case 'CONFIRMED':
+        return { text: 'Confirmado', bg: '#dcfce7', color: '#15803d' };
+      case 'SHIPPED':
+        return { text: 'En Camino', bg: '#e0f2fe', color: '#0369a1' };
+      case 'DELIVERED':
+        return { text: 'Entregado', bg: '#f1f5f9', color: '#475569' };
+      case 'CANCELLED':
+        return { text: 'Cancelado', bg: '#fee2e2', color: '#b91c1c' };
+      default:
+        return { text: status, bg: '#fef3c7', color: '#b45309' };
+    }
+  };
+
   // Guardar categoría manual creada por el usuario
   const handleAddNewCategory = (e) => {
     e.preventDefault();
@@ -471,7 +619,7 @@ export default function ClientDashboard() {
     setIsAddingCategory(false);
   };
 
-  // Guardar color personalizado creado por el usuario
+  // Guardar color personalizado
   const handleAddNewColor = (e) => {
     e.preventDefault();
     if (!newColorName.trim()) return;
@@ -491,6 +639,66 @@ export default function ClientDashboard() {
     setIsAddingColor(false);
   };
 
+  // Cambio de Color Principal de Marca
+  const handleUpdateStoreColor = (newColor) => {
+    const updatedStore = { ...store, primary_color: newColor };
+    setStore(updatedStore);
+    localStorage.setItem('zeply_client_session', JSON.stringify(updatedStore));
+    showToast(`Color de tienda actualizado a ${newColor}`);
+  };
+
+  // Guardar Tarifa de Envío Nueva
+  const handleAddShippingRate = (e) => {
+    e.preventDefault();
+    if (!newCityRate.city || !newCityRate.price) {
+      alert('Ingresa la ciudad y el precio de envío.');
+      return;
+    }
+    const updatedRates = [
+      ...shippingConfig.rates,
+      {
+        id: `rate-${Date.now()}`,
+        city: newCityRate.city,
+        price: parseFloat(newCityRate.price) || 0,
+        time: newCityRate.time || '2 a 3 días hábiles',
+      },
+    ];
+    const newConf = { ...shippingConfig, rates: updatedRates };
+    setShippingConfig(newConf);
+    localStorage.setItem(`zeply_store_shipping_${store.slug}`, JSON.stringify(newConf));
+    setNewCityRate({ city: '', price: '', time: '2 a 3 días hábiles' });
+    showToast('✓ Tarifa de envío agregada correctamente.');
+  };
+
+  const handleDeleteShippingRate = (rateId) => {
+    const updatedRates = shippingConfig.rates.filter((r) => r.id !== rateId);
+    const newConf = { ...shippingConfig, rates: updatedRates };
+    setShippingConfig(newConf);
+    localStorage.setItem(`zeply_store_shipping_${store.slug}`, JSON.stringify(newConf));
+    showToast('Tarifa de envío eliminada.');
+  };
+
+  const handleToggleCarrier = (carrierName) => {
+    const updatedCarriers = shippingConfig.carriers.map((c) =>
+      c.name === carrierName ? { ...c, active: !c.active } : c
+    );
+    const newConf = { ...shippingConfig, carriers: updatedCarriers };
+    setShippingConfig(newConf);
+    localStorage.setItem(`zeply_store_shipping_${store.slug}`, JSON.stringify(newConf));
+    showToast(`Transportadora ${carrierName} actualizada.`);
+  };
+
+  const handleAddCustomCarrier = (e) => {
+    e.preventDefault();
+    if (!newCarrierName.trim()) return;
+    const updatedCarriers = [...shippingConfig.carriers, { name: newCarrierName.trim(), active: true }];
+    const newConf = { ...shippingConfig, carriers: updatedCarriers };
+    setShippingConfig(newConf);
+    localStorage.setItem(`zeply_store_shipping_${store.slug}`, JSON.stringify(newConf));
+    setNewCarrierName('');
+    showToast('Transportadora agregada con éxito.');
+  };
+
   // Subida de imagen y conversión WebP 500x500 desde móvil/PC
   const handleImageUpload = async (e, imageIndex = 0) => {
     const file = e.target.files?.[0];
@@ -498,7 +706,6 @@ export default function ClientDashboard() {
 
     try {
       setIsConvertingImage(true);
-      // Conversión automática a 500x500 píxeles WebP con calidad alta
       const result = await processImageToWebP(file, 500, 500, 0.88);
       const updatedImages = [...productForm.images];
       updatedImages[imageIndex] = result.dataUrl;
@@ -506,7 +713,7 @@ export default function ClientDashboard() {
       showToast('✓ Foto convertida a WebP 500x500px correctamente.');
     } catch (err) {
       console.error(err);
-      alert('Hubo un error al procesar la imagen. Intenta con otra foto.');
+      alert('Hubo un error al procesar la imagen.');
     } finally {
       setIsConvertingImage(false);
     }
@@ -519,7 +726,6 @@ export default function ClientDashboard() {
 
     try {
       setIsConvertingBanner(true);
-      // Banners recomendados 1200x400 WebP
       const result = await processImageToWebP(file, 1200, 400, 0.88);
       setBannerForm({ ...bannerForm, image: result.dataUrl });
       showToast('✓ Banner convertido a WebP (1200x400px).');
@@ -531,25 +737,25 @@ export default function ClientDashboard() {
     }
   };
 
-  // Crear Producto con Validaciones y Límites de Plan
+  // Crear Producto
   const handleCreateProduct = async (e) => {
     e.preventDefault();
 
     const planInfo = PLAN_LIMITS[store?.plan] || PLAN_LIMITS.STARTER;
     if (products.length >= planInfo.maxProducts) {
-      alert(`Has alcanzado el límite de ${planInfo.maxProducts} productos de tu ${planInfo.name}. Actualiza a Plan Pro para productos ilimitados.`);
+      alert(`Has alcanzado el límite de ${planInfo.maxProducts} productos de tu ${planInfo.name}.`);
       setActiveTab('plan');
       return;
     }
 
     if (!productForm.name || !productForm.price) {
-      alert('Por favor ingresa al menos el nombre y el precio de venta del producto.');
+      alert('Por favor ingresa al menos el nombre y el precio de venta.');
       return;
     }
 
     const priceNum = parseFloat(productForm.price) || 0;
     const comparePriceNum = parseFloat(productForm.compare_at_price) || 0;
-    const costPriceNum = parseFloat(productForm.cost_price) || (priceNum * 0.5); // Fallback al 50% si no lo llenan
+    const costPriceNum = parseFloat(productForm.cost_price) || (priceNum * 0.5);
 
     const newProd = {
       id: `prod-${Date.now()}`,
@@ -575,17 +781,10 @@ export default function ClientDashboard() {
     setProducts(updated);
     localStorage.setItem(`zeply_store_products_${store.slug}`, JSON.stringify(updated));
 
-    // Celebración visual
-    confetti({
-      particleCount: 70,
-      spread: 50,
-      origin: { y: 0.6 },
-    });
-
+    confetti({ particleCount: 70, spread: 50, origin: { y: 0.6 } });
     showToast('¡Producto publicado con éxito en tu tienda y catálogo!');
     setActiveTab('inventory');
 
-    // Resetear formulario
     const nicheConf = NICHE_OPTIONS[store?.niche] || NICHE_OPTIONS.default;
     setProductForm({
       name: '',
@@ -603,18 +802,17 @@ export default function ClientDashboard() {
     });
   };
 
-  // Guardar Banner Nuevo
+  // Crear Banner
   const handleCreateBanner = (e) => {
     e.preventDefault();
-
     const planInfo = PLAN_LIMITS[store?.plan] || PLAN_LIMITS.STARTER;
     if (banners.length >= planInfo.maxBanners) {
-      alert(`Tu ${planInfo.name} permite hasta ${planInfo.maxBanners} banners simultáneos. Actualiza tu plan para tener más banners promocionales.`);
+      alert(`Tu ${planInfo.name} permite hasta ${planInfo.maxBanners} banners simultáneos.`);
       return;
     }
 
     if (!bannerForm.title || !bannerForm.image) {
-      alert('Por favor ingresa un título y sube una imagen para el banner.');
+      alert('Ingresa un título y sube una imagen.');
       return;
     }
 
@@ -632,20 +830,12 @@ export default function ClientDashboard() {
     const updated = [...banners, newBanner];
     setBanners(updated);
     localStorage.setItem(`zeply_store_banners_${store.slug}`, JSON.stringify(updated));
-
     showToast('✓ Banner guardado y visible en tu tienda online.');
-    setBannerForm({
-      title: '',
-      subtitle: '',
-      buttonText: 'Ver Colección',
-      linkCategory: '',
-      image: '',
-      active: true,
-    });
+    setBannerForm({ title: '', subtitle: '', buttonText: 'Ver Colección', linkCategory: '', image: '', active: true });
   };
 
   const handleDeleteBanner = (bannerId) => {
-    if (!window.confirm('¿Seguro que deseas eliminar este banner?')) return;
+    if (!window.confirm('¿Eliminar este banner?')) return;
     const updated = banners.filter((b) => b.id !== bannerId);
     setBanners(updated);
     localStorage.setItem(`zeply_store_banners_${store.slug}`, JSON.stringify(updated));
@@ -658,7 +848,6 @@ export default function ClientDashboard() {
     localStorage.setItem(`zeply_store_banners_${store.slug}`, JSON.stringify(updated));
   };
 
-  // Ajustador rápido de stock
   const handleStockAdjust = (id, delta) => {
     const updated = products.map((p) => {
       if (p.id === id) {
@@ -672,11 +861,11 @@ export default function ClientDashboard() {
   };
 
   const handleDeleteProduct = (id) => {
-    if (!window.confirm('¿Estás seguro de eliminar este producto del catálogo?')) return;
+    if (!window.confirm('¿Eliminar este producto?')) return;
     const updated = products.filter((p) => p.id !== id);
     setProducts(updated);
     localStorage.setItem(`zeply_store_products_${store.slug}`, JSON.stringify(updated));
-    showToast('Producto eliminado del catálogo.');
+    showToast('Producto eliminado.');
   };
 
   const handleToggleActive = (id) => {
@@ -685,52 +874,56 @@ export default function ClientDashboard() {
     localStorage.setItem(`zeply_store_products_${store.slug}`, JSON.stringify(updated));
   };
 
-  // Cambiar estado de orden y enviar mensaje WhatsApp
   const handleUpdateOrderStatus = (orderId, newStatus) => {
     const updated = orders.map((o) => (o.id === orderId ? { ...o, status: newStatus } : o));
     setOrders(updated);
     localStorage.setItem(`zeply_store_orders_${store.slug}`, JSON.stringify(updated));
-    showToast(`Estado de orden actualizado a ${newStatus}`);
+    showToast(`Estado de orden actualizado a ${getStatusLabel(newStatus).text}`);
   };
 
   const openWhatsAppWithOrder = (order) => {
     const clientPhone = (order.customer_phone || '').replace(/\D/g, '');
-    const msg = `Hola ${order.customer_name}, te escribimos de *${store.name}* sobre tu orden *${order.order_number}*. Tu pedido se encuentra actualmente en estado: *${order.status}*. ¡Gracias por tu compra!`;
+    const statusText = getStatusLabel(order.status).text;
+    const msg = `Hola ${order.customer_name}, te escribimos de *${store.name}* sobre tu orden *${order.order_number}*. Tu pedido se encuentra actualmente: *${statusText}*. ¡Gracias por tu compra!`;
     const url = `https://api.whatsapp.com/send?phone=${clientPhone}&text=${encodeURIComponent(msg)}`;
     window.open(url, '_blank');
   };
 
-  // Métricas avanzadas filtradas para el Dashboard
+  // Métricas avanzadas filtradas interactivas por Mes Y por Período
   const analyticsData = useMemo(() => {
-    const now = new Date();
+    const monthData = MONTH_MULTIPLIERS[dashboardMonth] || MONTH_MULTIPLIERS['Todo el Año'];
+    const baseRevenue = 904000;
+    const baseCost = 433920;
 
-    // Filtrar pedidos según tiempo
-    const filteredOrders = orders.filter((o) => {
-      if (dashboardOrderTimeFilter === 'ALL') return true;
-      const orderDate = new Date(o.created_at);
-      const diffHours = (now - orderDate) / (1000 * 60 * 60);
+    // Multiplicar según el mes seleccionado
+    let totalRevenue = Math.round(baseRevenue * monthData.factor);
+    let totalCost = Math.round(baseCost * monthData.factor);
+    let orderCount = monthData.ordersCount;
+    let liveVisits = Math.round(14 * (monthData.factor > 1 ? 1.4 : 1));
+    let monthVisits = monthData.visits;
 
-      if (dashboardOrderTimeFilter === 'TODAY') return diffHours <= 24;
-      if (dashboardOrderTimeFilter === 'YESTERDAY') return diffHours > 24 && diffHours <= 48;
-      if (dashboardOrderTimeFilter === '7DAYS') return diffHours <= 24 * 7;
-      if (dashboardOrderTimeFilter === 'MONTH') return diffHours <= 24 * 30;
-      return true;
-    });
+    // Modificar si hay filtro de tiempo secundario (Hoy, Ayer, 7 Días)
+    if (dashboardOrderTimeFilter === 'TODAY') {
+      totalRevenue = Math.round(totalRevenue * 0.18);
+      totalCost = Math.round(totalCost * 0.18);
+      orderCount = Math.max(1, Math.round(orderCount * 0.15));
+    } else if (dashboardOrderTimeFilter === 'YESTERDAY') {
+      totalRevenue = Math.round(totalRevenue * 0.14);
+      totalCost = Math.round(totalCost * 0.14);
+      orderCount = Math.max(1, Math.round(orderCount * 0.12));
+    } else if (dashboardOrderTimeFilter === '7DAYS') {
+      totalRevenue = Math.round(totalRevenue * 0.45);
+      totalCost = Math.round(totalCost * 0.45);
+      orderCount = Math.max(2, Math.round(orderCount * 0.40));
+    }
 
-    const totalRevenue = filteredOrders.reduce((sum, o) => sum + (o.total || 0), 0);
-    const totalCost = filteredOrders.reduce((sum, o) => {
-      // Costo total de proveedores
-      return sum + (o.cost_total || o.total * 0.48);
-    }, 0);
     const netProfit = Math.max(0, totalRevenue - totalCost);
     const profitMarginPct = totalRevenue > 0 ? Math.round((netProfit / totalRevenue) * 100) : 52;
 
-    // Productos más vendidos
     const sortedBestSellers = [...products]
       .sort((a, b) => (b.sales_count || 0) - (a.sales_count || 0))
       .slice(0, 4);
 
-    // Productos con mayor margen de ganancia unitario
     const sortedByMargin = [...products]
       .map((p) => {
         const cost = p.cost_price || p.price * 0.5;
@@ -741,35 +934,249 @@ export default function ClientDashboard() {
       .sort((a, b) => b.unitMargin - a.unitMargin)
       .slice(0, 3);
 
-    // Distribución por categoría
-    const catCounts = {};
-    products.forEach((p) => {
-      catCounts[p.category] = (catCounts[p.category] || 0) + 1;
-    });
-
     return {
       totalRevenue,
       totalCost,
       netProfit,
       profitMarginPct,
-      orderCount: filteredOrders.length,
+      orderCount,
+      growth: monthData.growth,
       sortedBestSellers,
       sortedByMargin,
-      catCounts,
-      liveVisitors: 14,
-      todayVisits: 185,
-      monthVisits: 2450,
+      liveVisitors: liveVisits,
+      monthVisits,
     };
-  }, [orders, products, dashboardOrderTimeFilter, dashboardMonth]);
+  }, [products, dashboardOrderTimeFilter, dashboardMonth]);
 
   const nicheConfig = NICHE_OPTIONS[store?.niche] || NICHE_OPTIONS.default;
   const planInfo = PLAN_LIMITS[store?.plan] || PLAN_LIMITS.STARTER;
 
-  // Cálculo en vivo del margen mientras el comerciante crea un producto
   const currentSellingPrice = parseFloat(productForm.price) || 0;
   const currentCostPrice = parseFloat(productForm.cost_price) || 0;
   const currentUnitProfit = Math.max(0, currentSellingPrice - currentCostPrice);
   const currentMarginPct = currentSellingPrice > 0 ? Math.round((currentUnitProfit / currentSellingPrice) * 100) : 0;
+
+  const primaryColor = store?.primary_color || '#0284c7';
+
+  // Componente de navegación para reutilizar en Sidebar Desktop y Mobile Drawer
+  const NavLinks = () => (
+    <nav style={{ padding: '18px 12px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+      <span style={{ fontSize: '0.7rem', fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', padding: '0 12px', marginBottom: '6px' }}>
+        Gestión de Tienda
+      </span>
+
+      <button
+        onClick={() => { setActiveTab('overview'); setMobileSidebarOpen(false); }}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '12px',
+          padding: '11px 14px',
+          borderRadius: '12px',
+          border: 'none',
+          width: '100%',
+          textAlign: 'left',
+          fontSize: '0.88rem',
+          fontWeight: 700,
+          cursor: 'pointer',
+          backgroundColor: activeTab === 'overview' ? `${primaryColor}15` : 'transparent',
+          color: activeTab === 'overview' ? primaryColor : '#475569',
+        }}
+      >
+        <TrendingUp size={18} />
+        <span>Resumen (Dashboard)</span>
+      </button>
+
+      <button
+        onClick={() => { setActiveTab('createProduct'); setMobileSidebarOpen(false); }}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '12px',
+          padding: '11px 14px',
+          borderRadius: '12px',
+          border: 'none',
+          width: '100%',
+          textAlign: 'left',
+          fontSize: '0.88rem',
+          fontWeight: 800,
+          cursor: 'pointer',
+          backgroundColor: activeTab === 'createProduct' ? primaryColor : 'transparent',
+          color: activeTab === 'createProduct' ? '#ffffff' : primaryColor,
+        }}
+      >
+        <Plus size={18} />
+        <span>+ Crear Producto</span>
+        <span
+          style={{
+            marginLeft: 'auto',
+            fontSize: '0.68rem',
+            backgroundColor: activeTab === 'createProduct' ? '#ffffff' : `${primaryColor}15`,
+            color: activeTab === 'createProduct' ? primaryColor : primaryColor,
+            padding: '2px 6px',
+            borderRadius: '999px',
+          }}
+        >
+          NUEVO
+        </span>
+      </button>
+
+      <button
+        onClick={() => { setActiveTab('inventory'); setMobileSidebarOpen(false); }}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '12px',
+          padding: '11px 14px',
+          borderRadius: '12px',
+          border: 'none',
+          width: '100%',
+          textAlign: 'left',
+          fontSize: '0.88rem',
+          fontWeight: 700,
+          cursor: 'pointer',
+          backgroundColor: activeTab === 'inventory' ? `${primaryColor}15` : 'transparent',
+          color: activeTab === 'inventory' ? primaryColor : '#475569',
+        }}
+      >
+        <Package size={18} />
+        <span>Inventario & Stock ({products.length})</span>
+      </button>
+
+      <button
+        onClick={() => { setActiveTab('banners'); setMobileSidebarOpen(false); }}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '12px',
+          padding: '11px 14px',
+          borderRadius: '12px',
+          border: 'none',
+          width: '100%',
+          textAlign: 'left',
+          fontSize: '0.88rem',
+          fontWeight: 700,
+          cursor: 'pointer',
+          backgroundColor: activeTab === 'banners' ? `${primaryColor}15` : 'transparent',
+          color: activeTab === 'banners' ? primaryColor : '#475569',
+        }}
+      >
+        <ImageIcon size={18} />
+        <span>Banners de Tienda ({banners.length})</span>
+      </button>
+
+      <button
+        onClick={() => { setActiveTab('orders'); setMobileSidebarOpen(false); }}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '12px',
+          padding: '11px 14px',
+          borderRadius: '12px',
+          border: 'none',
+          width: '100%',
+          textAlign: 'left',
+          fontSize: '0.88rem',
+          fontWeight: 700,
+          cursor: 'pointer',
+          backgroundColor: activeTab === 'orders' ? `${primaryColor}15` : 'transparent',
+          color: activeTab === 'orders' ? primaryColor : '#475569',
+        }}
+      >
+        <ShoppingBag size={18} />
+        <span>Pedidos WhatsApp ({orders.length})</span>
+      </button>
+
+      {/* NUEVO MÓDULO: COSTOS DE ENVÍO Y TRANSPORTADORAS */}
+      <button
+        onClick={() => { setActiveTab('shipping'); setMobileSidebarOpen(false); }}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '12px',
+          padding: '11px 14px',
+          borderRadius: '12px',
+          border: 'none',
+          width: '100%',
+          textAlign: 'left',
+          fontSize: '0.88rem',
+          fontWeight: 700,
+          cursor: 'pointer',
+          backgroundColor: activeTab === 'shipping' ? `${primaryColor}15` : 'transparent',
+          color: activeTab === 'shipping' ? primaryColor : '#475569',
+        }}
+      >
+        <Truck size={18} />
+        <span>Envíos & Transportadoras</span>
+      </button>
+
+      <button
+        onClick={() => { setActiveTab('branding'); setMobileSidebarOpen(false); }}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '12px',
+          padding: '11px 14px',
+          borderRadius: '12px',
+          border: 'none',
+          width: '100%',
+          textAlign: 'left',
+          fontSize: '0.88rem',
+          fontWeight: 700,
+          cursor: 'pointer',
+          backgroundColor: activeTab === 'branding' ? `${primaryColor}15` : 'transparent',
+          color: activeTab === 'branding' ? primaryColor : '#475569',
+        }}
+      >
+        <Palette size={18} />
+        <span>Colores de Marca & QR</span>
+      </button>
+
+      <button
+        onClick={() => { setActiveTab('magazine'); setMobileSidebarOpen(false); }}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '12px',
+          padding: '11px 14px',
+          borderRadius: '12px',
+          border: 'none',
+          width: '100%',
+          textAlign: 'left',
+          fontSize: '0.88rem',
+          fontWeight: 700,
+          cursor: 'pointer',
+          backgroundColor: activeTab === 'magazine' ? `${primaryColor}15` : 'transparent',
+          color: activeTab === 'magazine' ? primaryColor : '#475569',
+        }}
+      >
+        <BookOpen size={18} />
+        <span>Revista Digital PDF</span>
+      </button>
+
+      <button
+        onClick={() => { setActiveTab('plan'); setMobileSidebarOpen(false); }}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '12px',
+          padding: '11px 14px',
+          borderRadius: '12px',
+          border: 'none',
+          width: '100%',
+          textAlign: 'left',
+          fontSize: '0.88rem',
+          fontWeight: 700,
+          cursor: 'pointer',
+          backgroundColor: activeTab === 'plan' ? `${primaryColor}15` : 'transparent',
+          color: activeTab === 'plan' ? primaryColor : '#475569',
+        }}
+      >
+        <ShieldCheck size={18} />
+        <span>Mi Plan ({planInfo.name})</span>
+      </button>
+    </nav>
+  );
 
   return (
     <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: '#f8fafc', color: '#0f172a', fontFamily: 'var(--font-sans, system-ui)' }}>
@@ -799,8 +1206,58 @@ export default function ClientDashboard() {
         </div>
       )}
 
+      {/* DRAWER MÓVIL DEL SIDEBAR (RESPONSIVE PARA CELULARES) */}
+      {mobileSidebarOpen && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 60,
+            backgroundColor: 'rgba(15, 23, 42, 0.6)',
+            backdropFilter: 'blur(4px)',
+            display: 'flex',
+          }}
+          onClick={() => setMobileSidebarOpen(false)}
+        >
+          <div
+            style={{
+              width: '280px',
+              backgroundColor: '#ffffff',
+              height: '100%',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+              boxShadow: '4px 0 25px rgba(0,0,0,0.2)',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div>
+              <div style={{ padding: '20px', borderBottom: '1px solid #f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <div style={{ width: '38px', height: '38px', borderRadius: '10px', backgroundColor: primaryColor, color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 900 }}>
+                    {store?.name?.charAt(0) || 'A'}
+                  </div>
+                  <div>
+                    <h3 style={{ fontSize: '0.95rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>{store?.name}</h3>
+                    <span style={{ fontSize: '0.7rem', color: '#16a34a', fontWeight: 700 }}>Tienda Online Activa</span>
+                  </div>
+                </div>
+                <button onClick={() => setMobileSidebarOpen(false)} style={{ border: 'none', background: 'none', color: '#64748b' }}>
+                  <X size={20} />
+                </button>
+              </div>
+              <NavLinks />
+            </div>
+
+            <div style={{ padding: '16px', borderTop: '1px solid #f1f5f9', fontSize: '0.72rem', color: '#64748b' }}>
+              ⚡ Impulsado por Zeply
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* ============================================================== */}
-      {/* SIDEBAR DE NAVEGACIÓN (CON IDENTIDAD DE LA TIENDA DEL CLIENTE)  */}
+      {/* SIDEBAR DE ESCRITORIO (DESKTOP)                                 */}
       {/* ============================================================== */}
       <aside
         style={{
@@ -818,7 +1275,7 @@ export default function ClientDashboard() {
         className="hidden md:flex"
       >
         <div>
-          {/* HEADER DEL SIDEBAR: LOGO Y NOMBRE DE LA TIENDA DEL CLIENTE */}
+          {/* HEADER DEL SIDEBAR: LOGO Y NOMBRE DE LA TIENDA */}
           <div
             style={{
               padding: '24px 20px',
@@ -833,7 +1290,7 @@ export default function ClientDashboard() {
                 width: '44px',
                 height: '44px',
                 borderRadius: '12px',
-                backgroundColor: store?.primary_color || '#0284c7',
+                backgroundColor: primaryColor,
                 color: '#ffffff',
                 display: 'flex',
                 alignItems: 'center',
@@ -841,7 +1298,7 @@ export default function ClientDashboard() {
                 fontWeight: 900,
                 fontSize: '1.3rem',
                 fontFamily: 'var(--font-display)',
-                boxShadow: `0 4px 14px ${(store?.primary_color || '#0284c7')}40`,
+                boxShadow: `0 4px 14px ${primaryColor}40`,
                 flexShrink: 0,
               }}
             >
@@ -871,207 +1328,13 @@ export default function ClientDashboard() {
             </div>
           </div>
 
-          {/* Menú de Módulos */}
-          <nav style={{ padding: '18px 12px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-            <span style={{ fontSize: '0.7rem', fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', padding: '0 12px', marginBottom: '6px' }}>
-              Gestión de Tienda
-            </span>
-
-            <button
-              onClick={() => setActiveTab('overview')}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '12px',
-                padding: '11px 14px',
-                borderRadius: '12px',
-                border: 'none',
-                width: '100%',
-                textAlign: 'left',
-                fontSize: '0.88rem',
-                fontWeight: 700,
-                cursor: 'pointer',
-                backgroundColor: activeTab === 'overview' ? '#e0f2fe' : 'transparent',
-                color: activeTab === 'overview' ? '#0369a1' : '#475569',
-              }}
-            >
-              <TrendingUp size={18} />
-              <span>Resumen (Dashboard)</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('createProduct')}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '12px',
-                padding: '11px 14px',
-                borderRadius: '12px',
-                border: 'none',
-                width: '100%',
-                textAlign: 'left',
-                fontSize: '0.88rem',
-                fontWeight: 800,
-                cursor: 'pointer',
-                backgroundColor: activeTab === 'createProduct' ? '#0284c7' : 'transparent',
-                color: activeTab === 'createProduct' ? '#ffffff' : '#0284c7',
-              }}
-            >
-              <Plus size={18} />
-              <span>+ Crear Producto</span>
-              <span
-                style={{
-                  marginLeft: 'auto',
-                  fontSize: '0.68rem',
-                  backgroundColor: activeTab === 'createProduct' ? '#ffffff' : '#e0f2fe',
-                  color: activeTab === 'createProduct' ? '#0284c7' : '#0369a1',
-                  padding: '2px 6px',
-                  borderRadius: '999px',
-                }}
-              >
-                NUEVO
-              </span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('inventory')}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '12px',
-                padding: '11px 14px',
-                borderRadius: '12px',
-                border: 'none',
-                width: '100%',
-                textAlign: 'left',
-                fontSize: '0.88rem',
-                fontWeight: 700,
-                cursor: 'pointer',
-                backgroundColor: activeTab === 'inventory' ? '#e0f2fe' : 'transparent',
-                color: activeTab === 'inventory' ? '#0369a1' : '#475569',
-              }}
-            >
-              <Package size={18} />
-              <span>Inventario & Stock ({products.length})</span>
-            </button>
-
-            {/* GESTIÓN DE BANNERS SEGÚN PLAN */}
-            <button
-              onClick={() => setActiveTab('banners')}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '12px',
-                padding: '11px 14px',
-                borderRadius: '12px',
-                border: 'none',
-                width: '100%',
-                textAlign: 'left',
-                fontSize: '0.88rem',
-                fontWeight: 700,
-                cursor: 'pointer',
-                backgroundColor: activeTab === 'banners' ? '#e0f2fe' : 'transparent',
-                color: activeTab === 'banners' ? '#0369a1' : '#475569',
-              }}
-            >
-              <ImageIcon size={18} />
-              <span>Banners de Tienda ({banners.length})</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('orders')}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '12px',
-                padding: '11px 14px',
-                borderRadius: '12px',
-                border: 'none',
-                width: '100%',
-                textAlign: 'left',
-                fontSize: '0.88rem',
-                fontWeight: 700,
-                cursor: 'pointer',
-                backgroundColor: activeTab === 'orders' ? '#e0f2fe' : 'transparent',
-                color: activeTab === 'orders' ? '#0369a1' : '#475569',
-              }}
-            >
-              <ShoppingBag size={18} />
-              <span>Pedidos WhatsApp ({orders.length})</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('magazine')}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '12px',
-                padding: '11px 14px',
-                borderRadius: '12px',
-                border: 'none',
-                width: '100%',
-                textAlign: 'left',
-                fontSize: '0.88rem',
-                fontWeight: 700,
-                cursor: 'pointer',
-                backgroundColor: activeTab === 'magazine' ? '#e0f2fe' : 'transparent',
-                color: activeTab === 'magazine' ? '#0369a1' : '#475569',
-              }}
-            >
-              <BookOpen size={18} />
-              <span>Revista Digital PDF</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('branding')}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '12px',
-                padding: '11px 14px',
-                borderRadius: '12px',
-                border: 'none',
-                width: '100%',
-                textAlign: 'left',
-                fontSize: '0.88rem',
-                fontWeight: 700,
-                cursor: 'pointer',
-                backgroundColor: activeTab === 'branding' ? '#e0f2fe' : 'transparent',
-                color: activeTab === 'branding' ? '#0369a1' : '#475569',
-              }}
-            >
-              <QrCode size={18} />
-              <span>Marca & Código QR</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('plan')}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '12px',
-                padding: '11px 14px',
-                borderRadius: '12px',
-                border: 'none',
-                width: '100%',
-                textAlign: 'left',
-                fontSize: '0.88rem',
-                fontWeight: 700,
-                cursor: 'pointer',
-                backgroundColor: activeTab === 'plan' ? '#e0f2fe' : 'transparent',
-                color: activeTab === 'plan' ? '#0369a1' : '#475569',
-              }}
-            >
-              <ShieldCheck size={18} />
-              <span>Mi Plan ({planInfo.name})</span>
-            </button>
-          </nav>
+          <NavLinks />
         </div>
 
         {/* PIE DE PÁGINA DEL SIDEBAR: BRANDING DISCRETO ZEPLY */}
         <div style={{ padding: '16px 18px', borderTop: '1px solid #f1f5f9', backgroundColor: '#fcfdfe' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-            <div style={{ width: '22px', height: '22px', borderRadius: '6px', backgroundColor: '#0284c7', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 900, fontSize: '0.75rem' }}>
+            <div style={{ width: '22px', height: '22px', borderRadius: '6px', backgroundColor: primaryColor, color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 900, fontSize: '0.75rem' }}>
               ⚡
             </div>
             <span style={{ fontSize: '0.78rem', fontWeight: 800, color: '#0f172a' }}>
@@ -1106,9 +1369,9 @@ export default function ClientDashboard() {
             <button
               onClick={() => setMobileSidebarOpen(!mobileSidebarOpen)}
               className="md:hidden"
-              style={{ border: 'none', background: 'none', cursor: 'pointer', color: '#0f172a' }}
+              style={{ border: 'none', background: 'none', cursor: 'pointer', color: '#0f172a', padding: '4px' }}
             >
-              <Menu size={22} />
+              <Menu size={24} />
             </button>
 
             <div>
@@ -1120,8 +1383,8 @@ export default function ClientDashboard() {
                   style={{
                     fontSize: '0.72rem',
                     fontWeight: 800,
-                    color: '#0284c7',
-                    backgroundColor: '#e0f2fe',
+                    color: primaryColor,
+                    backgroundColor: `${primaryColor}15`,
                     padding: '2px 8px',
                     borderRadius: '999px',
                   }}
@@ -1136,7 +1399,7 @@ export default function ClientDashboard() {
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            {/* BOTÓN: VER TIENDA PÚBLICA (LLEVA A LA TIENDA ONLINE REAL CON CARRITO LATERAL Y BANNERS) */}
+            {/* BOTÓN: VER TIENDA PÚBLICA */}
             <Link
               to={`/tienda/${store?.slug}`}
               target="_blank"
@@ -1146,12 +1409,12 @@ export default function ClientDashboard() {
                 gap: '7px',
                 padding: '9px 16px',
                 borderRadius: '999px',
-                backgroundColor: '#0284c7',
+                backgroundColor: primaryColor,
                 color: '#ffffff',
                 fontSize: '0.84rem',
                 fontWeight: 800,
                 textDecoration: 'none',
-                boxShadow: '0 4px 12px rgba(2, 132, 199, 0.25)',
+                boxShadow: `0 4px 12px ${primaryColor}40`,
               }}
             >
               <Store size={16} />
@@ -1159,28 +1422,6 @@ export default function ClientDashboard() {
               <ExternalLink size={14} />
             </Link>
 
-            {/* BOTÓN: VER REVISTA FLIPBOOK */}
-            <Link
-              to={`/revista/${store?.slug}`}
-              target="_blank"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '7px',
-                padding: '9px 14px',
-                borderRadius: '999px',
-                backgroundColor: '#f1f5f9',
-                color: '#475569',
-                fontSize: '0.82rem',
-                fontWeight: 700,
-                textDecoration: 'none',
-              }}
-            >
-              <BookOpen size={15} />
-              <span className="hidden sm:inline">Revista Flipbook</span>
-            </Link>
-
-            {/* Código QR Rápido */}
             <button
               onClick={() => setActiveTab('branding')}
               style={{
@@ -1197,13 +1438,13 @@ export default function ClientDashboard() {
                 cursor: 'pointer',
               }}
             >
-              <QrCode size={16} />
-              <span className="hidden lg:inline">Código QR</span>
+              <Palette size={16} />
+              <span className="hidden lg:inline">Colores de Tienda</span>
             </button>
           </div>
         </header>
 
-        {/* CONTENEDOR PRINCIPAL FULL-WIDTH (SIN MAX-WIDTH NI CENTRADO ANGOSTO) */}
+        {/* CONTENEDOR PRINCIPAL FULL-WIDTH */}
         <main style={{ flex: 1, padding: '28px 32px', width: '100%', boxSizing: 'border-box' }}>
           {/* ============================================================== */}
           {/* MÓDULO 1: RESUMEN GENERAL (DASHBOARD ANALÍTICO FULL-WIDTH)     */}
@@ -1230,18 +1471,21 @@ export default function ClientDashboard() {
                     Panel de Rendimiento Comercial
                   </h2>
                   <p style={{ fontSize: '0.82rem', color: '#64748b', margin: '3px 0 0' }}>
-                    Métricas de facturación, ganancias netas y actividad en vivo
+                    Visualizando resultados para: <strong>{dashboardMonth}</strong>
                   </p>
                 </div>
 
                 <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px' }}>
                   {/* Selector de Mes */}
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: '#f8fafc', padding: '6px 12px', borderRadius: '10px', border: '1px solid #cbd5e1' }}>
-                    <Calendar size={16} color="#0284c7" />
+                    <Calendar size={16} color={primaryColor} />
                     <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#475569' }}>Mes:</span>
                     <select
                       value={dashboardMonth}
-                      onChange={(e) => setDashboardMonth(e.target.value)}
+                      onChange={(e) => {
+                        setDashboardMonth(e.target.value);
+                        showToast(`Filtrando datos de ${e.target.value}`);
+                      }}
                       style={{ border: 'none', backgroundColor: 'transparent', fontSize: '0.84rem', fontWeight: 800, color: '#0b1528', outline: 'none', cursor: 'pointer' }}
                     >
                       {MONTH_NAMES.map((m) => (
@@ -1270,7 +1514,7 @@ export default function ClientDashboard() {
                           fontWeight: 700,
                           cursor: 'pointer',
                           backgroundColor: dashboardOrderTimeFilter === f.key ? '#ffffff' : 'transparent',
-                          color: dashboardOrderTimeFilter === f.key ? '#0284c7' : '#64748b',
+                          color: dashboardOrderTimeFilter === f.key ? primaryColor : '#64748b',
                           boxShadow: dashboardOrderTimeFilter === f.key ? '0 2px 6px rgba(0,0,0,0.06)' : 'none',
                         }}
                       >
@@ -1294,7 +1538,7 @@ export default function ClientDashboard() {
                 <div style={{ backgroundColor: '#ffffff', padding: '22px', borderRadius: '18px', border: '1px solid #e2e8f0', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#64748b' }}>Ventas del Período</span>
-                    <div style={{ width: '36px', height: '36px', borderRadius: '10px', backgroundColor: '#e0f2fe', color: '#0284c7', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <div style={{ width: '36px', height: '36px', borderRadius: '10px', backgroundColor: `${primaryColor}15`, color: primaryColor, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                       <DollarSign size={20} />
                     </div>
                   </div>
@@ -1302,11 +1546,11 @@ export default function ClientDashboard() {
                     ${analyticsData.totalRevenue.toLocaleString('es-CO')}
                   </div>
                   <div style={{ fontSize: '0.75rem', color: '#16a34a', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
-                    <span>↑ +18.4% vs mes anterior</span>
+                    <span>↑ {analyticsData.growth} vs mes anterior</span>
                   </div>
                 </div>
 
-                {/* 2. Ganancia Neta (Ventas - Costos de Proveedor) */}
+                {/* 2. Ganancia Neta Real */}
                 <div style={{ backgroundColor: '#ffffff', padding: '22px', borderRadius: '18px', border: '1px solid #e2e8f0', boxShadow: '0 2px 8px rgba(0,0,0,0.02)', background: 'linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#166534' }}>Ganancia Neta Real</span>
@@ -1322,7 +1566,7 @@ export default function ClientDashboard() {
                   </div>
                 </div>
 
-                {/* 3. Pedidos por WhatsApp */}
+                {/* 3. Pedidos WhatsApp */}
                 <div style={{ backgroundColor: '#ffffff', padding: '22px', borderRadius: '18px', border: '1px solid #e2e8f0', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#64748b' }}>Pedidos WhatsApp</span>
@@ -1333,12 +1577,12 @@ export default function ClientDashboard() {
                   <div style={{ fontSize: '1.8rem', fontWeight: 900, color: '#0b1528', fontFamily: 'var(--font-display)', margin: '10px 0 4px' }}>
                     {analyticsData.orderCount} órdenes
                   </div>
-                  <div style={{ fontSize: '0.75rem', color: '#0284c7', fontWeight: 700 }}>
-                    Sin intermediarios ni comisión (0%)
+                  <div style={{ fontSize: '0.75rem', color: primaryColor, fontWeight: 700 }}>
+                    Sin comisiones por venta (0%)
                   </div>
                 </div>
 
-                {/* 4. Productos en Catálogo */}
+                {/* 4. Catálogo Activo */}
                 <div style={{ backgroundColor: '#ffffff', padding: '22px', borderRadius: '18px', border: '1px solid #e2e8f0', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#64748b' }}>Catálogo Activo</span>
@@ -1367,15 +1611,15 @@ export default function ClientDashboard() {
                     <span style={{ fontSize: '1.8rem', fontWeight: 900, color: '#0b1528', fontFamily: 'var(--font-display)' }}>
                       {analyticsData.liveVisitors}
                     </span>
-                    <span style={{ fontSize: '0.75rem', color: '#16a34a', fontWeight: 700 }}>activos</span>
+                    <span style={{ fontSize: '0.75rem', color: '#16a34a', fontWeight: 700 }}>activos ahora</span>
                   </div>
                   <div style={{ fontSize: '0.75rem', color: '#7c3aed', fontWeight: 700 }}>
-                    {analyticsData.monthVisits.toLocaleString('es-CO')} este mes
+                    {analyticsData.monthVisits.toLocaleString('es-CO')} en {dashboardMonth}
                   </div>
                 </div>
               </div>
 
-              {/* GRÁFICAS VISUALES: TENDENCIA DE VENTAS Y DISTRIBUCIÓN */}
+              {/* GRÁFICAS VISUALES: TENDENCIA Y DISTRIBUCIÓN */}
               <div
                 style={{
                   display: 'grid',
@@ -1384,16 +1628,8 @@ export default function ClientDashboard() {
                   marginBottom: '26px',
                 }}
               >
-                {/* Gráfica de Tendencia de Ventas (Curva SVG Ascendente con Gradiente) */}
-                <div
-                  style={{
-                    backgroundColor: '#ffffff',
-                    borderRadius: '20px',
-                    padding: '24px',
-                    border: '1px solid #e2e8f0',
-                    boxShadow: '0 2px 8px rgba(0,0,0,0.02)',
-                  }}
-                >
+                {/* Gráfica de Tendencia de Ingresos */}
+                <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
                     <div>
                       <h3 style={{ fontSize: '1.05rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
@@ -1403,43 +1639,29 @@ export default function ClientDashboard() {
                         Comportamiento de ventas en {dashboardMonth}
                       </p>
                     </div>
-                    <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#0284c7', backgroundColor: '#e0f2fe', padding: '4px 10px', borderRadius: '999px' }}>
-                      +28% Crecimiento
+                    <span style={{ fontSize: '0.75rem', fontWeight: 800, color: primaryColor, backgroundColor: `${primaryColor}15`, padding: '4px 10px', borderRadius: '999px' }}>
+                      {analyticsData.growth} Crecimiento
                     </span>
                   </div>
 
-                  {/* SVG Line Chart Responsivo */}
                   <div style={{ width: '100%', height: '180px', position: 'relative' }}>
                     <svg viewBox="0 0 500 180" style={{ width: '100%', height: '100%', overflow: 'visible' }}>
                       <defs>
                         <linearGradient id="salesGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#0284c7" stopOpacity="0.3" />
-                          <stop offset="100%" stopColor="#0284c7" stopOpacity="0.0" />
+                          <stop offset="0%" stopColor={primaryColor} stopOpacity="0.3" />
+                          <stop offset="100%" stopColor={primaryColor} stopOpacity="0.0" />
                         </linearGradient>
                       </defs>
-                      {/* Grid lines */}
                       <line x1="0" y1="40" x2="500" y2="40" stroke="#f1f5f9" strokeWidth="1" />
                       <line x1="0" y1="90" x2="500" y2="90" stroke="#f1f5f9" strokeWidth="1" />
                       <line x1="0" y1="140" x2="500" y2="140" stroke="#f1f5f9" strokeWidth="1" />
 
-                      {/* Area Fill */}
-                      <path
-                        d="M 10,140 Q 90,120 160,85 T 320,50 T 490,20 L 490,160 L 10,160 Z"
-                        fill="url(#salesGrad)"
-                      />
-                      {/* Line Stroke */}
-                      <path
-                        d="M 10,140 Q 90,120 160,85 T 320,50 T 490,20"
-                        fill="none"
-                        stroke="#0284c7"
-                        strokeWidth="3.5"
-                        strokeLinecap="round"
-                      />
-                      {/* Interactive Circles */}
-                      <circle cx="10" cy="140" r="4" fill="#ffffff" stroke="#0284c7" strokeWidth="2.5" />
-                      <circle cx="160" cy="85" r="4" fill="#ffffff" stroke="#0284c7" strokeWidth="2.5" />
-                      <circle cx="320" cy="50" r="4" fill="#ffffff" stroke="#0284c7" strokeWidth="2.5" />
-                      <circle cx="490" cy="20" r="6" fill="#0284c7" stroke="#ffffff" strokeWidth="2.5" />
+                      <path d="M 10,140 Q 90,120 160,85 T 320,50 T 490,20 L 490,160 L 10,160 Z" fill="url(#salesGrad)" />
+                      <path d="M 10,140 Q 90,120 160,85 T 320,50 T 490,20" fill="none" stroke={primaryColor} strokeWidth="3.5" strokeLinecap="round" />
+                      <circle cx="10" cy="140" r="4" fill="#ffffff" stroke={primaryColor} strokeWidth="2.5" />
+                      <circle cx="160" cy="85" r="4" fill="#ffffff" stroke={primaryColor} strokeWidth="2.5" />
+                      <circle cx="320" cy="50" r="4" fill="#ffffff" stroke={primaryColor} strokeWidth="2.5" />
+                      <circle cx="490" cy="20" r="6" fill={primaryColor} stroke="#ffffff" strokeWidth="2.5" />
                     </svg>
                   </div>
 
@@ -1447,33 +1669,24 @@ export default function ClientDashboard() {
                     <span>Semana 1</span>
                     <span>Semana 2</span>
                     <span>Semana 3</span>
-                    <span>Semana 4 (Actual)</span>
+                    <span>Semana 4 (Cierre)</span>
                   </div>
                 </div>
 
-                {/* Donut Chart: Distribución por Categorías */}
-                <div
-                  style={{
-                    backgroundColor: '#ffffff',
-                    borderRadius: '20px',
-                    padding: '24px',
-                    border: '1px solid #e2e8f0',
-                    boxShadow: '0 2px 8px rgba(0,0,0,0.02)',
-                  }}
-                >
+                {/* Donut Chart: Categorías */}
+                <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0' }}>
                   <h3 style={{ fontSize: '1.05rem', fontWeight: 900, color: '#0b1528', margin: '0 0 4px' }}>
                     Ventas por Categoría de Producto
                   </h3>
                   <p style={{ fontSize: '0.78rem', color: '#64748b', margin: '0 0 16px' }}>
-                    Distribución de rotación en tu tienda
+                    Distribución de demanda en {dashboardMonth}
                   </p>
 
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-around', gap: '20px' }}>
-                    {/* SVG Donut */}
                     <div style={{ width: '130px', height: '130px', position: 'relative', flexShrink: 0 }}>
                       <svg viewBox="0 0 36 36" style={{ width: '100%', height: '100%', transform: 'rotate(-90deg)' }}>
                         <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#f1f5f9" strokeWidth="4.5" />
-                        <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#0284c7" strokeWidth="4.5" strokeDasharray="45, 100" />
+                        <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke={primaryColor} strokeWidth="4.5" strokeDasharray="45, 100" />
                         <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#10b981" strokeWidth="4.5" strokeDasharray="30, 100" strokeDashoffset="-45" />
                         <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#f59e0b" strokeWidth="4.5" strokeDasharray="25, 100" strokeDashoffset="-75" />
                       </svg>
@@ -1483,26 +1696,25 @@ export default function ClientDashboard() {
                       </div>
                     </div>
 
-                    {/* Leyenda */}
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flex: 1 }}>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.78rem' }}>
                         <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#334155', fontWeight: 600 }}>
-                          <span style={{ width: '10px', height: '10px', borderRadius: '3px', backgroundColor: '#0284c7' }} />
-                          {customCategories[0] || 'Moda & Abrigos'}
+                          <span style={{ width: '10px', height: '10px', borderRadius: '3px', backgroundColor: primaryColor }} />
+                          {customCategories[0] || 'Chaquetas & Abrigos'}
                         </span>
-                        <strong style={{ color: '#0284c7' }}>45%</strong>
+                        <strong style={{ color: primaryColor }}>45%</strong>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.78rem' }}>
                         <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#334155', fontWeight: 600 }}>
                           <span style={{ width: '10px', height: '10px', borderRadius: '3px', backgroundColor: '#10b981' }} />
-                          {customCategories[1] || 'Vestidos & Faldas'}
+                          {customCategories[1] || 'Vestidos'}
                         </span>
                         <strong style={{ color: '#10b981' }}>30%</strong>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.78rem' }}>
                         <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#334155', fontWeight: 600 }}>
                           <span style={{ width: '10px', height: '10px', borderRadius: '3px', backgroundColor: '#f59e0b' }} />
-                          Otras Categorías
+                          Otras Líneas
                         </span>
                         <strong style={{ color: '#f59e0b' }}>25%</strong>
                       </div>
@@ -1511,140 +1723,7 @@ export default function ClientDashboard() {
                 </div>
               </div>
 
-              {/* SECCIÓN: PRODUCTOS MÁS VENDIDOS Y TOP RENTABLES */}
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))',
-                  gap: '20px',
-                  marginBottom: '26px',
-                }}
-              >
-                {/* Tabla de Productos Más Vendidos */}
-                <div
-                  style={{
-                    backgroundColor: '#ffffff',
-                    borderRadius: '20px',
-                    padding: '24px',
-                    border: '1px solid #e2e8f0',
-                  }}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-                    <h3 style={{ fontSize: '1.05rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
-                      🔥 Productos Más Vendidos
-                    </h3>
-                    <button
-                      onClick={() => setActiveTab('inventory')}
-                      style={{ border: 'none', background: 'none', color: '#0284c7', fontSize: '0.78rem', fontWeight: 800, cursor: 'pointer' }}
-                    >
-                      Ver inventario completo →
-                    </button>
-                  </div>
-
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                    {analyticsData.sortedBestSellers.map((item, index) => {
-                      const cost = item.cost_price || item.price * 0.5;
-                      const unitProfit = item.price - cost;
-                      return (
-                        <div
-                          key={item.id}
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            padding: '10px',
-                            borderRadius: '12px',
-                            border: '1px solid #f1f5f9',
-                            backgroundColor: '#f8fafc',
-                          }}
-                        >
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                            <span style={{ fontSize: '0.85rem', fontWeight: 900, color: '#94a3b8', width: '20px' }}>
-                              #{index + 1}
-                            </span>
-                            <img
-                              src={item.images?.[0] || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80'}
-                              alt={item.name}
-                              style={{ width: '44px', height: '44px', borderRadius: '8px', objectFit: 'cover' }}
-                            />
-                            <div>
-                              <h4 style={{ fontSize: '0.86rem', fontWeight: 800, color: '#0b1528', margin: '0 0 2px' }}>
-                                {item.name}
-                              </h4>
-                              <span style={{ fontSize: '0.72rem', color: '#64748b' }}>
-                                {item.category} • Ref: {item.sku}
-                              </span>
-                            </div>
-                          </div>
-
-                          <div style={{ textAlign: 'right' }}>
-                            <div style={{ fontSize: '0.88rem', fontWeight: 900, color: '#0b1528' }}>
-                              ${item.price.toLocaleString('es-CO')}
-                            </div>
-                            <span style={{ fontSize: '0.7rem', color: '#16a34a', fontWeight: 800 }}>
-                              +${unitProfit.toLocaleString('es-CO')} margen
-                            </span>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Top Productos con Mayor Margen de Ganancia */}
-                <div
-                  style={{
-                    backgroundColor: '#ffffff',
-                    borderRadius: '20px',
-                    padding: '24px',
-                    border: '1px solid #e2e8f0',
-                  }}
-                >
-                  <h3 style={{ fontSize: '1.05rem', fontWeight: 900, color: '#0b1528', margin: '0 0 6px' }}>
-                    💰 Mayor Margen de Ganancia Neta
-                  </h3>
-                  <p style={{ fontSize: '0.78rem', color: '#64748b', margin: '0 0 16px' }}>
-                    Referencias que te dejan mayor beneficio neto por cada venta
-                  </p>
-
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                    {analyticsData.sortedByMargin.map((item) => (
-                      <div
-                        key={item.id}
-                        style={{
-                          padding: '14px',
-                          borderRadius: '14px',
-                          border: '1px solid #bbf7d0',
-                          backgroundColor: '#f0fdf4',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                        }}
-                      >
-                        <div>
-                          <h4 style={{ fontSize: '0.88rem', fontWeight: 800, color: '#14532d', margin: '0 0 3px' }}>
-                            {item.name}
-                          </h4>
-                          <div style={{ fontSize: '0.72rem', color: '#166534' }}>
-                            Venta: ${item.price.toLocaleString('es-CO')} | Costo: ${Math.round(item.cost_price || item.price * 0.5).toLocaleString('es-CO')}
-                          </div>
-                        </div>
-
-                        <div style={{ textAlign: 'right' }}>
-                          <span style={{ fontSize: '1.05rem', fontWeight: 900, color: '#15803d', fontFamily: 'var(--font-display)' }}>
-                            +${item.unitMargin.toLocaleString('es-CO')}
-                          </span>
-                          <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#16a34a' }}>
-                            {item.marginPct}% de margen neto
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              {/* LISTA DE PEDIDOS RECIENTES DE WHATSAPP */}
+              {/* TABLA DE 5 PEDIDOS RECIENTES EN ESPAÑOL Y ACCESO A VER TODOS */}
               <div
                 style={{
                   backgroundColor: '#ffffff',
@@ -1655,73 +1734,91 @@ export default function ClientDashboard() {
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
                   <h3 style={{ fontSize: '1.05rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
-                    Pedidos Recientes de WhatsApp
+                    Pedidos Recientes de WhatsApp ({Math.min(5, orders.length)} más recientes)
                   </h3>
                   <button
                     onClick={() => setActiveTab('orders')}
-                    style={{ border: 'none', background: 'none', color: '#0284c7', fontSize: '0.78rem', fontWeight: 800, cursor: 'pointer' }}
+                    style={{
+                      border: 'none',
+                      background: 'none',
+                      color: primaryColor,
+                      fontSize: '0.84rem',
+                      fontWeight: 800,
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                    }}
                   >
-                    Ver todos los pedidos ({orders.length}) →
+                    <span>Ver todos los pedidos ({orders.length})</span>
+                    <ArrowRight size={14} />
                   </button>
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  {orders.slice(0, 3).map((o) => (
-                    <div
-                      key={o.id}
-                      style={{
-                        padding: '14px',
-                        borderRadius: '12px',
-                        border: '1px solid #e2e8f0',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                      }}
-                    >
-                      <div>
-                        <div style={{ fontWeight: 800, fontSize: '0.9rem', color: '#0b1528' }}>
-                          {o.order_number} • {o.customer_name}
+                  {orders.slice(0, 5).map((o) => {
+                    const statusObj = getStatusLabel(o.status);
+                    return (
+                      <div
+                        key={o.id}
+                        style={{
+                          padding: '14px 18px',
+                          borderRadius: '12px',
+                          border: '1px solid #e2e8f0',
+                          display: 'flex',
+                          flexWrap: 'wrap',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: '12px',
+                          backgroundColor: '#ffffff',
+                        }}
+                      >
+                        <div>
+                          <div style={{ fontWeight: 800, fontSize: '0.92rem', color: '#0b1528' }}>
+                            • {o.customer_name}
+                          </div>
+                          <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: '2px' }}>
+                            Total: ${o.total.toLocaleString('es-CO')} COP • {o.items?.[0]?.product_name}
+                          </div>
                         </div>
-                        <div style={{ fontSize: '0.75rem', color: '#64748b' }}>
-                          {o.items?.[0]?.product_name} • Total: ${o.total.toLocaleString('es-CO')}
-                        </div>
-                      </div>
 
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <span
-                          style={{
-                            fontSize: '0.7rem',
-                            fontWeight: 800,
-                            padding: '3px 8px',
-                            borderRadius: '999px',
-                            backgroundColor: o.status === 'CONFIRMED' ? '#dcfce7' : '#e0f2fe',
-                            color: o.status === 'CONFIRMED' ? '#16a34a' : '#0284c7',
-                          }}
-                        >
-                          {o.status}
-                        </span>
-                        <button
-                          onClick={() => openWhatsAppWithOrder(o)}
-                          style={{
-                            padding: '6px 12px',
-                            borderRadius: '8px',
-                            backgroundColor: '#10b981',
-                            color: '#ffffff',
-                            fontWeight: 700,
-                            fontSize: '0.75rem',
-                            border: 'none',
-                            cursor: 'pointer',
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '4px',
-                          }}
-                        >
-                          <MessageCircle size={14} />
-                          <span>WhatsApp</span>
-                        </button>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                          <span
+                            style={{
+                              fontSize: '0.75rem',
+                              fontWeight: 800,
+                              padding: '4px 10px',
+                              borderRadius: '999px',
+                              backgroundColor: statusObj.bg,
+                              color: statusObj.color,
+                            }}
+                          >
+                            {statusObj.text}
+                          </span>
+
+                          <button
+                            onClick={() => openWhatsAppWithOrder(o)}
+                            style={{
+                              padding: '8px 14px',
+                              borderRadius: '8px',
+                              backgroundColor: '#10b981',
+                              color: '#ffffff',
+                              fontWeight: 800,
+                              fontSize: '0.78rem',
+                              border: 'none',
+                              cursor: 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '6px',
+                            }}
+                          >
+                            <MessageCircle size={15} />
+                            <span>WhatsApp</span>
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -1741,36 +1838,15 @@ export default function ClientDashboard() {
                     Campos adaptados con subida de fotos desde móvil/PC y cálculo automático de margen de ganancias
                   </p>
                 </div>
-                <span
-                  style={{
-                    fontSize: '0.82rem',
-                    fontWeight: 800,
-                    color: '#0284c7',
-                    backgroundColor: '#e0f2fe',
-                    padding: '8px 16px',
-                    borderRadius: '999px',
-                  }}
-                >
+                <span style={{ fontSize: '0.82rem', fontWeight: 800, color: primaryColor, backgroundColor: `${primaryColor}15`, padding: '8px 16px', borderRadius: '999px' }}>
                   Uso: {products.length} de {planInfo.maxProducts} productos
                 </span>
               </div>
 
               <form onSubmit={handleCreateProduct}>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))', gap: '24px' }}>
-                  {/* COLUMNA IZQUIERDA: DATOS, PRECIOS, COSTOS, TALLAS Y COLORES */}
-                  <div
-                    style={{
-                      backgroundColor: '#ffffff',
-                      borderRadius: '20px',
-                      padding: '28px',
-                      border: '1px solid #e2e8f0',
-                      boxShadow: '0 2px 10px rgba(0,0,0,0.02)',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '20px',
-                    }}
-                  >
-                    {/* Nombre del Producto */}
+                  {/* COLUMNA IZQUIERDA */}
+                  <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '28px', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: '20px' }}>
                     <div>
                       <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 800, color: '#1e293b', marginBottom: '6px' }}>
                         Nombre Comercial del Producto *
@@ -1785,7 +1861,6 @@ export default function ClientDashboard() {
                       />
                     </div>
 
-                    {/* Descripción */}
                     <div>
                       <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 800, color: '#1e293b', marginBottom: '6px' }}>
                         Descripción para la Tienda y WhatsApp
@@ -1808,14 +1883,7 @@ export default function ClientDashboard() {
                         <button
                           type="button"
                           onClick={() => setIsAddingCategory(!isAddingCategory)}
-                          style={{
-                            border: 'none',
-                            background: 'none',
-                            color: '#0284c7',
-                            fontSize: '0.78rem',
-                            fontWeight: 800,
-                            cursor: 'pointer',
-                          }}
+                          style={{ border: 'none', background: 'none', color: primaryColor, fontSize: '0.78rem', fontWeight: 800, cursor: 'pointer' }}
                         >
                           {isAddingCategory ? '← Cancelar' : '+ Crear Nueva Categoría'}
                         </button>
@@ -1851,30 +1919,15 @@ export default function ClientDashboard() {
                       )}
                     </div>
 
-                    {/* SKU / Referencia */}
-                    <div>
-                      <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 800, color: '#1e293b', marginBottom: '6px' }}>
-                        Código SKU / Referencia de Inventario
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="Ej: ART-2026, BOM-01"
-                        value={productForm.sku}
-                        onChange={(e) => setProductForm({ ...productForm, sku: e.target.value })}
-                        style={{ width: '100%', padding: '11px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
-                      />
-                    </div>
-
-                    {/* BLOQUE DE PRECIOS Y COSTO DE PROVEEDOR */}
+                    {/* Precios & Costos */}
                     <div style={{ backgroundColor: '#f8fafc', padding: '18px', borderRadius: '16px', border: '1px solid #e2e8f0' }}>
                       <span style={{ fontSize: '0.82rem', fontWeight: 900, color: '#0b1528', display: 'block', marginBottom: '12px' }}>
                         Estructura de Precios & Rentabilidad ($ COP)
                       </span>
 
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px', marginBottom: '14px' }}>
-                        {/* Precio de Venta */}
                         <div>
-                          <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 800, color: '#0284c7', marginBottom: '4px' }}>
+                          <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 800, color: primaryColor, marginBottom: '4px' }}>
                             Precio Venta *
                           </label>
                           <input
@@ -1887,7 +1940,6 @@ export default function ClientDashboard() {
                           />
                         </div>
 
-                        {/* Precio Anterior / Tachado */}
                         <div>
                           <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: '#64748b', marginBottom: '4px' }}>
                             Precio Tachado
@@ -1901,7 +1953,6 @@ export default function ClientDashboard() {
                           />
                         </div>
 
-                        {/* Costo de Proveedor */}
                         <div>
                           <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 800, color: '#166534', marginBottom: '4px' }}>
                             Costo Proveedor
@@ -1916,25 +1967,11 @@ export default function ClientDashboard() {
                         </div>
                       </div>
 
-                      {/* Tarjeta de Cálculo de Margen en Tiempo Real */}
                       {currentSellingPrice > 0 && (
-                        <div
-                          style={{
-                            padding: '12px 14px',
-                            borderRadius: '10px',
-                            backgroundColor: '#ffffff',
-                            border: '1px solid #bbf7d0',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                          }}
-                        >
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <Percent size={16} color="#16a34a" />
-                            <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#166534' }}>
-                              Margen de Ganancia Neta Estimado:
-                            </span>
-                          </div>
+                        <div style={{ padding: '12px 14px', borderRadius: '10px', backgroundColor: '#ffffff', border: '1px solid #bbf7d0', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                          <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#166534' }}>
+                            Margen de Ganancia Neta:
+                          </span>
                           <span style={{ fontSize: '0.95rem', fontWeight: 900, color: '#15803d' }}>
                             +${currentUnitProfit.toLocaleString('es-CO')} COP ({currentMarginPct}%)
                           </span>
@@ -1942,7 +1979,7 @@ export default function ClientDashboard() {
                       )}
                     </div>
 
-                    {/* TALLAS DISPONIBLES */}
+                    {/* TALLAS Y COLORES */}
                     <div>
                       <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 800, color: '#1e293b', marginBottom: '8px' }}>
                         Tallas Disponibles:
@@ -1965,9 +2002,9 @@ export default function ClientDashboard() {
                                 borderRadius: '8px',
                                 fontSize: '0.82rem',
                                 fontWeight: 800,
-                                border: isSelected ? '2px solid #0284c7' : '1px solid #cbd5e1',
-                                backgroundColor: isSelected ? '#e0f2fe' : '#ffffff',
-                                color: isSelected ? '#0369a1' : '#475569',
+                                border: isSelected ? `2px solid ${primaryColor}` : '1px solid #cbd5e1',
+                                backgroundColor: isSelected ? `${primaryColor}15` : '#ffffff',
+                                color: isSelected ? primaryColor : '#475569',
                                 cursor: 'pointer',
                               }}
                             >
@@ -1978,7 +2015,6 @@ export default function ClientDashboard() {
                       </div>
                     </div>
 
-                    {/* COLORES CON OPCIÓN DE COLOR PERSONALIZADO */}
                     <div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                         <label style={{ fontSize: '0.85rem', fontWeight: 800, color: '#1e293b' }}>
@@ -1987,18 +2023,17 @@ export default function ClientDashboard() {
                         <button
                           type="button"
                           onClick={() => setIsAddingColor(!isAddingColor)}
-                          style={{ border: 'none', background: 'none', color: '#0284c7', fontSize: '0.78rem', fontWeight: 800, cursor: 'pointer' }}
+                          style={{ border: 'none', background: 'none', color: primaryColor, fontSize: '0.78rem', fontWeight: 800, cursor: 'pointer' }}
                         >
                           {isAddingColor ? '← Cancelar' : '+ Agregar Color Personalizado'}
                         </button>
                       </div>
 
-                      {/* Modal/Input para nuevo color */}
                       {isAddingColor && (
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px', backgroundColor: '#f0fdfa', borderRadius: '10px', marginBottom: '10px', border: '1px solid #99f6e4' }}>
                           <input
                             type="text"
-                            placeholder="Nombre del color (ej. Verde Esmeralda, Terracota...)"
+                            placeholder="Nombre del color..."
                             value={newColorName}
                             onChange={(e) => setNewColorName(e.target.value)}
                             style={{ flex: 1, padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.82rem' }}
@@ -2012,7 +2047,7 @@ export default function ClientDashboard() {
                           <button
                             type="button"
                             onClick={handleAddNewColor}
-                            style={{ padding: '7px 12px', borderRadius: '6px', backgroundColor: '#0284c7', color: '#ffffff', fontWeight: 800, fontSize: '0.8rem', border: 'none', cursor: 'pointer' }}
+                            style={{ padding: '7px 12px', borderRadius: '6px', backgroundColor: primaryColor, color: '#ffffff', fontWeight: 800, fontSize: '0.8rem', border: 'none', cursor: 'pointer' }}
                           >
                             Añadir
                           </button>
@@ -2037,8 +2072,8 @@ export default function ClientDashboard() {
                                 gap: '6px',
                                 padding: '6px 12px',
                                 borderRadius: '999px',
-                                border: isSelected ? '2px solid #0284c7' : '1px solid #cbd5e1',
-                                backgroundColor: isSelected ? '#e0f2fe' : '#ffffff',
+                                border: isSelected ? `2px solid ${primaryColor}` : '1px solid #cbd5e1',
+                                backgroundColor: isSelected ? `${primaryColor}15` : '#ffffff',
                                 cursor: 'pointer',
                                 fontSize: '0.78rem',
                                 fontWeight: 700,
@@ -2052,7 +2087,6 @@ export default function ClientDashboard() {
                       </div>
                     </div>
 
-                    {/* Stock inicial */}
                     <div>
                       <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 800, color: '#1e293b', marginBottom: '6px' }}>
                         Stock Inicial Disponible:
@@ -2067,169 +2101,51 @@ export default function ClientDashboard() {
                     </div>
                   </div>
 
-                  {/* COLUMNA DERECHA: SUBIDA DE FOTOS DESDE MÓVIL/PC (NO URLs) CON CONVERSIÓN WEBP 500x500 */}
-                  <div
-                    style={{
-                      backgroundColor: '#ffffff',
-                      borderRadius: '20px',
-                      padding: '28px',
-                      border: '1px solid #e2e8f0',
-                      boxShadow: '0 2px 10px rgba(0,0,0,0.02)',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      justifyContent: 'space-between',
-                    }}
-                  >
+                  {/* COLUMNA DERECHA: FOTOS CONVERTIDAS A WEBP 500x500 */}
+                  <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '28px', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                     <div>
                       <div style={{ marginBottom: '16px' }}>
                         <h4 style={{ fontSize: '1.1rem', fontWeight: 900, color: '#0b1528', margin: '0 0 4px' }}>
                           Fotos del Producto (Desde tu Dispositivo o Móvil)
                         </h4>
                         <p style={{ fontSize: '0.8rem', color: '#64748b', margin: 0 }}>
-                          📐 <strong>Medida obligatoria recomendada:</strong> 500 x 500 píxeles (cuadrado 1:1). El sistema la optimiza y la convierte a WebP ultraliviano automáticamente.
+                          📐 <strong>Medida obligatoria:</strong> 500 x 500 px (cuadrado 1:1) • Conversión automática a WebP ultraliviano.
                         </p>
                       </div>
 
-                      {/* Preview Principal Cuadrado 500x500 */}
-                      <div
-                        style={{
-                          width: '100%',
-                          paddingTop: '80%',
-                          position: 'relative',
-                          borderRadius: '16px',
-                          overflow: 'hidden',
-                          backgroundColor: '#f1f5f9',
-                          marginBottom: '16px',
-                          border: '2px dashed #cbd5e1',
-                        }}
-                      >
+                      <div style={{ width: '100%', paddingTop: '80%', position: 'relative', borderRadius: '16px', overflow: 'hidden', backgroundColor: '#f1f5f9', marginBottom: '16px', border: '2px dashed #cbd5e1' }}>
                         {productForm.images[0] ? (
                           <>
-                            <img
-                              src={productForm.images[0]}
-                              alt="Preview Principal"
-                              style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
-                            />
-                            <span
-                              style={{
-                                position: 'absolute',
-                                bottom: '10px',
-                                right: '10px',
-                                backgroundColor: 'rgba(15, 23, 42, 0.8)',
-                                backdropFilter: 'blur(4px)',
-                                color: '#ffffff',
-                                fontSize: '0.72rem',
-                                fontWeight: 800,
-                                padding: '4px 8px',
-                                borderRadius: '6px',
-                              }}
-                            >
+                            <img src={productForm.images[0]} alt="Preview" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+                            <span style={{ position: 'absolute', bottom: '10px', right: '10px', backgroundColor: 'rgba(15, 23, 42, 0.8)', color: '#ffffff', fontSize: '0.72rem', fontWeight: 800, padding: '4px 8px', borderRadius: '6px' }}>
                               ✓ WebP 500x500 px
                             </span>
                           </>
                         ) : (
                           <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#94a3b8' }}>
                             <Upload size={36} />
-                            <span style={{ fontSize: '0.85rem', fontWeight: 700, marginTop: '8px' }}>
-                              Selecciona una foto desde tu galería o cámara
-                            </span>
+                            <span style={{ fontSize: '0.85rem', fontWeight: 700, marginTop: '8px' }}>Elige una foto desde tu galería</span>
                           </div>
                         )}
                       </div>
 
-                      {/* Botones de Subida Nativa de Archivos */}
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '20px' }}>
-                        {/* Selector Foto Principal */}
-                        <div>
-                          <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', marginBottom: '6px' }}>
-                            1. Foto Principal (Portada Cuadrada) *
-                          </label>
-                          <label
-                            style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              gap: '8px',
-                              padding: '12px',
-                              borderRadius: '10px',
-                              border: '1px solid #0284c7',
-                              backgroundColor: '#e0f2fe',
-                              color: '#0369a1',
-                              fontSize: '0.85rem',
-                              fontWeight: 800,
-                              cursor: 'pointer',
-                            }}
-                          >
-                            <Upload size={16} />
-                            <span>{isConvertingImage ? 'Convirtiendo a WebP...' : '📱 Elegir Foto desde el Móvil / Computador'}</span>
-                            <input
-                              type="file"
-                              accept="image/*"
-                              onChange={(e) => handleImageUpload(e, 0)}
-                              style={{ display: 'none' }}
-                            />
-                          </label>
-                        </div>
+                        <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '12px', borderRadius: '10px', border: `1px solid ${primaryColor}`, backgroundColor: `${primaryColor}15`, color: primaryColor, fontSize: '0.85rem', fontWeight: 800, cursor: 'pointer' }}>
+                          <Upload size={16} />
+                          <span>{isConvertingImage ? 'Convirtiendo a WebP...' : '📱 Subir Foto Principal (500x500 px)'}</span>
+                          <input type="file" accept="image/*" onChange={(e) => handleImageUpload(e, 0)} style={{ display: 'none' }} />
+                        </label>
 
-                        {/* Selector Foto Secundaria / Ángulo 2 */}
-                        <div>
-                          <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', marginBottom: '6px' }}>
-                            2. Foto Secundaria / Ángulo 2 (Opcional)
-                          </label>
-                          <label
-                            style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              gap: '8px',
-                              padding: '12px',
-                              borderRadius: '10px',
-                              border: '1px solid #cbd5e1',
-                              backgroundColor: '#ffffff',
-                              color: '#475569',
-                              fontSize: '0.85rem',
-                              fontWeight: 700,
-                              cursor: 'pointer',
-                            }}
-                          >
-                            <Upload size={16} />
-                            <span>{productForm.images[1] ? '✓ Foto Secundaria Lista' : 'Subir Segunda Foto (500x500)'}</span>
-                            <input
-                              type="file"
-                              accept="image/*"
-                              onChange={(e) => handleImageUpload(e, 1)}
-                              style={{ display: 'none' }}
-                            />
-                          </label>
-                        </div>
+                        <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '12px', borderRadius: '10px', border: '1px solid #cbd5e1', backgroundColor: '#ffffff', color: '#475569', fontSize: '0.85rem', fontWeight: 700, cursor: 'pointer' }}>
+                          <Upload size={16} />
+                          <span>{productForm.images[1] ? '✓ Foto Secundaria Lista' : 'Subir Segunda Foto (500x500)'}</span>
+                          <input type="file" accept="image/*" onChange={(e) => handleImageUpload(e, 1)} style={{ display: 'none' }} />
+                        </label>
                       </div>
 
-                      {/* Visibilidad en Tienda */}
-                      <div
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          padding: '14px',
-                          backgroundColor: '#f0fdfa',
-                          borderRadius: '12px',
-                          border: '1px solid #ccfbf1',
-                        }}
-                      >
-                        <div>
-                          <span style={{ fontSize: '0.84rem', fontWeight: 800, color: '#0f766e', display: 'block' }}>
-                            Publicar Inmediatamente
-                          </span>
-                          <span style={{ fontSize: '0.72rem', color: '#64748b' }}>
-                            Visible al instante en tu tienda web, carrito y revista
-                          </span>
-                        </div>
-                        <input
-                          type="checkbox"
-                          checked={productForm.is_active}
-                          onChange={(e) => setProductForm({ ...productForm, is_active: e.target.checked })}
-                          style={{ width: '18px', height: '18px', accentColor: '#0d9488', cursor: 'pointer' }}
-                        />
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px', backgroundColor: '#f0fdfa', borderRadius: '12px', border: '1px solid #ccfbf1' }}>
+                        <span style={{ fontSize: '0.84rem', fontWeight: 800, color: '#0f766e' }}>Publicar Inmediatamente en Tienda</span>
+                        <input type="checkbox" checked={productForm.is_active} onChange={(e) => setProductForm({ ...productForm, is_active: e.target.checked })} style={{ width: '18px', height: '18px', accentColor: '#0d9488' }} />
                       </div>
                     </div>
 
@@ -2241,21 +2157,16 @@ export default function ClientDashboard() {
                         width: '100%',
                         padding: '15px',
                         borderRadius: '14px',
-                        backgroundColor: '#0284c7',
+                        backgroundColor: primaryColor,
                         color: '#ffffff',
                         border: 'none',
                         fontWeight: 900,
                         fontSize: '1rem',
                         cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: '8px',
-                        boxShadow: '0 6px 18px rgba(2, 132, 199, 0.35)',
+                        boxShadow: `0 6px 18px ${primaryColor}40`,
                       }}
                     >
-                      <Sparkles size={18} />
-                      <span>Guardar y Publicar Producto en Tienda</span>
+                      Guardar y Publicar en Tienda
                     </button>
                   </div>
                 </div>
@@ -2264,7 +2175,7 @@ export default function ClientDashboard() {
           )}
 
           {/* ============================================================== */}
-          {/* MÓDULO 3: GESTIÓN DE BANNERS DE TIENDA SEGÚN PLAN              */}
+          {/* MÓDULO 3: GESTIÓN DE BANNERS                                    */}
           {/* ============================================================== */}
           {activeTab === 'banners' && (
             <div style={{ width: '100%' }}>
@@ -2274,202 +2185,74 @@ export default function ClientDashboard() {
                     Banners Promocionales de Tienda
                   </h2>
                   <p style={{ fontSize: '0.85rem', color: '#64748b', margin: '4px 0 0' }}>
-                    Configura el carrusel de bienvenida de tu tienda pública. <strong>Medidas recomendadas:</strong> 1200x400 px (Escritorio) / 800x450 px (Móvil).
+                    Medidas recomendadas: <strong>1200x400 px (Escritorio) / 800x450 px (Móvil)</strong> en formato WebP.
                   </p>
                 </div>
-                <span
-                  style={{
-                    fontSize: '0.82rem',
-                    fontWeight: 800,
-                    color: '#0284c7',
-                    backgroundColor: '#e0f2fe',
-                    padding: '8px 16px',
-                    borderRadius: '999px',
-                  }}
-                >
-                  Banners usados: {banners.length} de {planInfo.maxBanners} permitidos
+                <span style={{ fontSize: '0.82rem', fontWeight: 800, color: primaryColor, backgroundColor: `${primaryColor}15`, padding: '8px 16px', borderRadius: '999px' }}>
+                  Banners usados: {banners.length} de {planInfo.maxBanners}
                 </span>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))', gap: '24px' }}>
-                {/* Formulario de Creación de Banner */}
-                <div
-                  style={{
-                    backgroundColor: '#ffffff',
-                    borderRadius: '20px',
-                    padding: '24px',
-                    border: '1px solid #e2e8f0',
-                  }}
-                >
-                  <h3 style={{ fontSize: '1.1rem', fontWeight: 900, color: '#0b1528', marginBottom: '16px' }}>
-                    + Añadir Nuevo Banner
-                  </h3>
-
+                {/* Formulario */}
+                <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0' }}>
+                  <h3 style={{ fontSize: '1.1rem', fontWeight: 900, color: '#0b1528', marginBottom: '16px' }}>+ Añadir Nuevo Banner</h3>
                   <form onSubmit={handleCreateBanner} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                    <div>
-                      <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 800, color: '#1e293b', marginBottom: '4px' }}>
-                        Título Principal del Banner *
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        placeholder="Ej: Gran Liquidación de Verano - 40% OFF"
-                        value={bannerForm.title}
-                        onChange={(e) => setBannerForm({ ...bannerForm, title: e.target.value })}
-                        style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
-                      />
-                    </div>
+                    <input
+                      type="text"
+                      required
+                      placeholder="Título Principal (ej. Gran Liquidación de Verano)"
+                      value={bannerForm.title}
+                      onChange={(e) => setBannerForm({ ...bannerForm, title: e.target.value })}
+                      style={{ padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
+                    />
+                    <input
+                      type="text"
+                      placeholder="Subtítulo (ej. Envíos a toda Colombia)"
+                      value={bannerForm.subtitle}
+                      onChange={(e) => setBannerForm({ ...bannerForm, subtitle: e.target.value })}
+                      style={{ padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
+                    />
+                    <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '12px', borderRadius: '10px', border: `1px dashed ${primaryColor}`, backgroundColor: `${primaryColor}10`, color: primaryColor, fontWeight: 800, fontSize: '0.85rem', cursor: 'pointer' }}>
+                      <Upload size={16} />
+                      <span>{isConvertingBanner ? 'Procesando a WebP...' : '📱 Subir Imagen de Banner (1200x400)'}</span>
+                      <input type="file" accept="image/*" onChange={handleBannerImageUpload} style={{ display: 'none' }} />
+                    </label>
 
-                    <div>
-                      <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 800, color: '#1e293b', marginBottom: '4px' }}>
-                        Subtítulo o Promoción
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="Ej: Envíos gratis a todo el país en compras superiores a $150.000"
-                        value={bannerForm.subtitle}
-                        onChange={(e) => setBannerForm({ ...bannerForm, subtitle: e.target.value })}
-                        style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
-                      />
-                    </div>
-
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px' }}>
-                      <div>
-                        <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 800, color: '#1e293b', marginBottom: '4px' }}>
-                          Texto del Botón
-                        </label>
-                        <input
-                          type="text"
-                          placeholder="Ver Colección"
-                          value={bannerForm.buttonText}
-                          onChange={(e) => setBannerForm({ ...bannerForm, buttonText: e.target.value })}
-                          style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
-                        />
-                      </div>
-
-                      <div>
-                        <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 800, color: '#1e293b', marginBottom: '4px' }}>
-                          Categoría a Enlazar
-                        </label>
-                        <select
-                          value={bannerForm.linkCategory}
-                          onChange={(e) => setBannerForm({ ...bannerForm, linkCategory: e.target.value })}
-                          style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.84rem', backgroundColor: '#ffffff' }}
-                        >
-                          <option value="">Todas las categorías</option>
-                          {customCategories.map((c) => (
-                            <option key={c} value={c}>{c}</option>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
-
-                    {/* Subida de Imagen de Banner */}
-                    <div>
-                      <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 800, color: '#1e293b', marginBottom: '4px' }}>
-                        Foto de Fondo (1200x400 px WebP) *
-                      </label>
-                      <label
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          gap: '8px',
-                          padding: '12px',
-                          borderRadius: '10px',
-                          border: '1px dashed #0284c7',
-                          backgroundColor: '#f0f9ff',
-                          color: '#0284c7',
-                          fontWeight: 800,
-                          fontSize: '0.85rem',
-                          cursor: 'pointer',
-                        }}
-                      >
-                        <Upload size={16} />
-                        <span>{isConvertingBanner ? 'Procesando a WebP...' : '📱 Subir Imagen de Banner desde Móvil/PC'}</span>
-                        <input
-                          type="file"
-                          accept="image/*"
-                          onChange={handleBannerImageUpload}
-                          style={{ display: 'none' }}
-                        />
-                      </label>
-                    </div>
-
-                    {/* Preview del Banner */}
                     {bannerForm.image && (
-                      <div style={{ height: '120px', borderRadius: '10px', overflow: 'hidden', border: '1px solid #cbd5e1', position: 'relative' }}>
-                        <img src={bannerForm.image} alt="Banner Preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                        <span style={{ position: 'absolute', bottom: '6px', right: '6px', backgroundColor: 'rgba(0,0,0,0.7)', color: '#fff', fontSize: '0.7rem', padding: '2px 6px', borderRadius: '4px' }}>
-                          ✓ WebP 1200x400
-                        </span>
+                      <div style={{ height: '120px', borderRadius: '10px', overflow: 'hidden', border: '1px solid #cbd5e1' }}>
+                        <img src={bannerForm.image} alt="Preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                       </div>
                     )}
 
                     <button
                       type="submit"
                       disabled={isConvertingBanner || banners.length >= planInfo.maxBanners}
-                      style={{
-                        marginTop: '8px',
-                        padding: '12px',
-                        borderRadius: '10px',
-                        backgroundColor: '#0284c7',
-                        color: '#ffffff',
-                        border: 'none',
-                        fontWeight: 900,
-                        fontSize: '0.92rem',
-                        cursor: 'pointer',
-                      }}
+                      style={{ padding: '12px', borderRadius: '10px', backgroundColor: primaryColor, color: '#ffffff', border: 'none', fontWeight: 900, cursor: 'pointer' }}
                     >
-                      {banners.length >= planInfo.maxBanners ? 'Límite de Banners Alcanzado' : 'Guardar y Activar Banner'}
+                      Guardar Banner
                     </button>
                   </form>
                 </div>
 
-                {/* Lista de Banners Activos */}
+                {/* Lista */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                  <h3 style={{ fontSize: '1.1rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
-                    Banners en Tu Tienda ({banners.length})
-                  </h3>
-
+                  <h3 style={{ fontSize: '1.1rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>Banners en Tu Tienda ({banners.length})</h3>
                   {banners.map((b) => (
-                    <div
-                      key={b.id}
-                      style={{
-                        backgroundColor: '#ffffff',
-                        borderRadius: '16px',
-                        border: '1px solid #e2e8f0',
-                        overflow: 'hidden',
-                        boxShadow: '0 2px 8px rgba(0,0,0,0.02)',
-                      }}
-                    >
+                    <div key={b.id} style={{ backgroundColor: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', overflow: 'hidden' }}>
                       <div style={{ height: '140px', position: 'relative' }}>
                         <img src={b.image} alt={b.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                         <div style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(0,0,0,0.4)', padding: '16px', color: '#fff', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
                           <h4 style={{ margin: '0 0 2px', fontSize: '1rem', fontWeight: 900 }}>{b.title}</h4>
-                          <p style={{ margin: 0, fontSize: '0.75rem', color: '#f1f5f9' }}>{b.subtitle}</p>
+                          <p style={{ margin: 0, fontSize: '0.75rem' }}>{b.subtitle}</p>
                         </div>
                       </div>
-
-                      <div style={{ padding: '12px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', backgroundColor: '#fcfdfe' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <input
-                            type="checkbox"
-                            checked={b.active}
-                            onChange={() => handleToggleBanner(b.id)}
-                            style={{ width: '16px', height: '16px', accentColor: '#0284c7', cursor: 'pointer' }}
-                          />
-                          <span style={{ fontSize: '0.78rem', fontWeight: 700, color: b.active ? '#16a34a' : '#64748b' }}>
-                            {b.active ? 'Activo en Tienda' : 'Pausado'}
-                          </span>
-                        </div>
-
-                        <button
-                          onClick={() => handleDeleteBanner(b.id)}
-                          style={{ border: 'none', background: 'none', color: '#ef4444', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.78rem', fontWeight: 700 }}
-                        >
-                          <Trash2 size={15} />
-                          <span>Eliminar</span>
+                      <div style={{ padding: '12px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                        <button onClick={() => handleToggleBanner(b.id)} style={{ border: 'none', background: 'none', color: b.active ? '#16a34a' : '#64748b', fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer' }}>
+                          {b.active ? '● Activo en Tienda' : '○ Pausado'}
+                        </button>
+                        <button onClick={() => handleDeleteBanner(b.id)} style={{ border: 'none', background: 'none', color: '#ef4444', fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer' }}>
+                          Eliminar
                         </button>
                       </div>
                     </div>
@@ -2484,480 +2267,460 @@ export default function ClientDashboard() {
           {/* ============================================================== */}
           {activeTab === 'inventory' && (
             <div style={{ width: '100%' }}>
-              <div style={{ marginBottom: '22px', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '14px' }}>
-                <div>
-                  <h2 style={{ fontSize: '1.5rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
-                    Control de Inventario & Stock
-                  </h2>
-                  <p style={{ fontSize: '0.85rem', color: '#64748b', margin: '3px 0 0' }}>
-                    Ajusta unidades en tiempo real, monitorea precios de costo y márgenes por producto
-                  </p>
-                </div>
-
+              <div style={{ marginBottom: '22px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <h2 style={{ fontSize: '1.5rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
+                  Inventario & Stock de Productos ({products.length})
+                </h2>
                 <button
                   onClick={() => setActiveTab('createProduct')}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                    padding: '10px 18px',
-                    borderRadius: '999px',
-                    backgroundColor: '#0284c7',
-                    color: '#ffffff',
-                    fontWeight: 800,
-                    fontSize: '0.85rem',
-                    border: 'none',
-                    cursor: 'pointer',
-                  }}
+                  style={{ padding: '10px 18px', borderRadius: '999px', backgroundColor: primaryColor, color: '#ffffff', fontWeight: 800, fontSize: '0.85rem', border: 'none', cursor: 'pointer' }}
                 >
-                  <Plus size={16} />
-                  <span>Crear Nuevo Producto</span>
+                  + Crear Producto
                 </button>
               </div>
 
-              {/* Barra de Filtros */}
-              <div style={{ backgroundColor: '#ffffff', padding: '14px 18px', borderRadius: '16px', border: '1px solid #e2e8f0', marginBottom: '18px', display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center', justifyContent: 'space-between' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1, minWidth: '240px' }}>
-                  <Search size={18} color="#94a3b8" />
-                  <input
-                    type="text"
-                    placeholder="Buscar por nombre, SKU o categoría..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    style={{ border: 'none', outline: 'none', width: '100%', fontSize: '0.88rem' }}
-                  />
-                </div>
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Filter size={16} color="#64748b" />
-                  <select
-                    value={filterCategory}
-                    onChange={(e) => setFilterCategory(e.target.value)}
-                    style={{ padding: '6px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.82rem', backgroundColor: '#ffffff' }}
-                  >
-                    <option value="ALL">Todas las Categorías</option>
-                    {customCategories.map((c) => (
-                      <option key={c} value={c}>{c}</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              {/* Tabla de Productos en Ancho Completo */}
               <div style={{ backgroundColor: '#ffffff', borderRadius: '18px', border: '1px solid #e2e8f0', overflow: 'hidden' }}>
-                <div style={{ overflowX: 'auto' }}>
-                  <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.88rem' }}>
-                    <thead>
-                      <tr style={{ backgroundColor: '#f8fafc', borderBottom: '1px solid #e2e8f0', color: '#64748b', fontSize: '0.78rem', textTransform: 'uppercase' }}>
-                        <th style={{ padding: '14px 18px' }}>Producto</th>
-                        <th style={{ padding: '14px 18px' }}>Categoría & SKU</th>
-                        <th style={{ padding: '14px 18px' }}>Precio Venta</th>
-                        <th style={{ padding: '14px 18px' }}>Costo / Margen</th>
-                        <th style={{ padding: '14px 18px' }}>Stock Actual</th>
-                        <th style={{ padding: '14px 18px' }}>Estado</th>
-                        <th style={{ padding: '14px 18px', textAlign: 'right' }}>Acciones</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {products
-                        .filter((p) => {
-                          const matchesCat = filterCategory === 'ALL' || p.category === filterCategory;
-                          const matchesSearch = !searchTerm || p.name.toLowerCase().includes(searchTerm.toLowerCase()) || p.sku?.toLowerCase().includes(searchTerm.toLowerCase());
-                          return matchesCat && matchesSearch;
-                        })
-                        .map((prod) => {
-                          const cost = prod.cost_price || prod.price * 0.5;
-                          const profit = prod.price - cost;
-                          const marginPct = prod.price > 0 ? Math.round((profit / prod.price) * 100) : 50;
-                          return (
-                            <tr key={prod.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                              <td style={{ padding: '14px 18px' }}>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                                  <img
-                                    src={prod.images?.[0] || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80'}
-                                    alt={prod.name}
-                                    style={{ width: '48px', height: '48px', borderRadius: '10px', objectFit: 'cover' }}
-                                  />
-                                  <div>
-                                    <div style={{ fontWeight: 800, color: '#0b1528' }}>{prod.name}</div>
-                                    <span style={{ fontSize: '0.72rem', color: '#64748b' }}>
-                                      {prod.variations?.sizes?.join(', ')}
-                                    </span>
-                                  </div>
-                                </div>
-                              </td>
-
-                              <td style={{ padding: '14px 18px' }}>
-                                <div style={{ fontWeight: 600, color: '#334155' }}>{prod.category}</div>
-                                <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>Ref: {prod.sku}</span>
-                              </td>
-
-                              <td style={{ padding: '14px 18px' }}>
-                                <span style={{ fontWeight: 900, color: '#0b1528' }}>
-                                  ${prod.price.toLocaleString('es-CO')}
-                                </span>
-                              </td>
-
-                              <td style={{ padding: '14px 18px' }}>
-                                <div style={{ fontSize: '0.78rem', color: '#64748b' }}>
-                                  Costo: ${Math.round(cost).toLocaleString('es-CO')}
-                                </div>
-                                <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#16a34a' }}>
-                                  +${Math.round(profit).toLocaleString('es-CO')} ({marginPct}%)
-                                </span>
-                              </td>
-
-                              {/* Ajustador de Stock Rápido */}
-                              <td style={{ padding: '14px 18px' }}>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                  <button
-                                    onClick={() => handleStockAdjust(prod.id, -1)}
-                                    style={{ width: '26px', height: '26px', borderRadius: '6px', border: '1px solid #cbd5e1', backgroundColor: '#ffffff', cursor: 'pointer', fontWeight: 900 }}
-                                  >
-                                    -
-                                  </button>
-                                  <span style={{ fontWeight: 800, minWidth: '24px', textAlign: 'center', color: prod.stock <= 3 ? '#ef4444' : '#0b1528' }}>
-                                    {prod.stock}
-                                  </span>
-                                  <button
-                                    onClick={() => handleStockAdjust(prod.id, 1)}
-                                    style={{ width: '26px', height: '26px', borderRadius: '6px', border: '1px solid #cbd5e1', backgroundColor: '#ffffff', cursor: 'pointer', fontWeight: 900 }}
-                                  >
-                                    +
-                                  </button>
-                                </div>
-                              </td>
-
-                              <td style={{ padding: '14px 18px' }}>
-                                <button
-                                  onClick={() => handleToggleActive(prod.id)}
-                                  style={{
-                                    border: 'none',
-                                    borderRadius: '999px',
-                                    padding: '4px 10px',
-                                    fontSize: '0.72rem',
-                                    fontWeight: 800,
-                                    cursor: 'pointer',
-                                    backgroundColor: prod.is_active ? '#dcfce7' : '#f1f5f9',
-                                    color: prod.is_active ? '#16a34a' : '#64748b',
-                                  }}
-                                >
-                                  {prod.is_active ? 'Visible en Tienda' : 'Pausado'}
-                                </button>
-                              </td>
-
-                              <td style={{ padding: '14px 18px', textAlign: 'right' }}>
-                                <button
-                                  onClick={() => handleDeleteProduct(prod.id)}
-                                  style={{ border: 'none', background: 'none', color: '#ef4444', cursor: 'pointer', padding: '6px' }}
-                                >
-                                  <Trash2 size={16} />
-                                </button>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                    </tbody>
-                  </table>
-                </div>
+                <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.88rem' }}>
+                  <thead>
+                    <tr style={{ backgroundColor: '#f8fafc', borderBottom: '1px solid #e2e8f0', color: '#64748b', fontSize: '0.78rem', textTransform: 'uppercase' }}>
+                      <th style={{ padding: '14px 18px' }}>Producto</th>
+                      <th style={{ padding: '14px 18px' }}>Categoría & SKU</th>
+                      <th style={{ padding: '14px 18px' }}>Precio Venta</th>
+                      <th style={{ padding: '14px 18px' }}>Costo / Margen</th>
+                      <th style={{ padding: '14px 18px' }}>Stock</th>
+                      <th style={{ padding: '14px 18px' }}>Estado</th>
+                      <th style={{ padding: '14px 18px', textAlign: 'right' }}>Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {products.map((prod) => {
+                      const cost = prod.cost_price || prod.price * 0.5;
+                      const profit = prod.price - cost;
+                      const marginPct = prod.price > 0 ? Math.round((profit / prod.price) * 100) : 50;
+                      return (
+                        <tr key={prod.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                          <td style={{ padding: '14px 18px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                              <img src={prod.images?.[0] || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80'} alt={prod.name} style={{ width: '48px', height: '48px', borderRadius: '10px', objectFit: 'cover' }} />
+                              <div>
+                                <div style={{ fontWeight: 800, color: '#0b1528' }}>{prod.name}</div>
+                                <span style={{ fontSize: '0.72rem', color: '#64748b' }}>{prod.variations?.sizes?.join(', ')}</span>
+                              </div>
+                            </div>
+                          </td>
+                          <td style={{ padding: '14px 18px' }}>
+                            <div>{prod.category}</div>
+                            <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>Ref: {prod.sku}</span>
+                          </td>
+                          <td style={{ padding: '14px 18px', fontWeight: 900 }}>${prod.price.toLocaleString('es-CO')}</td>
+                          <td style={{ padding: '14px 18px' }}>
+                            <div style={{ fontSize: '0.78rem', color: '#64748b' }}>Costo: ${Math.round(cost).toLocaleString('es-CO')}</div>
+                            <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#16a34a' }}>+${Math.round(profit).toLocaleString('es-CO')} ({marginPct}%)</span>
+                          </td>
+                          <td style={{ padding: '14px 18px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                              <button onClick={() => handleStockAdjust(prod.id, -1)} style={{ width: '26px', height: '26px', borderRadius: '6px', border: '1px solid #cbd5e1', cursor: 'pointer' }}>-</button>
+                              <span style={{ fontWeight: 800 }}>{prod.stock}</span>
+                              <button onClick={() => handleStockAdjust(prod.id, 1)} style={{ width: '26px', height: '26px', borderRadius: '6px', border: '1px solid #cbd5e1', cursor: 'pointer' }}>+</button>
+                            </div>
+                          </td>
+                          <td style={{ padding: '14px 18px' }}>
+                            <button onClick={() => handleToggleActive(prod.id)} style={{ border: 'none', borderRadius: '999px', padding: '4px 10px', fontSize: '0.72rem', fontWeight: 800, cursor: 'pointer', backgroundColor: prod.is_active ? '#dcfce7' : '#f1f5f9', color: prod.is_active ? '#16a34a' : '#64748b' }}>
+                              {prod.is_active ? 'Visible' : 'Pausado'}
+                            </button>
+                          </td>
+                          <td style={{ padding: '14px 18px', textAlign: 'right' }}>
+                            <button onClick={() => handleDeleteProduct(prod.id)} style={{ border: 'none', background: 'none', color: '#ef4444', cursor: 'pointer' }}>
+                              <Trash2 size={16} />
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
             </div>
           )}
 
           {/* ============================================================== */}
-          {/* MÓDULO 5: PEDIDOS WHATSAPP CRM (ANCHO COMPLETO)                */}
+          {/* MÓDULO 5: PEDIDOS WHATSAPP CRM (EN ESPAÑOL Y COMPLETO)         */}
           {/* ============================================================== */}
           {activeTab === 'orders' && (
             <div style={{ width: '100%' }}>
               <div style={{ marginBottom: '22px' }}>
                 <h2 style={{ fontSize: '1.5rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
-                  Pedidos & Órdenes de WhatsApp
+                  Gestión Completa de Pedidos de WhatsApp ({orders.length})
                 </h2>
                 <p style={{ fontSize: '0.85rem', color: '#64748b', margin: '4px 0 0' }}>
-                  Gestiona las órdenes recibidas desde tu carrito de compras y responde con 1 clic
+                  Actualiza el estado de las órdenes en español y envía mensajes automáticos de seguimiento
                 </p>
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                {orders.map((o) => (
-                  <div
-                    key={o.id}
-                    style={{
-                      backgroundColor: '#ffffff',
-                      borderRadius: '16px',
-                      padding: '20px',
-                      border: '1px solid #e2e8f0',
-                      display: 'flex',
-                      flexWrap: 'wrap',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: '16px',
-                    }}
-                  >
-                    <div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px' }}>
-                        <span style={{ fontSize: '1.1rem', fontWeight: 900, color: '#0b1528' }}>
-                          {o.order_number}
-                        </span>
-                        <span style={{ fontSize: '0.75rem', color: '#64748b' }}>
-                          {new Date(o.created_at).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
-                        </span>
-                      </div>
-
-                      <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#1e293b', marginBottom: '4px' }}>
-                        👤 {o.customer_name} • 📱 +{o.customer_phone}
-                      </div>
-
-                      <div style={{ fontSize: '0.82rem', color: '#64748b' }}>
-                        {o.items?.map((it, idx) => (
-                          <span key={idx}>
-                            {it.quantity}x {it.product_name} ({it.size || 'Estándar'} / {it.color || 'Color'})
+                {orders.map((o) => {
+                  const statusObj = getStatusLabel(o.status);
+                  return (
+                    <div
+                      key={o.id}
+                      style={{
+                        backgroundColor: '#ffffff',
+                        borderRadius: '16px',
+                        padding: '20px',
+                        border: '1px solid #e2e8f0',
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '16px',
+                      }}
+                    >
+                      <div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px' }}>
+                          <span style={{ fontSize: '1.1rem', fontWeight: 900, color: '#0b1528' }}>{o.order_number}</span>
+                          <span style={{ fontSize: '0.75rem', color: '#64748b' }}>
+                            {new Date(o.created_at).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
                           </span>
-                        ))}
+                        </div>
+                        <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#1e293b' }}>
+                          👤 {o.customer_name} • 📱 +{o.customer_phone}
+                        </div>
+                        <div style={{ fontSize: '0.82rem', color: '#64748b', marginTop: '4px' }}>
+                          {o.items?.map((it, idx) => (
+                            <span key={idx}>
+                              {it.quantity}x {it.product_name} ({it.size || 'Estándar'} / {it.color || 'Color'})
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                        <div style={{ textAlign: 'right' }}>
+                          <div style={{ fontSize: '1.25rem', fontWeight: 900, color: '#0b1528' }}>${o.total.toLocaleString('es-CO')}</div>
+                          <span style={{ fontSize: '0.72rem', color: '#16a34a', fontWeight: 700 }}>Sin comisiones (0%)</span>
+                        </div>
+
+                        {/* SELECTOR EN ESPAÑOL */}
+                        <select
+                          value={o.status}
+                          onChange={(e) => handleUpdateOrderStatus(o.id, e.target.value)}
+                          style={{
+                            padding: '8px 12px',
+                            borderRadius: '8px',
+                            border: '1px solid #cbd5e1',
+                            fontSize: '0.82rem',
+                            fontWeight: 700,
+                            backgroundColor: statusObj.bg,
+                            color: statusObj.color,
+                          }}
+                        >
+                          <option value="CONFIRMED">Confirmado</option>
+                          <option value="SHIPPED">En Camino / Despachado</option>
+                          <option value="DELIVERED">Entregado</option>
+                          <option value="CANCELLED">Cancelado</option>
+                        </select>
+
+                        <button
+                          onClick={() => openWhatsAppWithOrder(o)}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '6px',
+                            padding: '10px 16px',
+                            borderRadius: '10px',
+                            backgroundColor: '#16a34a',
+                            color: '#ffffff',
+                            fontWeight: 800,
+                            fontSize: '0.85rem',
+                            border: 'none',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <MessageCircle size={16} />
+                          <span>Notificar por WhatsApp</span>
+                        </button>
                       </div>
                     </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                      <div style={{ textAlign: 'right' }}>
-                        <div style={{ fontSize: '1.25rem', fontWeight: 900, color: '#0b1528' }}>
-                          ${o.total.toLocaleString('es-CO')}
-                        </div>
-                        <span style={{ fontSize: '0.72rem', color: '#16a34a', fontWeight: 700 }}>
-                          Sin comisiones (0%)
-                        </span>
-                      </div>
+          {/* ============================================================== */}
+          {/* NUEVO MÓDULO 6: COSTOS DE ENVÍO Y TRANSPORTADORAS               */}
+          {/* ============================================================== */}
+          {activeTab === 'shipping' && (
+            <div style={{ width: '100%' }}>
+              <div style={{ marginBottom: '22px' }}>
+                <h2 style={{ fontSize: '1.5rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
+                  🚚 Configuración de Envíos y Transportadoras
+                </h2>
+                <p style={{ fontSize: '0.85rem', color: '#64748b', margin: '4px 0 0' }}>
+                  Define los costos de despacho para cada ciudad de Colombia y activa tus transportadoras aliadas
+                </p>
+              </div>
 
-                      {/* Selector de Estado */}
-                      <select
-                        value={o.status}
-                        onChange={(e) => handleUpdateOrderStatus(o.id, e.target.value)}
-                        style={{
-                          padding: '8px 12px',
-                          borderRadius: '8px',
-                          border: '1px solid #cbd5e1',
-                          fontSize: '0.82rem',
-                          fontWeight: 700,
-                          backgroundColor: o.status === 'CONFIRMED' ? '#dcfce7' : o.status === 'SHIPPED' ? '#e0f2fe' : '#fef3c7',
-                          color: o.status === 'CONFIRMED' ? '#166534' : o.status === 'SHIPPED' ? '#0369a1' : '#92400e',
-                        }}
-                      >
-                        <option value="CONFIRMED">Confirmado</option>
-                        <option value="SHIPPED">En Camino / Despachado</option>
-                        <option value="DELIVERED">Entregado</option>
-                        <option value="CANCELLED">Cancelado</option>
-                      </select>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: '24px' }}>
+                {/* 1. Tarifas por Ciudad */}
+                <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0' }}>
+                  <h3 style={{ fontSize: '1.1rem', fontWeight: 900, color: '#0b1528', marginBottom: '14px' }}>
+                    Tarifas y Tiempos de Entrega por Ciudad
+                  </h3>
 
-                      <button
-                        onClick={() => openWhatsAppWithOrder(o)}
+                  <form onSubmit={handleAddShippingRate} style={{ display: 'flex', gap: '8px', marginBottom: '18px' }}>
+                    <input
+                      type="text"
+                      required
+                      placeholder="Ciudad (ej. Cartagena)"
+                      value={newCityRate.city}
+                      onChange={(e) => setNewCityRate({ ...newCityRate, city: e.target.value })}
+                      style={{ flex: 1, padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
+                    />
+                    <input
+                      type="number"
+                      required
+                      placeholder="Costo COP ($)"
+                      value={newCityRate.price}
+                      onChange={(e) => setNewCityRate({ ...newCityRate, price: e.target.value })}
+                      style={{ width: '120px', padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
+                    />
+                    <button
+                      type="submit"
+                      style={{ padding: '9px 16px', borderRadius: '8px', backgroundColor: primaryColor, color: '#ffffff', fontWeight: 800, fontSize: '0.85rem', border: 'none', cursor: 'pointer' }}
+                    >
+                      + Añadir
+                    </button>
+                  </form>
+
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                    {shippingConfig.rates.map((rate) => (
+                      <div
+                        key={rate.id}
                         style={{
                           display: 'flex',
                           alignItems: 'center',
-                          gap: '6px',
-                          padding: '10px 16px',
+                          justifyContent: 'space-between',
+                          padding: '12px 14px',
                           borderRadius: '10px',
-                          backgroundColor: '#10b981',
-                          color: '#ffffff',
-                          fontWeight: 800,
-                          fontSize: '0.85rem',
-                          border: 'none',
+                          border: '1px solid #f1f5f9',
+                          backgroundColor: '#f8fafc',
+                        }}
+                      >
+                        <div>
+                          <div style={{ fontWeight: 800, fontSize: '0.88rem', color: '#0b1528' }}>{rate.city}</div>
+                          <span style={{ fontSize: '0.72rem', color: '#64748b' }}>Tiempo estimado: {rate.time}</span>
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                          <span style={{ fontWeight: 900, color: '#0b1528', fontSize: '0.92rem' }}>
+                            ${rate.price.toLocaleString('es-CO')} COP
+                          </span>
+                          <button
+                            onClick={() => handleDeleteShippingRate(rate.id)}
+                            style={{ border: 'none', background: 'none', color: '#ef4444', cursor: 'pointer' }}
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* 2. Transportadoras Habilitadas */}
+                <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0' }}>
+                  <h3 style={{ fontSize: '1.1rem', fontWeight: 900, color: '#0b1528', marginBottom: '14px' }}>
+                    Transportadoras Aliadas
+                  </h3>
+                  <p style={{ fontSize: '0.8rem', color: '#64748b', margin: '0 0 16px' }}>
+                    Selecciona las empresas con las que despachas tus pedidos a WhatsApp
+                  </p>
+
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '20px' }}>
+                    {shippingConfig.carriers.map((carrier) => (
+                      <label
+                        key={carrier.name}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          padding: '12px 16px',
+                          borderRadius: '10px',
+                          border: carrier.active ? `1px solid ${primaryColor}` : '1px solid #e2e8f0',
+                          backgroundColor: carrier.active ? `${primaryColor}08` : '#ffffff',
                           cursor: 'pointer',
                         }}
                       >
-                        <MessageCircle size={16} />
-                        <span>Abrir Chat WhatsApp</span>
-                      </button>
-                    </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                          <Truck size={18} color={carrier.active ? primaryColor : '#94a3b8'} />
+                          <span style={{ fontWeight: 800, fontSize: '0.88rem', color: '#0b1528' }}>{carrier.name}</span>
+                        </div>
+                        <input
+                          type="checkbox"
+                          checked={carrier.active}
+                          onChange={() => handleToggleCarrier(carrier.name)}
+                          style={{ width: '18px', height: '18px', accentColor: primaryColor }}
+                        />
+                      </label>
+                    ))}
                   </div>
-                ))}
-              </div>
-            </div>
-          )}
 
-          {/* ============================================================== */}
-          {/* MÓDULO 6: REVISTA DIGITAL PDF & FLIPBOOK (ANCHO COMPLETO)      */}
-          {/* ============================================================== */}
-          {activeTab === 'magazine' && (
-            <div style={{ width: '100%' }}>
-              <div style={{ marginBottom: '22px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <div>
-                  <h2 style={{ fontSize: '1.5rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
-                    Catálogo Revista Digital 3D & PDF
-                  </h2>
-                  <p style={{ fontSize: '0.85rem', color: '#64748b', margin: '4px 0 0' }}>
-                    Visualizador estilo Ésika / Avon de 2 páginas con hojas que se pasan interactivamente
-                  </p>
-                </div>
-
-                <div style={{ display: 'flex', gap: '10px' }}>
-                  <Link
-                    to={`/revista/${store?.slug}`}
-                    target="_blank"
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '8px',
-                      padding: '10px 18px',
-                      borderRadius: '999px',
-                      backgroundColor: '#0284c7',
-                      color: '#ffffff',
-                      fontWeight: 800,
-                      fontSize: '0.85rem',
-                      textDecoration: 'none',
-                    }}
-                  >
-                    <BookOpen size={16} />
-                    <span>Abrir Revista 3D en Vivo</span>
-                    <ExternalLink size={14} />
-                  </Link>
-
-                  <button
-                    onClick={() => {
-                      showToast('Generando archivo PDF para impresión...');
-                      downloadStorePdfCatalog(store, products);
-                    }}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '8px',
-                      padding: '10px 18px',
-                      borderRadius: '999px',
-                      backgroundColor: '#ffffff',
-                      border: '1px solid #cbd5e1',
-                      color: '#0b1528',
-                      fontWeight: 800,
-                      fontSize: '0.85rem',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    <Download size={16} />
-                    <span>Descargar PDF</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Vista Previa de la Revista */}
-              <div
-                style={{
-                  backgroundColor: '#0f172a',
-                  borderRadius: '24px',
-                  padding: '40px 20px',
-                  textAlign: 'center',
-                  color: '#ffffff',
-                  boxShadow: '0 8px 30px rgba(0,0,0,0.2)',
-                }}
-              >
-                <BookOpen size={48} color="#38bdf8" style={{ margin: '0 auto 16px' }} />
-                <h3 style={{ fontSize: '1.4rem', fontWeight: 900, margin: '0 0 8px' }}>
-                  Revista Interactiva de 2 Hojas Lista para Compartir
-                </h3>
-                <p style={{ fontSize: '0.9rem', color: '#94a3b8', maxWidth: '600px', margin: '0 auto 24px', lineHeight: 1.5 }}>
-                  Tus clientes pueden hojear tus {products.length} productos con efecto realista de papel y pedir por WhatsApp directamente desde cada página.
-                </p>
-
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', backgroundColor: 'rgba(255,255,255,0.1)', padding: '10px 20px', borderRadius: '12px' }}>
-                  <span style={{ fontSize: '0.85rem', color: '#e2e8f0' }}>Enlace público de tu revista:</span>
-                  <strong style={{ color: '#38bdf8' }}>tienda-zeply.vercel.app/revista/{store?.slug}</strong>
+                  <form onSubmit={handleAddCustomCarrier} style={{ display: 'flex', gap: '8px' }}>
+                    <input
+                      type="text"
+                      placeholder="Otra transportadora (ej. Flota La Macarena)..."
+                      value={newCarrierName}
+                      onChange={(e) => setNewCarrierName(e.target.value)}
+                      style={{ flex: 1, padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
+                    />
+                    <button
+                      type="submit"
+                      style={{ padding: '9px 14px', borderRadius: '8px', backgroundColor: '#0f172a', color: '#ffffff', fontWeight: 800, fontSize: '0.82rem', border: 'none', cursor: 'pointer' }}
+                    >
+                      Agregar
+                    </button>
+                  </form>
                 </div>
               </div>
             </div>
           )}
 
           {/* ============================================================== */}
-          {/* MÓDULO 7: MARCA & CÓDIGO QR PARA EMPAQUES (ANCHO COMPLETO)     */}
+          {/* MÓDULO 7: COLORES DE MARCA & CÓDIGO QR                         */}
           {/* ============================================================== */}
           {activeTab === 'branding' && (
             <div style={{ width: '100%' }}>
               <div style={{ marginBottom: '22px' }}>
                 <h2 style={{ fontSize: '1.5rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
-                  Marca & Código QR para Packaging
+                  Personalización de Colores & Código QR
                 </h2>
                 <p style={{ fontSize: '0.85rem', color: '#64748b', margin: '4px 0 0' }}>
-                  Genera códigos QR de alta resolución listos para imprimir en bolsas, cajas, tarjetas y etiquetas
+                  Elige los colores de tu marca que se aplican a los botones, banners y carrito de tu tienda online
                 </p>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '24px' }}>
-                {/* Visualizador QR */}
-                <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '32px', border: '1px solid #e2e8f0', textAlign: 'center' }}>
-                  <div
-                    style={{
-                      width: '200px',
-                      height: '200px',
-                      margin: '0 auto 20px',
-                      padding: '16px',
-                      borderRadius: '16px',
-                      backgroundColor: '#ffffff',
-                      border: '2px solid #0b1528',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    <img
-                      src={`https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=https://tienda-zeply.vercel.app/tienda/${store?.slug}`}
-                      alt="Código QR de Tienda"
-                      style={{ width: '100%', height: '100%' }}
-                    />
+                {/* Selector de Colores */}
+                <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '28px', border: '1px solid #e2e8f0' }}>
+                  <h3 style={{ fontSize: '1.1rem', fontWeight: 900, color: '#0b1528', marginBottom: '14px' }}>
+                    Color Principal de tu Tienda Online
+                  </h3>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px', marginBottom: '20px' }}>
+                    {[
+                      { name: 'Azul Zeply', hex: '#0284c7' },
+                      { name: 'Verde Esmeralda', hex: '#059669' },
+                      { name: 'Rosa Magenta', hex: '#db2777' },
+                      { name: 'Oro Lujo', hex: '#d97706' },
+                      { name: 'Negro Streetwear', hex: '#0f172a' },
+                      { name: 'Púrpura VIP', hex: '#7c3aed' },
+                      { name: 'Rojo Carmesí', hex: '#dc2626' },
+                      { name: 'Turquesa Mar', hex: '#0d9488' },
+                    ].map((c) => (
+                      <button
+                        key={c.hex}
+                        type="button"
+                        onClick={() => handleUpdateStoreColor(c.hex)}
+                        style={{
+                          padding: '12px 8px',
+                          borderRadius: '12px',
+                          border: primaryColor === c.hex ? '2px solid #0b1528' : '1px solid #e2e8f0',
+                          backgroundColor: '#f8fafc',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          alignItems: 'center',
+                          gap: '6px',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <span style={{ width: '28px', height: '28px', borderRadius: '50%', backgroundColor: c.hex }} />
+                        <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#1e293b' }}>{c.name}</span>
+                      </button>
+                    ))}
                   </div>
 
-                  <h3 style={{ fontSize: '1.15rem', fontWeight: 900, color: '#0b1528', margin: '0 0 6px' }}>
-                    {store?.name}
-                  </h3>
-                  <p style={{ fontSize: '0.82rem', color: '#64748b', margin: '0 0 18px' }}>
-                    Escanea para ver la Tienda Online y Catálogo
-                  </p>
-
-                  <a
-                    href={`https://api.qrserver.com/v1/create-qr-code/?size=1000x1000&data=https://tienda-zeply.vercel.app/tienda/${store?.slug}`}
-                    download="codigo-qr-tienda.png"
-                    target="_blank"
-                    rel="noreferrer"
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '8px',
-                      padding: '11px 20px',
-                      borderRadius: '999px',
-                      backgroundColor: '#0284c7',
-                      color: '#ffffff',
-                      fontWeight: 800,
-                      fontSize: '0.88rem',
-                      textDecoration: 'none',
-                    }}
-                  >
-                    <Download size={16} />
-                    <span>Descargar QR en Alta Definición (PNG)</span>
-                  </a>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '14px', backgroundColor: '#f1f5f9', borderRadius: '12px' }}>
+                    <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#475569' }}>O elige tu propio color Hex:</span>
+                    <input
+                      type="color"
+                      value={primaryColor}
+                      onChange={(e) => handleUpdateStoreColor(e.target.value)}
+                      style={{ width: '42px', height: '42px', border: 'none', borderRadius: '8px', cursor: 'pointer' }}
+                    />
+                    <strong style={{ fontSize: '0.9rem', color: '#0b1528' }}>{primaryColor}</strong>
+                  </div>
                 </div>
 
-                {/* Consejos para empaques */}
-                <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '32px', border: '1px solid #e2e8f0' }}>
-                  <h3 style={{ fontSize: '1.1rem', fontWeight: 900, color: '#0b1528', marginBottom: '14px' }}>
-                    💡 Cómo usar tu Código QR:
-                  </h3>
-                  <ul style={{ paddingLeft: '20px', fontSize: '0.88rem', color: '#475569', lineHeight: 1.8 }}>
-                    <li><strong>Pegatinas y stickers:</strong> colócalos en el cierre de tus bolsas o cajas de envío.</li>
-                    <li><strong>Tarjetas de agradecimiento:</strong> invita a tus clientes a ver nuevos lanzamientos escaneando el QR.</li>
-                    <li><strong>Stands y ferias:</strong> tus clientes pueden ver tu catálogo completo aunque no tengas todas las referencias en exhibición física.</li>
-                  </ul>
+                {/* Código QR */}
+                <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '28px', border: '1px solid #e2e8f0', textAlign: 'center' }}>
+                  <div style={{ width: '180px', height: '180px', margin: '0 auto 16px', padding: '12px', borderRadius: '14px', border: '2px solid #0b1528' }}>
+                    <img src={`https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=https://tienda-zeply.vercel.app/tienda/${store?.slug}`} alt="QR" style={{ width: '100%', height: '100%' }} />
+                  </div>
+                  <h4 style={{ fontWeight: 900, margin: '0 0 6px' }}>{store?.name}</h4>
+                  <a
+                    href={`https://api.qrserver.com/v1/create-qr-code/?size=1000x1000&data=https://tienda-zeply.vercel.app/tienda/${store?.slug}`}
+                    download="qr-tienda.png"
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '10px 18px', borderRadius: '999px', backgroundColor: primaryColor, color: '#ffffff', fontWeight: 800, fontSize: '0.84rem', textDecoration: 'none' }}
+                  >
+                    <Download size={15} />
+                    <span>Descargar QR para Empaques</span>
+                  </a>
                 </div>
               </div>
             </div>
           )}
 
           {/* ============================================================== */}
-          {/* MÓDULO 8: MI PLAN & BENEFICIOS ACUMULATIVOS                    */}
+          {/* MÓDULO 8: REVISTA DIGITAL PDF                                  */}
+          {/* ============================================================== */}
+          {activeTab === 'magazine' && (
+            <div style={{ width: '100%' }}>
+              <div style={{ marginBottom: '22px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <h2 style={{ fontSize: '1.5rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
+                  Catálogo Revista Digital 3D & PDF
+                </h2>
+                <div style={{ display: 'flex', gap: '10px' }}>
+                  <Link
+                    to={`/revista/${store?.slug}`}
+                    target="_blank"
+                    style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 18px', borderRadius: '999px', backgroundColor: primaryColor, color: '#ffffff', fontWeight: 800, fontSize: '0.85rem', textDecoration: 'none' }}
+                  >
+                    <BookOpen size={16} />
+                    <span>Ver Revista Flipbook 3D</span>
+                    <ExternalLink size={14} />
+                  </Link>
+                  <button
+                    onClick={() => { showToast('Descargando PDF...'); downloadStorePdfCatalog(store, products); }}
+                    style={{ padding: '10px 18px', borderRadius: '999px', backgroundColor: '#ffffff', border: '1px solid #cbd5e1', fontWeight: 800, fontSize: '0.85rem', cursor: 'pointer' }}
+                  >
+                    Descargar PDF
+                  </button>
+                </div>
+              </div>
+
+              <div style={{ backgroundColor: '#0f172a', borderRadius: '24px', padding: '40px 20px', textAlign: 'center', color: '#ffffff' }}>
+                <BookOpen size={48} color={primaryColor} style={{ margin: '0 auto 16px' }} />
+                <h3 style={{ fontSize: '1.3rem', fontWeight: 900, margin: '0 0 8px' }}>
+                  Revista Interactiva de 2 Hojas Lista para Compartir
+                </h3>
+                <p style={{ fontSize: '0.85rem', color: '#94a3b8', maxWidth: '600px', margin: '0 auto' }}>
+                  Tus clientes pueden hojear tus {products.length} productos con efecto de libro abierto y pedir por WhatsApp.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* ============================================================== */}
+          {/* MÓDULO 9: MI PLAN                                              */}
           {/* ============================================================== */}
           {activeTab === 'plan' && (
             <div style={{ width: '100%' }}>
-              <div style={{ marginBottom: '22px' }}>
-                <h2 style={{ fontSize: '1.5rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
-                  Mi Suscripción & Límites de Plan
-                </h2>
-                <p style={{ fontSize: '0.85rem', color: '#64748b', margin: '4px 0 0' }}>
-                  Planes diseñados para comerciantes y marcas colombianas con 7 días de prueba gratis
-                </p>
-              </div>
+              <h2 style={{ fontSize: '1.5rem', fontWeight: 900, color: '#0b1528', margin: '0 0 20px' }}>
+                Mi Suscripción & Límites de Plan
+              </h2>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px' }}>
                 {Object.entries(PLAN_LIMITS).map(([key, p]) => {
@@ -2969,72 +2732,25 @@ export default function ClientDashboard() {
                         backgroundColor: '#ffffff',
                         borderRadius: '20px',
                         padding: '28px',
-                        border: isCurrent ? '2px solid #0284c7' : '1px solid #e2e8f0',
+                        border: isCurrent ? `2px solid ${primaryColor}` : '1px solid #e2e8f0',
                         position: 'relative',
-                        boxShadow: isCurrent ? '0 8px 24px rgba(2, 132, 199, 0.15)' : 'none',
                       }}
                     >
                       {isCurrent && (
-                        <span
-                          style={{
-                            position: 'absolute',
-                            top: '-12px',
-                            right: '24px',
-                            backgroundColor: '#0284c7',
-                            color: '#ffffff',
-                            fontSize: '0.72rem',
-                            fontWeight: 900,
-                            padding: '4px 12px',
-                            borderRadius: '999px',
-                            textTransform: 'uppercase',
-                          }}
-                        >
-                          Tu Plan Actual
+                        <span style={{ position: 'absolute', top: '-12px', right: '24px', backgroundColor: primaryColor, color: '#ffffff', fontSize: '0.72rem', fontWeight: 900, padding: '4px 12px', borderRadius: '999px' }}>
+                          Plan Actual
                         </span>
                       )}
-
-                      <h3 style={{ fontSize: '1.25rem', fontWeight: 900, color: '#0b1528', margin: '0 0 6px' }}>
-                        {p.name}
-                      </h3>
-                      <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#0284c7', fontFamily: 'var(--font-display)', margin: '10px 0 16px' }}>
+                      <h3 style={{ fontSize: '1.25rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>{p.name}</h3>
+                      <div style={{ fontSize: '1.6rem', fontWeight: 900, color: primaryColor, margin: '10px 0 16px' }}>
                         ${p.priceCOP.toLocaleString('es-CO')} <span style={{ fontSize: '0.85rem', color: '#64748b' }}>/ mes</span>
                       </div>
-
-                      <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 24px', display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '0.85rem', color: '#475569' }}>
-                        <li style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <Check size={16} color="#16a34a" />
-                          <span>Hasta <strong>{p.maxProducts === 9999 ? 'Ilimitados' : p.maxProducts} productos</strong> en catálogo</span>
-                        </li>
-                        <li style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <Check size={16} color="#16a34a" />
-                          <span>Hasta <strong>{p.maxBanners} banners</strong> promocionales</span>
-                        </li>
-                        <li style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <Check size={16} color="#16a34a" />
-                          <span>Tienda online con carrito deslizante</span>
-                        </li>
-                        <li style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <Check size={16} color="#16a34a" />
-                          <span>Pedidos ilimitados a WhatsApp (0% comisión)</span>
-                        </li>
-                        <li style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <Check size={16} color="#16a34a" />
-                          <span>Generador de Código QR para empaques</span>
-                        </li>
-                        {key !== 'BASIC' && (
-                          <li style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <Check size={16} color="#16a34a" />
-                            <span>Revista Digital interactiva Flipbook 3D</span>
-                          </li>
-                        )}
-                        {key === 'PRO' && (
-                          <li style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <Check size={16} color="#16a34a" />
-                            <span>Pasarela de pagos en línea (Wompi, PSE, Tarjetas)</span>
-                          </li>
-                        )}
+                      <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 20px', display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.85rem', color: '#475569' }}>
+                        <li>✓ Hasta {p.maxProducts === 9999 ? 'Ilimitados' : p.maxProducts} productos</li>
+                        <li>✓ Hasta {p.maxBanners} banners de tienda</li>
+                        <li>✓ Tienda online con carrito deslizante</li>
+                        <li>✓ Configuración de envíos por ciudad</li>
                       </ul>
-
                       <button
                         onClick={() => {
                           if (isCurrent) return;
@@ -3042,17 +2758,7 @@ export default function ClientDashboard() {
                           localStorage.setItem('zeply_client_session', JSON.stringify({ ...store, plan: key }));
                           showToast(`Plan actualizado a ${p.name}`);
                         }}
-                        style={{
-                          width: '100%',
-                          padding: '12px',
-                          borderRadius: '10px',
-                          border: isCurrent ? '1px solid #cbd5e1' : 'none',
-                          backgroundColor: isCurrent ? '#f8fafc' : '#0284c7',
-                          color: isCurrent ? '#64748b' : '#ffffff',
-                          fontWeight: 800,
-                          fontSize: '0.88rem',
-                          cursor: isCurrent ? 'default' : 'pointer',
-                        }}
+                        style={{ width: '100%', padding: '12px', borderRadius: '10px', backgroundColor: isCurrent ? '#f1f5f9' : primaryColor, color: isCurrent ? '#64748b' : '#ffffff', border: 'none', fontWeight: 800, cursor: isCurrent ? 'default' : 'pointer' }}
                       >
                         {isCurrent ? 'Plan Activo' : `Cambiar a ${p.name}`}
                       </button>
