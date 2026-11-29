@@ -1,79 +1,144 @@
 import React from 'react';
-import { ShoppingBag, Search, Sparkles } from 'lucide-react';
+import { ShoppingBag, Flame } from 'lucide-react';
 
 export default function ClothingShoesHeader({
   storeConfig,
   currentTab,
   onSwitchTab,
   onOpenCart,
-  cartItemsCount,
-  onOpenAdminSimulator
+  cartItemsCount
 }) {
   const storeName = storeConfig?.storeName || 'TIENDA OFICIAL';
   const logoInitial = storeConfig?.logoInitial || storeName.charAt(0).toUpperCase();
   const tagline = storeConfig?.tagline || 'Calzado & Moda Urbana';
   const logoUrl = storeConfig?.logoUrl;
-  const announcementText = storeConfig?.announcementText || '⚡ OFERTAS DE TEMPORADA: Hasta 40% OFF en Calzado y 2x1 en Prendas';
+  const announcementText = storeConfig?.announcementText || '⚡ OFERTAS DE TEMPORADA: Hasta 40% OFF en Calzado y 2x1 en Prendas • Envíos Gratis > $60';
+  const primaryColor = storeConfig?.primaryColor || '#0f172a';
 
   return (
     <>
       {/* 1. Barra de Anuncios Superior */}
       <div 
-        className="text-white text-xs font-semibold py-2 px-4 text-center tracking-wider flex items-center justify-center gap-2 select-none"
-        style={{ backgroundColor: '#09090b' }}
+        style={{
+          backgroundColor: '#09090b',
+          color: '#ffffff',
+          fontSize: '0.78rem',
+          fontWeight: 700,
+          padding: '9px 16px',
+          textAlign: 'center',
+          letterSpacing: '0.04em',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: '8px',
+          borderBottom: '1px solid rgba(255,255,255,0.08)'
+        }}
       >
-        <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+        <span 
+          style={{
+            display: 'inline-block',
+            width: '8px',
+            height: '8px',
+            borderRadius: '50%',
+            backgroundColor: '#10b981',
+            boxShadow: '0 0 10px #10b981'
+          }} 
+        />
         <span>{announcementText}</span>
       </div>
 
       {/* 2. Cabecera Principal */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs transition-all">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
-          
+      <header 
+        style={{
+          position: 'sticky',
+          top: 0,
+          zIndex: 40,
+          backgroundColor: 'rgba(255, 255, 255, 0.96)',
+          backdropFilter: 'blur(12px)',
+          WebkitBackdropFilter: 'blur(12px)',
+          borderBottom: '1px solid #e2e8f0',
+          boxShadow: '0 2px 10px rgba(0,0,0,0.03)'
+        }}
+      >
+        <div 
+          style={{
+            maxWidth: '1280px',
+            margin: '0 auto',
+            padding: '0 20px',
+            height: '68px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '16px'
+          }}
+        >
           {/* Logo y Nombre del Cliente (100% dinámico, NUNCA 'Zeply') */}
-          <div className="flex items-center gap-8">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '32px' }}>
             <button
               type="button"
               onClick={() => onSwitchTab('home')}
-              className="flex items-center gap-3 text-left group cursor-pointer focus:outline-hidden"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '12px',
+                textAlign: 'left',
+                background: 'transparent',
+                border: 'none',
+                cursor: 'pointer',
+                padding: 0
+              }}
             >
               {logoUrl ? (
                 <img
                   src={logoUrl}
                   alt={storeName}
-                  className="h-10 w-auto max-w-[150px] object-contain rounded-lg"
+                  style={{ height: '42px', width: 'auto', maxWidth: '160px', objectFit: 'contain', borderRadius: '8px' }}
                 />
               ) : (
                 <div
-                  className="w-11 h-11 rounded-xl flex items-center justify-center text-white font-black text-xl shadow-md transition-transform duration-200 group-hover:scale-105"
-                  style={{ backgroundColor: 'var(--store-primary, #0f172a)' }}
+                  style={{
+                    width: '42px',
+                    height: '42px',
+                    borderRadius: '12px',
+                    backgroundColor: primaryColor,
+                    color: '#ffffff',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontWeight: 900,
+                    fontSize: '1.25rem',
+                    boxShadow: '0 4px 14px rgba(0,0,0,0.15)'
+                  }}
                 >
                   {logoInitial}
                 </div>
               )}
               
               <div>
-                <span className="font-extrabold text-xl tracking-tight text-slate-900 block leading-tight group-hover:text-slate-800">
+                <span style={{ fontSize: '1.15rem', fontWeight: 900, color: '#0b1528', display: 'block', lineHeight: 1.15, letterSpacing: '-0.02em' }}>
                   {storeName}
                 </span>
-                <span className="text-[10px] uppercase font-bold tracking-widest text-slate-400 block -mt-0.5">
+                <span style={{ fontSize: '0.68rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#64748b', display: 'block', marginTop: '2px' }}>
                   {tagline}
                 </span>
               </div>
             </button>
 
             {/* Enlaces de Navegación de Escritorio */}
-            <nav className="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600">
+            <nav style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
               <button
                 type="button"
                 onClick={() => onSwitchTab('home')}
-                className={`pb-1 transition-colors cursor-pointer ${
-                  currentTab === 'home'
-                    ? 'text-slate-950 border-b-2 font-bold'
-                    : 'hover:text-slate-950'
-                }`}
                 style={{
-                  borderBottomColor: currentTab === 'home' ? 'var(--store-primary, #0f172a)' : 'transparent'
+                  background: 'none',
+                  border: 'none',
+                  padding: '6px 0',
+                  fontSize: '0.88rem',
+                  fontWeight: currentTab === 'home' ? 800 : 600,
+                  color: currentTab === 'home' ? '#0b1528' : '#475569',
+                  borderBottom: currentTab === 'home' ? `2px solid ${primaryColor}` : '2px solid transparent',
+                  cursor: 'pointer',
+                  transition: 'color 0.2s'
                 }}
               >
                 Inicio
@@ -82,13 +147,16 @@ export default function ClothingShoesHeader({
               <button
                 type="button"
                 onClick={() => onSwitchTab('catalog')}
-                className={`pb-1 transition-colors cursor-pointer ${
-                  currentTab === 'catalog'
-                    ? 'text-slate-950 border-b-2 font-bold'
-                    : 'hover:text-slate-950'
-                }`}
                 style={{
-                  borderBottomColor: currentTab === 'catalog' ? 'var(--store-primary, #0f172a)' : 'transparent'
+                  background: 'none',
+                  border: 'none',
+                  padding: '6px 0',
+                  fontSize: '0.88rem',
+                  fontWeight: currentTab === 'catalog' ? 800 : 600,
+                  color: currentTab === 'catalog' ? '#0b1528' : '#475569',
+                  borderBottom: currentTab === 'catalog' ? `2px solid ${primaryColor}` : '2px solid transparent',
+                  cursor: 'pointer',
+                  transition: 'color 0.2s'
                 }}
               >
                 Catálogo Completo
@@ -97,50 +165,109 @@ export default function ClothingShoesHeader({
               <button
                 type="button"
                 onClick={() => onSwitchTab('catalog', '2x1')}
-                className="pb-1 text-rose-600 hover:text-rose-700 transition-colors font-bold flex items-center gap-1 cursor-pointer"
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  padding: '6px 0',
+                  fontSize: '0.88rem',
+                  fontWeight: 800,
+                  color: '#e11d48',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  cursor: 'pointer'
+                }}
               >
                 <span>👟 Zona 2x1</span>
-                <span className="text-[10px] bg-rose-100 text-rose-700 px-1.5 py-0.2 rounded font-black">PROMO</span>
+                <span style={{ fontSize: '0.62rem', backgroundColor: '#ffe4e6', color: '#e11d48', padding: '2px 6px', borderRadius: '4px', fontWeight: 900 }}>
+                  HOT
+                </span>
               </button>
 
               <button
                 type="button"
                 onClick={() => onSwitchTab('catalog', '40off')}
-                className="pb-1 text-amber-600 hover:text-amber-700 transition-colors font-bold flex items-center gap-1 cursor-pointer"
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  padding: '6px 0',
+                  fontSize: '0.88rem',
+                  fontWeight: 800,
+                  color: '#d97706',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                  cursor: 'pointer'
+                }}
               >
-                <span>🔥 Liquidación -40%</span>
+                <Flame size={14} className="text-amber-500" />
+                <span>Liquidación -40%</span>
               </button>
             </nav>
           </div>
 
-          {/* Acciones: Pastillas de Navegación + Carrito */}
-          <div className="flex items-center gap-3">
-            {/* Selector de vistas rápido */}
-            <div className="hidden sm:flex bg-slate-100 p-1 rounded-xl text-xs font-semibold border border-slate-200">
+          {/* Pastillas de Selector de Vistas + Botón Carrito */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+            <div 
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                backgroundColor: '#f1f5f9',
+                padding: '4px',
+                borderRadius: '12px',
+                border: '1px solid #e2e8f0'
+              }}
+            >
               <button
                 type="button"
                 onClick={() => onSwitchTab('home')}
-                className={`px-3 py-1.5 rounded-lg cursor-pointer transition ${
-                  currentTab === 'home' ? 'bg-white shadow-xs text-slate-950 font-bold' : 'text-slate-600 hover:text-slate-900'
-                }`}
+                style={{
+                  padding: '6px 14px',
+                  borderRadius: '8px',
+                  fontSize: '0.8rem',
+                  fontWeight: currentTab === 'home' ? 800 : 600,
+                  backgroundColor: currentTab === 'home' ? '#ffffff' : 'transparent',
+                  color: currentTab === 'home' ? '#0b1528' : '#64748b',
+                  boxShadow: currentTab === 'home' ? '0 2px 6px rgba(0,0,0,0.06)' : 'none',
+                  border: 'none',
+                  cursor: 'pointer'
+                }}
               >
                 Home
               </button>
+
               <button
                 type="button"
                 onClick={() => onSwitchTab('catalog')}
-                className={`px-3 py-1.5 rounded-lg cursor-pointer transition ${
-                  currentTab === 'catalog' ? 'bg-white shadow-xs text-slate-950 font-bold' : 'text-slate-600 hover:text-slate-900'
-                }`}
+                style={{
+                  padding: '6px 14px',
+                  borderRadius: '8px',
+                  fontSize: '0.8rem',
+                  fontWeight: currentTab === 'catalog' ? 800 : 600,
+                  backgroundColor: currentTab === 'catalog' ? '#ffffff' : 'transparent',
+                  color: currentTab === 'catalog' ? '#0b1528' : '#64748b',
+                  boxShadow: currentTab === 'catalog' ? '0 2px 6px rgba(0,0,0,0.06)' : 'none',
+                  border: 'none',
+                  cursor: 'pointer'
+                }}
               >
                 Catálogo
               </button>
+
               <button
                 type="button"
                 onClick={() => onSwitchTab('product')}
-                className={`px-3 py-1.5 rounded-lg cursor-pointer transition ${
-                  currentTab === 'product' ? 'bg-white shadow-xs text-slate-950 font-bold' : 'text-slate-600 hover:text-slate-900'
-                }`}
+                style={{
+                  padding: '6px 14px',
+                  borderRadius: '8px',
+                  fontSize: '0.8rem',
+                  fontWeight: currentTab === 'product' ? 800 : 600,
+                  backgroundColor: currentTab === 'product' ? '#ffffff' : 'transparent',
+                  color: currentTab === 'product' ? '#0b1528' : '#64748b',
+                  boxShadow: currentTab === 'product' ? '0 2px 6px rgba(0,0,0,0.06)' : 'none',
+                  border: 'none',
+                  cursor: 'pointer'
+                }}
               >
                 Producto
               </button>
@@ -150,14 +277,42 @@ export default function ClothingShoesHeader({
             <button
               type="button"
               onClick={onOpenCart}
-              className="relative w-11 h-11 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-800 transition cursor-pointer"
+              style={{
+                position: 'relative',
+                width: '44px',
+                height: '44px',
+                borderRadius: '50%',
+                backgroundColor: '#f1f5f9',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#0f172a',
+                border: 'none',
+                cursor: 'pointer',
+                transition: 'background-color 0.2s'
+              }}
               title="Ver Bolsa de Compras"
             >
               <ShoppingBag size={20} />
               {cartItemsCount > 0 && (
                 <span
-                  className="absolute -top-1 -right-1 w-5 h-5 text-white text-[11px] font-black rounded-full flex items-center justify-center border-2 border-white shadow-xs"
-                  style={{ backgroundColor: 'var(--store-primary, #0f172a)' }}
+                  style={{
+                    position: 'absolute',
+                    top: '-2px',
+                    right: '-2px',
+                    width: '20px',
+                    height: '20px',
+                    borderRadius: '50%',
+                    backgroundColor: primaryColor,
+                    color: '#ffffff',
+                    fontSize: '0.7rem',
+                    fontWeight: 900,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    border: '2px solid #ffffff',
+                    boxShadow: '0 2px 6px rgba(0,0,0,0.2)'
+                  }}
                 >
                   {cartItemsCount}
                 </span>

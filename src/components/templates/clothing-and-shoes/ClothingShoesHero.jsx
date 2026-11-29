@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Flame, ShieldCheck, Truck, RefreshCw } from 'lucide-react';
+import { ArrowRight, Flame, ShieldCheck, Truck, RefreshCw, Check } from 'lucide-react';
 
 export default function ClothingShoesHero({
   onExploreCatalog,
@@ -16,35 +16,129 @@ export default function ClothingShoesHero({
   };
 
   return (
-    <section className="relative bg-gradient-to-br from-slate-950 via-slate-900 to-zinc-950 text-white overflow-hidden py-14 sm:py-20 lg:py-24">
-      {/* Luces de fondo decorativas */}
-      <div className="absolute -top-32 -right-32 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-32 -left-32 w-96 h-96 bg-rose-500/10 rounded-full blur-3xl pointer-events-none" />
+    <section 
+      style={{
+        position: 'relative',
+        background: 'linear-gradient(135deg, #090d16 0%, #111827 50%, #030712 100%)',
+        color: '#ffffff',
+        overflow: 'hidden',
+        padding: '64px 20px 84px'
+      }}
+    >
+      {/* Luces sutiles de fondo */}
+      <div 
+        style={{
+          position: 'absolute',
+          top: '-100px',
+          right: '-100px',
+          width: '380px',
+          height: '380px',
+          borderRadius: '50%',
+          backgroundColor: 'rgba(245, 158, 11, 0.08)',
+          filter: 'blur(80px)',
+          pointerEvents: 'none'
+        }} 
+      />
+      <div 
+        style={{
+          position: 'absolute',
+          bottom: '-100px',
+          left: '-100px',
+          width: '380px',
+          height: '380px',
+          borderRadius: '50%',
+          backgroundColor: 'rgba(225, 29, 72, 0.08)',
+          filter: 'blur(80px)',
+          pointerEvents: 'none'
+        }} 
+      />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <div 
+        style={{
+          maxWidth: '1280px',
+          margin: '0 auto',
+          position: 'relative',
+          zIndex: 10,
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+          gap: '48px',
+          alignItems: 'center'
+        }}
+      >
         
-        {/* Lado Izquierdo: Propuesta de Valor y CTAs */}
-        <div className="lg:col-span-7 space-y-6">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs font-bold uppercase tracking-wider text-amber-300">
+        {/* Columna Izquierda: Textos y Acciones */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
+          
+          <div 
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '8px',
+              padding: '6px 16px',
+              borderRadius: '999px',
+              backgroundColor: 'rgba(255, 255, 255, 0.08)',
+              border: '1px solid rgba(255, 255, 255, 0.18)',
+              color: '#fde047',
+              fontSize: '0.75rem',
+              fontWeight: 800,
+              textTransform: 'uppercase',
+              letterSpacing: '0.06em',
+              width: 'fit-content'
+            }}
+          >
             <Flame size={14} className="text-amber-400" />
             <span>Colección Oficial 2025/2026</span>
-            <span className="w-1 h-1 rounded-full bg-white/40" />
+            <span style={{ width: '4px', height: '4px', borderRadius: '50%', backgroundColor: 'rgba(255,255,255,0.4)' }} />
             <span>Edición Limitada</span>
           </div>
 
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.08] text-white">
+          <h1 
+            style={{
+              fontSize: 'clamp(2.4rem, 5vw, 3.6rem)',
+              fontWeight: 900,
+              letterSpacing: '-0.03em',
+              lineHeight: 1.08,
+              color: '#ffffff',
+              margin: 0
+            }}
+          >
             Calzado Ergonómico y Moda Urbana Sin Límites.
           </h1>
 
-          <p className="text-slate-300 text-base sm:text-lg max-w-xl font-normal leading-relaxed">
+          <p 
+            style={{
+              fontSize: '1.05rem',
+              color: '#cbd5e1',
+              lineHeight: 1.6,
+              maxWidth: '560px',
+              margin: 0,
+              fontWeight: 400
+            }}
+          >
             Descubre sneakers de alto rendimiento y prendas streetwear fabricadas con tejidos pesados de máxima durabilidad. Tallas exactas, entrega rápida y checkout seguro con Shopify.
           </p>
 
-          <div className="flex flex-wrap items-center gap-4 pt-2">
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '14px', paddingTop: '6px' }}>
             <button
               type="button"
               onClick={onExploreCatalog}
-              className="px-7 py-4 bg-white text-slate-950 hover:bg-slate-100 rounded-xl font-extrabold text-sm tracking-wide transition shadow-xl shadow-white/10 flex items-center gap-2 cursor-pointer"
+              style={{
+                padding: '16px 30px',
+                backgroundColor: '#ffffff',
+                color: '#090d16',
+                borderRadius: '14px',
+                fontWeight: 900,
+                fontSize: '0.92rem',
+                border: 'none',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+                boxShadow: '0 10px 25px rgba(255, 255, 255, 0.18)',
+                transition: 'transform 0.2s, background-color 0.2s'
+              }}
+              onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#f1f5f9'; e.currentTarget.style.transform = 'translateY(-2px)'; }}
+              onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#ffffff'; e.currentTarget.style.transform = 'translateY(0)'; }}
             >
               <span>Explorar Todo el Catálogo</span>
               <ArrowRight size={18} />
@@ -53,64 +147,142 @@ export default function ClothingShoesHero({
             <button
               type="button"
               onClick={() => onOpenPromoCampaign('2x1')}
-              className="px-6 py-4 bg-rose-600 hover:bg-rose-500 text-white rounded-xl font-bold text-sm tracking-wide transition shadow-xl shadow-rose-600/30 flex items-center gap-2 cursor-pointer"
+              style={{
+                padding: '16px 26px',
+                backgroundColor: '#e11d48',
+                color: '#ffffff',
+                borderRadius: '14px',
+                fontWeight: 800,
+                fontSize: '0.92rem',
+                border: 'none',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                boxShadow: '0 10px 25px rgba(225, 29, 72, 0.35)',
+                transition: 'transform 0.2s, background-color 0.2s'
+              }}
+              onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#be123c'; e.currentTarget.style.transform = 'translateY(-2px)'; }}
+              onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#e11d48'; e.currentTarget.style.transform = 'translateY(0)'; }}
             >
               <span>Aprovechar 2x1 en Calzado</span>
-              <span className="bg-black/30 text-white text-[10px] px-1.5 py-0.5 rounded font-black">HOT</span>
+              <span style={{ fontSize: '0.62rem', backgroundColor: '#881337', padding: '2px 6px', borderRadius: '4px', fontWeight: 900 }}>
+                HOT
+              </span>
             </button>
           </div>
 
           {/* Badges de Garantía */}
-          <div className="grid grid-cols-3 gap-4 pt-8 border-t border-white/10 max-w-lg text-xs">
-            <div className="flex items-start gap-2.5">
-              <Truck size={18} className="text-emerald-400 shrink-0 mt-0.5" />
-              <div>
-                <p className="font-bold text-white text-sm">Despacho 24h</p>
-                <p className="text-slate-400 text-[11px]">Envíos asegurados</p>
-              </div>
+          <div 
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(3, 1fr)',
+              gap: '16px',
+              paddingTop: '24px',
+              borderTop: '1px solid rgba(255, 255, 255, 0.12)',
+              maxWidth: '520px'
+            }}
+          >
+            <div>
+              <p style={{ fontWeight: 800, fontSize: '0.92rem', color: '#ffffff', margin: 0 }}>48 Horas</p>
+              <p style={{ fontSize: '0.76rem', color: '#94a3b8', margin: '2px 0 0' }}>Envíos asegurados</p>
             </div>
-
-            <div className="flex items-start gap-2.5">
-              <RefreshCw size={18} className="text-amber-400 shrink-0 mt-0.5" />
-              <div>
-                <p className="font-bold text-white text-sm">Cambio Gratis</p>
-                <p className="text-slate-400 text-[11px]">Garantía de calce</p>
-              </div>
+            <div>
+              <p style={{ fontWeight: 800, fontSize: '0.92rem', color: '#ffffff', margin: 0 }}>Cambio Gratis</p>
+              <p style={{ fontSize: '0.76rem', color: '#94a3b8', margin: '2px 0 0' }}>Garantía de calce</p>
             </div>
-
-            <div className="flex items-start gap-2.5">
-              <ShieldCheck size={18} className="text-sky-400 shrink-0 mt-0.5" />
-              <div>
-                <p className="font-bold text-white text-sm">Shopify Secure</p>
-                <p className="text-slate-400 text-[11px]">Checkout blindado</p>
-              </div>
+            <div>
+              <p style={{ fontWeight: 800, fontSize: '0.92rem', color: '#ffffff', margin: 0 }}>Shopify Checkout</p>
+              <p style={{ fontSize: '0.76rem', color: '#94a3b8', margin: '2px 0 0' }}>Pago 100% blindado</p>
             </div>
           </div>
         </div>
 
-        {/* Lado Derecho: Tarjeta Visual de Producto Estrella */}
-        <div className="lg:col-span-5 relative">
-          <div className="relative rounded-3xl bg-gradient-to-tr from-white/15 to-white/5 p-4 border border-white/20 backdrop-blur-xl shadow-2xl">
-            <div className="h-80 sm:h-96 rounded-2xl bg-zinc-900 overflow-hidden relative group">
+        {/* Columna Derecha: Tarjeta Visual de Producto Estrella */}
+        <div style={{ position: 'relative' }}>
+          <div 
+            style={{
+              background: 'linear-gradient(135deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.04) 100%)',
+              border: '1px solid rgba(255,255,255,0.18)',
+              borderRadius: '28px',
+              padding: '14px',
+              boxShadow: '0 25px 50px rgba(0,0,0,0.5)',
+              backdropFilter: 'blur(20px)'
+            }}
+          >
+            <div 
+              style={{
+                height: '380px',
+                borderRadius: '20px',
+                overflow: 'hidden',
+                position: 'relative',
+                backgroundColor: '#18181b'
+              }}
+            >
               <img
                 src={displayProduct.image}
                 alt={displayProduct.title}
-                className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  objectPosition: 'center',
+                  display: 'block'
+                }}
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+              <div 
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  background: 'linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.1) 50%, transparent 100%)'
+                }} 
+              />
               
-              <div className="absolute top-4 left-4 bg-rose-600 text-white text-xs font-black uppercase px-2.5 py-1 rounded-md shadow-md">
+              <div 
+                style={{
+                  position: 'absolute',
+                  top: '16px',
+                  left: '16px',
+                  backgroundColor: '#e11d48',
+                  color: '#ffffff',
+                  fontSize: '0.72rem',
+                  fontWeight: 900,
+                  textTransform: 'uppercase',
+                  padding: '5px 10px',
+                  borderRadius: '6px',
+                  boxShadow: '0 4px 10px rgba(0,0,0,0.3)'
+                }}
+              >
                 -35% OFERTA FLASH
               </div>
 
-              <div className="absolute bottom-4 left-4 right-4 text-white flex items-end justify-between">
+              <div 
+                style={{
+                  position: 'absolute',
+                  bottom: '16px',
+                  left: '16px',
+                  right: '16px',
+                  display: 'flex',
+                  alignItems: 'flex-end',
+                  justifyContent: 'space-between',
+                  color: '#ffffff'
+                }}
+              >
                 <div>
-                  <span className="text-xs text-amber-300 font-bold tracking-wider uppercase">Más Vendido</span>
-                  <h3 className="text-lg font-black">{displayProduct.title}</h3>
-                  <div className="flex items-baseline gap-2 mt-1">
-                    <span className="text-xl font-black text-white">${displayProduct.price.toFixed(2)}</span>
+                  <span style={{ fontSize: '0.72rem', color: '#fde047', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                    Más Vendido
+                  </span>
+                  <h3 style={{ fontSize: '1.2rem', fontWeight: 900, margin: '2px 0 0' }}>
+                    {displayProduct.title}
+                  </h3>
+                  <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginTop: '4px' }}>
+                    <span style={{ fontSize: '1.35rem', fontWeight: 900, color: '#ffffff' }}>
+                      ${displayProduct.price.toFixed(2)}
+                    </span>
                     {displayProduct.comparePrice && (
-                      <span className="text-xs text-slate-400 line-through">${displayProduct.comparePrice.toFixed(2)}</span>
+                      <span style={{ fontSize: '0.82rem', color: '#94a3b8', textDecoration: 'line-through' }}>
+                        ${displayProduct.comparePrice.toFixed(2)}
+                      </span>
                     )}
                   </div>
                 </div>
@@ -118,11 +290,62 @@ export default function ClothingShoesHero({
                 <button
                   type="button"
                   onClick={() => onOpenProductDetail(displayProduct)}
-                  className="px-4 py-2 bg-white text-slate-900 text-xs font-extrabold rounded-xl hover:bg-slate-200 transition shadow-lg cursor-pointer"
+                  style={{
+                    padding: '10px 18px',
+                    backgroundColor: '#ffffff',
+                    color: '#0f172a',
+                    fontSize: '0.82rem',
+                    fontWeight: 900,
+                    borderRadius: '12px',
+                    border: 'none',
+                    cursor: 'pointer',
+                    boxShadow: '0 4px 14px rgba(0,0,0,0.3)',
+                    transition: 'background-color 0.2s'
+                  }}
+                  onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#e2e8f0'}
+                  onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#ffffff'}
                 >
-                  Ver Ficha →
+                  Ver Modelo
                 </button>
               </div>
+            </div>
+          </div>
+
+          {/* Insignia flotante en esquina */}
+          <div 
+            style={{
+              position: 'absolute',
+              bottom: '-20px',
+              left: '-16px',
+              backgroundColor: '#ffffff',
+              color: '#0f172a',
+              borderRadius: '16px',
+              padding: '12px 18px',
+              boxShadow: '0 12px 30px rgba(0,0,0,0.18)',
+              border: '1px solid #f1f5f9',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px'
+            }}
+          >
+            <div 
+              style={{
+                width: '36px',
+                height: '36px',
+                borderRadius: '10px',
+                backgroundColor: '#ecfdf5',
+                color: '#059669',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontWeight: 900
+              }}
+            >
+              ✓
+            </div>
+            <div>
+              <p style={{ fontSize: '0.78rem', fontWeight: 900, margin: 0, color: '#0f172a' }}>Tallas Disponibles</p>
+              <p style={{ fontSize: '0.7rem', color: '#64748b', margin: '2px 0 0' }}>Calzado: 37 al 44 | Ropa: S al XL</p>
             </div>
           </div>
         </div>

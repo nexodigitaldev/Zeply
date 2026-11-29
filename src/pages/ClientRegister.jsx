@@ -79,6 +79,7 @@ export default function ClientRegister() {
   // Form State Inicial
   const [formData, setFormData] = useState({
     storeName: '',
+    niche: 'ropa',
     ownerName: '',
     email: '',
     password: '',
@@ -90,8 +91,8 @@ export default function ClientRegister() {
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [onboardingStep, setOnboardingStep] = useState(1);
   const [selectedChannels, setSelectedChannels] = useState(['online']);
-  const [selectedCurrentSelling, setSelectedCurrentSelling] = useState('starting');
-  const [selectedProductType, setSelectedProductType] = useState('physical');
+  const [selectedCurrentSelling, setSelectedCurrentSelling] = useState(['starting']);
+  const [selectedProductType, setSelectedProductType] = useState(['physical']);
   const [launchProgress, setLaunchProgress] = useState(0);
 
   const handleRegisterSubmit = (e) => {
@@ -126,10 +127,12 @@ export default function ClientRegister() {
       .replace(/[\s_-]+/g, '-')
       .replace(/^-+|-+$/g, '') || `tienda-${Date.now()}`;
 
+    const selectedNiche = formData.niche || 'ropa';
+
     const newTenant = {
       name: formData.storeName,
       slug: slug,
-      niche: 'ropa',
+      niche: selectedNiche,
       country: 'Colombia',
       country_code: '+57',
       whatsapp: formData.whatsapp || '573124567890',
@@ -171,48 +174,223 @@ export default function ClientRegister() {
 
     localStorage.setItem('zeply_client_session', JSON.stringify(clientSession));
 
-    // Crear productos de muestra para el catálogo de la tienda
-    const defaultProducts = [
-      {
-        id: `p-${Date.now()}-1`,
-        tenant_id: tenantId,
-        name: 'Chaqueta Bomber Aviator Cuero Genuino',
-        price: 295000,
-        compare_at_price: 360000,
-        stock: 18,
-        sku: 'BCM-01',
-        category: 'Chaquetas & Abrigos',
-        image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?w=600&auto=format&fit=crop&q=80',
-        variations: ['Negro', 'Café'],
-        is_active: true,
-      },
-      {
-        id: `p-${Date.now()}-2`,
-        tenant_id: tenantId,
-        name: 'Vestido Midi Silk Floral Garden',
-        price: 189000,
-        compare_at_price: 250000,
-        stock: 12,
-        sku: 'VES-02',
-        category: 'Vestidos',
-        image: 'https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=600&auto=format&fit=crop&q=80',
-        variations: ['Rojo Carmesí', 'Blanco'],
-        is_active: true,
-      },
-      {
-        id: `p-${Date.now()}-3`,
-        tenant_id: tenantId,
-        name: 'Camisa Oversize Algodón Pima',
-        price: 125000,
-        compare_at_price: 160000,
-        stock: 30,
-        sku: 'CAM-03',
-        category: 'Camisas',
-        image: 'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=600&auto=format&fit=crop&q=80',
-        variations: ['Beige', 'Blanco'],
-        is_active: true,
-      },
-    ];
+    // Crear productos de muestra para el catálogo de la tienda según el nicho elegido
+    let defaultProducts = [];
+    if (selectedNiche === 'calzado') {
+      defaultProducts = [
+        {
+          id: `p-${Date.now()}-1`,
+          tenant_id: tenantId,
+          name: 'Sneakers Retro Classic Street 90s',
+          price: 320000,
+          compare_at_price: 390000,
+          stock: 25,
+          sku: 'SNK-01',
+          category: 'Sneakers Urbanos',
+          image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&auto=format&fit=crop&q=80',
+          variations: ['38', '39', '40', '41', '42'],
+          is_active: true,
+        },
+        {
+          id: `p-${Date.now()}-2`,
+          tenant_id: tenantId,
+          name: 'Botines Chelsea Cuero Nobuk',
+          price: 285000,
+          compare_at_price: 350000,
+          stock: 15,
+          sku: 'BOT-02',
+          category: 'Botas de Cuero',
+          image: 'https://images.unsplash.com/photo-1608256246200-53e635b5b65f?w=600&auto=format&fit=crop&q=80',
+          variations: ['39', '40', '41', '42'],
+          is_active: true,
+        },
+        {
+          id: `p-${Date.now()}-3`,
+          tenant_id: tenantId,
+          name: 'Tenis Running Ultralight Pro',
+          price: 215000,
+          compare_at_price: 260000,
+          stock: 30,
+          sku: 'RUN-03',
+          category: 'Calzado Deportivo',
+          image: 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=600&auto=format&fit=crop&q=80',
+          variations: ['37', '38', '39', '40', '41'],
+          is_active: true,
+        },
+      ];
+    } else if (selectedNiche === 'joyeria') {
+      defaultProducts = [
+        {
+          id: `p-${Date.now()}-1`,
+          tenant_id: tenantId,
+          name: 'Anillo Solitario Oro 18K & Circonia Suiza',
+          price: 289000,
+          compare_at_price: 350000,
+          stock: 14,
+          sku: 'ANI-01',
+          category: 'Anillos Solitarios',
+          image: 'https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=600&auto=format&fit=crop&q=80',
+          variations: ['Talla 6', 'Talla 7', 'Talla 8'],
+          is_active: true,
+        },
+        {
+          id: `p-${Date.now()}-2`,
+          tenant_id: tenantId,
+          name: 'Cadena Tejido Cubano Plata Ley 925',
+          price: 195000,
+          compare_at_price: 240000,
+          stock: 18,
+          sku: 'CAD-02',
+          category: 'Cadenas & Dijes',
+          image: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600&auto=format&fit=crop&q=80',
+          variations: ['Cadena 50cm', 'Cadena 55cm'],
+          is_active: true,
+        },
+        {
+          id: `p-${Date.now()}-3`,
+          tenant_id: tenantId,
+          name: 'Pulsera Tennis Baño de Oro Rosa',
+          price: 165000,
+          compare_at_price: 210000,
+          stock: 20,
+          sku: 'PUL-03',
+          category: 'Pulseras Tennis',
+          image: 'https://images.unsplash.com/photo-1611591475819-79b7b9148d52?w=600&auto=format&fit=crop&q=80',
+          variations: ['Única Ajustable'],
+          is_active: true,
+        },
+      ];
+    } else if (selectedNiche === 'relojes') {
+      defaultProducts = [
+        {
+          id: `p-${Date.now()}-1`,
+          tenant_id: tenantId,
+          name: 'Reloj Cronógrafo Signature Black Edition',
+          price: 420000,
+          compare_at_price: 490000,
+          stock: 10,
+          sku: 'REL-01',
+          category: 'Cronógrafos Automáticos',
+          image: 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=600&auto=format&fit=crop&q=80',
+          variations: ['Negro Mate', 'Plata Acero'],
+          is_active: true,
+        },
+        {
+          id: `p-${Date.now()}-2`,
+          tenant_id: tenantId,
+          name: 'Reloj Clásico Correa Cuero Genuino',
+          price: 310000,
+          compare_at_price: 380000,
+          stock: 16,
+          sku: 'REL-02',
+          category: 'Relojes de Lujo',
+          image: 'https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=600&auto=format&fit=crop&q=80',
+          variations: ['Cuero Café', 'Cuero Negro'],
+          is_active: true,
+        },
+      ];
+    } else if (selectedNiche === 'perfumeria') {
+      defaultProducts = [
+        {
+          id: `p-${Date.now()}-1`,
+          tenant_id: tenantId,
+          name: 'Eau de Parfum Amber & Wood 100ml',
+          price: 280000,
+          compare_at_price: 340000,
+          stock: 20,
+          sku: 'PER-01',
+          category: 'Perfumes Masculinos',
+          image: 'https://images.unsplash.com/photo-1523293182086-7651a899d37f?w=600&auto=format&fit=crop&q=80',
+          variations: ['100 ml', '50 ml'],
+          is_active: true,
+        },
+        {
+          id: `p-${Date.now()}-2`,
+          tenant_id: tenantId,
+          name: 'Fragancia Floral Velvet Rose 100ml',
+          price: 260000,
+          compare_at_price: 310000,
+          stock: 22,
+          sku: 'PER-02',
+          category: 'Fragancias Femeninas',
+          image: 'https://images.unsplash.com/photo-1594035910387-fea47794261f?w=600&auto=format&fit=crop&q=80',
+          variations: ['100 ml'],
+          is_active: true,
+        },
+      ];
+    } else if (selectedNiche === 'celulares') {
+      defaultProducts = [
+        {
+          id: `p-${Date.now()}-1`,
+          tenant_id: tenantId,
+          name: 'iPhone 15 Pro 128GB Titanio Natural',
+          price: 4350000,
+          compare_at_price: 4800000,
+          stock: 8,
+          sku: 'CEL-01',
+          category: 'iPhones Libres',
+          image: 'https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=600&auto=format&fit=crop&q=80',
+          variations: ['128 GB', '256 GB'],
+          is_active: true,
+        },
+        {
+          id: `p-${Date.now()}-2`,
+          tenant_id: tenantId,
+          name: 'Audífonos Inalámbricos Pro Noise Cancelling',
+          price: 390000,
+          compare_at_price: 460000,
+          stock: 18,
+          sku: 'AUD-02',
+          category: 'AirPods & Audífonos',
+          image: 'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=600&auto=format&fit=crop&q=80',
+          variations: ['Blanco', 'Negro'],
+          is_active: true,
+        },
+      ];
+    } else {
+      // Por defecto: ropa / moda
+      defaultProducts = [
+        {
+          id: `p-${Date.now()}-1`,
+          tenant_id: tenantId,
+          name: 'Chaqueta Bomber Aviator Cuero Genuino',
+          price: 295000,
+          compare_at_price: 360000,
+          stock: 18,
+          sku: 'BCM-01',
+          category: 'Chaquetas & Abrigos',
+          image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?w=600&auto=format&fit=crop&q=80',
+          variations: ['Negro', 'Café'],
+          is_active: true,
+        },
+        {
+          id: `p-${Date.now()}-2`,
+          tenant_id: tenantId,
+          name: 'Vestido Midi Silk Floral Garden',
+          price: 189000,
+          compare_at_price: 250000,
+          stock: 12,
+          sku: 'VES-02',
+          category: 'Vestidos',
+          image: 'https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=600&auto=format&fit=crop&q=80',
+          variations: ['Rojo Carmesí', 'Blanco'],
+          is_active: true,
+        },
+        {
+          id: `p-${Date.now()}-3`,
+          tenant_id: tenantId,
+          name: 'Camisa Oversize Algodón Pima',
+          price: 125000,
+          compare_at_price: 160000,
+          stock: 30,
+          sku: 'CAM-03',
+          category: 'Camisas',
+          image: 'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=600&auto=format&fit=crop&q=80',
+          variations: ['Beige', 'Blanco'],
+          is_active: true,
+        },
+      ];
+    }
 
     localStorage.setItem(`zeply_store_products_${slug}`, JSON.stringify(defaultProducts));
 
@@ -248,6 +426,7 @@ export default function ClientRegister() {
           margin: '0 auto',
           height: '100vh',
           boxSizing: 'border-box',
+          overflowY: 'auto',
         }}
       >
         <div style={{ width: '100%', maxWidth: '390px' }}>
@@ -342,6 +521,39 @@ export default function ClientRegister() {
                 onChange={(e) => setFormData({ ...formData, storeName: e.target.value })}
                 style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1.5px solid #cbd5e1', fontSize: '0.82rem', outline: 'none', boxSizing: 'border-box' }}
               />
+            </div>
+
+            <div>
+              <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#1e293b', display: 'block', marginBottom: '2px' }}>
+                Nicho o Categoría principal de tu negocio *
+              </label>
+              <select
+                required
+                value={formData.niche}
+                onChange={(e) => setFormData({ ...formData, niche: e.target.value })}
+                style={{
+                  width: '100%',
+                  padding: '8px 12px',
+                  borderRadius: '8px',
+                  border: '1.5px solid #cbd5e1',
+                  fontSize: '0.82rem',
+                  outline: 'none',
+                  backgroundColor: '#ffffff',
+                  fontWeight: 600,
+                  color: '#0b1528',
+                  boxSizing: 'border-box',
+                  cursor: 'pointer',
+                }}
+              >
+                <option value="ropa">👗 Ropa, Moda & Streetwear</option>
+                <option value="calzado">👟 Calzado, Sneakers & Zapatos</option>
+                <option value="joyeria">💎 Joyería & Bisutería Fina</option>
+                <option value="relojes">⌚ Relojería Fina & Cronógrafos</option>
+                <option value="perfumeria">✨ Perfumería, Belleza & Fragancias</option>
+                <option value="celulares">📱 Celulares, Tecnología & Audio</option>
+                <option value="hogar">🏠 Hogar, Decoración & Muebles</option>
+                <option value="default">🛍️ Tienda General Multicategoría</option>
+              </select>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px' }}>
@@ -661,7 +873,7 @@ export default function ClientRegister() {
                   ¿Ya estás vendiendo?
                 </h2>
                 <p style={{ fontSize: '0.88rem', color: '#64748b', margin: '0 0 20px' }}>
-                  Selecciona la opción que mejor describe tu situación actual.
+                  Selecciona una o varias opciones que describan tu situación actual.
                 </p>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '28px' }}>
@@ -672,11 +884,23 @@ export default function ClientRegister() {
                     { id: 'marketplaces', title: 'Vendo por marketplaces', sub: 'Ej.: Mercado Libre, Facebook Marketplace' },
                     { id: 'starting', title: 'Todavía no vendo, estoy empezando', sub: 'Configuraremos todo desde cero paso a paso' },
                   ].map((opt) => {
-                    const isSelected = selectedCurrentSelling === opt.id;
+                    const isSelected = selectedCurrentSelling.includes(opt.id);
                     return (
                       <div
                         key={opt.id}
-                        onClick={() => setSelectedCurrentSelling(opt.id)}
+                        onClick={() => {
+                          if (opt.id === 'starting') {
+                            setSelectedCurrentSelling(['starting']);
+                          } else {
+                            const withoutStarting = selectedCurrentSelling.filter((id) => id !== 'starting');
+                            if (withoutStarting.includes(opt.id)) {
+                              const remaining = withoutStarting.filter((id) => id !== opt.id);
+                              setSelectedCurrentSelling(remaining.length > 0 ? remaining : ['starting']);
+                            } else {
+                              setSelectedCurrentSelling([...withoutStarting, opt.id]);
+                            }
+                          }
+                        }}
                         style={{
                           padding: '14px 18px',
                           borderRadius: '14px',
@@ -686,18 +910,26 @@ export default function ClientRegister() {
                           display: 'flex',
                           alignItems: 'center',
                           gap: '12px',
+                          transition: 'all 0.15s ease',
                         }}
                       >
                         <div
                           style={{
                             width: '20px',
                             height: '20px',
-                            borderRadius: '50%',
-                            border: isSelected ? '5px solid #0050f0' : '2px solid #cbd5e1',
-                            backgroundColor: '#ffffff',
+                            borderRadius: '6px',
+                            border: isSelected ? '2px solid #0050f0' : '2px solid #cbd5e1',
+                            backgroundColor: isSelected ? '#0050f0' : '#ffffff',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: '#ffffff',
                             flexShrink: 0,
+                            transition: 'all 0.15s ease',
                           }}
-                        />
+                        >
+                          {isSelected && <Check size={14} />}
+                        </div>
                         <div>
                           <div style={{ fontWeight: 800, fontSize: '0.9rem', color: '#0b1528' }}>{opt.title}</div>
                           <div style={{ fontSize: '0.78rem', color: '#64748b' }}>{opt.sub}</div>
@@ -751,7 +983,7 @@ export default function ClientRegister() {
                   ¿Qué tipo de productos vas a vender?
                 </h2>
                 <p style={{ fontSize: '0.88rem', color: '#64748b', margin: '0 0 20px' }}>
-                  Podrás agregar variantes de tallas, colores y envío contraentrega.
+                  Puedes seleccionar varias opciones (físicos, dropshipping, etc.).
                 </p>
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '28px' }}>
@@ -761,23 +993,55 @@ export default function ClientRegister() {
                     { id: 'digital', title: '💻 Productos Digitales', desc: 'Cursos, ebooks, archivos descargables' },
                     { id: 'services', title: '✂️ Servicios & Citas', desc: 'Asesorías, reservas, tratamientos' },
                   ].map((p) => {
-                    const isSelected = selectedProductType === p.id;
+                    const isSelected = selectedProductType.includes(p.id);
                     return (
                       <div
                         key={p.id}
-                        onClick={() => setSelectedProductType(p.id)}
+                        onClick={() => {
+                          if (selectedProductType.includes(p.id)) {
+                            if (selectedProductType.length > 1) {
+                              setSelectedProductType(selectedProductType.filter((x) => x !== p.id));
+                            }
+                          } else {
+                            setSelectedProductType([...selectedProductType, p.id]);
+                          }
+                        }}
                         style={{
                           padding: '16px',
                           borderRadius: '14px',
                           border: isSelected ? '2px solid #0050f0' : '1px solid #e2e8f0',
                           backgroundColor: isSelected ? '#eff6ff' : '#ffffff',
                           cursor: 'pointer',
+                          transition: 'all 0.15s ease',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          justifyContent: 'space-between',
                         }}
                       >
-                        <div style={{ fontWeight: 800, fontSize: '0.92rem', color: '#0b1528', marginBottom: '4px' }}>
-                          {p.title}
+                        <div>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                            <div style={{ fontWeight: 800, fontSize: '0.92rem', color: '#0b1528' }}>
+                              {p.title}
+                            </div>
+                            <div
+                              style={{
+                                width: '18px',
+                                height: '18px',
+                                borderRadius: '5px',
+                                border: isSelected ? '2px solid #0050f0' : '2px solid #cbd5e1',
+                                backgroundColor: isSelected ? '#0050f0' : '#ffffff',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                color: '#ffffff',
+                                flexShrink: 0,
+                              }}
+                            >
+                              {isSelected && <Check size={12} />}
+                            </div>
+                          </div>
+                          <div style={{ fontSize: '0.76rem', color: '#64748b' }}>{p.desc}</div>
                         </div>
-                        <div style={{ fontSize: '0.76rem', color: '#64748b' }}>{p.desc}</div>
                       </div>
                     );
                   })}

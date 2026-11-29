@@ -5,8 +5,6 @@ import {
   Zap, 
   Clock, 
   Ruler, 
-  ShieldCheck, 
-  Truck, 
   ChevronDown, 
   Check, 
   Flame,
@@ -26,14 +24,14 @@ export default function ClothingShoesPDP({
 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [selectedColor, setSelectedColor] = useState(
-    product?.colors && product.colors.length > 0 ? product.colors[0] : { name: "Negro", hex: "#18181b" }
+    product?.colors && product.colors.length > 0 ? product.colors[0] : { name: "Negro Carbón", hex: "#18181b" }
   );
   const [selectedSize, setSelectedSize] = useState(
     product?.sizes && product.sizes.length > 0 ? product.sizes[0] : "41"
   );
   const [quantity, setQuantity] = useState(1);
 
-  // Temporizador de cuenta regresiva para la oferta flash
+  // Temporizador regresivo
   const [timeLeft, setTimeLeft] = useState({ hours: 3, minutes: 42, seconds: 19 });
 
   useEffect(() => {
@@ -49,77 +47,154 @@ export default function ClothingShoesPDP({
   }, []);
 
   const formatTwoDigits = (num) => String(num).padStart(2, '0');
-
   const isShoe = product?.category === 'calzado';
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fadeIn">
+    <div style={{ maxWidth: '1280px', margin: '0 auto', padding: '36px 20px 80px' }}>
       
-      {/* Breadcrumb & Botón Volver */}
-      <div className="mb-6 flex items-center justify-between">
+      {/* Botón Volver y Breadcrumb */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px' }}>
         <button
           type="button"
           onClick={onBackToCatalog}
-          className="text-xs font-bold text-slate-600 hover:text-slate-950 flex items-center gap-1.5 cursor-pointer"
+          style={{
+            background: 'none',
+            border: 'none',
+            fontSize: '0.82rem',
+            fontWeight: 800,
+            color: '#475569',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '6px',
+            cursor: 'pointer'
+          }}
         >
-          <ArrowLeft size={14} />
+          <ArrowLeft size={16} />
           <span>Volver al Catálogo</span>
         </button>
 
-        <nav className="hidden sm:flex text-xs text-slate-400 gap-2 font-medium">
-          <span className="hover:text-slate-600 cursor-pointer" onClick={onBackToCatalog}>Catálogo</span>
+        <nav style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.78rem', color: '#94a3b8', fontWeight: 600 }}>
+          <span style={{ cursor: 'pointer' }} onClick={onBackToCatalog}>Catálogo</span>
           <span>/</span>
-          <span className="text-slate-900 font-bold">{product?.title}</span>
+          <span style={{ color: '#0f172a', fontWeight: 800 }}>{product?.title}</span>
         </nav>
       </div>
 
       {/* Tarjeta Principal de la Ficha de Producto */}
-      <div className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-10">
+      <div 
+        style={{
+          backgroundColor: '#ffffff',
+          borderRadius: '28px',
+          padding: '36px',
+          border: '1px solid #e2e8f0',
+          boxShadow: '0 8px 30px rgba(0,0,0,0.04)',
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))',
+          gap: '48px',
+          alignItems: 'start'
+        }}
+      >
         
         {/* COLUMNA IZQUIERDA: GALERÍA MULTI-ÁNGULO + ACORDEONES */}
-        <div className="lg:col-span-7 space-y-5">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           
-          {/* Imagen Principal Grande con Zoom/Badges */}
-          <div className="relative aspect-4/3 rounded-2xl bg-slate-100 overflow-hidden border border-slate-200">
+          {/* Imagen Principal Grande con Zoom y Badges */}
+          <div 
+            style={{
+              height: '420px',
+              borderRadius: '22px',
+              backgroundColor: '#f1f5f9',
+              overflow: 'hidden',
+              position: 'relative',
+              border: '1px solid #e2e8f0'
+            }}
+          >
             <img
               src={images[activeImageIndex] || product?.image}
               alt={product?.title}
-              className="w-full h-full object-cover object-center transition-all duration-300"
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+                objectPosition: 'center',
+                display: 'block'
+              }}
             />
 
             {/* Badge de Oferta */}
             {product?.discount && (
-              <div className="absolute top-4 left-4 bg-rose-600 text-white text-xs font-black uppercase px-3 py-1 rounded-md shadow-md flex items-center gap-1">
-                <Flame size={12} className="fill-white" />
+              <div 
+                style={{
+                  position: 'absolute',
+                  top: '16px',
+                  left: '16px',
+                  backgroundColor: '#e11d48',
+                  color: '#ffffff',
+                  fontSize: '0.72rem',
+                  fontWeight: 900,
+                  textTransform: 'uppercase',
+                  padding: '5px 12px',
+                  borderRadius: '6px',
+                  boxShadow: '0 4px 10px rgba(0,0,0,0.2)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '4px'
+                }}
+              >
+                <Flame size={13} className="fill-white" />
                 <span>{product.discount} OFERTA FLASH</span>
               </div>
             )}
 
             {/* Sincronización Shopify SKU */}
-            <div className="absolute bottom-4 left-4 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-xl text-[11px] font-bold text-slate-700 border border-slate-200 flex items-center gap-2 shadow-xs">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>Shopify Sync: <strong className="font-mono text-slate-950">{product?.sku || 'SKU-001'}</strong></span>
+            <div 
+              style={{
+                position: 'absolute',
+                bottom: '16px',
+                left: '16px',
+                backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                backdropFilter: 'blur(8px)',
+                padding: '6px 14px',
+                borderRadius: '10px',
+                fontSize: '0.74rem',
+                fontWeight: 800,
+                color: '#334155',
+                border: '1px solid #e2e8f0',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.06)'
+              }}
+            >
+              <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#10b981' }} />
+              <span>Shopify Sync: <strong style={{ fontFamily: 'monospace', color: '#0f172a' }}>{product?.sku || 'SKU-001'}</strong></span>
             </div>
           </div>
 
           {/* Miniaturas de Ángulos */}
           {images.length > 1 && (
-            <div className="grid grid-cols-4 gap-3">
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px' }}>
               {images.map((imgUrl, idx) => (
                 <button
                   key={idx}
                   type="button"
                   onClick={() => setActiveImageIndex(idx)}
-                  className={`aspect-square rounded-xl overflow-hidden p-0.5 border-2 transition-all cursor-pointer ${
-                    activeImageIndex === idx
-                      ? 'border-slate-950 shadow-md scale-102'
-                      : 'border-transparent hover:border-slate-300 opacity-70 hover:opacity-100'
-                  }`}
+                  style={{
+                    height: '84px',
+                    borderRadius: '12px',
+                    overflow: 'hidden',
+                    border: activeImageIndex === idx ? '2px solid #0f172a' : '1px solid #cbd5e1',
+                    padding: 0,
+                    backgroundColor: '#f8fafc',
+                    cursor: 'pointer',
+                    opacity: activeImageIndex === idx ? 1 : 0.65,
+                    transition: 'all 0.2s'
+                  }}
                 >
                   <img
                     src={imgUrl}
                     alt={`Ángulo ${idx + 1}`}
-                    className="w-full h-full object-cover rounded-lg"
+                    style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                   />
                 </button>
               ))}
@@ -127,85 +202,93 @@ export default function ClothingShoesPDP({
           )}
 
           {/* Acordeones Informativos */}
-          <div className="pt-6 border-t border-slate-200 space-y-3">
-            <details className="group bg-slate-50 rounded-2xl p-4 border border-slate-200 cursor-pointer" open>
-              <summary className="font-extrabold text-xs uppercase tracking-wider text-slate-900 flex justify-between items-center select-none">
+          <div style={{ paddingTop: '16px', borderTop: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <details style={{ backgroundColor: '#f8fafc', borderRadius: '16px', padding: '16px', border: '1px solid #e2e8f0', cursor: 'pointer' }} open>
+              <summary style={{ fontWeight: 900, fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.04em', color: '#0b1528', display: 'flex', justifyContent: 'space-between', alignItems: 'center', listStyle: 'none' }}>
                 <span>Materiales y Composición</span>
-                <ChevronDown size={16} className="group-open:rotate-180 transition-transform text-slate-400" />
+                <ChevronDown size={16} color="#64748b" />
               </summary>
-              <div className="pt-3 text-xs text-slate-600 space-y-1.5 leading-relaxed">
+              <div style={{ paddingTop: '12px', fontSize: '0.78rem', color: '#475569', lineHeight: 1.6 }}>
                 {product?.materials ? (
-                  product.materials.map((m, i) => <p key={i}>• {m}</p>)
+                  product.materials.map((m, i) => <p key={i} style={{ margin: '3px 0' }}>• {m}</p>)
                 ) : (
                   <>
-                    <p>• Tejidos y materiales probados contra desgaste y abrasión.</p>
-                    <p>• Suela antideslizante con agarre multidireccional.</p>
+                    <p style={{ margin: '3px 0' }}>• Malla transpirable 'AirFlow' combinada con refuerzos anatómicos.</p>
+                    <p style={{ margin: '3px 0' }}>• Suela amortiguada de alto impacto con tracción antideslizante.</p>
                   </>
                 )}
               </div>
             </details>
 
-            <details className="group bg-slate-50 rounded-2xl p-4 border border-slate-200 cursor-pointer">
-              <summary className="font-extrabold text-xs uppercase tracking-wider text-slate-900 flex justify-between items-center select-none">
+            <details style={{ backgroundColor: '#f8fafc', borderRadius: '16px', padding: '16px', border: '1px solid #e2e8f0', cursor: 'pointer' }}>
+              <summary style={{ fontWeight: 900, fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.04em', color: '#0b1528', display: 'flex', justifyContent: 'space-between', alignItems: 'center', listStyle: 'none' }}>
                 <span>Envíos, Cambios y Garantía de Calce</span>
-                <ChevronDown size={16} className="group-open:rotate-180 transition-transform text-slate-400" />
+                <ChevronDown size={16} color="#64748b" />
               </summary>
-              <div className="pt-3 text-xs text-slate-600 space-y-1.5 leading-relaxed">
-                <p>• <strong>Despacho rápido:</strong> Preparamos y enviamos en menos de 24 horas hábiles.</p>
-                <p>• <strong>Cambio de talla gratuito:</strong> Si al recibirlo no te queda bien, gestionamos el cambio sin costo extra.</p>
-                <p>• <strong>Seguimiento en línea:</strong> Notificaciones directas a tu WhatsApp con el número de guía de mensajería.</p>
+              <div style={{ paddingTop: '12px', fontSize: '0.78rem', color: '#475569', lineHeight: 1.6 }}>
+                <p style={{ margin: '3px 0' }}>• <strong>Despacho rápido:</strong> Envíos a nivel nacional en menos de 24 a 48 horas hábiles.</p>
+                <p style={{ margin: '3px 0' }}>• <strong>Cambio de talla gratis:</strong> Si no te queda la talla al probártela en casa, gestionamos el cambio sin costo extra.</p>
               </div>
             </details>
           </div>
         </div>
 
         {/* COLUMNA DERECHA: CONFIGURADOR DE COMPRA */}
-        <div className="lg:col-span-5 space-y-6">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
           
-          {/* Título, Categoría y Reseñas */}
           <div>
-            <div className="flex items-center gap-2 mb-2">
-              <div className="flex text-amber-400 text-sm">
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+              <div style={{ display: 'flex', color: '#f59e0b' }}>
                 {[...Array(5)].map((_, i) => (
                   <Star key={i} size={15} className="fill-amber-400 text-amber-400" />
                 ))}
               </div>
-              <span className="text-xs font-black text-slate-800">{product?.rating || 4.9}</span>
-              <span className="text-xs text-slate-400 font-medium">({product?.reviewsCount || 120} reseñas verificadas)</span>
+              <span style={{ fontSize: '0.82rem', fontWeight: 900, color: '#0f172a' }}>{product?.rating || 4.9}</span>
+              <span style={{ fontSize: '0.76rem', color: '#94a3b8', fontWeight: 600 }}>({product?.reviewsCount || 120} reseñas verificadas)</span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-950 tracking-tight leading-tight">
+            <h1 style={{ fontSize: '2rem', fontWeight: 900, color: '#0b1528', letterSpacing: '-0.02em', margin: '0 0 6px', lineHeight: 1.2 }}>
               {product?.title}
             </h1>
 
-            <p className="text-xs text-slate-500 mt-1 uppercase font-bold tracking-wider">
+            <p style={{ fontSize: '0.76rem', color: '#64748b', textTransform: 'uppercase', fontWeight: 800, letterSpacing: '0.06em', margin: 0 }}>
               Categoría: {isShoe ? 'Calzado Deportivo & Urbano' : 'Ropa Streetwear'} • Oficial
             </p>
           </div>
 
           {/* Tarjeta de Precios con Contador Regresivo */}
-          <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 space-y-2.5">
-            <div className="flex items-baseline gap-3">
-              <span className="text-3xl font-black text-rose-600">
+          <div 
+            style={{
+              padding: '18px 22px',
+              borderRadius: '20px',
+              backgroundColor: '#fff1f2',
+              border: '1px solid #fecdd3',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '8px'
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: '12px' }}>
+              <span style={{ fontSize: '2.2rem', fontWeight: 900, color: '#e11d48' }}>
                 ${product?.price?.toFixed(2)}
               </span>
               {product?.comparePrice && (
                 <>
-                  <span className="text-base text-slate-400 line-through font-medium">
+                  <span style={{ fontSize: '1.05rem', color: '#94a3b8', textDecoration: 'line-through', fontWeight: 600 }}>
                     ${product.comparePrice.toFixed(2)}
                   </span>
-                  <span className="text-xs font-black text-white bg-rose-600 px-2 py-0.5 rounded-md">
+                  <span style={{ fontSize: '0.72rem', fontWeight: 900, color: '#ffffff', backgroundColor: '#e11d48', padding: '3px 8px', borderRadius: '6px' }}>
                     Ahorras ${(product.comparePrice - product.price).toFixed(2)}
                   </span>
                 </>
               )}
             </div>
 
-            <div className="flex items-center gap-2 text-xs font-bold text-rose-800 pt-1 border-t border-rose-200/60">
-              <Clock size={14} className="animate-pulse text-rose-600" />
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.78rem', fontWeight: 800, color: '#9f1239', paddingTop: '6px', borderTop: '1px solid rgba(225, 29, 72, 0.15)' }}>
+              <Clock size={15} color="#e11d48" />
               <span>
                 ¡La oferta finaliza en{' '}
-                <strong className="font-mono text-rose-950 font-black">
+                <strong style={{ fontFamily: 'monospace', fontWeight: 900, color: '#881337' }}>
                   {formatTwoDigits(timeLeft.hours)}h {formatTwoDigits(timeLeft.minutes)}m {formatTwoDigits(timeLeft.seconds)}s
                 </strong>!
               </span>
@@ -215,27 +298,35 @@ export default function ClothingShoesPDP({
           {/* Selector de Colores */}
           {product?.colors && product.colors.length > 0 && (
             <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-bold uppercase text-slate-800">
-                  Color Seleccionado: <strong className="text-slate-950">{selectedColor.name}</strong>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                <span style={{ fontSize: '0.78rem', fontWeight: 800, textTransform: 'uppercase', color: '#334155' }}>
+                  Color: <strong style={{ color: '#0f172a' }}>{selectedColor.name}</strong>
                 </span>
               </div>
-              <div className="flex items-center gap-3">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 {product.colors.map((c, i) => (
                   <button
                     key={i}
                     type="button"
                     onClick={() => setSelectedColor(c)}
-                    className={`w-9 h-9 rounded-full transition-all cursor-pointer relative flex items-center justify-center border border-slate-300 ${
-                      selectedColor.name === c.name
-                        ? 'ring-3 ring-slate-950 ring-offset-2 scale-105'
-                        : 'hover:scale-105'
-                    }`}
-                    style={{ backgroundColor: c.hex }}
+                    style={{
+                      width: '38px',
+                      height: '38px',
+                      borderRadius: '50%',
+                      backgroundColor: c.hex,
+                      border: '1px solid #cbd5e1',
+                      outline: selectedColor.name === c.name ? '3px solid #0f172a' : 'none',
+                      outlineOffset: '2px',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      padding: 0
+                    }}
                     title={c.name}
                   >
                     {selectedColor.name === c.name && (
-                      <Check size={14} className={c.hex === '#f4f4f5' || c.hex === '#f8fafc' ? 'text-black' : 'text-white'} />
+                      <Check size={14} color={c.hex === '#f4f4f5' || c.hex === '#f8fafc' ? '#000000' : '#ffffff'} />
                     )}
                   </button>
                 ))}
@@ -246,22 +337,33 @@ export default function ClothingShoesPDP({
           {/* Selector Dinámico de Talla con Enlace a Guía de Tallas */}
           {product?.sizes && product.sizes.length > 0 && (
             <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-bold uppercase text-slate-800">
-                  Talla Seleccionada: <strong className="text-slate-950">{selectedSize} {isShoe ? 'EUR' : ''}</strong>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+                <span style={{ fontSize: '0.78rem', fontWeight: 800, textTransform: 'uppercase', color: '#334155' }}>
+                  Talla: <strong style={{ color: '#0f172a' }}>{selectedSize} {isShoe ? 'EUR' : ''}</strong>
                 </span>
 
                 <button
                   type="button"
                   onClick={onOpenSizeGuide}
-                  className="text-xs font-extrabold text-slate-800 underline hover:text-black flex items-center gap-1 cursor-pointer"
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    fontSize: '0.78rem',
+                    fontWeight: 800,
+                    color: '#0f172a',
+                    textDecoration: 'underline',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                    cursor: 'pointer'
+                  }}
                 >
-                  <Ruler size={13} />
+                  <Ruler size={14} />
                   <span>Guía de Tallas (cm)</span>
                 </button>
               </div>
 
-              <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(50px, 1fr))', gap: '8px' }}>
                 {product.sizes.map((sz) => {
                   const isSelected = selectedSize === sz;
                   return (
@@ -269,11 +371,17 @@ export default function ClothingShoesPDP({
                       key={sz}
                       type="button"
                       onClick={() => setSelectedSize(sz)}
-                      className={`py-2.5 text-xs font-black rounded-xl border transition-all cursor-pointer ${
-                        isSelected
-                          ? 'border-2 border-slate-950 bg-slate-950 text-white shadow-md'
-                          : 'border-slate-200 bg-white hover:border-slate-400 text-slate-800'
-                      }`}
+                      style={{
+                        padding: '10px 0',
+                        fontSize: '0.85rem',
+                        fontWeight: 900,
+                        borderRadius: '12px',
+                        border: isSelected ? '2px solid #0f172a' : '1px solid #cbd5e1',
+                        backgroundColor: isSelected ? '#0f172a' : '#ffffff',
+                        color: isSelected ? '#ffffff' : '#0f172a',
+                        cursor: 'pointer',
+                        transition: 'all 0.15s'
+                      }}
                     >
                       {sz}
                     </button>
@@ -282,32 +390,73 @@ export default function ClothingShoesPDP({
               </div>
 
               {/* Alerta de Escasez */}
-              <div className="mt-2.5 flex items-center gap-2 text-[11px] font-bold text-amber-700 bg-amber-50 p-2 rounded-xl border border-amber-200">
-                <span className="w-2 h-2 rounded-full bg-amber-500 animate-ping" />
+              <div 
+                style={{
+                  marginTop: '10px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  fontSize: '0.75rem',
+                  fontWeight: 800,
+                  color: '#b45309',
+                  backgroundColor: '#fffbeb',
+                  padding: '8px 12px',
+                  borderRadius: '10px',
+                  border: '1px solid #fde68a'
+                }}
+              >
+                <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#f59e0b' }} />
                 <span>¡Quedan solo 3 unidades en talla {selectedSize}! Alta demanda en las últimas 2 horas.</span>
               </div>
             </div>
           )}
 
           {/* Cantidad + Acciones de Compra */}
-          <div className="space-y-3 pt-2">
-            <div className="flex items-center gap-3">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', paddingTop: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
               {/* Ajustador de Cantidad */}
-              <div className="flex items-center border border-slate-300 rounded-xl bg-slate-50 p-1">
+              <div 
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  border: '1px solid #cbd5e1',
+                  borderRadius: '12px',
+                  backgroundColor: '#f8fafc',
+                  padding: '4px'
+                }}
+              >
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  className="w-9 h-9 rounded-lg bg-white border border-slate-200 font-black hover:bg-slate-100 flex items-center justify-center cursor-pointer"
+                  style={{
+                    width: '38px',
+                    height: '38px',
+                    borderRadius: '8px',
+                    backgroundColor: '#ffffff',
+                    border: '1px solid #e2e8f0',
+                    fontWeight: 900,
+                    fontSize: '1rem',
+                    cursor: 'pointer'
+                  }}
                 >
                   -
                 </button>
-                <span className="w-12 text-center font-black text-sm text-slate-900">
+                <span style={{ width: '44px', textAlign: 'center', fontWeight: 900, fontSize: '0.92rem', color: '#0f172a' }}>
                   {quantity}
                 </span>
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => q + 1)}
-                  className="w-9 h-9 rounded-lg bg-white border border-slate-200 font-black hover:bg-slate-100 flex items-center justify-center cursor-pointer"
+                  style={{
+                    width: '38px',
+                    height: '38px',
+                    borderRadius: '8px',
+                    backgroundColor: '#ffffff',
+                    border: '1px solid #e2e8f0',
+                    fontWeight: 900,
+                    fontSize: '1rem',
+                    cursor: 'pointer'
+                  }}
                 >
                   +
                 </button>
@@ -317,7 +466,22 @@ export default function ClothingShoesPDP({
               <button
                 type="button"
                 onClick={() => onAddToCart(product, selectedSize, selectedColor?.name, quantity)}
-                className="flex-1 py-4 bg-slate-950 hover:bg-slate-800 text-white font-extrabold text-sm rounded-xl transition shadow-md flex items-center justify-center gap-2 cursor-pointer"
+                style={{
+                  flex: 1,
+                  height: '48px',
+                  backgroundColor: '#0f172a',
+                  color: '#ffffff',
+                  fontWeight: 800,
+                  fontSize: '0.88rem',
+                  borderRadius: '14px',
+                  border: 'none',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '8px',
+                  cursor: 'pointer',
+                  boxShadow: '0 4px 14px rgba(15, 23, 42, 0.25)'
+                }}
               >
                 <ShoppingBag size={18} />
                 <span>Añadir a la Bolsa</span>
@@ -328,23 +492,41 @@ export default function ClothingShoesPDP({
             <button
               type="button"
               onClick={() => onBuyNowShopify(product, selectedSize, selectedColor?.name, quantity)}
-              className="w-full py-4.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm rounded-xl transition shadow-xl shadow-emerald-600/25 flex items-center justify-center gap-2 cursor-pointer"
+              style={{
+                width: '100%',
+                height: '54px',
+                backgroundColor: '#059669',
+                color: '#ffffff',
+                fontWeight: 900,
+                fontSize: '0.92rem',
+                borderRadius: '14px',
+                border: 'none',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '8px',
+                cursor: 'pointer',
+                boxShadow: '0 10px 25px rgba(5, 150, 105, 0.35)',
+                transition: 'background-color 0.2s'
+              }}
+              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#047857'}
+              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#059669'}
             >
-              <Zap size={19} className="fill-white" />
+              <Zap size={20} className="fill-white" />
               <span>COMPRAR AHORA (Shopify 1-Click Checkout)</span>
             </button>
           </div>
 
           {/* Garantías de Pago Encriptado */}
-          <div className="pt-4 border-t border-slate-200 text-center space-y-2">
-            <p className="text-[11px] uppercase tracking-wider font-bold text-slate-400">
+          <div style={{ paddingTop: '16px', borderTop: '1px solid #e2e8f0', textAlign: 'center' }}>
+            <p style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 800, color: '#94a3b8', margin: '0 0 8px' }}>
               Pago 100% Protegido con Encriptación SSL
             </p>
-            <div className="flex flex-wrap justify-center items-center gap-2 text-xs font-bold text-slate-600">
-              <span className="px-2.5 py-1 bg-slate-100 rounded-lg border border-slate-200">Shop Pay</span>
-              <span className="px-2.5 py-1 bg-slate-100 rounded-lg border border-slate-200">Visa / Mastercard</span>
-              <span className="px-2.5 py-1 bg-slate-100 rounded-lg border border-slate-200">Apple Pay</span>
-              <span className="px-2.5 py-1 bg-slate-100 rounded-lg border border-slate-200">Contra Entrega</span>
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap', gap: '8px', fontSize: '0.74rem', fontWeight: 800, color: '#475569' }}>
+              <span style={{ padding: '4px 10px', backgroundColor: '#f1f5f9', borderRadius: '8px', border: '1px solid #e2e8f0' }}>Shop Pay</span>
+              <span style={{ padding: '4px 10px', backgroundColor: '#f1f5f9', borderRadius: '8px', border: '1px solid #e2e8f0' }}>Visa / Mastercard</span>
+              <span style={{ padding: '4px 10px', backgroundColor: '#f1f5f9', borderRadius: '8px', border: '1px solid #e2e8f0' }}>Apple Pay</span>
+              <span style={{ padding: '4px 10px', backgroundColor: '#f1f5f9', borderRadius: '8px', border: '1px solid #e2e8f0' }}>Contra Entrega</span>
             </div>
           </div>
 

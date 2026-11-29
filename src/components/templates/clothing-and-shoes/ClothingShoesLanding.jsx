@@ -8,7 +8,7 @@ import ClothingShoesPDP from './ClothingShoesPDP';
 import ClothingShoesCartDrawer from './ClothingShoesCartDrawer';
 import ClothingShoesSizeGuideModal from './ClothingShoesSizeGuideModal';
 import { defaultClothingShoesConfig, defaultClothingShoesProducts } from './defaultClothingShoesData';
-import { Sliders, Sparkles, X, Check, Eye } from 'lucide-react';
+import { Star } from 'lucide-react';
 
 export default function ClothingShoesLanding({
   store = null,
@@ -31,7 +31,7 @@ export default function ClothingShoesLanding({
     };
   });
 
-  // Lista de productos combinada (si el cliente tiene productos en la DB se usan, si no, se usan los de alta calidad del nicho)
+  // Lista de productos del nicho
   const catalogProducts = useMemo(() => {
     if (products && products.length > 0) {
       return products.map((p, idx) => ({
@@ -63,14 +63,14 @@ export default function ClothingShoesLanding({
     return defaultClothingShoesProducts;
   }, [products]);
 
-  // Estados de navegación y vistas
+  // Estados de navegación
   const [currentTab, setCurrentTab] = useState('home'); // 'home' | 'catalog' | 'product'
   const [activeCampaign, setActiveCampaign] = useState(null); // '2x1' | '40off' | 'envio-gratis' | null
   const [selectedProduct, setSelectedProduct] = useState(catalogProducts[0]);
   const [isSizeGuideOpen, setIsSizeGuideOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
 
-  // Carrito de compras en memoria
+  // Carrito de compras
   const [cartItems, setCartItems] = useState([
     {
       id: catalogProducts[0].id,
@@ -83,17 +83,6 @@ export default function ClothingShoesLanding({
     }
   ]);
 
-  // Modal simulador del panel administrativo de Zeply
-  const [isAdminDrawerOpen, setIsAdminDrawerOpen] = useState(false);
-
-  // Inyección de variables CSS dinámicas en :root para respetar la paleta elegida por el comerciante
-  useEffect(() => {
-    document.documentElement.style.setProperty('--store-primary', storeConfig.primaryColor);
-    document.documentElement.style.setProperty('--store-accent', storeConfig.accentColor);
-    document.documentElement.style.setProperty('--store-promo', storeConfig.promoColor);
-  }, [storeConfig.primaryColor, storeConfig.accentColor, storeConfig.promoColor]);
-
-  // Manejador de cambio de pestañas y campañas
   const handleSwitchTab = (tab, campaign = null) => {
     setCurrentTab(tab);
     if (campaign) {
@@ -114,7 +103,7 @@ export default function ClothingShoesLanding({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Acciones de Carrito
+  // Carrito
   const handleAddToCart = (prod, size, color, qty = 1) => {
     setCartItems((prev) => {
       const existingIndex = prev.findIndex(
@@ -163,17 +152,15 @@ export default function ClothingShoesLanding({
     );
   };
 
-  // Compra Rápida en 1-Clic con Shopify
+  // Checkout con Shopify
   const handleShopifyCheckout = (itemsToBuy) => {
     if (onShopifyCheckout) {
       onShopifyCheckout(itemsToBuy);
       return;
     }
-    // Comportamiento Headless estándar: Redirección al checkout seguro de Shopify
     const total = itemsToBuy.reduce((acc, it) => acc + it.price * it.quantity, 0);
     const summary = itemsToBuy.map((it) => `${it.quantity}x ${it.title} (Talla: ${it.selectedSize})`).join(', ');
     
-    // Si la tienda tiene Shopify Domain configurado:
     if (storeConfig.shopifyDomain) {
       window.open(`https://${storeConfig.shopifyDomain}/cart`, '_blank');
       return;
@@ -189,59 +176,15 @@ export default function ClothingShoesLanding({
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 font-sans selection:bg-slate-950 selection:text-white">
-      
-      {/* Barra de Simulación del Panel Administrativo de Zeply */}
-      <div className="bg-indigo-950 text-white text-xs py-2 px-4 border-b border-indigo-800 sticky top-0 z-50 shadow-md">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="font-bold text-indigo-200">Plantilla Activa:</span>
-            <span className="text-slate-200 font-medium">Nicho Ropa & Zapatos (React + Tailwind)</span>
-          </div>
-
-          <div className="flex items-center gap-4">
-            {/* Selector rápido de paleta de colores */}
-            <div className="flex items-center gap-1.5">
-              <span className="text-indigo-200 font-semibold hidden sm:inline text-[11px]">Color de Marca:</span>
-              <button
-                type="button"
-                onClick={() => setStoreConfig((c) => ({ ...c, primaryColor: '#0f172a', accentColor: '#10b981' }))}
-                className="w-5 h-5 rounded-full bg-slate-900 border-2 border-white hover:scale-110 transition cursor-pointer"
-                title="Negro Elegante"
-              />
-              <button
-                type="button"
-                onClick={() => setStoreConfig((c) => ({ ...c, primaryColor: '#065f46', accentColor: '#f59e0b' }))}
-                className="w-5 h-5 rounded-full bg-emerald-800 border-2 border-white hover:scale-110 transition cursor-pointer"
-                title="Verde Esmeralda"
-              />
-              <button
-                type="button"
-                onClick={() => setStoreConfig((c) => ({ ...c, primaryColor: '#1e3a8a', accentColor: '#06b6d4' }))}
-                className="w-5 h-5 rounded-full bg-blue-800 border-2 border-white hover:scale-110 transition cursor-pointer"
-                title="Azul Royal"
-              />
-              <button
-                type="button"
-                onClick={() => setStoreConfig((c) => ({ ...c, primaryColor: '#9f1239', accentColor: '#10b981' }))}
-                className="w-5 h-5 rounded-full bg-rose-800 border-2 border-white hover:scale-110 transition cursor-pointer"
-                title="Rojo Pasión"
-              />
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setIsAdminDrawerOpen(true)}
-              className="px-3 py-1 rounded-lg bg-indigo-800 hover:bg-indigo-700 text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer"
-            >
-              <Sliders size={13} />
-              <span>Personalizar Marca & Banners</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
+    <div 
+      style={{
+        minHeight: '100vh',
+        backgroundColor: '#fafcfd',
+        color: '#0f172a',
+        fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+        WebkitFontSmoothing: 'antialiased'
+      }}
+    >
       {/* Cabecera Principal con Logo y Navegación Dinámica */}
       <ClothingShoesHeader
         storeConfig={storeConfig}
@@ -253,7 +196,7 @@ export default function ClothingShoesLanding({
 
       {/* RENDERIZADO CONDICIONAL DE VISTAS */}
       {currentTab === 'home' && (
-        <main className="space-y-8 animate-fadeIn">
+        <main>
           {/* Hero Section */}
           <ClothingShoesHero
             onExploreCatalog={() => handleSwitchTab('catalog')}
@@ -278,14 +221,14 @@ export default function ClothingShoesLanding({
           />
 
           {/* Tendencias de la Semana (Home Grid de 4 productos) */}
-          <section className="bg-slate-100 py-16 border-y border-slate-200">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="flex items-center justify-between mb-8">
+          <section style={{ backgroundColor: '#f1f5f9', padding: '64px 20px', borderTop: '1px solid #e2e8f0', borderBottom: '1px solid #e2e8f0' }}>
+            <div style={{ maxWidth: '1280px', margin: '0 auto' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '32px', flexWrap: 'wrap', gap: '12px' }}>
                 <div>
-                  <span className="text-xs uppercase font-extrabold tracking-wider text-rose-600">
+                  <span style={{ fontSize: '0.72rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#e11d48', display: 'block', marginBottom: '4px' }}>
                     Tendencias
                   </span>
-                  <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                  <h2 style={{ fontSize: '2rem', fontWeight: 900, color: '#0b1528', letterSpacing: '-0.02em', margin: 0 }}>
                     Los Más Pedidos de la Semana
                   </h2>
                 </div>
@@ -293,59 +236,141 @@ export default function ClothingShoesLanding({
                 <button
                   type="button"
                   onClick={() => handleSwitchTab('catalog')}
-                  className="px-4 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-800 hover:bg-slate-50 shadow-xs cursor-pointer"
+                  style={{
+                    padding: '10px 18px',
+                    backgroundColor: '#ffffff',
+                    border: '1px solid #cbd5e1',
+                    borderRadius: '12px',
+                    fontSize: '0.82rem',
+                    fontWeight: 800,
+                    color: '#0f172a',
+                    cursor: 'pointer',
+                    boxShadow: '0 2px 6px rgba(0,0,0,0.03)'
+                  }}
                 >
                   Ver Todo el Catálogo
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div 
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+                  gap: '24px'
+                }}
+              >
                 {catalogProducts.slice(0, 4).map((p) => (
                   <div
                     key={p.id}
-                    className="group bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
+                    style={{
+                      backgroundColor: '#ffffff',
+                      borderRadius: '20px',
+                      border: '1px solid #e2e8f0',
+                      overflow: 'hidden',
+                      boxShadow: '0 4px 14px rgba(0,0,0,0.03)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'space-between',
+                      transition: 'transform 0.2s, box-shadow 0.2s'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.transform = 'translateY(-4px)';
+                      e.currentTarget.style.boxShadow = '0 14px 30px rgba(0,0,0,0.1)';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.transform = 'translateY(0)';
+                      e.currentTarget.style.boxShadow = '0 4px 14px rgba(0,0,0,0.03)';
+                    }}
                   >
                     <div
-                      className="relative aspect-4/5 bg-slate-100 overflow-hidden cursor-pointer"
+                      style={{
+                        height: '270px',
+                        backgroundColor: '#f1f5f9',
+                        position: 'relative',
+                        overflow: 'hidden',
+                        cursor: 'pointer'
+                      }}
                       onClick={() => handleOpenProductDetail(p)}
                     >
                       <img
                         src={p.image}
                         alt={p.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          objectFit: 'cover',
+                          display: 'block'
+                        }}
                       />
-                      <div className="absolute top-3 left-3 flex flex-col gap-1 items-start">
-                        <span className="bg-black/85 backdrop-blur-md text-white text-[10px] font-black uppercase px-2 py-0.5 rounded shadow-xs">
+                      <div style={{ position: 'absolute', top: '12px', left: '12px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                        <span 
+                          style={{
+                            backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                            color: '#ffffff',
+                            fontSize: '0.68rem',
+                            fontWeight: 900,
+                            textTransform: 'uppercase',
+                            padding: '4px 8px',
+                            borderRadius: '6px'
+                          }}
+                        >
                           {p.badge}
                         </span>
                         {p.discount && (
-                          <span className="bg-rose-600 text-white text-[10px] font-black uppercase px-1.5 py-0.5 rounded shadow-xs">
+                          <span 
+                            style={{
+                              backgroundColor: '#e11d48',
+                              color: '#ffffff',
+                              fontSize: '0.68rem',
+                              fontWeight: 900,
+                              textTransform: 'uppercase',
+                              padding: '4px 8px',
+                              borderRadius: '6px'
+                            }}
+                          >
                             {p.discount}
                           </span>
                         )}
                       </div>
                     </div>
 
-                    <div className="p-4 space-y-2 flex-1 flex flex-col justify-between">
+                    <div style={{ padding: '18px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', flex: 1 }}>
                       <div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                          <span style={{ fontSize: '0.68rem', fontWeight: 800, textTransform: 'uppercase', color: '#94a3b8' }}>
+                            {p.category === 'calzado' ? '👟 Calzado' : '👕 Ropa'}
+                          </span>
+                          <span style={{ fontSize: '0.78rem', fontWeight: 900, color: '#f59e0b', display: 'flex', alignItems: 'center', gap: '3px' }}>
+                            <Star size={13} className="fill-amber-400 text-amber-400" />
+                            <span>{p.rating}</span>
+                          </span>
+                        </div>
+
                         <h4
                           onClick={() => handleOpenProductDetail(p)}
-                          className="font-extrabold text-sm text-slate-900 line-clamp-1 cursor-pointer hover:underline"
+                          style={{
+                            fontSize: '0.96rem',
+                            fontWeight: 800,
+                            color: '#0b1528',
+                            margin: '0 0 4px',
+                            lineHeight: 1.3,
+                            cursor: 'pointer'
+                          }}
                         >
                           {p.title}
                         </h4>
-                        <p className="text-[11px] text-slate-500 mt-0.5">
+                        <p style={{ fontSize: '0.74rem', color: '#64748b', margin: 0 }}>
                           Tallas: {p.sizes.slice(0, 4).join(', ')}...
                         </p>
                       </div>
 
-                      <div className="pt-3 border-t border-slate-100 flex items-baseline justify-between">
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '16px', paddingTop: '12px', borderTop: '1px solid #f1f5f9' }}>
                         <div>
-                          <span className="text-base font-black text-slate-950">
+                          <span style={{ fontSize: '1.2rem', fontWeight: 900, color: '#0b1528' }}>
                             ${p.price.toFixed(2)}
                           </span>
                           {p.comparePrice && (
-                            <span className="text-xs text-slate-400 line-through ml-1.5 font-medium">
+                            <span style={{ fontSize: '0.78rem', color: '#94a3b8', textDecoration: 'line-through', marginLeft: '6px' }}>
                               ${p.comparePrice.toFixed(2)}
                             </span>
                           )}
@@ -354,7 +379,19 @@ export default function ClothingShoesLanding({
                         <button
                           type="button"
                           onClick={() => handleAddToCart(p, p.sizes[0], p.colors?.[0]?.name, 1)}
-                          className="px-3 py-1.5 bg-slate-950 hover:bg-slate-800 text-white font-bold text-xs rounded-lg transition cursor-pointer"
+                          style={{
+                            padding: '8px 16px',
+                            backgroundColor: '#0f172a',
+                            color: '#ffffff',
+                            fontWeight: 800,
+                            fontSize: '0.78rem',
+                            borderRadius: '10px',
+                            border: 'none',
+                            cursor: 'pointer',
+                            transition: 'background-color 0.2s'
+                          }}
+                          onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#1e293b'}
+                          onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#0f172a'}
                         >
                           Añadir
                         </button>
@@ -415,132 +452,6 @@ export default function ClothingShoesLanding({
         onRemoveItem={handleRemoveCartItem}
         onCheckoutShopify={handleShopifyCheckout}
       />
-
-      {/* Modal / Drawer de Configuración del Comerciante (Zeply Multi-Tenant Settings) */}
-      {isAdminDrawerOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
-          <div className="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 space-y-6 max-h-[90vh] overflow-y-auto">
-            
-            <div className="flex items-center justify-between pb-4 border-b border-slate-200">
-              <div>
-                <span className="text-[11px] uppercase font-extrabold tracking-widest text-indigo-600">
-                  Panel de Control Zeply
-                </span>
-                <h3 className="font-black text-xl text-slate-900">
-                  Personalizar Tienda de Ropa y Zapatos
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsAdminDrawerOpen(false)}
-                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold text-slate-600 cursor-pointer"
-              >
-                <X size={16} />
-              </button>
-            </div>
-
-            {/* Identidad de Marca */}
-            <div className="space-y-3">
-              <h4 className="font-black text-xs uppercase tracking-wider text-slate-900">
-                1. Identidad de Marca (Logo y Nombre del Cliente)
-              </h4>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">Nombre Comercial:</label>
-                  <input
-                    type="text"
-                    value={storeConfig.storeName}
-                    onChange={(e) => setStoreConfig((c) => ({ ...c, storeName: e.target.value }))}
-                    className="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold text-slate-900"
-                  />
-                </div>
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">Letra Inicial del Logo:</label>
-                  <input
-                    type="text"
-                    maxLength={2}
-                    value={storeConfig.logoInitial}
-                    onChange={(e) => setStoreConfig((c) => ({ ...c, logoInitial: e.target.value.toUpperCase() }))}
-                    className="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold text-slate-900 text-center"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block font-bold text-slate-700 mb-1 text-xs">Slogan Oficial:</label>
-                <input
-                  type="text"
-                  value={storeConfig.tagline}
-                  onChange={(e) => setStoreConfig((c) => ({ ...c, tagline: e.target.value }))}
-                  className="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-900"
-                />
-              </div>
-            </div>
-
-            {/* Colores */}
-            <div className="space-y-3 pt-4 border-t border-slate-200 text-xs">
-              <h4 className="font-black text-xs uppercase tracking-wider text-slate-900">
-                2. Paleta de Colores Dinámica
-              </h4>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">Color Primario (Header & Botones):</label>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="color"
-                      value={storeConfig.primaryColor}
-                      onChange={(e) => setStoreConfig((c) => ({ ...c, primaryColor: e.target.value }))}
-                      className="w-10 h-10 rounded-xl border border-slate-300 cursor-pointer p-0.5"
-                    />
-                    <span className="font-mono font-bold text-slate-700">{storeConfig.primaryColor}</span>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">Color de Acento (Checkout):</label>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="color"
-                      value={storeConfig.accentColor}
-                      onChange={(e) => setStoreConfig((c) => ({ ...c, accentColor: e.target.value }))}
-                      className="w-10 h-10 rounded-xl border border-slate-300 cursor-pointer p-0.5"
-                    />
-                    <span className="font-mono font-bold text-slate-700">{storeConfig.accentColor}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Shopify Config */}
-            <div className="space-y-3 pt-4 border-t border-slate-200 text-xs">
-              <h4 className="font-black text-xs uppercase tracking-wider text-slate-900">
-                3. Conexión de Tienda Shopify
-              </h4>
-              <div>
-                <label className="block font-bold text-slate-700 mb-1">Dominio Shopify (ej. tu-tienda.myshopify.com):</label>
-                <input
-                  type="text"
-                  placeholder="tienda-calzado.myshopify.com"
-                  value={storeConfig.shopifyDomain}
-                  onChange={(e) => setStoreConfig((c) => ({ ...c, shopifyDomain: e.target.value }))}
-                  className="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono text-slate-900"
-                />
-              </div>
-            </div>
-
-            <div className="pt-4 border-t border-slate-200 flex justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => setIsAdminDrawerOpen(false)}
-                className="px-5 py-2.5 rounded-xl bg-slate-950 text-white font-black text-xs hover:bg-slate-800 transition cursor-pointer shadow-md"
-              >
-                Aplicar Cambios en Vivo
-              </button>
-            </div>
-
-          </div>
-        </div>
-      )}
 
     </div>
   );

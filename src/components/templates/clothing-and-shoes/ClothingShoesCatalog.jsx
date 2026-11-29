@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Filter, SlidersHorizontal, Star, ShoppingBag, Eye, RotateCcw, Flame, Check } from 'lucide-react';
+import { Filter, SlidersHorizontal, Star, ShoppingBag, RotateCcw, Flame } from 'lucide-react';
 
 export default function ClothingShoesCatalog({
   products,
@@ -14,33 +14,27 @@ export default function ClothingShoesCatalog({
   const [maxPrice, setMaxPrice] = useState(150);
   const [sortBy, setSortBy] = useState('featured');
 
-  // Filtrado reactivo en memoria (100% optimizado y sin latencia de red)
   const filteredProducts = useMemo(() => {
     let result = [...products];
 
-    // 1. Filtrar por Campaña si viene de un Banner de Oferta
     if (activeCampaign) {
       result = result.filter((p) => p.campaign === activeCampaign);
     }
 
-    // 2. Filtrar por Categoría principal o subcategoría
     if (selectedCategory !== 'all') {
       result = result.filter(
         (p) => p.category === selectedCategory || p.subCategory === selectedCategory
       );
     }
 
-    // 3. Filtrar por Precio
     result = result.filter((p) => p.price <= maxPrice);
 
-    // 4. Filtrar por Tallas seleccionadas (si hay alguna activa)
     if (selectedSizes.length > 0) {
       result = result.filter((p) =>
         p.sizes?.some((s) => selectedSizes.includes(s))
       );
     }
 
-    // 5. Ordenamiento
     if (sortBy === 'price-low') {
       result.sort((a, b) => a.price - b.price);
     } else if (sortBy === 'price-high') {
@@ -74,22 +68,47 @@ export default function ClothingShoesCatalog({
   const clothSizes = ['S', 'M', 'L', 'XL'];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div style={{ maxWidth: '1280px', margin: '0 auto', padding: '36px 20px 80px' }}>
       
-      {/* Banner de Campaña de Oferta Activa (Si se hizo clic en un banner de la Home) */}
+      {/* Banner de Campaña de Oferta Activa */}
       {activeCampaign && (
-        <div className="mb-6 p-4 rounded-2xl bg-gradient-to-r from-red-600 via-rose-600 to-rose-700 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-lg animate-fadeIn">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center font-black text-lg shrink-0">
-              <Flame size={22} className="text-amber-300" />
+        <div 
+          style={{
+            marginBottom: '28px',
+            padding: '18px 24px',
+            borderRadius: '20px',
+            background: 'linear-gradient(135deg, #dc2626 0%, #be123c 100%)',
+            color: '#ffffff',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '16px',
+            boxShadow: '0 10px 25px rgba(220, 38, 38, 0.25)'
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+            <div 
+              style={{
+                width: '42px',
+                height: '42px',
+                borderRadius: '12px',
+                backgroundColor: 'rgba(255,255,255,0.2)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontWeight: 900
+              }}
+            >
+              <Flame size={24} className="text-amber-300" />
             </div>
             <div>
-              <h4 className="font-black text-base">
+              <h4 style={{ fontSize: '1.05rem', fontWeight: 900, margin: 0 }}>
                 {activeCampaign === '2x1' && '👟 Promoción Activa: 2x1 en Sneakers Urbanos'}
                 {activeCampaign === '40off' && '🔥 Promoción Activa: Liquidación -40% en Hoodies y Chaquetas'}
                 {activeCampaign === 'envio-gratis' && '📦 Promoción Activa: Arma tu Outfit & Envío Gratis'}
               </h4>
-              <p className="text-xs text-rose-100">
+              <p style={{ fontSize: '0.8rem', color: '#ffe4e6', margin: '3px 0 0' }}>
                 {activeCampaign === '2x1' && 'Añade 2 pares elegibles al carrito y el de menor valor se descontará automáticamente.'}
                 {activeCampaign === '40off' && 'Prendas con el mayor descuento de temporada disponible.'}
                 {activeCampaign === 'envio-gratis' && 'Lleva 1 calzado + 1 prenda de vestir y recibe flete gratuito.'}
@@ -100,7 +119,17 @@ export default function ClothingShoesCatalog({
           <button
             type="button"
             onClick={onResetCampaign}
-            className="px-4 py-2 bg-white text-rose-700 font-extrabold text-xs rounded-xl hover:bg-rose-50 shadow-md cursor-pointer shrink-0 transition"
+            style={{
+              padding: '10px 18px',
+              backgroundColor: '#ffffff',
+              color: '#be123c',
+              fontWeight: 900,
+              fontSize: '0.82rem',
+              borderRadius: '12px',
+              border: 'none',
+              cursor: 'pointer',
+              boxShadow: '0 4px 12px rgba(0,0,0,0.15)'
+            }}
           >
             Ver Todo el Catálogo
           </button>
@@ -108,98 +137,164 @@ export default function ClothingShoesCatalog({
       )}
 
       {/* Encabezado y Contador */}
-      <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div 
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: '16px',
+          marginBottom: '28px'
+        }}
+      >
         <div>
-          <nav className="flex text-xs text-slate-400 gap-2 mb-1.5 font-medium">
+          <nav style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.78rem', color: '#64748b', fontWeight: 600, marginBottom: '6px' }}>
             <span>Inicio</span>
             <span>/</span>
-            <span className="text-slate-900 font-bold">Catálogo Oficial de Ropa y Calzado</span>
+            <span style={{ color: '#0f172a', fontWeight: 800 }}>Catálogo Oficial de Ropa y Calzado</span>
           </nav>
-          <h1 className="text-3xl font-black text-slate-900 tracking-tight">
+          <h1 style={{ fontSize: '2.2rem', fontWeight: 900, color: '#0b1528', letterSpacing: '-0.02em', margin: 0 }}>
             Catálogo Completo
           </h1>
         </div>
 
-        <div className="flex items-center gap-3">
-          <span className="text-xs font-bold px-3 py-1.5 bg-slate-100 rounded-lg text-slate-700">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+          <span 
+            style={{
+              fontSize: '0.82rem',
+              fontWeight: 800,
+              padding: '8px 16px',
+              backgroundColor: '#f1f5f9',
+              borderRadius: '10px',
+              color: '#334155'
+            }}
+          >
             {filteredProducts.length} {filteredProducts.length === 1 ? 'producto' : 'productos'}
           </span>
+
           {(selectedCategory !== 'all' || selectedSizes.length > 0 || maxPrice < 150 || activeCampaign) && (
             <button
               type="button"
               onClick={handleResetFilters}
-              className="text-xs font-bold text-red-600 hover:text-red-700 underline flex items-center gap-1 cursor-pointer"
+              style={{
+                fontSize: '0.82rem',
+                fontWeight: 800,
+                color: '#e11d48',
+                background: 'none',
+                border: 'none',
+                textDecoration: 'underline',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '5px',
+                cursor: 'pointer'
+              }}
             >
-              <RotateCcw size={12} />
+              <RotateCcw size={13} />
               <span>Limpiar Filtros</span>
             </button>
           )}
         </div>
       </div>
 
-      {/* Layout de 2 Columnas: Sidebar + Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
+      {/* Layout 2 Columnas: Sidebar + Grid */}
+      <div 
+        style={{
+          display: 'grid',
+          gridTemplateColumns: '270px 1fr',
+          gap: '32px',
+          alignItems: 'start'
+        }}
+      >
         
         {/* BARRA LATERAL DE FILTROS */}
-        <aside className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-6 lg:sticky lg:top-24">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-200">
-            <h3 className="font-extrabold text-xs uppercase tracking-wider text-slate-900 flex items-center gap-2">
-              <Filter size={14} className="text-slate-600" />
-              <span>Filtros Específicos</span>
+        <aside 
+          style={{
+            backgroundColor: '#ffffff',
+            padding: '24px',
+            borderRadius: '20px',
+            border: '1px solid #e2e8f0',
+            boxShadow: '0 4px 14px rgba(0,0,0,0.03)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '24px',
+            position: 'sticky',
+            top: '88px'
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '12px', borderBottom: '1px solid #e2e8f0' }}>
+            <h3 style={{ fontSize: '0.78rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#0b1528', display: 'flex', alignItems: 'center', gap: '8px', margin: 0 }}>
+              <Filter size={15} color="#475569" />
+              <span>Filtros Avanzados</span>
             </h3>
           </div>
 
           {/* Categoría */}
           <div>
-            <label className="block text-xs font-bold uppercase text-slate-700 mb-2">
-              Categoría
+            <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: '#334155', marginBottom: '8px' }}>
+              Categoría Principal
             </label>
-            <div className="grid grid-cols-2 gap-2 text-xs">
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
               <button
                 type="button"
                 onClick={() => setSelectedCategory('all')}
-                className={`py-2 px-3 rounded-xl border font-bold text-center cursor-pointer transition ${
-                  selectedCategory === 'all'
-                    ? 'bg-slate-950 text-white border-slate-950 shadow-xs'
-                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-950'
-                }`}
+                style={{
+                  padding: '9px 12px',
+                  borderRadius: '10px',
+                  border: selectedCategory === 'all' ? '2px solid #0f172a' : '1px solid #e2e8f0',
+                  fontWeight: 800,
+                  fontSize: '0.8rem',
+                  backgroundColor: selectedCategory === 'all' ? '#0f172a' : '#f8fafc',
+                  color: selectedCategory === 'all' ? '#ffffff' : '#334155',
+                  cursor: 'pointer'
+                }}
               >
                 Todos
               </button>
               <button
                 type="button"
                 onClick={() => setSelectedCategory('calzado')}
-                className={`py-2 px-3 rounded-xl border font-bold text-center cursor-pointer transition ${
-                  selectedCategory === 'calzado'
-                    ? 'bg-slate-950 text-white border-slate-950 shadow-xs'
-                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-950'
-                }`}
+                style={{
+                  padding: '9px 12px',
+                  borderRadius: '10px',
+                  border: selectedCategory === 'calzado' ? '2px solid #0f172a' : '1px solid #e2e8f0',
+                  fontWeight: 800,
+                  fontSize: '0.8rem',
+                  backgroundColor: selectedCategory === 'calzado' ? '#0f172a' : '#f8fafc',
+                  color: selectedCategory === 'calzado' ? '#ffffff' : '#334155',
+                  cursor: 'pointer'
+                }}
               >
                 👟 Calzado
               </button>
               <button
                 type="button"
                 onClick={() => setSelectedCategory('ropa')}
-                className={`py-2 px-3 rounded-xl border font-bold text-center cursor-pointer transition col-span-2 ${
-                  selectedCategory === 'ropa'
-                    ? 'bg-slate-950 text-white border-slate-950 shadow-xs'
-                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-950'
-                }`}
+                style={{
+                  gridColumn: 'span 2',
+                  padding: '9px 12px',
+                  borderRadius: '10px',
+                  border: selectedCategory === 'ropa' ? '2px solid #0f172a' : '1px solid #e2e8f0',
+                  fontWeight: 800,
+                  fontSize: '0.8rem',
+                  backgroundColor: selectedCategory === 'ropa' ? '#0f172a' : '#f8fafc',
+                  color: selectedCategory === 'ropa' ? '#ffffff' : '#334155',
+                  cursor: 'pointer'
+                }}
               >
                 👕 Ropa & Streetwear
               </button>
             </div>
           </div>
 
-          {/* Tallas de Calzado (Números) */}
+          {/* Tallas de Calzado */}
           <div>
-            <div className="flex items-center justify-between mb-2">
-              <label className="block text-xs font-bold uppercase text-slate-700">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+              <label style={{ fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: '#334155' }}>
                 Tallas Calzado (EUR)
               </label>
-              <span className="text-[10px] text-slate-400 font-semibold">Números</span>
+              <span style={{ fontSize: '0.68rem', color: '#94a3b8', fontWeight: 700 }}>Números</span>
             </div>
-            <div className="grid grid-cols-4 gap-1.5">
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '6px' }}>
               {shoeSizes.map((size) => {
                 const isActive = selectedSizes.includes(size);
                 return (
@@ -207,11 +302,16 @@ export default function ClothingShoesCatalog({
                     key={size}
                     type="button"
                     onClick={() => toggleSize(size)}
-                    className={`py-1.5 text-xs font-bold rounded-lg border cursor-pointer transition ${
-                      isActive
-                        ? 'bg-slate-950 text-white border-slate-950 shadow-xs'
-                        : 'bg-white text-slate-800 border-slate-200 hover:border-slate-900'
-                    }`}
+                    style={{
+                      padding: '8px 0',
+                      fontSize: '0.82rem',
+                      fontWeight: 800,
+                      borderRadius: '8px',
+                      border: isActive ? '2px solid #0f172a' : '1px solid #cbd5e1',
+                      backgroundColor: isActive ? '#0f172a' : '#ffffff',
+                      color: isActive ? '#ffffff' : '#0f172a',
+                      cursor: 'pointer'
+                    }}
                   >
                     {size}
                   </button>
@@ -220,15 +320,15 @@ export default function ClothingShoesCatalog({
             </div>
           </div>
 
-          {/* Tallas de Ropa (Letras) */}
+          {/* Tallas de Ropa */}
           <div>
-            <div className="flex items-center justify-between mb-2">
-              <label className="block text-xs font-bold uppercase text-slate-700">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+              <label style={{ fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: '#334155' }}>
                 Tallas Ropa
               </label>
-              <span className="text-[10px] text-slate-400 font-semibold">Letras</span>
+              <span style={{ fontSize: '0.68rem', color: '#94a3b8', fontWeight: 700 }}>Letras</span>
             </div>
-            <div className="grid grid-cols-4 gap-1.5">
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '6px' }}>
               {clothSizes.map((size) => {
                 const isActive = selectedSizes.includes(size);
                 return (
@@ -236,11 +336,16 @@ export default function ClothingShoesCatalog({
                     key={size}
                     type="button"
                     onClick={() => toggleSize(size)}
-                    className={`py-1.5 text-xs font-bold rounded-lg border cursor-pointer transition ${
-                      isActive
-                        ? 'bg-slate-950 text-white border-slate-950 shadow-xs'
-                        : 'bg-white text-slate-800 border-slate-200 hover:border-slate-900'
-                    }`}
+                    style={{
+                      padding: '8px 0',
+                      fontSize: '0.82rem',
+                      fontWeight: 800,
+                      borderRadius: '8px',
+                      border: isActive ? '2px solid #0f172a' : '1px solid #cbd5e1',
+                      backgroundColor: isActive ? '#0f172a' : '#ffffff',
+                      color: isActive ? '#ffffff' : '#0f172a',
+                      cursor: 'pointer'
+                    }}
                   >
                     {size}
                   </button>
@@ -251,11 +356,11 @@ export default function ClothingShoesCatalog({
 
           {/* Slider de Precio */}
           <div>
-            <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-bold uppercase text-slate-700">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+              <label style={{ fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: '#334155' }}>
                 Precio Máximo
               </label>
-              <span className="text-xs font-black text-slate-950">
+              <span style={{ fontSize: '0.85rem', fontWeight: 900, color: '#0f172a' }}>
                 ${maxPrice}.00
               </span>
             </div>
@@ -266,9 +371,9 @@ export default function ClothingShoesCatalog({
               step="5"
               value={maxPrice}
               onChange={(e) => setMaxPrice(Number(e.target.value))}
-              className="w-full accent-slate-950 cursor-pointer"
+              style={{ width: '100%', accentColor: '#0f172a', cursor: 'pointer' }}
             />
-            <div className="flex justify-between text-[10px] text-slate-400 mt-1">
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', color: '#94a3b8', marginTop: '4px' }}>
               <span>$30</span>
               <span>$90</span>
               <span>$150</span>
@@ -277,16 +382,38 @@ export default function ClothingShoesCatalog({
         </aside>
 
         {/* GRILLA DE PRODUCTOS + TOOLBAR */}
-        <div className="lg:col-span-3 space-y-6">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
           
           {/* Toolbar de Ordenamiento */}
-          <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-            <div className="flex items-center gap-2">
-              <span className="text-slate-500 font-semibold">Ordenar por:</span>
+          <div 
+            style={{
+              backgroundColor: '#ffffff',
+              padding: '14px 20px',
+              borderRadius: '16px',
+              border: '1px solid #e2e8f0',
+              boxShadow: '0 2px 8px rgba(0,0,0,0.02)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '12px'
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.82rem' }}>
+              <span style={{ color: '#64748b', fontWeight: 700 }}>Ordenar por:</span>
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-slate-800 focus:outline-hidden focus:border-slate-950 cursor-pointer"
+                style={{
+                  padding: '7px 12px',
+                  borderRadius: '10px',
+                  backgroundColor: '#f8fafc',
+                  border: '1px solid #cbd5e1',
+                  fontWeight: 800,
+                  fontSize: '0.82rem',
+                  color: '#0f172a',
+                  cursor: 'pointer'
+                }}
               >
                 <option value="featured">Populares / Más vendidos</option>
                 <option value="price-low">Precio: Menor a Mayor</option>
@@ -295,105 +422,167 @@ export default function ClothingShoesCatalog({
               </select>
             </div>
 
-            {/* Accesos rápidos de campaña */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] text-slate-400 font-semibold mr-1">Filtro rápido:</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <button
                 type="button"
                 onClick={() => setSelectedCategory('calzado')}
-                className="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-[11px] cursor-pointer"
+                style={{
+                  padding: '6px 12px',
+                  borderRadius: '8px',
+                  backgroundColor: '#f1f5f9',
+                  border: 'none',
+                  fontSize: '0.76rem',
+                  fontWeight: 800,
+                  color: '#0f172a',
+                  cursor: 'pointer'
+                }}
               >
-                Solo Calzado
+                Solo Sneakers
               </button>
               <button
                 type="button"
                 onClick={() => setSelectedCategory('ropa')}
-                className="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-[11px] cursor-pointer"
+                style={{
+                  padding: '6px 12px',
+                  borderRadius: '8px',
+                  backgroundColor: '#f1f5f9',
+                  border: 'none',
+                  fontSize: '0.76rem',
+                  fontWeight: 800,
+                  color: '#0f172a',
+                  cursor: 'pointer'
+                }}
               >
                 Solo Ropa
               </button>
             </div>
           </div>
 
-          {/* Grid de Productos */}
+          {/* Grilla de Cards */}
           {filteredProducts.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+            <div 
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
+                gap: '24px'
+              }}
+            >
               {filteredProducts.map((p) => (
                 <div
                   key={p.id}
-                  className="group bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
+                  style={{
+                    backgroundColor: '#ffffff',
+                    borderRadius: '20px',
+                    border: '1px solid #e2e8f0',
+                    overflow: 'hidden',
+                    boxShadow: '0 4px 14px rgba(0,0,0,0.03)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                    transition: 'transform 0.2s, box-shadow 0.2s'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.transform = 'translateY(-4px)';
+                    e.currentTarget.style.boxShadow = '0 14px 30px rgba(0,0,0,0.1)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.transform = 'translateY(0)';
+                    e.currentTarget.style.boxShadow = '0 4px 14px rgba(0,0,0,0.03)';
+                  }}
                 >
-                  {/* Foto con Badges y Overlay */}
+                  {/* Foto de Producto con Badges */}
                   <div
-                    className="relative aspect-4/5 bg-slate-100 overflow-hidden cursor-pointer"
                     onClick={() => onOpenProductDetail(p)}
+                    style={{
+                      height: '270px',
+                      backgroundColor: '#f1f5f9',
+                      position: 'relative',
+                      overflow: 'hidden',
+                      cursor: 'pointer'
+                    }}
                   >
                     <img
                       src={p.image}
                       alt={p.title}
-                      className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                        display: 'block'
+                      }}
                     />
 
-                    {/* Badges Flotantes */}
-                    <div className="absolute top-3 left-3 flex flex-col gap-1 items-start">
-                      <span className="bg-black/85 backdrop-blur-md text-white text-[10px] font-black uppercase px-2 py-0.5 rounded shadow-xs">
+                    <div style={{ position: 'absolute', top: '12px', left: '12px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                      <span 
+                        style={{
+                          backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                          color: '#ffffff',
+                          fontSize: '0.68rem',
+                          fontWeight: 900,
+                          textTransform: 'uppercase',
+                          padding: '4px 8px',
+                          borderRadius: '6px'
+                        }}
+                      >
                         {p.badge}
                       </span>
                       {p.discount && (
-                        <span className="bg-rose-600 text-white text-[10px] font-black uppercase px-1.5 py-0.5 rounded shadow-xs">
+                        <span 
+                          style={{
+                            backgroundColor: '#e11d48',
+                            color: '#ffffff',
+                            fontSize: '0.68rem',
+                            fontWeight: 900,
+                            textTransform: 'uppercase',
+                            padding: '4px 8px',
+                            borderRadius: '6px'
+                          }}
+                        >
                           {p.discount}
                         </span>
                       )}
                     </div>
-
-                    {/* Botón Overlay al Pasar Cursor */}
-                    <div className="absolute inset-x-3 bottom-3 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onOpenProductDetail(p);
-                        }}
-                        className="w-full py-2.5 bg-white/95 backdrop-blur-xs text-slate-950 font-bold text-xs rounded-xl shadow-lg hover:bg-slate-950 hover:text-white transition cursor-pointer"
-                      >
-                        Ver Detalles & Tallas →
-                      </button>
-                    </div>
                   </div>
 
-                  {/* Información del Producto */}
-                  <div className="p-4 space-y-2 flex-1 flex flex-col justify-between">
+                  {/* Info de Producto */}
+                  <div style={{ padding: '18px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', flex: 1 }}>
                     <div>
-                      <div className="flex items-center justify-between text-[11px] text-slate-500 mb-1">
-                        <span className="uppercase font-bold tracking-wider text-slate-400">
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                        <span style={{ fontSize: '0.7rem', fontWeight: 800, textTransform: 'uppercase', color: '#94a3b8', letterSpacing: '0.04em' }}>
                           {p.category === 'calzado' ? '👟 Calzado' : '👕 Ropa'}
                         </span>
-                        <span className="font-extrabold text-amber-500 flex items-center gap-0.5">
-                          <Star size={12} className="fill-amber-400 text-amber-400" />
+                        <span style={{ fontSize: '0.78rem', fontWeight: 900, color: '#f59e0b', display: 'flex', alignItems: 'center', gap: '3px' }}>
+                          <Star size={13} className="fill-amber-400 text-amber-400" />
                           <span>{p.rating}</span>
                         </span>
                       </div>
 
                       <h4
                         onClick={() => onOpenProductDetail(p)}
-                        className="font-extrabold text-sm text-slate-900 group-hover:text-slate-950 line-clamp-1 cursor-pointer"
+                        style={{
+                          fontSize: '0.96rem',
+                          fontWeight: 800,
+                          color: '#0b1528',
+                          margin: '0 0 6px',
+                          lineHeight: 1.3,
+                          cursor: 'pointer'
+                        }}
                       >
                         {p.title}
                       </h4>
 
-                      <p className="text-[11px] text-slate-500 mt-0.5">
+                      <p style={{ fontSize: '0.74rem', color: '#64748b', margin: 0 }}>
                         Tallas: {p.sizes?.slice(0, 5).join(', ')}{p.sizes?.length > 5 ? '...' : ''}
                       </p>
                     </div>
 
-                    {/* Precio y Botón Rápido */}
-                    <div className="pt-3 border-t border-slate-100 flex items-baseline justify-between">
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '16px', paddingTop: '12px', borderTop: '1px solid #f1f5f9' }}>
                       <div>
-                        <span className="text-base font-black text-slate-950">
+                        <span style={{ fontSize: '1.2rem', fontWeight: 900, color: '#0b1528' }}>
                           ${p.price.toFixed(2)}
                         </span>
                         {p.comparePrice && (
-                          <span className="text-xs text-slate-400 line-through ml-1.5 font-medium">
+                          <span style={{ fontSize: '0.78rem', color: '#94a3b8', textDecoration: 'line-through', marginLeft: '6px' }}>
                             ${p.comparePrice.toFixed(2)}
                           </span>
                         )}
@@ -402,10 +591,24 @@ export default function ClothingShoesCatalog({
                       <button
                         type="button"
                         onClick={() => onQuickAddToCart(p)}
-                        className="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-950 hover:text-white flex items-center justify-center transition cursor-pointer"
+                        style={{
+                          width: '38px',
+                          height: '38px',
+                          borderRadius: '10px',
+                          backgroundColor: '#f1f5f9',
+                          color: '#0f172a',
+                          border: 'none',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          cursor: 'pointer',
+                          transition: 'background-color 0.2s'
+                        }}
+                        onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#0f172a'; e.currentTarget.style.color = '#ffffff'; }}
+                        onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#f1f5f9'; e.currentTarget.style.color = '#0f172a'; }}
                         title="Añadir a la bolsa"
                       >
-                        <ShoppingBag size={15} />
+                        <ShoppingBag size={16} />
                       </button>
                     </div>
                   </div>
@@ -413,21 +616,35 @@ export default function ClothingShoesCatalog({
               ))}
             </div>
           ) : (
-            /* Estado Vacío */
-            <div className="text-center py-16 bg-white rounded-2xl border border-dashed border-slate-300 p-8 space-y-3">
-              <div className="w-12 h-12 mx-auto rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
-                <SlidersHorizontal size={24} />
-              </div>
-              <h4 className="font-bold text-slate-900 text-sm">
+            <div 
+              style={{
+                textAlign: 'center',
+                padding: '64px 20px',
+                backgroundColor: '#ffffff',
+                borderRadius: '20px',
+                border: '1px dashed #cbd5e1'
+              }}
+            >
+              <SlidersHorizontal size={36} color="#94a3b8" style={{ margin: '0 auto 12px' }} />
+              <h4 style={{ fontSize: '1.05rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
                 No encontramos productos con estos filtros
               </h4>
-              <p className="text-xs text-slate-500 max-w-sm mx-auto">
+              <p style={{ fontSize: '0.84rem', color: '#64748b', margin: '6px 0 16px' }}>
                 Prueba ampliando el rango de precio o restableciendo las tallas seleccionadas.
               </p>
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="px-4 py-2 bg-slate-950 text-white text-xs font-bold rounded-xl cursor-pointer hover:bg-slate-800 transition"
+                style={{
+                  padding: '10px 20px',
+                  backgroundColor: '#0f172a',
+                  color: '#ffffff',
+                  fontWeight: 800,
+                  fontSize: '0.82rem',
+                  borderRadius: '12px',
+                  border: 'none',
+                  cursor: 'pointer'
+                }}
               >
                 Restablecer todos los filtros
               </button>

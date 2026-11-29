@@ -9,74 +9,174 @@ export default function ClothingShoesPromoBanners({
     {
       id: "b1",
       campaign: "2x1",
-      tag: "Oferta Flash Calzado",
+      tag: "OFERTA FLASH CALZADO",
       title: "2x1 en Sneakers Urbanos",
       desc: "Combina tus pares favoritos. El de menor valor se descuenta automáticamente en el checkout.",
-      cta: "Ir a Colección 2x1",
-      icon: Tag,
-      gradient: "from-red-600 to-rose-700"
+      cta: "Aprovechar 2x1 →",
+      btnBg: '#ffffff',
+      btnText: '#be123c',
+      bgGradient: "linear-gradient(135deg, #dc2626 0%, #be123c 100%)",
+      tagBg: "rgba(0, 0, 0, 0.3)"
     },
     {
       id: "b2",
       campaign: "40off",
-      tag: "Cupón -40% OFF",
-      title: "Hoodies y Chaquetas",
-      desc: "Prendas urbanas con 40% de descuento directo. Aplica en prendas seleccionadas.",
-      cta: "Ver Ropa con -40%",
-      icon: Percent,
-      gradient: "from-slate-900 to-zinc-800"
+      tag: "CUPÓN -40% OFF",
+      title: "Hoodies & Chaquetas",
+      desc: "Usa el cupón ZEPLY40 al comprar o llévate prendas seleccionadas con 40% de descuento directo.",
+      cta: "Comprar Ropa →",
+      btnBg: '#fbbf24',
+      btnText: '#0f172a',
+      bgGradient: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)",
+      tagBg: "#fbbf24",
+      tagText: "#0f172a"
     },
     {
       id: "b3",
       campaign: "envio-gratis",
-      tag: "Outfit Completo",
-      title: "Envío Gratis en Packs",
-      desc: "Arma tu look combinando 1 calzado + 1 prenda y no pagas nada de flete nacional.",
-      cta: "Ver Packs & Outfits",
-      icon: Truck,
-      gradient: "from-emerald-700 to-teal-800"
+      tag: "OUTFIT COMPLETO",
+      title: "Arma tu Look & Ahorra",
+      desc: "Arma tu combo con 1 calzado + 1 prenda de vestir y no pagas nada de flete nacional.",
+      cta: "Crear mi Outfit →",
+      btnBg: '#ffffff',
+      btnText: '#065f46',
+      bgGradient: "linear-gradient(135deg, #047857 0%, #0f766e 100%)",
+      tagBg: "rgba(0, 0, 0, 0.3)"
     }
   ];
 
   const list = banners && banners.length > 0 ? banners : defaultBanners;
 
   return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+    <section 
+      style={{
+        maxWidth: '1280px',
+        margin: '-36px auto 0',
+        padding: '0 20px',
+        position: 'relative',
+        zIndex: 20
+      }}
+    >
+      <div 
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))',
+          gap: '24px'
+        }}
+      >
         {list.map((item, index) => {
-          const IconComponent = item.icon || Tag;
-          const bgGrad = item.gradient || (index === 0 ? "from-red-600 to-rose-700" : index === 1 ? "from-slate-900 to-zinc-800" : "from-emerald-700 to-teal-800");
+          const bgGrad = item.bgGradient || (
+            index === 0 
+              ? "linear-gradient(135deg, #dc2626 0%, #be123c 100%)" 
+              : index === 1 
+              ? "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)" 
+              : "linear-gradient(135deg, #047857 0%, #0f766e 100%)"
+          );
+          const btnBackground = item.btnBg || (index === 1 ? '#fbbf24' : '#ffffff');
+          const btnTextColor = item.btnText || (index === 0 ? '#be123c' : index === 1 ? '#0f172a' : '#065f46');
 
           return (
             <div
               key={item.id || index}
               onClick={() => onSelectCampaign(item.campaign)}
-              className={`cursor-pointer bg-gradient-to-r ${bgGrad} text-white rounded-2xl p-6 shadow-xl relative overflow-hidden group hover:scale-[1.02] hover:shadow-2xl transition-all duration-300`}
+              style={{
+                background: bgGrad,
+                color: '#ffffff',
+                borderRadius: '24px',
+                padding: '28px 24px',
+                boxShadow: '0 16px 36px rgba(0, 0, 0, 0.16)',
+                position: 'relative',
+                overflow: 'hidden',
+                cursor: 'pointer',
+                transition: 'transform 0.25s, box-shadow 0.25s',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                minHeight: '200px'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = 'translateY(-4px)';
+                e.currentTarget.style.boxShadow = '0 22px 45px rgba(0, 0, 0, 0.24)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = 'translateY(0)';
+                e.currentTarget.style.boxShadow = '0 16px 36px rgba(0, 0, 0, 0.16)';
+              }}
             >
-              <div className="relative z-10 space-y-2">
-                <span className="text-[11px] font-extrabold uppercase tracking-widest bg-black/30 px-2.5 py-1 rounded-md inline-block">
+              <div style={{ position: 'relative', zIndex: 10 }}>
+                <span 
+                  style={{
+                    fontSize: '0.68rem',
+                    fontWeight: 900,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.08em',
+                    backgroundColor: item.tagBg || 'rgba(0,0,0,0.3)',
+                    color: item.tagText || '#ffffff',
+                    padding: '4px 10px',
+                    borderRadius: '6px',
+                    display: 'inline-block',
+                    marginBottom: '10px'
+                  }}
+                >
                   {item.tag}
                 </span>
 
-                <h3 className="text-2xl font-black leading-tight text-white">
+                <h3 
+                  style={{
+                    fontSize: '1.45rem',
+                    fontWeight: 900,
+                    lineHeight: 1.15,
+                    color: '#ffffff',
+                    margin: '0 0 8px'
+                  }}
+                >
                   {item.title}
                 </h3>
 
-                <p className="text-xs text-white/80 leading-relaxed line-clamp-2">
+                <p 
+                  style={{
+                    fontSize: '0.82rem',
+                    color: 'rgba(255, 255, 255, 0.88)',
+                    lineHeight: 1.45,
+                    margin: 0
+                  }}
+                >
                   {item.desc}
                 </p>
-
-                <div className="pt-3">
-                  <span className="inline-flex items-center gap-1.5 px-4 py-2 bg-white text-slate-950 font-bold text-xs rounded-xl shadow-md group-hover:bg-slate-100 transition">
-                    <span>{item.cta}</span>
-                    <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
-                  </span>
-                </div>
               </div>
 
-              {/* Icono de Fondo Decorativo */}
-              <div className="absolute -right-4 -bottom-6 w-32 h-32 opacity-15 group-hover:scale-110 group-hover:opacity-25 transition-all duration-500 pointer-events-none flex items-center justify-center">
-                <IconComponent size={110} />
+              <div style={{ paddingTop: '20px', position: 'relative', zIndex: 10 }}>
+                <span 
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    padding: '10px 20px',
+                    backgroundColor: btnBackground,
+                    color: btnTextColor,
+                    fontWeight: 900,
+                    fontSize: '0.82rem',
+                    borderRadius: '12px',
+                    boxShadow: '0 4px 14px rgba(0,0,0,0.2)'
+                  }}
+                >
+                  <span>{item.cta}</span>
+                </span>
+              </div>
+
+              {/* Decoración semitransparente */}
+              <div 
+                style={{
+                  position: 'absolute',
+                  right: '-16px',
+                  bottom: '-20px',
+                  opacity: 0.12,
+                  pointerEvents: 'none'
+                }}
+              >
+                {index === 0 && <Tag size={120} />}
+                {index === 1 && <Percent size={120} />}
+                {index === 2 && <Truck size={120} />}
               </div>
             </div>
           );

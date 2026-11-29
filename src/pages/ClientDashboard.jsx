@@ -2095,40 +2095,6 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
             </button>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              if (window.confirm('¿Deseas cerrar la sesión de tu tienda?')) {
-                localStorage.removeItem('zeply_client_session');
-                window.location.href = '/portal/login';
-              }
-            }}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '10px',
-              width: '100%',
-              padding: '10px 14px',
-              borderRadius: '10px',
-              border: '1px solid #fee2e2',
-              backgroundColor: '#fff5f5',
-              color: '#ef4444',
-              fontWeight: 800,
-              fontSize: '0.85rem',
-              cursor: 'pointer',
-              transition: 'all 0.2s ease',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = '#fee2e2';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = '#fff5f5';
-            }}
-          >
-            <LogOut size={16} />
-            <span>Cerrar Sesión</span>
-          </button>
-
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '4px', paddingTop: '4px', textAlign: 'center' }}>
             <img src="/zeply-logo.png" alt="Zeply" style={{ height: '26px', width: 'auto', display: 'block', margin: '0 auto' }} />
             <p style={{ fontSize: '0.68rem', color: '#64748b', margin: 0, lineHeight: 1.3 }}>
@@ -2257,6 +2223,40 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
             >
               <Palette size={16} />
               <span className="hidden lg:inline">Colores de Tienda</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (window.confirm('¿Deseas cerrar la sesión de tu tienda?')) {
+                  localStorage.removeItem('zeply_client_session');
+                  window.location.href = '/portal/login';
+                }
+              }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '8px 12px',
+                borderRadius: '10px',
+                border: '1px solid #fee2e2',
+                backgroundColor: '#fff5f5',
+                color: '#ef4444',
+                fontSize: '0.8rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+                transition: 'all 0.15s ease',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = '#fee2e2';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = '#fff5f5';
+              }}
+              title="Cerrar Sesión"
+            >
+              <LogOut size={15} />
+              <span>Cerrar Sesión</span>
             </button>
           </div>
         </header>

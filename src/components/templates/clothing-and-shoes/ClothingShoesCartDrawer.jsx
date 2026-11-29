@@ -18,40 +18,83 @@ export default function ClothingShoesCartDrawer({
   const freeShippingProgress = Math.min(100, (subtotal / freeShippingThreshold) * 100);
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex justify-end animate-fadeIn">
+    <div 
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: 50,
+        backgroundColor: 'rgba(0, 0, 0, 0.65)',
+        backdropFilter: 'blur(4px)',
+        display: 'flex',
+        justifyContent: 'flex-end'
+      }}
+    >
       <div 
-        className="bg-white h-full max-w-md w-full p-6 shadow-2xl flex flex-col justify-between overflow-hidden animate-slideLeft"
+        style={{
+          backgroundColor: '#ffffff',
+          height: '100%',
+          maxWidth: '460px',
+          width: '100%',
+          padding: '24px',
+          boxShadow: '-8px 0 35px rgba(0,0,0,0.2)',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          overflow: 'hidden'
+        }}
       >
         
         {/* Cabecera del Carrito */}
         <div>
-          <div className="flex items-center justify-between pb-4 border-b border-slate-200">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-800">
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '16px', borderBottom: '1px solid #e2e8f0' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <div style={{ width: '36px', height: '36px', borderRadius: '10px', backgroundColor: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#0f172a' }}>
                 <ShoppingBag size={18} />
               </div>
-              <h3 className="font-black text-lg text-slate-900">
+              <h3 style={{ fontSize: '1.15rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
                 Tu Bolsa de Compra
               </h3>
-              <span className="bg-slate-950 text-white text-xs px-2.5 py-0.5 rounded-full font-bold">
-                {items.reduce((acc, it) => acc + it.quantity, 0)} items
+              <span style={{ backgroundColor: '#0f172a', color: '#ffffff', fontSize: '0.72rem', fontWeight: 800, padding: '2px 8px', borderRadius: '999px' }}>
+                {items.reduce((acc, it) => acc + it.quantity, 0)}
               </span>
             </div>
 
             <button
               type="button"
               onClick={onClose}
-              className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold text-slate-600 cursor-pointer"
+              style={{
+                width: '32px',
+                height: '32px',
+                borderRadius: '50%',
+                backgroundColor: '#f1f5f9',
+                border: 'none',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#64748b',
+                cursor: 'pointer'
+              }}
             >
               <X size={16} />
             </button>
           </div>
 
           {/* Barra de Envío Gratis Dinámica */}
-          <div className="mt-4 p-3 bg-emerald-50 rounded-2xl border border-emerald-200 space-y-1.5 text-xs">
-            <div className="flex items-center justify-between font-bold text-emerald-900">
-              <div className="flex items-center gap-1.5">
-                <Truck size={14} className="text-emerald-600" />
+          <div 
+            style={{
+              marginTop: '16px',
+              padding: '14px',
+              borderRadius: '16px',
+              backgroundColor: '#ecfdf5',
+              border: '1px solid #a7f3d0',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '6px'
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.78rem', fontWeight: 800, color: '#065f46' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <Truck size={15} color="#059669" />
                 <span>
                   {isFreeShipping 
                     ? '¡Felicidades! Tienes Envío Gratis asegurado' 
@@ -61,57 +104,70 @@ export default function ClothingShoesCartDrawer({
               <span>{Math.round(freeShippingProgress)}%</span>
             </div>
 
-            <div className="w-full h-2 bg-emerald-200/60 rounded-full overflow-hidden">
+            <div style={{ width: '100%', height: '6px', backgroundColor: 'rgba(5, 150, 105, 0.2)', borderRadius: '999px', overflow: 'hidden' }}>
               <div
-                className="h-full bg-emerald-600 rounded-full transition-all duration-300"
-                style={{ width: `${freeShippingProgress}%` }}
+                style={{
+                  height: '100%',
+                  backgroundColor: '#059669',
+                  borderRadius: '999px',
+                  width: `${freeShippingProgress}%`,
+                  transition: 'width 0.3s'
+                }}
               />
             </div>
           </div>
 
-          {/* Lista de Productos en el Carrito */}
-          <div className="mt-4 space-y-3 max-h-[48vh] overflow-y-auto pr-1">
+          {/* Lista de Productos */}
+          <div style={{ marginTop: '16px', display: 'flex', flexDirection: 'column', gap: '12px', maxHeight: '46vh', overflowY: 'auto', paddingRight: '4px' }}>
             {items.length > 0 ? (
               items.map((item) => (
                 <div
                   key={`${item.id}-${item.selectedSize}-${item.selectedColor}`}
-                  className="flex gap-3 items-center p-3 rounded-2xl bg-slate-50 border border-slate-200"
+                  style={{
+                    display: 'flex',
+                    gap: '12px',
+                    alignItems: 'center',
+                    padding: '12px',
+                    borderRadius: '16px',
+                    backgroundColor: '#f8fafc',
+                    border: '1px solid #e2e8f0'
+                  }}
                 >
                   <img
                     src={item.image}
                     alt={item.title}
-                    className="w-16 h-16 object-cover rounded-xl shrink-0 bg-white border border-slate-200"
+                    style={{ width: '64px', height: '64px', objectFit: 'cover', borderRadius: '12px', backgroundColor: '#ffffff', border: '1px solid #cbd5e1' }}
                   />
 
-                  <div className="flex-1 text-xs space-y-1">
-                    <h5 className="font-extrabold text-slate-900 line-clamp-1">
+                  <div style={{ flex: 1, fontSize: '0.8rem', display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                    <h5 style={{ fontWeight: 800, color: '#0b1528', margin: 0, lineHeight: 1.2 }}>
                       {item.title}
                     </h5>
-                    <p className="text-slate-500 text-[11px]">
-                      Talla: <strong className="text-slate-800">{item.selectedSize}</strong> | Color: <strong className="text-slate-800">{item.selectedColor}</strong>
+                    <p style={{ color: '#64748b', fontSize: '0.74rem', margin: 0 }}>
+                      Talla: <strong style={{ color: '#0f172a' }}>{item.selectedSize}</strong> | Color: <strong style={{ color: '#0f172a' }}>{item.selectedColor}</strong>
                     </p>
 
-                    <div className="flex items-center justify-between pt-1">
-                      <span className="font-black text-sm text-slate-950">
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '4px' }}>
+                      <span style={{ fontWeight: 900, fontSize: '0.92rem', color: '#0f172a' }}>
                         ${(item.price * item.quantity).toFixed(2)}
                       </span>
 
-                      {/* Control de Cantidad en Carrito */}
-                      <div className="flex items-center border border-slate-300 rounded-lg bg-white overflow-hidden">
+                      {/* Control de Cantidad */}
+                      <div style={{ display: 'flex', alignItems: 'center', border: '1px solid #cbd5e1', borderRadius: '8px', backgroundColor: '#ffffff', overflow: 'hidden' }}>
                         <button
                           type="button"
                           onClick={() => onUpdateQty(item, item.quantity - 1)}
-                          className="px-2 py-0.5 font-bold hover:bg-slate-100 cursor-pointer"
+                          style={{ padding: '3px 8px', border: 'none', background: 'none', cursor: 'pointer', fontWeight: 900 }}
                         >
                           <Minus size={11} />
                         </button>
-                        <span className="px-2 font-black text-xs">
+                        <span style={{ padding: '0 6px', fontWeight: 900, fontSize: '0.8rem' }}>
                           {item.quantity}
                         </span>
                         <button
                           type="button"
                           onClick={() => onUpdateQty(item, item.quantity + 1)}
-                          className="px-2 py-0.5 font-bold hover:bg-slate-100 cursor-pointer"
+                          style={{ padding: '3px 8px', border: 'none', background: 'none', cursor: 'pointer', fontWeight: 900 }}
                         >
                           <Plus size={11} />
                         </button>
@@ -120,7 +176,7 @@ export default function ClothingShoesCartDrawer({
                       <button
                         type="button"
                         onClick={() => onRemoveItem(item)}
-                        className="text-slate-400 hover:text-red-600 transition p-1 cursor-pointer"
+                        style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', padding: '4px' }}
                         title="Eliminar de la bolsa"
                       >
                         <Trash2 size={14} />
@@ -130,25 +186,25 @@ export default function ClothingShoesCartDrawer({
                 </div>
               ))
             ) : (
-              <div className="text-center py-12 text-slate-400 text-xs">
+              <div style={{ textAlign: 'center', padding: '48px 0', color: '#94a3b8', fontSize: '0.84rem' }}>
                 Tu bolsa de compras está vacía.
               </div>
             )}
           </div>
         </div>
 
-        {/* Resumen de Compra + Checkout con Shopify */}
-        <div className="pt-4 border-t border-slate-200 space-y-3">
-          <div className="space-y-1.5 text-xs">
-            <div className="flex justify-between text-slate-600">
+        {/* Resumen y Checkout con Shopify */}
+        <div style={{ paddingTop: '16px', borderTop: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.82rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', color: '#475569' }}>
               <span>Subtotal:</span>
-              <span className="font-bold text-slate-900">${subtotal.toFixed(2)}</span>
+              <span style={{ fontWeight: 800, color: '#0f172a' }}>${subtotal.toFixed(2)}</span>
             </div>
-            <div className="flex justify-between text-emerald-600 font-bold">
+            <div style={{ display: 'flex', justifyContent: 'space-between', color: '#059669', fontWeight: 800 }}>
               <span>Envío Nacional:</span>
               <span>{isFreeShipping ? 'GRATIS ($0.00)' : '$5.00'}</span>
             </div>
-            <div className="flex justify-between text-base font-black text-slate-950 pt-2 border-t border-slate-200">
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '1.1rem', fontWeight: 900, color: '#0f172a', paddingTop: '8px', borderTop: '1px solid #e2e8f0' }}>
               <span>Total Estimado:</span>
               <span>${(subtotal + (isFreeShipping ? 0 : 5)).toFixed(2)} USD</span>
             </div>
@@ -158,18 +214,30 @@ export default function ClothingShoesCartDrawer({
             type="button"
             disabled={items.length === 0}
             onClick={() => onCheckoutShopify(items)}
-            className={`w-full py-4 text-white font-black text-sm rounded-xl transition shadow-xl flex items-center justify-center gap-2 cursor-pointer ${
-              items.length > 0 
-                ? 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/25' 
-                : 'bg-slate-300 cursor-not-allowed'
-            }`}
+            style={{
+              width: '100%',
+              padding: '16px',
+              backgroundColor: items.length > 0 ? '#059669' : '#cbd5e1',
+              color: '#ffffff',
+              fontWeight: 900,
+              fontSize: '0.92rem',
+              borderRadius: '14px',
+              border: 'none',
+              cursor: items.length > 0 ? 'pointer' : 'not-allowed',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '8px',
+              boxShadow: items.length > 0 ? '0 10px 25px rgba(5, 150, 105, 0.3)' : 'none',
+              transition: 'background-color 0.2s'
+            }}
           >
             <Zap size={18} className="fill-white" />
             <span>Pagar con Shopify Checkout →</span>
           </button>
 
-          <p className="text-[10px] text-center text-slate-400">
-            Impuestos y cupones se validan en el checkout oficial cifrado de Shopify.
+          <p style={{ fontSize: '0.7rem', textAlign: 'center', color: '#94a3b8', margin: 0 }}>
+            Impuestos y cupones se calculan en el checkout oficial cifrado de Shopify.
           </p>
         </div>
 

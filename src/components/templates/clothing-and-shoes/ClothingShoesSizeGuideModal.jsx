@@ -7,104 +7,150 @@ export default function ClothingShoesSizeGuideModal({ isOpen, onClose }) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
-      <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto">
+    <div 
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: 50,
+        backgroundColor: 'rgba(0, 0, 0, 0.65)',
+        backdropFilter: 'blur(6px)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '16px'
+      }}
+    >
+      <div 
+        style={{
+          backgroundColor: '#ffffff',
+          borderRadius: '24px',
+          maxWidth: '520px',
+          width: '100%',
+          padding: '28px',
+          boxShadow: '0 25px 60px rgba(0,0,0,0.3)',
+          border: '1px solid #e2e8f0',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '18px',
+          maxHeight: '90vh',
+          overflowY: 'auto'
+        }}
+      >
         
         {/* Cabecera del Modal */}
-        <div className="flex items-center justify-between pb-3 border-b border-slate-200">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-800">
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '14px', borderBottom: '1px solid #e2e8f0' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <div style={{ width: '36px', height: '36px', borderRadius: '10px', backgroundColor: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#0f172a' }}>
               <Ruler size={18} />
             </div>
-            <h3 className="font-black text-base text-slate-900">
+            <h3 style={{ fontSize: '1.05rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
               Guía Oficial de Tallas y Medidas
             </h3>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold text-slate-600 cursor-pointer"
+            style={{
+              width: '32px',
+              height: '32px',
+              borderRadius: '50%',
+              backgroundColor: '#f1f5f9',
+              border: 'none',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: '#64748b',
+              cursor: 'pointer'
+            }}
           >
             <X size={16} />
           </button>
         </div>
 
         {/* Selector de Pestaña: Calzado vs Ropa */}
-        <div className="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', backgroundColor: '#f1f5f9', padding: '4px', borderRadius: '12px' }}>
           <button
             type="button"
             onClick={() => setActiveTab('shoes')}
-            className={`py-2 rounded-lg cursor-pointer transition ${
-              activeTab === 'shoes'
-                ? 'bg-white text-slate-950 shadow-xs'
-                : 'text-slate-600 hover:text-slate-950'
-            }`}
+            style={{
+              padding: '8px 12px',
+              borderRadius: '8px',
+              fontSize: '0.8rem',
+              fontWeight: activeTab === 'shoes' ? 800 : 600,
+              backgroundColor: activeTab === 'shoes' ? '#ffffff' : 'transparent',
+              color: activeTab === 'shoes' ? '#0b1528' : '#64748b',
+              boxShadow: activeTab === 'shoes' ? '0 2px 6px rgba(0,0,0,0.06)' : 'none',
+              border: 'none',
+              cursor: 'pointer'
+            }}
           >
-            👟 Tallas de Calzado (Sneakers)
+            👟 Calzado (Sneakers)
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('clothes')}
-            className={`py-2 rounded-lg cursor-pointer transition ${
-              activeTab === 'clothes'
-                ? 'bg-white text-slate-950 shadow-xs'
-                : 'text-slate-600 hover:text-slate-950'
-            }`}
+            style={{
+              padding: '8px 12px',
+              borderRadius: '8px',
+              fontSize: '0.8rem',
+              fontWeight: activeTab === 'clothes' ? 800 : 600,
+              backgroundColor: activeTab === 'clothes' ? '#ffffff' : 'transparent',
+              color: activeTab === 'clothes' ? '#0b1528' : '#64748b',
+              boxShadow: activeTab === 'clothes' ? '0 2px 6px rgba(0,0,0,0.06)' : 'none',
+              border: 'none',
+              cursor: 'pointer'
+            }}
           >
-            👕 Tallas de Ropa (Streetwear)
+            👕 Ropa (Streetwear)
           </button>
         </div>
 
-        {/* Contenido según pestaña */}
+        {/* Tabla según pestaña */}
         {activeTab === 'shoes' ? (
-          <div className="space-y-3 text-xs">
-            <p className="text-slate-600 leading-relaxed">
-              <strong>Cómo medir tu pie:</strong> Coloca una hoja de papel en el suelo pegada a la pared. Apoya el talón contra la pared y marca la punta de tu dedo más largo. Mide la distancia en centímetros con una regla.
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '0.8rem' }}>
+            <p style={{ color: '#64748b', lineHeight: 1.5, margin: 0 }}>
+              <strong>Cómo medir tu pie:</strong> Apoya el talón contra una pared y mide con una regla hasta la punta del dedo más largo.
             </p>
 
-            <div className="border border-slate-200 rounded-xl overflow-hidden">
-              <table className="w-full text-center border-collapse text-xs">
-                <thead className="bg-slate-100 font-extrabold text-slate-800">
+            <div style={{ border: '1px solid #e2e8f0', borderRadius: '14px', overflow: 'hidden' }}>
+              <table style={{ width: '100%', textAlign: 'center', borderCollapse: 'collapse', fontSize: '0.8rem' }}>
+                <thead style={{ backgroundColor: '#f8fafc', fontWeight: 900, color: '#0f172a' }}>
                   <tr>
-                    <th className="p-2 border-b border-r border-slate-200">EUR / Col</th>
-                    <th className="p-2 border-b border-r border-slate-200">US Hombre</th>
-                    <th className="p-2 border-b border-r border-slate-200">US Mujer</th>
-                    <th className="p-2 border-b border-slate-200">Largo (cm)</th>
+                    <th style={{ padding: '10px 8px', borderBottom: '1px solid #e2e8f0', borderRight: '1px solid #e2e8f0' }}>EUR</th>
+                    <th style={{ padding: '10px 8px', borderBottom: '1px solid #e2e8f0', borderRight: '1px solid #e2e8f0' }}>US Hombre</th>
+                    <th style={{ padding: '10px 8px', borderBottom: '1px solid #e2e8f0', borderRight: '1px solid #e2e8f0' }}>US Mujer</th>
+                    <th style={{ padding: '10px 8px', borderBottom: '1px solid #e2e8f0' }}>Largo (cm)</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 text-slate-700">
-                  <tr><td className="p-2 font-bold border-r border-slate-200">38</td><td className="border-r border-slate-200">6.0</td><td className="border-r border-slate-200">7.5</td><td className="font-semibold">24.0 cm</td></tr>
-                  <tr><td className="p-2 font-bold border-r border-slate-200">39</td><td className="border-r border-slate-200">6.5</td><td className="border-r border-slate-200">8.0</td><td className="font-semibold">24.5 cm</td></tr>
-                  <tr><td className="p-2 font-bold border-r border-slate-200">40</td><td className="border-r border-slate-200">7.5</td><td className="border-r border-slate-200">9.0</td><td className="font-semibold">25.5 cm</td></tr>
-                  <tr className="bg-amber-50/70 font-bold"><td className="p-2 text-slate-950 border-r border-slate-200">41</td><td className="border-r border-slate-200">8.5</td><td className="border-r border-slate-200">10.0</td><td className="font-bold text-amber-900">26.5 cm</td></tr>
-                  <tr><td className="p-2 font-bold border-r border-slate-200">42</td><td className="border-r border-slate-200">9.0</td><td className="border-r border-slate-200">10.5</td><td className="font-semibold">27.0 cm</td></tr>
-                  <tr><td className="p-2 font-bold border-r border-slate-200">43</td><td className="border-r border-slate-200">10.0</td><td className="border-r border-slate-200">11.5</td><td className="font-semibold">28.0 cm</td></tr>
-                  <tr><td className="p-2 font-bold border-r border-slate-200">44</td><td className="border-r border-slate-200">11.0</td><td className="border-r border-slate-200">12.5</td><td className="font-semibold">29.0 cm</td></tr>
+                <tbody style={{ color: '#334155' }}>
+                  <tr><td style={{ padding: '8px', fontWeight: 800, borderRight: '1px solid #e2e8f0', borderBottom: '1px solid #f1f5f9' }}>38</td><td style={{ borderRight: '1px solid #e2e8f0', borderBottom: '1px solid #f1f5f9' }}>6.0</td><td style={{ borderRight: '1px solid #e2e8f0', borderBottom: '1px solid #f1f5f9' }}>7.5</td><td style={{ borderBottom: '1px solid #f1f5f9' }}>24.0 cm</td></tr>
+                  <tr><td style={{ padding: '8px', fontWeight: 800, borderRight: '1px solid #e2e8f0', borderBottom: '1px solid #f1f5f9' }}>39</td><td style={{ borderRight: '1px solid #e2e8f0', borderBottom: '1px solid #f1f5f9' }}>6.5</td><td style={{ borderRight: '1px solid #e2e8f0', borderBottom: '1px solid #f1f5f9' }}>8.0</td><td style={{ borderBottom: '1px solid #f1f5f9' }}>24.5 cm</td></tr>
+                  <tr><td style={{ padding: '8px', fontWeight: 800, borderRight: '1px solid #e2e8f0', borderBottom: '1px solid #f1f5f9' }}>40</td><td style={{ borderRight: '1px solid #e2e8f0', borderBottom: '1px solid #f1f5f9' }}>7.5</td><td style={{ borderRight: '1px solid #e2e8f0', borderBottom: '1px solid #f1f5f9' }}>9.0</td><td style={{ borderBottom: '1px solid #f1f5f9' }}>25.5 cm</td></tr>
+                  <tr style={{ backgroundColor: '#fffbeb', fontWeight: 800 }}><td style={{ padding: '8px', color: '#0f172a', borderRight: '1px solid #e2e8f0', borderBottom: '1px solid #f1f5f9' }}>41</td><td style={{ borderRight: '1px solid #e2e8f0', borderBottom: '1px solid #f1f5f9' }}>8.5</td><td style={{ borderRight: '1px solid #e2e8f0', borderBottom: '1px solid #f1f5f9' }}>10.0</td><td style={{ color: '#b45309', borderBottom: '1px solid #f1f5f9' }}>26.5 cm</td></tr>
+                  <tr><td style={{ padding: '8px', fontWeight: 800, borderRight: '1px solid #e2e8f0', borderBottom: '1px solid #f1f5f9' }}>42</td><td style={{ borderRight: '1px solid #e2e8f0', borderBottom: '1px solid #f1f5f9' }}>9.0</td><td style={{ borderRight: '1px solid #e2e8f0', borderBottom: '1px solid #f1f5f9' }}>10.5</td><td style={{ borderBottom: '1px solid #f1f5f9' }}>27.0 cm</td></tr>
+                  <tr><td style={{ padding: '8px', fontWeight: 800, borderRight: '1px solid #e2e8f0', borderBottom: '1px solid #f1f5f9' }}>43</td><td style={{ borderRight: '1px solid #e2e8f0', borderBottom: '1px solid #f1f5f9' }}>10.0</td><td style={{ borderRight: '1px solid #e2e8f0', borderBottom: '1px solid #f1f5f9' }}>11.5</td><td style={{ borderBottom: '1px solid #f1f5f9' }}>28.0 cm</td></tr>
+                  <tr><td style={{ padding: '8px', fontWeight: 800, borderRight: '1px solid #e2e8f0' }}>44</td><td style={{ borderRight: '1px solid #e2e8f0' }}>11.0</td><td style={{ borderRight: '1px solid #e2e8f0' }}>12.5</td><td>29.0 cm</td></tr>
                 </tbody>
               </table>
             </div>
           </div>
         ) : (
-          <div className="space-y-3 text-xs">
-            <p className="text-slate-600 leading-relaxed">
-              <strong>Prendas Oversize y Regular:</strong> Nuestras prendas streetwear tienen un corte cómodo. Si prefieres un ajuste más ajustado al cuerpo, te recomendamos pedir una talla menos de la habitual.
-            </p>
-
-            <div className="border border-slate-200 rounded-xl overflow-hidden">
-              <table className="w-full text-center border-collapse text-xs">
-                <thead className="bg-slate-100 font-extrabold text-slate-800">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '0.8rem' }}>
+            <div style={{ border: '1px solid #e2e8f0', borderRadius: '14px', overflow: 'hidden' }}>
+              <table style={{ width: '100%', textAlign: 'center', borderCollapse: 'collapse', fontSize: '0.8rem' }}>
+                <thead style={{ backgroundColor: '#f8fafc', fontWeight: 900, color: '#0f172a' }}>
                   <tr>
-                    <th className="p-2 border-b border-r border-slate-200">Talla</th>
-                    <th className="p-2 border-b border-r border-slate-200">Pecho (cm)</th>
-                    <th className="p-2 border-b border-r border-slate-200">Largo (cm)</th>
-                    <th className="p-2 border-b border-slate-200">Hombro (cm)</th>
+                    <th style={{ padding: '10px 8px', borderBottom: '1px solid #e2e8f0', borderRight: '1px solid #e2e8f0' }}>Talla</th>
+                    <th style={{ padding: '10px 8px', borderBottom: '1px solid #e2e8f0', borderRight: '1px solid #e2e8f0' }}>Pecho (cm)</th>
+                    <th style={{ padding: '10px 8px', borderBottom: '1px solid #e2e8f0', borderRight: '1px solid #e2e8f0' }}>Largo (cm)</th>
+                    <th style={{ padding: '10px 8px', borderBottom: '1px solid #e2e8f0' }}>Hombro (cm)</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 text-slate-700">
-                  <tr><td className="p-2 font-bold border-r border-slate-200">S</td><td className="border-r border-slate-200">96 - 102</td><td className="border-r border-slate-200">70</td><td className="font-semibold">48</td></tr>
-                  <tr className="bg-amber-50/70 font-bold"><td className="p-2 text-slate-950 border-r border-slate-200">M</td><td className="border-r border-slate-200">102 - 108</td><td className="border-r border-slate-200">73</td><td className="font-bold text-amber-900">51</td></tr>
-                  <tr><td className="p-2 font-bold border-r border-slate-200">L</td><td className="border-r border-slate-200">108 - 116</td><td className="border-r border-slate-200">76</td><td className="font-semibold">54</td></tr>
-                  <tr><td className="p-2 font-bold border-r border-slate-200">XL</td><td className="border-r border-slate-200">116 - 124</td><td className="border-r border-slate-200">79</td><td className="font-semibold">57</td></tr>
+                <tbody style={{ color: '#334155' }}>
+                  <tr><td style={{ padding: '8px', fontWeight: 800, borderRight: '1px solid #e2e8f0', borderBottom: '1px solid #f1f5f9' }}>S</td><td style={{ borderRight: '1px solid #e2e8f0', borderBottom: '1px solid #f1f5f9' }}>96 - 102</td><td style={{ borderRight: '1px solid #e2e8f0', borderBottom: '1px solid #f1f5f9' }}>70</td><td style={{ borderBottom: '1px solid #f1f5f9' }}>48</td></tr>
+                  <tr style={{ backgroundColor: '#fffbeb', fontWeight: 800 }}><td style={{ padding: '8px', color: '#0f172a', borderRight: '1px solid #e2e8f0', borderBottom: '1px solid #f1f5f9' }}>M</td><td style={{ borderRight: '1px solid #e2e8f0', borderBottom: '1px solid #f1f5f9' }}>102 - 108</td><td style={{ borderRight: '1px solid #e2e8f0', borderBottom: '1px solid #f1f5f9' }}>73</td><td style={{ color: '#b45309', borderBottom: '1px solid #f1f5f9' }}>51</td></tr>
+                  <tr><td style={{ padding: '8px', fontWeight: 800, borderRight: '1px solid #e2e8f0', borderBottom: '1px solid #f1f5f9' }}>L</td><td style={{ borderRight: '1px solid #e2e8f0', borderBottom: '1px solid #f1f5f9' }}>108 - 116</td><td style={{ borderRight: '1px solid #e2e8f0', borderBottom: '1px solid #f1f5f9' }}>76</td><td style={{ borderBottom: '1px solid #f1f5f9' }}>54</td></tr>
+                  <tr><td style={{ padding: '8px', fontWeight: 800, borderRight: '1px solid #e2e8f0' }}>XL</td><td style={{ borderRight: '1px solid #e2e8f0' }}>116 - 124</td><td style={{ borderRight: '1px solid #e2e8f0' }}>79</td><td>57</td></tr>
                 </tbody>
               </table>
             </div>
@@ -114,9 +160,20 @@ export default function ClothingShoesSizeGuideModal({ isOpen, onClose }) {
         <button
           type="button"
           onClick={onClose}
-          className="w-full py-3 bg-slate-950 text-white font-extrabold text-xs rounded-xl hover:bg-slate-800 cursor-pointer transition shadow-md"
+          style={{
+            width: '100%',
+            padding: '12px',
+            backgroundColor: '#0f172a',
+            color: '#ffffff',
+            fontWeight: 800,
+            fontSize: '0.85rem',
+            borderRadius: '12px',
+            border: 'none',
+            cursor: 'pointer',
+            boxShadow: '0 4px 14px rgba(15, 23, 42, 0.2)'
+          }}
         >
-          Entendido, Volver a Comprar
+          Cerrar Guía
         </button>
 
       </div>
