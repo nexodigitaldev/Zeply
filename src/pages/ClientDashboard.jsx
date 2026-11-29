@@ -47,7 +47,8 @@ import {
   Sliders,
   HelpCircle,
   MapPin,
-  Globe
+  Globe,
+  FileText
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { downloadStorePdfCatalog } from '../lib/pdfGenerator';
@@ -82,8 +83,8 @@ const FacebookLogo = ({ size = 20 }) => (
   </svg>
 );
 
-const WhatsAppOfficialLogo = ({ size = 20 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="#25D366">
+const WhatsAppOfficialLogo = ({ size = 20, color = '#25D366' }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill={color}>
     <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
   </svg>
 );
@@ -91,6 +92,35 @@ const WhatsAppOfficialLogo = ({ size = 20 }) => (
 
 // Presets de opciones dinámicas según nicho de negocio
 const NICHE_OPTIONS = {
+  calzado: {
+    label: 'Calzado, Sneakers & Zapatos',
+    sizes: ['35', '36', '37', '38', '39', '40', '41', '42', '43', '44'],
+    colors: [
+      { name: 'Negro', hex: '#0f172a' },
+      { name: 'Blanco', hex: '#ffffff' },
+      { name: 'Gris Asfalto', hex: '#64748b' },
+      { name: 'Azul Marino', hex: '#1e3a8a' },
+      { name: 'Café Miel', hex: '#854d0e' },
+      { name: 'Rojo Deportivo', hex: '#dc2626' },
+      { name: 'Beige / Arena', hex: '#d4b996' },
+    ],
+    categories: ['Sneakers Urbanos', 'Calzado Deportivo', 'Botas de Cuero', 'Mocasines Formales', 'Sandalias'],
+    defaultImage: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&auto=format&fit=crop&q=80',
+  },
+  relojes: {
+    label: 'Relojería Fina & Cronógrafos',
+    sizes: ['Caja 38mm', 'Caja 40mm', 'Caja 42mm', 'Caja 44mm', 'Caja 46mm', 'Correa Ajustable'],
+    colors: [
+      { name: 'Plata Acero', hex: '#cbd5e1' },
+      { name: 'Negro Mate', hex: '#0f172a' },
+      { name: 'Oro Clásico', hex: '#eab308' },
+      { name: 'Oro Rosa', hex: '#fb7185' },
+      { name: 'Cuero Café', hex: '#78350f' },
+    ],
+    categories: ['Cronógrafos Automáticos', 'Relojes de Lujo', 'Smartwatches Híbridos', 'Relojes Deportivos', 'Correas'],
+    defaultImage: 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=600&auto=format&fit=crop&q=80',
+  },
+
   ropa: {
     label: 'Ropa & Moda Streetwear',
     sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
@@ -323,6 +353,26 @@ export default function ClientDashboard() {
 
   // Paginación de Inventario (20 por página)
   const [inventoryPage, setInventoryPage] = useState(1);
+
+  // Sub-pestaña para Perfil & Ajustes ('general' | 'policies')
+  const [profileSubTab, setProfileSubTab] = useState('general');
+
+  // Control de Stock por Talla / Variante
+  const [useSizeStock, setUseSizeStock] = useState(false);
+  const [stockBySize, setStockBySize] = useState({});
+
+  // Creador de Landing de Producto ($1.000 COP)
+  const [landingProductId, setLandingProductId] = useState('');
+  const [landingHook, setLandingHook] = useState('');
+  const [landingPain, setLandingPain] = useState('');
+  const [landingBenefit1, setLandingBenefit1] = useState('');
+  const [landingBenefit2, setLandingBenefit2] = useState('');
+  const [landingBenefit3, setLandingBenefit3] = useState('');
+  const [landingOffer, setLandingOffer] = useState('Paga al Recibir en Casa (Contraentrega) + 30% Descuento');
+  const [landingUrgency, setLandingUrgency] = useState('Oferta válida solo por los próximos 15 minutos');
+  const [isGeneratingLanding, setIsGeneratingLanding] = useState(false);
+  const [generatedLanding, setGeneratedLanding] = useState(null);
+  const [landingCopied, setLandingCopied] = useState(false);
 
   // Formulario de Perfil & Ajustes de Tienda
   const [profileForm, setProfileForm] = useState({
@@ -873,6 +923,15 @@ export default function ClientDashboard() {
       shipping_policy: profileForm.shipping_policy || '',
       returns_policy: profileForm.returns_policy || '',
       terms_policy: profileForm.terms_policy || '',
+      instagram: (profileForm.instagram || '').replace(/^https?:\/\/(www\.)?instagram\.com\//, '').replace('@', ''),
+      tiktok: (profileForm.tiktok || '').replace(/^https?:\/\/(www\.)?tiktok\.com\/@?/, '').replace('@', ''),
+      facebook: (profileForm.facebook || '').replace(/^https?:\/\/(www\.)?facebook\.com\//, ''),
+      social: {
+        instagram: (profileForm.instagram || '').replace(/^https?:\/\/(www\.)?instagram\.com\//, '').replace('@', ''),
+        tiktok: (profileForm.tiktok || '').replace(/^https?:\/\/(www\.)?tiktok\.com\/@?/, '').replace('@', ''),
+        facebook: (profileForm.facebook || '').replace(/^https?:\/\/(www\.)?facebook\.com\//, ''),
+        whatsapp: profileForm.whatsapp,
+      },
     };
     setStore(updatedStore);
     localStorage.setItem('zeply_client_session', JSON.stringify(updatedStore));
@@ -1463,6 +1522,42 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
         <span>Banners de Tienda ({banners.length})</span>
       </button>
 
+      {/* NUEVO MÓDULO: CREADOR DE LANDING FUNNEL */}
+      <button
+        onClick={() => { setActiveTab('landingBuilder'); setMobileSidebarOpen(false); }}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '12px',
+          padding: '11px 14px',
+          borderRadius: '12px',
+          border: 'none',
+          width: '100%',
+          textAlign: 'left',
+          fontSize: '0.88rem',
+          fontWeight: 700,
+          cursor: 'pointer',
+          backgroundColor: activeTab === 'landingBuilder' ? `${primaryColor}15` : 'transparent',
+          color: activeTab === 'landingBuilder' ? primaryColor : '#475569',
+        }}
+      >
+        <Sparkles size={18} color="#d97706" />
+        <span>Creador de Landing ($1.000 COP)</span>
+        <span
+          style={{
+            marginLeft: 'auto',
+            fontSize: '0.65rem',
+            fontWeight: 800,
+            backgroundColor: '#fef3c7',
+            color: '#b45309',
+            padding: '2px 6px',
+            borderRadius: '999px',
+          }}
+        >
+          EMBUDO IA
+        </span>
+      </button>
+
       <button
         onClick={() => { setActiveTab('orders'); setMobileSidebarOpen(false); }}
         style={{
@@ -1819,6 +1914,32 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            {/* BOTÓN: POLÍTICAS DE TIENDA */}
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('profile');
+                setProfileSubTab('policies');
+              }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '7px',
+                padding: '9px 16px',
+                borderRadius: '999px',
+                backgroundColor: '#7c3aed',
+                color: '#ffffff',
+                fontSize: '0.84rem',
+                fontWeight: 800,
+                border: 'none',
+                cursor: 'pointer',
+                boxShadow: '0 4px 12px rgba(124, 58, 237, 0.3)',
+              }}
+            >
+              <FileText size={16} />
+              <span>Políticas de Tienda</span>
+            </button>
+
             {/* BOTÓN: VER TIENDA PÚBLICA */}
             <Link
               to={`/tienda/${store?.slug}`}
@@ -2195,26 +2316,47 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                       >
                         <div>
                           <div style={{ fontWeight: 800, fontSize: '0.92rem', color: '#0b1528' }}>
-                            • {o.customer_name}
+                            • {o?.customer_name || 'Cliente'}
                           </div>
                           <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: '2px' }}>
-                            Total: ${o.total.toLocaleString('es-CO')} COP • {o.items?.[0]?.product_name}
+                            Total: ${Number(o?.total || 0).toLocaleString('es-CO')} COP • {o?.items?.[0]?.product_name || 'Artículos'}
                           </div>
                         </div>
 
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                           <span
                             style={{
                               fontSize: '0.75rem',
                               fontWeight: 800,
                               padding: '4px 10px',
                               borderRadius: '999px',
-                              backgroundColor: statusObj.bg,
-                              color: statusObj.color,
+                              backgroundColor: statusObj?.bg || '#dcfce7',
+                              color: statusObj?.color || '#15803d',
                             }}
                           >
-                            {statusObj.text}
+                            {statusObj?.text || 'Confirmado'}
                           </span>
+
+                          <button
+                            type="button"
+                            onClick={() => setSelectedOrderForModal(o)}
+                            style={{
+                              padding: '8px 12px',
+                              borderRadius: '8px',
+                              backgroundColor: '#ffffff',
+                              border: '1px solid #cbd5e1',
+                              color: '#0b1528',
+                              fontWeight: 800,
+                              fontSize: '0.78rem',
+                              cursor: 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '4px',
+                            }}
+                          >
+                            <Eye size={14} color={primaryColor} />
+                            <span>Ver</span>
+                          </button>
 
                           <button
                             onClick={() => openWhatsAppWithOrder(o)}
@@ -2355,11 +2497,22 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                         />
                       </div>
 
-                      {/* 3. Stock Inicial */}
+                      {/* 3. Stock Inicial y Desglose por Talla */}
                       <div>
-                        <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 800, color: '#1e293b', marginBottom: '6px' }}>
-                          Stock Inicial Disponible *
-                        </label>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                          <label style={{ fontSize: '0.85rem', fontWeight: 800, color: '#1e293b' }}>
+                            Stock Inicial Disponible *
+                          </label>
+                          <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem', fontWeight: 700, color: primaryColor, cursor: 'pointer' }}>
+                            <input
+                              type="checkbox"
+                              checked={useSizeStock}
+                              onChange={(e) => setUseSizeStock(e.target.checked)}
+                              style={{ width: '14px', height: '14px', accentColor: primaryColor }}
+                            />
+                            <span>Por Talla</span>
+                          </label>
+                        </div>
                         <input
                           type="number"
                           min="1"
@@ -2367,6 +2520,29 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                           onChange={(e) => setProductForm({ ...productForm, stock: e.target.value })}
                           style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.85rem', fontWeight: 700 }}
                         />
+                        {useSizeStock && (
+                          <div style={{ marginTop: '10px', padding: '10px', backgroundColor: '#ffffff', borderRadius: '8px', border: '1px solid #cbd5e1', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(90px, 1fr))', gap: '6px' }}>
+                            {(productForm.selectedSizes.length > 0 ? productForm.selectedSizes : (nicheConfig.sizes || ['S', 'M', 'L'])).map((sz) => (
+                              <div key={sz}>
+                                <span style={{ fontSize: '0.7rem', fontWeight: 800, color: '#475569', display: 'block' }}>Talla {sz}:</span>
+                                <input
+                                  type="number"
+                                  min="0"
+                                  placeholder="0"
+                                  value={stockBySize[sz] || ''}
+                                  onChange={(e) => {
+                                    const val = parseInt(e.target.value) || 0;
+                                    const next = { ...stockBySize, [sz]: val };
+                                    setStockBySize(next);
+                                    const total = Object.values(next).reduce((a, b) => a + b, 0);
+                                    setProductForm({ ...productForm, stock: total || 1 });
+                                  }}
+                                  style={{ width: '100%', padding: '5px 7px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.8rem', fontWeight: 700 }}
+                                />
+                              </div>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     </div>
 
@@ -2605,7 +2781,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                                   style={{ padding: '6px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.78rem', backgroundColor: '#fff' }}
                                 >
                                   <option value="">Ninguno / Foto General</option>
-                                  {productForm.selectedColors.map((col) => (
+                                  {[...new Set([...availableColors.map(c => c.name), ...productForm.selectedColors])].map((col) => (
                                     <option key={col} value={col}>Color: {col}</option>
                                   ))}
                                 </select>
@@ -2627,7 +2803,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                                   style={{ padding: '6px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.78rem', backgroundColor: '#fff' }}
                                 >
                                   <option value="">Ninguno / Foto General</option>
-                                  {productForm.selectedColors.map((col) => (
+                                  {[...new Set([...availableColors.map(c => c.name), ...productForm.selectedColors])].map((col) => (
                                     <option key={col} value={col}>Color: {col}</option>
                                   ))}
                                 </select>
@@ -4038,299 +4214,881 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
 
           {/* ============================================================== */}
           {/* MÓDULO 8: PERFIL DE TIENDA & AJUSTES INTEGRALES                */}
+                    {/* ============================================================== */}
+          {/* MÓDULO 8: PERFIL DE TIENDA & POLÍTICAS INDEPENDIENTES CON IA   */}
           {/* ============================================================== */}
           {activeTab === 'profile' && (
             <div style={{ width: '100%' }}>
-              <div style={{ marginBottom: '22px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-                <div>
-                  <h2 style={{ fontSize: '1.5rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
-                    ⚙️ Perfil de Tienda & Ajustes Generales
-                  </h2>
-                  <p style={{ fontSize: '0.85rem', color: '#64748b', margin: '4px 0 0' }}>
-                    Administra el nombre de tu marca, líneas oficiales de WhatsApp, redes sociales y políticas comerciales
-                  </p>
-                </div>
-                <button
-                  onClick={() => window.open(`/tienda/${store?.slug}`, '_blank')}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    padding: '9px 16px',
-                    borderRadius: '10px',
-                    backgroundColor: '#ffffff',
-                    border: '1px solid #cbd5e1',
-                    color: '#0b1528',
-                    fontWeight: 800,
-                    fontSize: '0.82rem',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <Eye size={15} />
-                  <span>Ver Tienda Pública</span>
-                </button>
-              </div>
-
-              <form onSubmit={handleSaveProfile} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))', gap: '24px' }}>
-                {/* 1. Identidad de Marca */}
-                <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                  <h3 style={{ fontSize: '1.1rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
-                    Identidad Comercial de la Marca
-                  </h3>
-
-                  <div>
-                    <label style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
-                      Nombre de la Tienda *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={profileForm.name}
-                      onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })}
-                      style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
-                    />
-                  </div>
-
-                  <div>
-                    <label style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
-                      Eslogan o Lema Comercial
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="Ej: Moda y Joyería Exclusiva en Colombia"
-                      value={profileForm.slogan}
-                      onChange={(e) => setProfileForm({ ...profileForm, slogan: e.target.value })}
-                      style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
-                    />
-                  </div>
-
-                  <div>
-                    <label style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
-                      Nicho Comercial
-                    </label>
-                    <select
-                      value={profileForm.niche}
-                      onChange={(e) => setProfileForm({ ...profileForm, niche: e.target.value })}
-                      style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.85rem', backgroundColor: '#fff' }}
-                    >
-                      <option value="ropa">Ropa, Streetwear & Accesorios</option>
-                      <option value="joyeria">Joyería, Relojes & Bisutería Fina</option>
-                      <option value="calzado">Calzado & Zapatos</option>
-                      <option value="belleza">Belleza, Skincare & Cosmética</option>
-                      <option value="tecnologia">Tecnología, Gadgets & Audio</option>
-                      <option value="hogar">Hogar, Decoración & Muebles</option>
-                    </select>
-                  </div>
-
-                  <div style={{ padding: '12px', backgroundColor: '#f8fafc', borderRadius: '10px', border: '1px solid #e2e8f0', fontSize: '0.78rem', color: '#64748b' }}>
-                    💡 El slug actual de tu tienda es: <strong>/tienda/{store?.slug}</strong>. Este enlace es el que compartes con tus clientes o en tu biografía.
-                  </div>
-                </div>
-
-                {/* 2. Líneas Oficiales de WhatsApp & Botón Flotante */}
-                <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                  <h3 style={{ fontSize: '1.1rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
-                    Líneas de WhatsApp & Atención
-                  </h3>
-
-                  <div>
-                    <label style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
-                      WhatsApp Oficial para Recibir Pedidos *
-                    </label>
-                    <input
-                      type="tel"
-                      required
-                      placeholder="573124567890"
-                      value={profileForm.whatsapp}
-                      onChange={(e) => setProfileForm({ ...profileForm, whatsapp: e.target.value })}
-                      style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
-                    />
-                    <span style={{ fontSize: '0.72rem', color: '#64748b', display: 'block', marginTop: '3px' }}>
-                      Incluye código de país (ej. 57 para Colombia). Aquí llegarán todos los carritos y pedidos.
-                    </span>
-                  </div>
-
-                  <div>
-                    <label style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
-                      WhatsApp Secundario de Soporte / Asesoría
-                    </label>
-                    <input
-                      type="tel"
-                      placeholder="573001234567"
-                      value={profileForm.support_whatsapp}
-                      onChange={(e) => setProfileForm({ ...profileForm, support_whatsapp: e.target.value })}
-                      style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
-                    />
-                    <span style={{ fontSize: '0.72rem', color: '#64748b', display: 'block', marginTop: '3px' }}>
-                      Línea alternativa para atención al cliente y preguntas de envíos.
-                    </span>
-                  </div>
-
-                  {/* Toggle Botón Flotante de WhatsApp */}
-                  <div style={{ padding: '14px', borderRadius: '12px', backgroundColor: '#f0fdf4', border: '1px solid #bbf7d0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
-                    <div>
-                      <div style={{ fontSize: '0.88rem', fontWeight: 800, color: '#166534' }}>
-                        Botón Flotante de WhatsApp
-                      </div>
-                      <span style={{ fontSize: '0.75rem', color: '#15803d' }}>
-                        Muestra un botón interactivo en la esquina inferior derecha de tu tienda web pública
-                      </span>
-                    </div>
-                    <label style={{ position: 'relative', display: 'inline-block', width: '48px', height: '26px' }}>
-                      <input
-                        type="checkbox"
-                        checked={profileForm.floating_whatsapp}
-                        onChange={(e) => setProfileForm({ ...profileForm, floating_whatsapp: e.target.checked })}
-                        style={{ opacity: 0, width: 0, height: 0 }}
-                      />
-                      <span style={{
-                        position: 'absolute', cursor: 'pointer', inset: 0,
-                        backgroundColor: profileForm.floating_whatsapp ? '#16a34a' : '#cbd5e1',
-                        borderRadius: '26px', transition: '0.3s'
-                      }}>
-                        <span style={{
-                          position: 'absolute', content: "''", height: '20px', width: '20px', left: profileForm.floating_whatsapp ? '24px' : '3px', bottom: '3px',
-                          backgroundColor: 'white', borderRadius: '50%', transition: '0.3s'
-                        }} />
-                      </span>
-                    </label>
-                  </div>
-                </div>
-
-                {/* 3. Redes Sociales Oficiales con Autodetección */}
-                <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                  <h3 style={{ fontSize: '1.1rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
-                    Redes Sociales Oficiales
-                  </h3>
-                  <p style={{ fontSize: '0.8rem', color: '#64748b', margin: 0 }}>
-                    Ingresa tus enlaces o usuarios. El sistema detecta y limpia el identificador automáticamente:
-                  </p>
-
-                  {/* Instagram */}
-                  <div>
-                    <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', marginBottom: '4px' }}>
-                      <InstagramLogo size={16} />
-                      <span>Instagram</span>
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="usuario o https://instagram.com/usuario"
-                      value={profileForm.instagram}
-                      onChange={(e) => setProfileForm({ ...profileForm, instagram: e.target.value })}
-                      style={{ width: '100%', padding: '9px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
-                    />
-                  </div>
-
-                  {/* TikTok */}
-                  <div>
-                    <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', marginBottom: '4px' }}>
-                      <TikTokLogo size={16} />
-                      <span>TikTok</span>
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="@usuario o https://tiktok.com/@usuario"
-                      value={profileForm.tiktok}
-                      onChange={(e) => setProfileForm({ ...profileForm, tiktok: e.target.value })}
-                      style={{ width: '100%', padding: '9px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
-                    />
-                  </div>
-
-                  {/* Facebook */}
-                  <div>
-                    <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', marginBottom: '4px' }}>
-                      <FacebookLogo size={16} />
-                      <span>Facebook</span>
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="página o https://facebook.com/pagina"
-                      value={profileForm.facebook}
-                      onChange={(e) => setProfileForm({ ...profileForm, facebook: e.target.value })}
-                      style={{ width: '100%', padding: '9px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
-                    />
-                  </div>
-                </div>
-
-                {/* 4. Políticas Comerciales de la Tienda */}
-                <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                  <h3 style={{ fontSize: '1.1rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
-                    Políticas de la Tienda
-                  </h3>
-                  <p style={{ fontSize: '0.8rem', color: '#64748b', margin: 0 }}>
-                    Personaliza los textos informativos para tus clientes en el pie de página de tu tienda online:
-                  </p>
-
-                  <div>
-                    <label style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
-                      Políticas de Envío y Tiempos de Entrega
-                    </label>
-                    <textarea
-                      rows={3}
-                      placeholder="Describe los tiempos de despacho, transportadoras y condiciones..."
-                      value={profileForm.shipping_policy}
-                      onChange={(e) => setProfileForm({ ...profileForm, shipping_policy: e.target.value })}
-                      style={{ width: '100%', padding: '9px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.82rem', resize: 'vertical' }}
-                    />
-                  </div>
-
-                  <div>
-                    <label style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
-                      Políticas de Cambios, Garantías & Devoluciones
-                    </label>
-                    <textarea
-                      rows={3}
-                      placeholder="Plazo de cambios (ej. 30 días), estado del producto..."
-                      value={profileForm.returns_policy}
-                      onChange={(e) => setProfileForm({ ...profileForm, returns_policy: e.target.value })}
-                      style={{ width: '100%', padding: '9px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.82rem', resize: 'vertical' }}
-                    />
-                  </div>
-
-                  <div>
-                    <label style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
-                      Términos del Servicio & Privacidad
-                    </label>
-                    <textarea
-                      rows={2}
-                      placeholder="Condiciones de compra y tratamiento de datos..."
-                      value={profileForm.terms_policy}
-                      onChange={(e) => setProfileForm({ ...profileForm, terms_policy: e.target.value })}
-                      style={{ width: '100%', padding: '9px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.82rem', resize: 'vertical' }}
-                    />
-                  </div>
-                </div>
-
-                {/* Botón Guardar Ancho Completo */}
-                <div style={{ gridColumn: '1 / -1', marginTop: '10px' }}>
+              {/* Navegación Interna entre Ajustes Generales y Políticas */}
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '14px', marginBottom: '24px', borderBottom: '1px solid #e2e8f0', paddingBottom: '16px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                   <button
-                    type="submit"
+                    type="button"
+                    onClick={() => setProfileSubTab('general')}
                     style={{
-                      padding: '14px 28px',
+                      padding: '10px 18px',
                       borderRadius: '12px',
-                      backgroundColor: primaryColor,
-                      color: '#ffffff',
                       border: 'none',
-                      fontWeight: 900,
-                      fontSize: '1rem',
+                      fontWeight: 800,
+                      fontSize: '0.88rem',
                       cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: '8px',
-                      boxShadow: `0 4px 14px ${primaryColor}40`,
+                      backgroundColor: profileSubTab === 'general' ? primaryColor : '#f1f5f9',
+                      color: profileSubTab === 'general' ? '#ffffff' : '#475569',
+                      transition: 'all 0.2s',
                     }}
                   >
-                    <Check size={18} />
-                    <span>Guardar Todos los Ajustes del Perfil</span>
+                    👤 Identidad & Contacto
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setProfileSubTab('policies')}
+                    style={{
+                      padding: '10px 18px',
+                      borderRadius: '12px',
+                      border: 'none',
+                      fontWeight: 800,
+                      fontSize: '0.88rem',
+                      cursor: 'pointer',
+                      backgroundColor: profileSubTab === 'policies' ? '#7c3aed' : '#f5f3ff',
+                      color: profileSubTab === 'policies' ? '#ffffff' : '#7c3aed',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      transition: 'all 0.2s',
+                    }}
+                  >
+                    <FileText size={16} />
+                    <span>📜 Políticas Comerciales con IA</span>
                   </button>
                 </div>
-              </form>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <button
+                    onClick={() => window.open(`/tienda/${store?.slug}`, '_blank')}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      padding: '9px 16px',
+                      borderRadius: '10px',
+                      backgroundColor: '#ffffff',
+                      border: '1px solid #cbd5e1',
+                      color: '#0b1528',
+                      fontWeight: 800,
+                      fontSize: '0.82rem',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <Eye size={15} />
+                    <span>Ver Tienda Pública</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* SUB-VISTA 1: AJUSTES GENERALES (3 CARDS CENTRADAS) */}
+              {profileSubTab === 'general' && (
+                <div style={{ marginTop: '14px' }}>
+                  <div style={{ marginBottom: '28px', textAlign: 'center' }}>
+                    <h2 style={{ fontSize: '1.6rem', fontWeight: 900, color: '#0b1528', margin: '0 0 6px' }}>
+                      ⚙️ Identidad Comercial & Redes Oficiales
+                    </h2>
+                    <p style={{ fontSize: '0.88rem', color: '#64748b', maxWidth: '640px', margin: '0 auto' }}>
+                      Configura el nombre de tu marca, líneas de atención de WhatsApp y enlaces a tus redes sociales oficiales
+                    </p>
+                  </div>
+
+                  <form onSubmit={handleSaveProfile} style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '24px' }}>
+                      {/* Card 1: Identidad de Marca */}
+                      <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: '14px', boxShadow: '0 2px 10px rgba(0,0,0,0.02)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '1px solid #f1f5f9', paddingBottom: '10px' }}>
+                          <Store size={18} color={primaryColor} />
+                          <h3 style={{ fontSize: '1.05rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
+                            Identidad Comercial
+                          </h3>
+                        </div>
+
+                        <div>
+                          <label style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
+                            Nombre de la Tienda *
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={profileForm.name}
+                            onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })}
+                            style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.88rem', fontWeight: 700 }}
+                          />
+                        </div>
+
+                        <div>
+                          <label style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
+                            Eslogan o Lema Comercial
+                          </label>
+                          <input
+                            type="text"
+                            placeholder="Ej: Moda y Joyería Exclusiva en Colombia"
+                            value={profileForm.slogan}
+                            onChange={(e) => setProfileForm({ ...profileForm, slogan: e.target.value })}
+                            style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
+                          />
+                        </div>
+
+                        <div>
+                          <label style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
+                            Nicho Comercial
+                          </label>
+                          <select
+                            value={profileForm.niche}
+                            onChange={(e) => setProfileForm({ ...profileForm, niche: e.target.value })}
+                            style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.85rem', backgroundColor: '#fff', fontWeight: 700 }}
+                          >
+                            <option value="ropa">Ropa, Streetwear & Accesorios</option>
+                            <option value="calzado">Calzado, Sneakers & Zapatos</option>
+                            <option value="joyeria">Joyería, Relojes & Bisutería Fina</option>
+                            <option value="relojes">Relojería Fina & Cronógrafos</option>
+                            <option value="belleza">Belleza, Skincare & Cosmética</option>
+                            <option value="tecnologia">Tecnología, Gadgets & Audio</option>
+                            <option value="hogar">Hogar, Decoración & Muebles</option>
+                          </select>
+                        </div>
+
+                        <div style={{ padding: '10px 12px', backgroundColor: '#f8fafc', borderRadius: '10px', border: '1px solid #e2e8f0', fontSize: '0.78rem', color: '#64748b' }}>
+                          🔗 Enlace público: <strong>/tienda/{store?.slug}</strong>
+                        </div>
+                      </div>
+
+                      {/* Card 2: Líneas de WhatsApp */}
+                      <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: '14px', boxShadow: '0 2px 10px rgba(0,0,0,0.02)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '1px solid #f1f5f9', paddingBottom: '10px' }}>
+                          <MessageCircle size={18} color="#16a34a" />
+                          <h3 style={{ fontSize: '1.05rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
+                            Líneas de WhatsApp & Chat
+                          </h3>
+                        </div>
+
+                        <div>
+                          <label style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
+                            WhatsApp Oficial para Pedidos *
+                          </label>
+                          <input
+                            type="tel"
+                            required
+                            placeholder="573124567890"
+                            value={profileForm.whatsapp}
+                            onChange={(e) => setProfileForm({ ...profileForm, whatsapp: e.target.value })}
+                            style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.88rem', fontWeight: 700 }}
+                          />
+                          <span style={{ fontSize: '0.72rem', color: '#64748b', display: 'block', marginTop: '3px' }}>
+                            Aquí tus clientes enviarán sus carritos de compra confirmados.
+                          </span>
+                        </div>
+
+                        <div>
+                          <label style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
+                            WhatsApp Secundario de Soporte
+                          </label>
+                          <input
+                            type="tel"
+                            placeholder="573001234567"
+                            value={profileForm.support_whatsapp}
+                            onChange={(e) => setProfileForm({ ...profileForm, support_whatsapp: e.target.value })}
+                            style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
+                          />
+                        </div>
+
+                        {/* Switch Botón Flotante */}
+                        <div style={{ padding: '12px 14px', borderRadius: '12px', backgroundColor: '#f0fdf4', border: '1px solid #bbf7d0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', marginTop: 'auto' }}>
+                          <div>
+                            <div style={{ fontSize: '0.85rem', fontWeight: 800, color: '#166534' }}>
+                              Botón Flotante en Tienda
+                            </div>
+                            <span style={{ fontSize: '0.72rem', color: '#15803d' }}>
+                              Burbuja interactiva con mensaje tipo chatbot
+                            </span>
+                          </div>
+                          <label style={{ position: 'relative', display: 'inline-block', width: '46px', height: '24px' }}>
+                            <input
+                              type="checkbox"
+                              checked={profileForm.floating_whatsapp}
+                              onChange={(e) => setProfileForm({ ...profileForm, floating_whatsapp: e.target.checked })}
+                              style={{ opacity: 0, width: 0, height: 0 }}
+                            />
+                            <span style={{
+                              position: 'absolute', cursor: 'pointer', inset: 0,
+                              backgroundColor: profileForm.floating_whatsapp ? '#16a34a' : '#cbd5e1',
+                              borderRadius: '24px', transition: '0.3s'
+                            }}>
+                              <span style={{
+                                position: 'absolute', content: "''", height: '18px', width: '18px', left: profileForm.floating_whatsapp ? '24px' : '3px', bottom: '3px',
+                                backgroundColor: 'white', borderRadius: '50%', transition: '0.3s'
+                              }} />
+                            </span>
+                          </label>
+                        </div>
+                      </div>
+
+                      {/* Card 3: Redes Sociales Oficiales */}
+                      <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: '14px', boxShadow: '0 2px 10px rgba(0,0,0,0.02)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '1px solid #f1f5f9', paddingBottom: '10px' }}>
+                          <Globe size={18} color="#ec4899" />
+                          <h3 style={{ fontSize: '1.05rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
+                            Redes Sociales Oficiales
+                          </h3>
+                        </div>
+                        <p style={{ fontSize: '0.78rem', color: '#64748b', margin: 0 }}>
+                          Se verán con sus iconos oficiales en el pie de página de tu tienda online:
+                        </p>
+
+                        <div>
+                          <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', fontWeight: 800, color: '#1e293b', marginBottom: '3px' }}>
+                            <InstagramLogo size={15} />
+                            <span>Instagram</span>
+                          </label>
+                          <input
+                            type="text"
+                            placeholder="auramoda o https://instagram.com/auramoda"
+                            value={profileForm.instagram}
+                            onChange={(e) => setProfileForm({ ...profileForm, instagram: e.target.value })}
+                            style={{ width: '100%', padding: '9px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
+                          />
+                        </div>
+
+                        <div>
+                          <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', fontWeight: 800, color: '#1e293b', marginBottom: '3px' }}>
+                            <TikTokLogo size={15} />
+                            <span>TikTok</span>
+                          </label>
+                          <input
+                            type="text"
+                            placeholder="@auramoda o https://tiktok.com/@auramoda"
+                            value={profileForm.tiktok}
+                            onChange={(e) => setProfileForm({ ...profileForm, tiktok: e.target.value })}
+                            style={{ width: '100%', padding: '9px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
+                          />
+                        </div>
+
+                        <div>
+                          <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', fontWeight: 800, color: '#1e293b', marginBottom: '3px' }}>
+                            <FacebookLogo size={15} />
+                            <span>Facebook</span>
+                          </label>
+                          <input
+                            type="text"
+                            placeholder="auramodaoficial o link completo"
+                            value={profileForm.facebook}
+                            onChange={(e) => setProfileForm({ ...profileForm, facebook: e.target.value })}
+                            style={{ width: '100%', padding: '9px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Banner Informativo a Políticas de Tienda */}
+                    <div style={{ backgroundColor: '#faf5ff', padding: '18px 22px', borderRadius: '16px', border: '1px solid #e9d5ff', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '14px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                        <div style={{ width: '38px', height: '38px', borderRadius: '10px', backgroundColor: '#7c3aed', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                          <FileText size={18} />
+                        </div>
+                        <div>
+                          <h4 style={{ margin: 0, fontSize: '0.92rem', fontWeight: 900, color: '#581c87' }}>
+                            ¿Quieres redactar o autogenerar las Políticas de tu Tienda?
+                          </h4>
+                          <p style={{ margin: 0, fontSize: '0.78rem', color: '#7e22ce' }}>
+                            Políticas de envío, cambios/garantías y términos de servicio protegidos por la ley colombiana.
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setProfileSubTab('policies')}
+                        style={{
+                          padding: '9px 16px',
+                          borderRadius: '10px',
+                          backgroundColor: '#7c3aed',
+                          color: '#ffffff',
+                          border: 'none',
+                          fontWeight: 800,
+                          fontSize: '0.82rem',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Configurar Políticas con IA →
+                      </button>
+                    </div>
+
+                    {/* Botón Guardar Perfil */}
+                    <button
+                      type="submit"
+                      style={{
+                        padding: '14px 28px',
+                        borderRadius: '12px',
+                        backgroundColor: primaryColor,
+                        color: '#ffffff',
+                        border: 'none',
+                        fontWeight: 900,
+                        fontSize: '0.98rem',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '8px',
+                        boxShadow: `0 4px 14px ${primaryColor}40`,
+                      }}
+                    >
+                      <Check size={18} />
+                      <span>Guardar Ajustes de Identidad y Contacto</span>
+                    </button>
+                  </form>
+                </div>
+              )}
+
+              {/* SUB-VISTA 2: 3 CARDS SEPARADAS DE POLÍTICAS CON GENERADOR INTELIGENTE */}
+              {profileSubTab === 'policies' && (
+                <div style={{ marginTop: '14px' }}>
+                  <div style={{ marginBottom: '24px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                      <span style={{ fontSize: '1.25rem' }}>📜</span>
+                      <h2 style={{ fontSize: '1.5rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
+                        Políticas Comerciales, Envíos y Privacidad de la Tienda
+                      </h2>
+                    </div>
+                    <p style={{ fontSize: '0.85rem', color: '#64748b', margin: 0 }}>
+                      Personaliza cada política individualmente o usa el <strong>Generador Inteligente con Plantilla Legal</strong> adaptado a tu tienda en Colombia.
+                    </p>
+                  </div>
+
+                  <form onSubmit={handleSaveProfile} style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '24px' }}>
+                      {/* CARD 1: POLÍTICAS DE ENVÍO */}
+                      <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: '14px', boxShadow: '0 2px 10px rgba(0,0,0,0.02)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <Truck size={18} color="#0284c7" />
+                            <h3 style={{ fontSize: '1.05rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
+                              1. Políticas de Envío & Tiempos
+                            </h3>
+                          </div>
+                          <span style={{ fontSize: '0.72rem', backgroundColor: '#e0f2fe', color: '#0369a1', padding: '3px 8px', borderRadius: '6px', fontWeight: 800 }}>
+                            Logística
+                          </span>
+                        </div>
+
+                        <p style={{ fontSize: '0.78rem', color: '#64748b', margin: 0 }}>
+                          Condiciones de despacho, empresas transportadoras y tiempos de entrega a nivel nacional.
+                        </p>
+
+                        {/* Generador Rápido con IA */}
+                        <div style={{ backgroundColor: '#f0f9ff', padding: '12px', borderRadius: '12px', border: '1px solid #bae6fd' }}>
+                          <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#0369a1', display: 'block', marginBottom: '6px' }}>
+                            ⚡ Asistente de Redacción Rápida:
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const storeName = profileForm.name || store?.name || 'Nuestra Tienda';
+                              const generated = `En ${storeName} despachamos tus pedidos con las transportadoras líderes de Colombia (Coordinadora, Envía, Inter Rapidísimo y Servientrega).\n\n• Tiempos de Entrega:\n- Bogotá y Medellín: 1 a 2 días hábiles.\n- Ciudades Principales (Cali, Barranquilla, Bucaramanga, Pereira): 2 a 3 días hábiles.\n- Resto de Colombia y Destinos Especiales: 3 a 5 días hábiles.\n\n• Despacho Diario: Los pedidos confirmados antes de las 2:00 PM se despachan el mismo día hábil.\n• Envío Gratis: Aplica automáticamente en compras superiores a $150.000 COP.\n• Número de Guía: Tan pronto se genere la guía, recibirás la notificación por WhatsApp para rastrear tu paquete en tiempo real.`;
+                              setProfileForm({ ...profileForm, shipping_policy: generated });
+                              showToast('✓ Política de Envío generada con éxito');
+                            }}
+                            style={{
+                              width: '100%',
+                              padding: '8px',
+                              borderRadius: '8px',
+                              backgroundColor: '#0284c7',
+                              color: '#ffffff',
+                              border: 'none',
+                              fontSize: '0.78rem',
+                              fontWeight: 800,
+                              cursor: 'pointer',
+                            }}
+                          >
+                            ⚡ Generar Política de Envío para {profileForm.name || 'mi tienda'}
+                          </button>
+                        </div>
+
+                        <textarea
+                          rows={6}
+                          placeholder="Describe tus condiciones de despacho..."
+                          value={profileForm.shipping_policy}
+                          onChange={(e) => setProfileForm({ ...profileForm, shipping_policy: e.target.value })}
+                          style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.82rem', lineHeight: 1.5, resize: 'vertical' }}
+                        />
+                      </div>
+
+                      {/* CARD 2: POLÍTICAS DE CAMBIOS Y GARANTÍAS */}
+                      <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: '14px', boxShadow: '0 2px 10px rgba(0,0,0,0.02)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <RotateCcw size={18} color="#d97706" />
+                            <h3 style={{ fontSize: '1.05rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
+                              2. Cambios & Garantías
+                            </h3>
+                          </div>
+                          <span style={{ fontSize: '0.72rem', backgroundColor: '#fef3c7', color: '#92400e', padding: '3px 8px', borderRadius: '6px', fontWeight: 800 }}>
+                            Satisfacción
+                          </span>
+                        </div>
+
+                        <p style={{ fontSize: '0.78rem', color: '#64748b', margin: 0 }}>
+                          Reglas para cambio de talla, cobertura por defectos y proceso de devolución.
+                        </p>
+
+                        {/* Generador Rápido con IA */}
+                        <div style={{ backgroundColor: '#fffbeb', padding: '12px', borderRadius: '12px', border: '1px solid #fde68a' }}>
+                          <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#92400e', display: 'block', marginBottom: '6px' }}>
+                            ⚡ Asistente de Redacción Rápida:
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const storeName = profileForm.name || store?.name || 'Nuestra Tienda';
+                              const generated = `En ${storeName} nos aseguramos de que ames cada prenda o producto que recibes.\n\n• Plazo para Cambios: Cuentas con hasta 30 días calendario desde la fecha de entrega para solicitar cambio de talla o referencia.\n• Estado del Producto: El artículo debe encontrarse sin señales de uso, con sus etiquetas originales intactas y en su empaque original.\n• Garantía de Calidad: Todos nuestros productos cuentan con 60 días de garantía por defectos de confección, costura o materiales.\n• Proceso de Cambio: Comunícate a nuestro WhatsApp oficial con tu número de orden y una foto del producto; coordinaremos el cambio de inmediato.`;
+                              setProfileForm({ ...profileForm, returns_policy: generated });
+                              showToast('✓ Política de Cambios generada con éxito');
+                            }}
+                            style={{
+                              width: '100%',
+                              padding: '8px',
+                              borderRadius: '8px',
+                              backgroundColor: '#d97706',
+                              color: '#ffffff',
+                              border: 'none',
+                              fontSize: '0.78rem',
+                              fontWeight: 800,
+                              cursor: 'pointer',
+                            }}
+                          >
+                            ⚡ Generar Política de Cambios para {profileForm.name || 'mi tienda'}
+                          </button>
+                        </div>
+
+                        <textarea
+                          rows={6}
+                          placeholder="Describe tus condiciones de garantía y cambios..."
+                          value={profileForm.returns_policy}
+                          onChange={(e) => setProfileForm({ ...profileForm, returns_policy: e.target.value })}
+                          style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.82rem', lineHeight: 1.5, resize: 'vertical' }}
+                        />
+                      </div>
+
+                      {/* CARD 3: TÉRMINOS DEL SERVICIO Y PRIVACIDAD */}
+                      <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: '14px', boxShadow: '0 2px 10px rgba(0,0,0,0.02)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <ShieldCheck size={18} color="#16a34a" />
+                            <h3 style={{ fontSize: '1.05rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
+                              3. Términos & Privacidad
+                            </h3>
+                          </div>
+                          <span style={{ fontSize: '0.72rem', backgroundColor: '#dcfce7', color: '#166534', padding: '3px 8px', borderRadius: '6px', fontWeight: 800 }}>
+                            Legal Colombia
+                          </span>
+                        </div>
+
+                        <p style={{ fontSize: '0.78rem', color: '#64748b', margin: 0 }}>
+                          Cumplimiento de la Ley 1581 de 2012 (Habeas Data) y condiciones de compraventa.
+                        </p>
+
+                        {/* Generador Rápido con IA */}
+                        <div style={{ backgroundColor: '#f0fdf4', padding: '12px', borderRadius: '12px', border: '1px solid #bbf7d0' }}>
+                          <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#166534', display: 'block', marginBottom: '6px' }}>
+                            ⚡ Asistente de Redacción Rápida:
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const storeName = profileForm.name || store?.name || 'Nuestra Tienda';
+                              const generated = `Términos del Servicio y Tratamiento de Datos Personales de ${storeName}:\n\n1. Compra Directa: Las órdenes se procesan de forma segura y directa a través del canal oficial de WhatsApp.\n2. Precios y Moneda: Todos los valores están expresados en Pesos Colombianos (COP) e incluyen los impuestos aplicables.\n3. Protección de Datos (Ley 1581 de 2012): Los datos personales de nombre, dirección y teléfono son utilizados exclusivamente para la facturación, logística y despacho de su pedido, garantizando total confidencialidad.\n4. Canal de Atención: Para cualquier consulta, nuestro canal oficial de soporte es el WhatsApp registrado en esta tienda.`;
+                              setProfileForm({ ...profileForm, terms_policy: generated });
+                              showToast('✓ Términos y Privacidad generados con éxito');
+                            }}
+                            style={{
+                              width: '100%',
+                              padding: '8px',
+                              borderRadius: '8px',
+                              backgroundColor: '#16a34a',
+                              color: '#ffffff',
+                              border: 'none',
+                              fontSize: '0.78rem',
+                              fontWeight: 800,
+                              cursor: 'pointer',
+                            }}
+                          >
+                            ⚡ Generar Términos Legales para {profileForm.name || 'mi tienda'}
+                          </button>
+                        </div>
+
+                        <textarea
+                          rows={6}
+                          placeholder="Describe tus términos del servicio y política de privacidad..."
+                          value={profileForm.terms_policy}
+                          onChange={(e) => setProfileForm({ ...profileForm, terms_policy: e.target.value })}
+                          style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.82rem', lineHeight: 1.5, resize: 'vertical' }}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Botón Guardar Políticas */}
+                    <button
+                      type="submit"
+                      style={{
+                        padding: '14px 28px',
+                        borderRadius: '12px',
+                        backgroundColor: '#7c3aed',
+                        color: '#ffffff',
+                        border: 'none',
+                        fontWeight: 900,
+                        fontSize: '0.98rem',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '8px',
+                        boxShadow: '0 4px 14px rgba(124, 58, 237, 0.35)',
+                      }}
+                    >
+                      <Check size={18} />
+                      <span>Guardar Todas las Políticas de la Tienda</span>
+                    </button>
+                  </form>
+                </div>
+              )}
             </div>
           )}
 
           {/* ============================================================== */}
-          {/* MÓDULO 9: MI PLAN, CONEXIÓN DE DOMINIO Y ASESORÍA DE VENTAS    */}
+          {/* MÓDULO NUEVO: CREADOR DE LANDING FUNNEL ($1.000 COP)          */}
+          {/* ============================================================== */}
+          {activeTab === 'landingBuilder' && (
+            <div style={{ width: '100%' }}>
+              <div style={{ marginBottom: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                    <span style={{ fontSize: '1.4rem' }}>🚀</span>
+                    <h2 style={{ fontSize: '1.6rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
+                      Creador de Landing Page de Producto ($1.000 COP)
+                    </h2>
+                    <span style={{ fontSize: '0.75rem', fontWeight: 800, backgroundColor: '#fef3c7', color: '#b45309', padding: '4px 10px', borderRadius: '999px' }}>
+                      EMBUDO DE VENTAS IA
+                    </span>
+                  </div>
+                  <p style={{ fontSize: '0.85rem', color: '#64748b', margin: 0 }}>
+                    Convierte cualquier artículo de tu inventario en una Landing Page de alta conversión para pauta en Meta, TikTok o Google. Tarifa: <strong>$1.000 COP</strong> por embudo generado.
+                  </p>
+                </div>
+
+                <div style={{ padding: '8px 14px', borderRadius: '10px', backgroundColor: '#f0fdf4', border: '1px solid #bbf7d0', fontSize: '0.8rem', color: '#166534', fontWeight: 800 }}>
+                  ✓ Saldo disponible: 10 Landings de Regalo en tu Plan
+                </div>
+              </div>
+
+              {/* Formulario Asistido para Crear el Embudo */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))', gap: '24px' }}>
+                {/* Columna Izquierda: Configuración del Embudo */}
+                <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                  <h3 style={{ fontSize: '1.1rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
+                    1. Configura tu Embudo de Ventas
+                  </h3>
+
+                  {/* Seleccionar Producto */}
+                  <div>
+                    <label style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '6px' }}>
+                      Elige el Producto de tu Catálogo *
+                    </label>
+                    <select
+                      value={landingProductId}
+                      onChange={(e) => {
+                        const pid = e.target.value;
+                        setLandingProductId(pid);
+                        const prod = products.find((p) => String(p.id) === String(pid));
+                        if (prod) {
+                          setLandingHook(`¡Descubre el secreto para lucir el mejor estilo con ${prod.name}!`);
+                          setLandingPain('¿Cansado de prendas genéricas que pierden su color o forma al primer lavado?');
+                          setLandingBenefit1('100% Calidad Garantizada con materiales de exportación');
+                          setLandingBenefit2('Pagas únicamente al recibir en la puerta de tu casa');
+                          setLandingBenefit3('Envío exprés asegurado en 2 a 4 días hábiles');
+                        }
+                      }}
+                      style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.88rem', fontWeight: 700, backgroundColor: '#fff' }}
+                    >
+                      <option value="">-- Seleccionar producto --</option>
+                      {products.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name} - ${Number(p.price || 0).toLocaleString('es-CO')} COP ({p.category || 'General'})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* Gancho / Hook */}
+                  <div>
+                    <label style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
+                      Gancho Irresistible (Hook Principal)
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Ej: Luce la chaqueta que todos voltearán a mirar..."
+                      value={landingHook}
+                      onChange={(e) => setLandingHook(e.target.value)}
+                      style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
+                    />
+                  </div>
+
+                  {/* Problema / Dolor */}
+                  <div>
+                    <label style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
+                      Problema o Incomodidad que Soluciona
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Ej: Zapatos incómodos que te cansan en menos de 2 horas..."
+                      value={landingPain}
+                      onChange={(e) => setLandingPain(e.target.value)}
+                      style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
+                    />
+                  </div>
+
+                  {/* Beneficios Clave */}
+                  <div>
+                    <label style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '6px' }}>
+                      3 Beneficios Clave de Alto Impacto
+                    </label>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                      <input
+                        type="text"
+                        placeholder="Beneficio 1: Material premium y durabilidad extrema..."
+                        value={landingBenefit1}
+                        onChange={(e) => setLandingBenefit1(e.target.value)}
+                        style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.82rem' }}
+                      />
+                      <input
+                        type="text"
+                        placeholder="Beneficio 2: Ajuste ergonómico y comodidad total..."
+                        value={landingBenefit2}
+                        onChange={(e) => setLandingBenefit2(e.target.value)}
+                        style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.82rem' }}
+                      />
+                      <input
+                        type="text"
+                        placeholder="Beneficio 3: Pago contraentrega y garantía de cambio..."
+                        value={landingBenefit3}
+                        onChange={(e) => setLandingBenefit3(e.target.value)}
+                        style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.82rem' }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Oferta y Urgencia */}
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                    <div>
+                      <label style={{ fontSize: '0.78rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
+                        Oferta Promocional
+                      </label>
+                      <input
+                        type="text"
+                        value={landingOffer}
+                        onChange={(e) => setLandingOffer(e.target.value)}
+                        style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.8rem' }}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ fontSize: '0.78rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
+                        Gatillo de Urgencia
+                      </label>
+                      <input
+                        type="text"
+                        value={landingUrgency}
+                        onChange={(e) => setLandingUrgency(e.target.value)}
+                        style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.8rem' }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Botón de Generar Embudo */}
+                  <button
+                    type="button"
+                    disabled={!landingProductId || isGeneratingLanding}
+                    onClick={() => {
+                      setIsGeneratingLanding(true);
+                      setTimeout(() => {
+                        const prod = products.find((p) => String(p.id) === String(landingProductId));
+                        setGeneratedLanding({
+                          product: prod,
+                          hook: landingHook,
+                          pain: landingPain,
+                          benefits: [landingBenefit1, landingBenefit2, landingBenefit3],
+                          offer: landingOffer,
+                          urgency: landingUrgency,
+                          createdAt: new Date().toISOString(),
+                        });
+                        setIsGeneratingLanding(false);
+                        confetti({ particleCount: 70, spread: 60 });
+                        showToast('✓ Landing Page generada exitosamente. Se debitaron $1.000 COP de tu saldo mensual.');
+                      }, 900);
+                    }}
+                    style={{
+                      padding: '14px',
+                      borderRadius: '12px',
+                      backgroundColor: landingProductId ? '#ea580c' : '#cbd5e1',
+                      color: '#ffffff',
+                      border: 'none',
+                      fontWeight: 900,
+                      fontSize: '0.95rem',
+                      cursor: landingProductId ? 'pointer' : 'not-allowed',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '8px',
+                      boxShadow: landingProductId ? '0 4px 14px rgba(234, 88, 12, 0.35)' : 'none',
+                    }}
+                  >
+                    <Sparkles size={18} />
+                    <span>{isGeneratingLanding ? 'Generando Embudo con IA...' : '⚡ Generar Landing Page ($1.000 COP)'}</span>
+                  </button>
+                </div>
+
+                {/* Columna Derecha: Vista Previa Interactiva de la Landing Page */}
+                <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                    <h3 style={{ fontSize: '1.1rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
+                      2. Vista Previa de la Landing de Alta Conversión
+                    </h3>
+                    {generatedLanding && (
+                      <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#16a34a', backgroundColor: '#dcfce7', padding: '3px 8px', borderRadius: '6px' }}>
+                        ✓ Lista para Pauta
+                      </span>
+                    )}
+                  </div>
+
+                  {generatedLanding ? (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                      {/* Barra de Urgencia */}
+                      <div style={{ backgroundColor: '#dc2626', color: '#ffffff', padding: '8px 12px', borderRadius: '8px', textAlign: 'center', fontSize: '0.78rem', fontWeight: 900, letterSpacing: '0.5px' }}>
+                        ⏰ {generatedLanding.urgency} • ¡Solo quedan 4 unidades disponibles!
+                      </div>
+
+                      {/* Header de la Landing */}
+                      <div style={{ textAlign: 'center', padding: '10px 0' }}>
+                        <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#ea580c', textTransform: 'uppercase', letterSpacing: '1px' }}>
+                          🔥 OFERTA EXCLUSIVA DE TEMPORADA
+                        </span>
+                        <h4 style={{ fontSize: '1.25rem', fontWeight: 900, color: '#0b1528', margin: '6px 0 8px', lineHeight: 1.3 }}>
+                          {generatedLanding.hook}
+                        </h4>
+                        <p style={{ fontSize: '0.82rem', color: '#64748b', margin: 0 }}>
+                          {generatedLanding.pain}
+                        </p>
+                      </div>
+
+                      {/* Foto y Precios */}
+                      <div style={{ display: 'flex', gap: '14px', alignItems: 'center', backgroundColor: '#f8fafc', padding: '14px', borderRadius: '14px', border: '1px solid #e2e8f0' }}>
+                        <img
+                          src={generatedLanding.product?.images?.[0] || 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400'}
+                          alt="Product"
+                          style={{ width: '90px', height: '90px', borderRadius: '10px', objectFit: 'cover' }}
+                        />
+                        <div>
+                          <div style={{ fontWeight: 900, fontSize: '0.98rem', color: '#0b1528' }}>
+                            {generatedLanding.product?.name}
+                          </div>
+                          <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginTop: '4px' }}>
+                            <span style={{ fontSize: '1.2rem', fontWeight: 900, color: '#16a34a' }}>
+                              ${Number(generatedLanding.product?.price || 0).toLocaleString('es-CO')} COP
+                            </span>
+                            {generatedLanding.product?.compare_at_price && (
+                              <span style={{ fontSize: '0.85rem', color: '#94a3b8', textDecoration: 'line-through' }}>
+                                ${Number(generatedLanding.product.compare_at_price).toLocaleString('es-CO')}
+                              </span>
+                            )}
+                          </div>
+                          <span style={{ fontSize: '0.72rem', color: '#ea580c', fontWeight: 800 }}>
+                            {generatedLanding.offer}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Beneficios en Bullets */}
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                        {generatedLanding.benefits.filter(Boolean).map((b, i) => (
+                          <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.8rem', color: '#1e293b' }}>
+                            <CheckCircle size={15} color="#16a34a" />
+                            <span>{b}</span>
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Botón WhatsApp de Conversión Directa */}
+                      <a
+                        href={`https://api.whatsapp.com/send?phone=${(store?.whatsapp || '573124567890').replace(/\D/g, '')}&text=${encodeURIComponent(
+                          `¡Hola ${store?.name || ''}! Vengo de la landing page y quiero aprovechar la promoción de ${generatedLanding.product?.name} con pago contraentrega.`
+                        )}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        style={{
+                          padding: '14px',
+                          borderRadius: '12px',
+                          backgroundColor: '#16a34a',
+                          color: '#ffffff',
+                          fontWeight: 900,
+                          fontSize: '0.95rem',
+                          textAlign: 'center',
+                          textDecoration: 'none',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: '8px',
+                          boxShadow: '0 4px 14px rgba(22, 163, 74, 0.4)',
+                        }}
+                      >
+                        <MessageCircle size={18} />
+                        <span>Comprar Ahora con Descuento vía WhatsApp</span>
+                      </a>
+
+                      {/* Caja de Enlace Público para Pautas */}
+                      <div style={{ marginTop: '10px', padding: '12px', backgroundColor: '#f1f5f9', borderRadius: '10px', border: '1px solid #cbd5e1' }}>
+                        <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#475569', display: 'block', marginBottom: '6px' }}>
+                          🔗 Enlace para tus campañas de pauta (Facebook, Instagram, TikTok):
+                        </span>
+                        <div style={{ display: 'flex', gap: '8px' }}>
+                          <input
+                            type="text"
+                            readOnly
+                            value={`https://tienda-zeply.vercel.app/tienda/${store?.slug}?landing=${generatedLanding.product?.id}`}
+                            style={{ flex: 1, padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.78rem', backgroundColor: '#ffffff' }}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              navigator.clipboard.writeText(`https://tienda-zeply.vercel.app/tienda/${store?.slug}?landing=${generatedLanding.product?.id}`);
+                              setLandingCopied(true);
+                              setTimeout(() => setLandingCopied(false), 2000);
+                            }}
+                            style={{ padding: '7px 12px', borderRadius: '6px', backgroundColor: '#0b1528', color: '#ffffff', border: 'none', fontSize: '0.78rem', fontWeight: 800, cursor: 'pointer' }}
+                          >
+                            {landingCopied ? '✓ Copiado' : 'Copiar'}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '40px 20px', color: '#94a3b8', textAlign: 'center' }}>
+                      <Sparkles size={42} style={{ marginBottom: '12px', opacity: 0.5 }} />
+                      <h4 style={{ fontSize: '1rem', fontWeight: 800, color: '#64748b', margin: '0 0 6px' }}>
+                        Ninguna landing generada aún
+                      </h4>
+                      <p style={{ fontSize: '0.82rem', margin: 0, maxWidth: '300px' }}>
+                        Selecciona un producto a la izquierda y presiona el botón para generar el embudo de ventas en 1 clic.
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+
           {/* ============================================================== */}
           {activeTab === 'plan' && (
             <div style={{ width: '100%' }}>

@@ -258,3 +258,85 @@ a {
   color: inherit;
   text-decoration: none;
 }
+
+/* ============================================================ */
+/* UTILIDADES RESPONSIVAS Y ANIMACIONES AVANZADAS               */
+/* ============================================================ */
+@media (max-width: 767px) {
+  .desktop-only {
+    display: none !important;
+  }
+  .mobile-only {
+    display: flex !important;
+  }
+  .hide-on-mobile {
+    display: none !important;
+  }
+}
+
+@media (min-width: 768px) {
+  .desktop-only {
+    display: flex !important;
+  }
+  .mobile-only {
+    display: none !important;
+  }
+  .md\:hidden {
+    display: none !important;
+  }
+  .nav-desktop {
+    display: flex !important;
+  }
+}
+
+/* Marquee dinámico infinito */
+@keyframes marqueeInfinite {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeInfinite 28s linear infinite;
+}
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Bolsito volador hacia el carrito */
+@keyframes flyCartBag {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1) rotate(0deg);
+  }
+  40% {
+    opacity: 1;
+    transform: translate(120px, -200px) scale(1.25) rotate(-20deg);
+  }
+  80% {
+    opacity: 0.9;
+    transform: translate(260px, -450px) scale(0.6) rotate(15deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(320px, -550px) scale(0.1) rotate(45deg);
+  }
+}
+
+.flying-bag-animation {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  animation: flyCartBag 0.85s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+/* Pulse badge carrito */
+@keyframes cartBounce {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.35) rotate(10deg); }
+}
+.cart-bounce-effect {
+  animation: cartBounce 0.45s ease-in-out;
+}
+

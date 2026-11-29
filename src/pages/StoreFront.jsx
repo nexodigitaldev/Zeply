@@ -59,8 +59,8 @@ const FacebookLogo = ({ size = 20 }) => (
   </svg>
 );
 
-const WhatsAppOfficialLogo = ({ size = 20 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="#25D366">
+const WhatsAppOfficialLogo = ({ size = 20, color = "#25D366" }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill={color}>
     <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
   </svg>
 );
@@ -83,6 +83,18 @@ export default function StoreFront() {
 
   // Menú Hamburguesa Móvil
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  // Dropdown de Categorías en Header
+  const [isCategoriesDropdownOpen, setIsCategoriesDropdownOpen] = useState(false);
+
+  // Carrusel Infinito de 4 Cards en Productos Más Destacados
+  const [featuredSlideIndex, setFeaturedSlideIndex] = useState(0);
+  const [isFeaturedPaused, setIsFeaturedPaused] = useState(false);
+
+  // Animación de Bolsito Volador al Carrito
+  const [flyingBag, setFlyingBag] = useState(null);
+  const [cartBadgeBouncing, setCartBadgeBouncing] = useState(false);
+  const [addedToCartToast, setAddedToCartToast] = useState('');
 
   // Filtros de Catálogo Completo y Paginación
   const [filterCategory, setFilterCategory] = useState('ALL');
@@ -162,6 +174,15 @@ export default function StoreFront() {
     return () => clearInterval(timer);
   }, [banners.length]);
 
+  // Deslizamiento automático pausado del carrusel de destacados (4 cards en pantalla)
+  useEffect(() => {
+    if (products.length <= 4 || isFeaturedPaused) return;
+    const timer = setInterval(() => {
+      setFeaturedSlideIndex((prev) => (prev + 1) % Math.max(1, products.slice(0, 12).length - 3));
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [products.length, isFeaturedPaused]);
+
   const loadStoreData = async () => {
     setLoading(true);
     const targetSlug = slug || 'aura-moda';
@@ -208,6 +229,30 @@ export default function StoreFront() {
       };
     }
 
+    // Cargar redes sociales guardadas en perfil
+    const storedSocial = localStorage.getItem(`zeply_store_social_${foundStore.slug}`);
+    if (storedSocial) {
+      try {
+        foundStore.social = JSON.parse(storedSocial);
+      } catch (e) {
+        console.warn(e);
+      }
+    } else if (foundStore.instagram || foundStore.tiktok || foundStore.facebook) {
+      foundStore.social = {
+        instagram: foundStore.instagram,
+        tiktok: foundStore.tiktok,
+        facebook: foundStore.facebook,
+        whatsapp: foundStore.whatsapp,
+      };
+    } else {
+      foundStore.social = {
+        instagram: 'auramodacol',
+        tiktok: 'auramodaofficial',
+        facebook: 'auramodajoyeria',
+        whatsapp: foundStore.whatsapp || '573124567890',
+      };
+    }
+
     // Cargar colores personalizados si existen
     const storedColors = localStorage.getItem(`zeply_store_colors_${foundStore.slug}`);
     if (storedColors) {
@@ -218,15 +263,7 @@ export default function StoreFront() {
       }
     }
 
-    // Cargar redes sociales si existen
-    const storedSocial = localStorage.getItem(`zeply_store_social_${foundStore.slug}`);
-    if (storedSocial) {
-      try {
-        foundStore.social = JSON.parse(storedSocial);
-      } catch (e) {
-        console.warn(e);
-      }
-    }
+
 
     setStore(foundStore);
 
@@ -476,7 +513,11 @@ export default function StoreFront() {
       ];
     });
 
-    setIsCartOpen(true);
+    // Animación de bolsito volador y rebote en carrito (NO abre el cajón automáticamente)
+    setCartBadgeBouncing(true);
+    setTimeout(() => setCartBadgeBouncing(false), 600);
+    setAddedToCartToast(`✓ ¡Agregado a tu bolsa! "${product.name}" listo.`);
+    setTimeout(() => setAddedToCartToast(''), 3500);
   };
 
   const updateCartQuantity = (cartItemId, delta) => {
@@ -916,23 +957,35 @@ export default function StoreFront() {
           boxShadow: '0 2px 10px rgba(0,0,0,0.03)',
         }}
       >
-        {/* Banner Superior Promocional */}
+        {/* Banner Superior con Marquee Dinámico Infinito */}
         <div
           style={{
             backgroundColor: primaryColor,
             color: '#ffffff',
-            padding: '7px 16px',
+            padding: '7px 0',
             fontSize: '0.78rem',
-            fontWeight: 700,
-            textAlign: 'center',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '8px',
+            fontWeight: 800,
+            overflow: 'hidden',
+            whiteSpace: 'nowrap',
           }}
         >
-          <Sparkles size={14} />
-          <span>¡Bienvenidos a {store.name}! Envíos seguros a toda Colombia directo a WhatsApp</span>
+          <div className="animate-marquee">
+            <span style={{ margin: '0 24px', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+              <Sparkles size={14} /> ¡Bienvenidos a {store.name}!
+            </span>
+            <span style={{ margin: '0 24px' }}>🚚 Envíos rápidos a toda Colombia directo a WhatsApp</span>
+            <span style={{ margin: '0 24px' }}>💳 Pago Contraentrega en Ciudades Principales</span>
+            <span style={{ margin: '0 24px' }}>⚡ Despachos diarios con Coordinadora, Envía e Inter Rapidísimo</span>
+            <span style={{ margin: '0 24px' }}>🛡️ Garantía de Compra 100% Asegurada</span>
+            {/* Duplicado para loop infinito suave */}
+            <span style={{ margin: '0 24px', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+              <Sparkles size={14} /> ¡Bienvenidos a {store.name}!
+            </span>
+            <span style={{ margin: '0 24px' }}>🚚 Envíos rápidos a toda Colombia directo a WhatsApp</span>
+            <span style={{ margin: '0 24px' }}>💳 Pago Contraentrega en Ciudades Principales</span>
+            <span style={{ margin: '0 24px' }}>⚡ Despachos diarios con Coordinadora, Envía e Inter Rapidísimo</span>
+            <span style={{ margin: '0 24px' }}>🛡️ Garantía de Compra 100% Asegurada</span>
+          </div>
         </div>
 
         {/* Barra de Navegación */}
@@ -992,27 +1045,107 @@ export default function StoreFront() {
           </div>
 
           {/* Enlaces de Navegación Desktop */}
-          <div style={{ display: 'none', gap: '20px', alignItems: 'center' }} className="nav-desktop">
+          <div style={{ display: 'none', gap: '22px', alignItems: 'center' }} className="nav-desktop">
             <button
               onClick={() => { setViewMode('home'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
               style={{ border: 'none', background: 'none', fontSize: '0.88rem', fontWeight: viewMode === 'home' ? 900 : 600, color: viewMode === 'home' ? primaryColor : '#475569', cursor: 'pointer' }}
             >
               Inicio
             </button>
-            <button
-              onClick={() => { setViewMode('catalog'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-              style={{ border: 'none', background: 'none', fontSize: '0.88rem', fontWeight: viewMode === 'catalog' ? 900 : 600, color: viewMode === 'catalog' ? primaryColor : '#475569', cursor: 'pointer' }}
+
+            {/* Menú Desplegable de Categorías */}
+            <div
+              style={{ position: 'relative' }}
+              onMouseEnter={() => setIsCategoriesDropdownOpen(true)}
+              onMouseLeave={() => setIsCategoriesDropdownOpen(false)}
             >
-              Catálogo Completo
-            </button>
-            <a
-              href={`https://api.whatsapp.com/send?phone=${(store.whatsapp || '573124567890').replace(/\D/g, '')}&text=${encodeURIComponent(`Hola ${store.name}, tengo una consulta sobre sus productos.`)}`}
-              target="_blank"
-              rel="noreferrer"
-              style={{ fontSize: '0.88rem', fontWeight: 600, color: '#475569', textDecoration: 'none' }}
-            >
-              Contacto WhatsApp
-            </a>
+              <button
+                onClick={() => setIsCategoriesDropdownOpen(!isCategoriesDropdownOpen)}
+                style={{
+                  border: 'none',
+                  background: 'none',
+                  fontSize: '0.88rem',
+                  fontWeight: viewMode === 'catalog' ? 900 : 600,
+                  color: viewMode === 'catalog' ? primaryColor : '#475569',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                }}
+              >
+                <span>Categorías</span>
+                <ChevronDown size={14} />
+              </button>
+
+              {isCategoriesDropdownOpen && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    top: '100%',
+                    left: 0,
+                    backgroundColor: '#ffffff',
+                    borderRadius: '16px',
+                    padding: '12px',
+                    boxShadow: '0 16px 36px -8px rgba(0,0,0,0.18)',
+                    border: '1px solid #e2e8f0',
+                    width: '240px',
+                    zIndex: 60,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '4px',
+                  }}
+                >
+                  <button
+                    onClick={() => {
+                      setFilterCategory('ALL');
+                      setViewMode('catalog');
+                      setIsCategoriesDropdownOpen(false);
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    style={{
+                      textAlign: 'left',
+                      padding: '8px 12px',
+                      borderRadius: '8px',
+                      border: 'none',
+                      backgroundColor: filterCategory === 'ALL' ? `${primaryColor}15` : 'transparent',
+                      color: filterCategory === 'ALL' ? primaryColor : '#0b1528',
+                      fontWeight: 800,
+                      fontSize: '0.82rem',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    🛍️ Ver Catálogo Completo ({products.length})
+                  </button>
+
+                  <div style={{ height: '1px', backgroundColor: '#f1f5f9', margin: '4px 0' }} />
+
+                  {categories.map((c) => (
+                    <button
+                      key={c}
+                      onClick={() => {
+                        setFilterCategory(c);
+                        setViewMode('catalog');
+                        setIsCategoriesDropdownOpen(false);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      style={{
+                        textAlign: 'left',
+                        padding: '8px 12px',
+                        borderRadius: '8px',
+                        border: 'none',
+                        backgroundColor: filterCategory === c ? `${primaryColor}15` : 'transparent',
+                        color: filterCategory === c ? primaryColor : '#475569',
+                        fontWeight: filterCategory === c ? 800 : 600,
+                        fontSize: '0.82rem',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      • {c}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Buscador & Carrito */}
@@ -1031,6 +1164,7 @@ export default function StoreFront() {
             {/* BOTÓN DEL CARRITO */}
             <button
               onClick={() => setIsCartOpen(true)}
+              className={cartBadgeBouncing ? 'cart-bounce-effect' : ''}
               style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -1285,10 +1419,85 @@ export default function StoreFront() {
               </button>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '24px' }}>
-              {featuredProducts.map((p) => (
-                <ProductCard key={p.id} p={p} />
-              ))}
+            {/* CARRUSEL INFINITO DE 4 CARDS CON CONTROLES Y AUTOPLAY PAUSADO */}
+            <div
+              style={{ position: 'relative', overflow: 'hidden', padding: '6px 2px' }}
+              onMouseEnter={() => setIsFeaturedPaused(true)}
+              onMouseLeave={() => setIsFeaturedPaused(false)}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  gap: '20px',
+                  transition: 'transform 0.55s cubic-bezier(0.16, 1, 0.3, 1)',
+                  transform: `translateX(-${featuredSlideIndex * 260}px)`,
+                }}
+              >
+                {(products.slice(0, 12).length > 0 ? products.slice(0, 12) : featuredProducts).map((p) => (
+                  <div
+                    key={p.id}
+                    style={{
+                      flex: '0 0 280px',
+                      maxWidth: '300px',
+                    }}
+                  >
+                    <ProductCard p={p} />
+                  </div>
+                ))}
+              </div>
+
+              {/* Botones de Navegación del Carrusel */}
+              <button
+                type="button"
+                onClick={() => setFeaturedSlideIndex((prev) => Math.max(0, prev - 1))}
+                style={{
+                  position: 'absolute',
+                  left: '6px',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  zIndex: 20,
+                  width: '38px',
+                  height: '38px',
+                  borderRadius: '50%',
+                  backgroundColor: '#ffffff',
+                  boxShadow: '0 4px 14px rgba(0,0,0,0.15)',
+                  border: '1px solid #cbd5e1',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#0b1528',
+                  cursor: 'pointer',
+                  opacity: featuredSlideIndex === 0 ? 0.35 : 0.95,
+                }}
+              >
+                <ChevronLeft size={20} />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setFeaturedSlideIndex((prev) => (prev + 1) % Math.max(1, products.slice(0, 12).length - 3))}
+                style={{
+                  position: 'absolute',
+                  right: '6px',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  zIndex: 20,
+                  width: '38px',
+                  height: '38px',
+                  borderRadius: '50%',
+                  backgroundColor: '#ffffff',
+                  boxShadow: '0 4px 14px rgba(0,0,0,0.15)',
+                  border: '1px solid #cbd5e1',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#0b1528',
+                  cursor: 'pointer',
+                  opacity: 0.95,
+                }}
+              >
+                <ChevronRight size={20} />
+              </button>
             </div>
           </div>
 
@@ -1316,8 +1525,8 @@ export default function StoreFront() {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-              <div style={{ width: '44px', height: '44px', borderRadius: '12px', backgroundColor: '#dcfce7', color: '#16a34a', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <MessageCircle size={22} />
+              <div style={{ width: '44px', height: '44px', borderRadius: '12px', backgroundColor: '#dcfce7', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <WhatsAppOfficialLogo size={22} color="#16a34a" />
               </div>
               <div>
                 <strong style={{ fontSize: '0.92rem', color: '#0b1528' }}>Pedidos Directos a WhatsApp</strong>
@@ -1702,9 +1911,9 @@ export default function StoreFront() {
             <span>Volver al Catálogo</span>
           </button>
 
-          <div style={{ backgroundColor: '#ffffff', borderRadius: '24px', border: '1px solid #e2e8f0', padding: '32px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '36px' }}>
-            {/* Galería de Fotos del Producto y Variaciones Inteligentes */}
-            <div>
+          <div style={{ backgroundColor: '#ffffff', borderRadius: '24px', border: '1px solid #e2e8f0', padding: '32px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '36px', alignItems: 'start' }}>
+            {/* Galería de Fotos del Producto y Variaciones Inteligentes (Sticky en Desktop) */}
+            <div style={{ position: 'sticky', top: '90px' }}>
               <div style={{ width: '100%', paddingTop: '100%', position: 'relative', borderRadius: '20px', overflow: 'hidden', backgroundColor: '#f1f5f9', marginBottom: '14px', border: '1px solid #e2e8f0' }}>
                 <img
                   src={selectedProductDetail.images?.[detailSelectedImage] || selectedProductDetail.images?.[0]}
@@ -2630,36 +2839,88 @@ export default function StoreFront() {
         </div>
       )}
 
+      {/* TOAST FLOTANTE AL AGREGAR AL CARRITO */}
+      {addedToCartToast && (
+        <div
+          style={{
+            position: 'fixed',
+            top: '80px',
+            right: '20px',
+            zIndex: 100,
+            backgroundColor: '#0b1528',
+            color: '#ffffff',
+            padding: '12px 18px',
+            borderRadius: '12px',
+            boxShadow: '0 10px 25px rgba(0,0,0,0.2)',
+            fontSize: '0.85rem',
+            fontWeight: 800,
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+          }}
+        >
+          <Sparkles size={16} color="#38bdf8" />
+          <span>{addedToCartToast}</span>
+        </div>
+      )}
+
       {/* ============================================================== */}
-      {/* 9. BOTÓN FLOTANTE OFICIAL DE WHATSAPP                           */}
+      {/* 9. BOTÓN FLOTANTE OFICIAL DE WHATSAPP CON CHATBOT TOOLTIP     */}
       {/* ============================================================== */}
       {store.floating_whatsapp !== false && (
-        <a
-          href={`https://api.whatsapp.com/send?phone=${(store.whatsapp || '573124567890').replace(/\D/g, '')}&text=${encodeURIComponent(`Hola ${store.name}, tengo una consulta sobre sus productos.`)}`}
-          target="_blank"
-          rel="noreferrer"
-          title="Chatea con nosotros por WhatsApp"
+        <div
           style={{
             position: 'fixed',
             bottom: '24px',
             right: '24px',
             zIndex: 50,
-            width: '56px',
-            height: '56px',
-            borderRadius: '50%',
-            backgroundColor: '#25D366',
-            color: '#ffffff',
             display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            boxShadow: '0 6px 20px rgba(37, 211, 102, 0.45)',
-            cursor: 'pointer',
-            transition: 'transform 0.2s, box-shadow 0.2s',
+            flexDirection: 'column',
+            alignItems: 'flex-end',
+            gap: '8px',
           }}
-          className="hover:scale-105"
         >
-          <WhatsAppOfficialLogo size={32} />
-        </a>
+          {/* Chatbot Bubble Tooltip */}
+          <div
+            style={{
+              backgroundColor: '#ffffff',
+              padding: '10px 14px',
+              borderRadius: '16px 16px 4px 16px',
+              boxShadow: '0 8px 24px rgba(0,0,0,0.14)',
+              border: '1px solid #e2e8f0',
+              maxWidth: '220px',
+              fontSize: '0.78rem',
+              color: '#0b1528',
+              lineHeight: 1.35,
+            }}
+          >
+            <span style={{ fontWeight: 800, color: '#16a34a', display: 'block', marginBottom: '2px' }}>
+              👋 ¡Hola! ¿Tienes dudas?
+            </span>
+            Escríbenos directamente a WhatsApp y te asesoramos al instante.
+          </div>
+
+          <a
+            href={`https://api.whatsapp.com/send?phone=${(store.whatsapp || '573124567890').replace(/\D/g, '')}&text=${encodeURIComponent(`Hola ${store.name}, tengo una consulta sobre sus productos.`)}`}
+            target="_blank"
+            rel="noreferrer"
+            title="Chatea con nosotros por WhatsApp"
+            style={{
+              width: '60px',
+              height: '60px',
+              borderRadius: '50%',
+              backgroundColor: '#25D366',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              boxShadow: '0 6px 22px rgba(37, 211, 102, 0.45)',
+              cursor: 'pointer',
+              transition: 'transform 0.2s',
+            }}
+          >
+            <WhatsAppOfficialLogo size={32} color="#ffffff" />
+          </a>
+        </div>
       )}
 
       <style>{`
