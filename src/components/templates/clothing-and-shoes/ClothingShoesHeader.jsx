@@ -1,5 +1,5 @@
-import React from 'react';
-import { ShoppingBag, Flame } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { ShoppingBag, Flame, Menu, X } from 'lucide-react';
 
 export default function ClothingShoesHeader({
   storeConfig,
@@ -15,6 +15,26 @@ export default function ClothingShoesHeader({
   const logoUrl = storeConfig?.logoUrl;
   const announcementText = storeConfig?.announcementText || '⚡ OFERTAS DE TEMPORADA: Hasta 40% OFF en Calzado y 2x1 en Ropa Seleccionada • Envío Gratis en compras > $150.000 COP';
   const primaryColor = storeConfig?.primaryColor || '#0f172a';
+
+  const [isMobile, setIsMobile] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768);
+      if (window.innerWidth >= 768) {
+        setMobileMenuOpen(false);
+      }
+    };
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  const handleMobileNav = (tab, campaign = null) => {
+    onSwitchTab(tab, campaign);
+    setMobileMenuOpen(false);
+  };
 
   return (
     <>
@@ -125,99 +145,101 @@ export default function ClothingShoesHeader({
               </div>
             </button>
 
-            {/* Enlaces de Navegación de Escritorio con mayor espaciado */}
-            <nav style={{ display: 'flex', alignItems: 'center', gap: '32px', marginLeft: '12px' }}>
-              <button
-                type="button"
-                onClick={() => onSwitchTab('home')}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  padding: '8px 4px',
-                  fontSize: '0.92rem',
-                  fontWeight: currentTab === 'home' ? 800 : 600,
-                  color: currentTab === 'home' ? '#0b1528' : '#475569',
-                  borderBottom: currentTab === 'home' ? `2px solid ${primaryColor}` : '2px solid transparent',
-                  cursor: 'pointer',
-                  transition: 'all 0.2s'
-                }}
-              >
-                Inicio
-              </button>
+            {/* Enlaces de Navegación de Escritorio (Oculto en Móvil) */}
+            {!isMobile && (
+              <nav style={{ display: 'flex', alignItems: 'center', gap: '28px', marginLeft: '12px' }}>
+                <button
+                  type="button"
+                  onClick={() => onSwitchTab('home')}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    padding: '8px 4px',
+                    fontSize: '0.92rem',
+                    fontWeight: currentTab === 'home' ? 800 : 600,
+                    color: currentTab === 'home' ? '#0b1528' : '#475569',
+                    borderBottom: currentTab === 'home' ? `2px solid ${primaryColor}` : '2px solid transparent',
+                    cursor: 'pointer',
+                    transition: 'all 0.2s'
+                  }}
+                >
+                  Inicio
+                </button>
 
-              <button
-                type="button"
-                onClick={() => onSwitchTab('catalog')}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  padding: '8px 4px',
-                  fontSize: '0.92rem',
-                  fontWeight: currentTab === 'catalog' ? 800 : 600,
-                  color: currentTab === 'catalog' ? '#0b1528' : '#475569',
-                  borderBottom: currentTab === 'catalog' ? `2px solid ${primaryColor}` : '2px solid transparent',
-                  cursor: 'pointer',
-                  transition: 'all 0.2s'
-                }}
-              >
-                Catálogo Completo
-              </button>
+                <button
+                  type="button"
+                  onClick={() => onSwitchTab('catalog')}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    padding: '8px 4px',
+                    fontSize: '0.92rem',
+                    fontWeight: currentTab === 'catalog' ? 800 : 600,
+                    color: currentTab === 'catalog' ? '#0b1528' : '#475569',
+                    borderBottom: currentTab === 'catalog' ? `2px solid ${primaryColor}` : '2px solid transparent',
+                    cursor: 'pointer',
+                    transition: 'all 0.2s'
+                  }}
+                >
+                  Catálogo Completo
+                </button>
 
-              <button
-                type="button"
-                onClick={() => onSwitchTab('catalog', '2x1')}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  padding: '8px 4px',
-                  fontSize: '0.92rem',
-                  fontWeight: 800,
-                  color: '#e11d48',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  cursor: 'pointer',
-                  transition: 'transform 0.2s'
-                }}
-              >
-                <span>👟 Zona 2x1</span>
-                <span style={{ fontSize: '0.62rem', backgroundColor: '#ffe4e6', color: '#e11d48', padding: '2px 7px', borderRadius: '4px', fontWeight: 900 }}>
-                  HOT
-                </span>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => onSwitchTab('catalog', '2x1')}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    padding: '8px 4px',
+                    fontSize: '0.92rem',
+                    fontWeight: 800,
+                    color: '#e11d48',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    cursor: 'pointer',
+                    transition: 'transform 0.2s'
+                  }}
+                >
+                  <span>👟 Zona 2x1</span>
+                  <span style={{ fontSize: '0.62rem', backgroundColor: '#ffe4e6', color: '#e11d48', padding: '2px 7px', borderRadius: '4px', fontWeight: 900 }}>
+                    HOT
+                  </span>
+                </button>
 
-              <button
-                type="button"
-                onClick={() => onSwitchTab('catalog', '40off')}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  padding: '8px 4px',
-                  fontSize: '0.92rem',
-                  fontWeight: 800,
-                  color: '#d97706',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '5px',
-                  cursor: 'pointer',
-                  transition: 'transform 0.2s'
-                }}
-              >
-                <Flame size={15} color="#d97706" />
-                <span>Liquidación -40%</span>
-              </button>
-            </nav>
+                <button
+                  type="button"
+                  onClick={() => onSwitchTab('catalog', '40off')}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    padding: '8px 4px',
+                    fontSize: '0.92rem',
+                    fontWeight: 800,
+                    color: '#d97706',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                    cursor: 'pointer',
+                    transition: 'transform 0.2s'
+                  }}
+                >
+                  <Flame size={15} color="#d97706" />
+                  <span>Liquidación -40%</span>
+                </button>
+              </nav>
+            )}
           </div>
 
-          {/* Botón Carrito de Compras con Animación Bounce */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+          {/* Acciones Derecha: Carrito + Botón Menú Hamburguesa en Móvil */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <button
               type="button"
               onClick={onOpenCart}
               style={{
                 position: 'relative',
-                width: '44px',
-                height: '44px',
+                width: '42px',
+                height: '42px',
                 borderRadius: '50%',
                 backgroundColor: cartBadgeBounce ? '#e2e8f0' : '#f1f5f9',
                 display: 'flex',
@@ -231,7 +253,7 @@ export default function ClothingShoesHeader({
               }}
               title="Ver Bolsa de Compras"
             >
-              <ShoppingBag size={20} />
+              <ShoppingBag size={19} />
               {cartItemsCount > 0 && (
                 <span
                   style={{
@@ -258,8 +280,126 @@ export default function ClothingShoesHeader({
                 </span>
               )}
             </button>
+
+            {/* Botón Hamburguesa solo en Móvil */}
+            {isMobile && (
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                style={{
+                  width: '42px',
+                  height: '42px',
+                  borderRadius: '12px',
+                  backgroundColor: '#f1f5f9',
+                  border: '1px solid #e2e8f0',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#0f172a',
+                  cursor: 'pointer'
+                }}
+                title="Menú de Navegación"
+              >
+                {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+              </button>
+            )}
           </div>
         </div>
+
+        {/* Menú Desplegable Móvil */}
+        {isMobile && mobileMenuOpen && (
+          <div
+            style={{
+              backgroundColor: '#ffffff',
+              borderTop: '1px solid #e2e8f0',
+              padding: '16px 20px 24px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '12px',
+              boxShadow: '0 12px 30px rgba(0,0,0,0.12)'
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => handleMobileNav('home')}
+              style={{
+                textAlign: 'left',
+                padding: '12px 14px',
+                borderRadius: '12px',
+                border: 'none',
+                backgroundColor: currentTab === 'home' ? '#f1f5f9' : 'transparent',
+                fontWeight: currentTab === 'home' ? 900 : 700,
+                fontSize: '0.96rem',
+                color: '#0f172a',
+                cursor: 'pointer'
+              }}
+            >
+              🏠 Inicio
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleMobileNav('catalog')}
+              style={{
+                textAlign: 'left',
+                padding: '12px 14px',
+                borderRadius: '12px',
+                border: 'none',
+                backgroundColor: currentTab === 'catalog' ? '#f1f5f9' : 'transparent',
+                fontWeight: currentTab === 'catalog' ? 900 : 700,
+                fontSize: '0.96rem',
+                color: '#0f172a',
+                cursor: 'pointer'
+              }}
+            >
+              📦 Catálogo Completo
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleMobileNav('catalog', '2x1')}
+              style={{
+                textAlign: 'left',
+                padding: '12px 14px',
+                borderRadius: '12px',
+                border: 'none',
+                backgroundColor: '#fff1f2',
+                fontWeight: 900,
+                fontSize: '0.96rem',
+                color: '#e11d48',
+                cursor: 'pointer',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center'
+              }}
+            >
+              <span>👟 Zona 2x1 en Calzado</span>
+              <span style={{ fontSize: '0.65rem', backgroundColor: '#e11d48', color: '#ffffff', padding: '2px 8px', borderRadius: '6px' }}>HOT</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleMobileNav('catalog', '40off')}
+              style={{
+                textAlign: 'left',
+                padding: '12px 14px',
+                borderRadius: '12px',
+                border: 'none',
+                backgroundColor: '#fef3c7',
+                fontWeight: 900,
+                fontSize: '0.96rem',
+                color: '#b45309',
+                cursor: 'pointer',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center'
+              }}
+            >
+              <span>🔥 Liquidación -40% en Ropa</span>
+              <span style={{ fontSize: '0.65rem', backgroundColor: '#d97706', color: '#ffffff', padding: '2px 8px', borderRadius: '6px' }}>-40%</span>
+            </button>
+          </div>
+        )}
       </header>
     </>
   );

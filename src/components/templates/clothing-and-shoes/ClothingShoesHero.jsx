@@ -7,8 +7,22 @@ export default function ClothingShoesHero({
   onOpenPromoCampaign,
   onOpenProductDetail,
   featuredProduct,
-  currency = 'COP'
+  currency = 'COP',
+  title = "Calzado Ergonómico y Moda Urbana Sin Límites.",
+  subtitle = "Descubre sneakers de alto rendimiento y prendas streetwear fabricadas con tejidos pesados de máxima durabilidad. Tallas exactas, entrega rápida y pago 100% seguro.",
+  ctaExplore = "Explorar Todo el Catálogo",
+  ctaPromo = "Aprovechar 2x1 en Calzado",
+  customImages = null
 }) {
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
   const displayProduct = featuredProduct || {
     id: "runner-pro-street",
     title: "Runner Pro Street V2 (Sneakers)",
@@ -23,13 +37,15 @@ export default function ClothingShoesHero({
     ]
   };
 
-  const heroImages = displayProduct.images && displayProduct.images.length > 0
-    ? displayProduct.images
-    : [
-        displayProduct.image,
-        "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=800&q=80",
-        "https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?auto=format&fit=crop&w=800&q=80"
-      ];
+  const heroImages = (customImages && customImages.length > 0)
+    ? customImages
+    : (displayProduct.images && displayProduct.images.length > 0
+        ? displayProduct.images
+        : [
+            displayProduct.image,
+            "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=800&q=80",
+            "https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?auto=format&fit=crop&w=800&q=80"
+          ]);
 
   const [activeImageIdx, setActiveImageIdx] = useState(0);
 
@@ -120,36 +136,40 @@ export default function ClothingShoesHero({
 
           <h1 
             style={{
-              fontSize: 'clamp(2.4rem, 5vw, 3.6rem)',
+              fontSize: isMobile ? '1.75rem' : 'clamp(2.4rem, 5vw, 3.6rem)',
               fontWeight: 900,
               letterSpacing: '-0.03em',
-              lineHeight: 1.08,
+              lineHeight: 1.15,
               color: '#ffffff',
               margin: 0
             }}
           >
-            Calzado Ergonómico y Moda Urbana Sin Límites.
+            {title}
           </h1>
 
           <p 
             style={{
-              fontSize: '1.05rem',
+              fontSize: isMobile ? '0.88rem' : '1.05rem',
               color: '#cbd5e1',
-              lineHeight: 1.6,
+              lineHeight: 1.5,
               maxWidth: '560px',
               margin: 0,
-              fontWeight: 400
+              fontWeight: 400,
+              display: isMobile ? '-webkit-box' : 'block',
+              WebkitLineClamp: isMobile ? 3 : 'none',
+              WebkitBoxOrient: 'vertical',
+              overflow: 'hidden'
             }}
           >
-            Descubre sneakers de alto rendimiento y prendas streetwear fabricadas con tejidos pesados de máxima durabilidad. Tallas exactas, entrega rápida y pago 100% seguro.
+            {subtitle}
           </p>
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '14px', paddingTop: '6px' }}>
+          <div style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', alignItems: 'stretch', gap: '12px', paddingTop: '4px' }}>
             <button
               type="button"
               onClick={onExploreCatalog}
               style={{
-                padding: '16px 30px',
+                padding: isMobile ? '14px 20px' : '16px 30px',
                 backgroundColor: '#ffffff',
                 color: '#090d16',
                 borderRadius: '14px',
@@ -159,6 +179,7 @@ export default function ClothingShoesHero({
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
+                justifyContent: 'center',
                 gap: '10px',
                 boxShadow: '0 10px 25px rgba(255, 255, 255, 0.18)',
                 transition: 'transform 0.2s, background-color 0.2s'
@@ -166,7 +187,7 @@ export default function ClothingShoesHero({
               onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#f1f5f9'; e.currentTarget.style.transform = 'translateY(-2px)'; }}
               onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#ffffff'; e.currentTarget.style.transform = 'translateY(0)'; }}
             >
-              <span>Explorar Todo el Catálogo</span>
+              <span>{ctaExplore}</span>
               <ArrowRight size={18} />
             </button>
 
@@ -174,7 +195,7 @@ export default function ClothingShoesHero({
               type="button"
               onClick={() => onOpenPromoCampaign('2x1')}
               style={{
-                padding: '16px 26px',
+                padding: isMobile ? '14px 20px' : '16px 26px',
                 backgroundColor: '#e11d48',
                 color: '#ffffff',
                 borderRadius: '14px',
@@ -184,6 +205,7 @@ export default function ClothingShoesHero({
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
+                justifyContent: 'center',
                 gap: '8px',
                 boxShadow: '0 10px 25px rgba(225, 29, 72, 0.35)',
                 transition: 'transform 0.2s, background-color 0.2s'
@@ -191,7 +213,8 @@ export default function ClothingShoesHero({
               onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#be123c'; e.currentTarget.style.transform = 'translateY(-2px)'; }}
               onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#e11d48'; e.currentTarget.style.transform = 'translateY(0)'; }}
             >
-              <span>Aprovechar 2x1 en Calzado</span>
+              <Flame size={18} className="fill-white" />
+              <span>{ctaPromo}</span>
               <span style={{ fontSize: '0.62rem', backgroundColor: '#881337', padding: '2px 6px', borderRadius: '4px', fontWeight: 900 }}>
                 HOT
               </span>

@@ -485,11 +485,19 @@ export default function ClientDashboard() {
     terms_policy: '',
   });
 
-  // Configuración de Secciones y Banners de la Landing de Ropa y Calzado
+  // Configuración de Secciones y Banners de la Landing de Ropa y Calzado & Temas
   const [clothingCustomConfig, setClothingCustomConfig] = useState({
     currency: 'COP',
     announcementText: '⚡ OFERTA DE TEMPORADA: Hasta 40% OFF en Calzado y 2x1 en Ropa Seleccionada • Envío Gratis en compras > $150.000 COP',
     freeShippingThreshold: 150000,
+    promoTimerHours: 4,
+    // Hero Banner Principal
+    hero_title: 'Calzado Ergonómico y Moda Urbana Sin Límites.',
+    hero_subtitle: 'Descubre sneakers de alto rendimiento y prendas streetwear fabricadas con tejidos pesados de máxima durabilidad. Tallas exactas, entrega rápida y pago 100% seguro.',
+    hero_cta_explore: 'Explorar Todo el Catálogo',
+    hero_cta_promo: 'Aprovechar 2x1 en Calzado',
+    hero_images: 'https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&w=800&q=80\nhttps://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=800&q=80\nhttps://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?auto=format&fit=crop&w=800&q=80\nhttps://images.unsplash.com/photo-1607522370275-f14206abe5d3?auto=format&fit=crop&w=800&q=80',
+    // Banners de Ofertas Clave
     banner2x1_title: '2x1 en Sneakers Urbanos',
     banner2x1_desc: 'Lleva 2 pares y el de menor valor te sale gratis. ¡Aplica automáticamente en el checkout!',
     banner2x1_cta: 'Aprovechar 2x1 →',
@@ -499,6 +507,37 @@ export default function ClientDashboard() {
     bannerFree_title: 'Arma tu Look & Ahorra',
     bannerFree_desc: 'Arma tu combo con 1 calzado + 1 prenda y recibe flete prioritario gratis a toda Colombia.',
     bannerFree_cta: 'Crear mi Outfit →',
+    // Especialidades de la Tienda (Categorías)
+    cat1_title: 'Sneakers & Calzado',
+    cat1_image: 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=600&q=80',
+    cat2_title: 'Chaquetas & Hoodies',
+    cat2_image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=600&q=80',
+    cat3_title: 'Camisetas & Tops',
+    cat3_image: 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=600&q=80',
+    cat4_title: 'Pantalones & Joggers',
+    cat4_image: 'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=600&q=80',
+    // Banners Verticales Editoriales
+    vertical1_tag: '🔥 Drop Exclusivo',
+    vertical1_title: 'Sneakers High-Top & Siluetas Urbanas',
+    vertical1_desc: 'Ediciones limitadas diseñadas para resistir el asfalto. Amortiguación reactiva y estilo contemporáneo.',
+    vertical1_cta: 'Explorar Calzado',
+    vertical1_image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80',
+    vertical2_tag: '⚡ Streetwear Heavyweight',
+    vertical2_title: 'Chaquetas & Capuchas 100% Algodón',
+    vertical2_desc: 'Prendas confeccionadas con gramaje pesado para máxima estructura, caída impecable y calidez.',
+    vertical2_cta: 'Ver Colección Ropa',
+    vertical2_image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=800&q=80',
+    // Lookbook Outfit Urbano All-Black
+    lookbook_title: 'Outfit Urbano All-Black',
+    lookbook_subtitle: 'Hoodie Oversize Pesado 320g + Jogger Cargo Táctico + Sneakers High Pro',
+    lookbook_price: 369000,
+    lookbook_image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1200&q=80',
+    // Banners para otros temas
+    other_tag: 'EDICIÓN ESPECIAL & LANZAMIENTOS',
+    other_title: 'Colección Destacada con Envíos Prioritarios',
+    other_subtitle: 'Productos seleccionados con la mejor calidad y garantía garantizada.',
+    other_btnText: 'Explorar Colección →',
+    other_image: 'https://images.unsplash.com/photo-1552346154-21d32810aba3?w=800&auto=format&fit=crop&q=80'
   });
 
   useEffect(() => {
@@ -512,8 +551,9 @@ export default function ClientDashboard() {
 
   const handleSaveClothingConfig = async () => {
     const slug = store?.slug || 'tienda-demo';
+    const currentTheme = selectedTheme || 'clothing-and-shoes';
     localStorage.setItem(`zeply_clothing_config_${slug}`, JSON.stringify(clothingCustomConfig));
-    localStorage.setItem(`zeply_theme_${slug}`, 'clothing-and-shoes');
+    localStorage.setItem(`zeply_theme_${slug}`, currentTheme);
     localStorage.setItem(`zeply_store_currency_${slug}`, clothingCustomConfig.currency);
 
     const updatedBanners = [
@@ -558,6 +598,16 @@ export default function ClientDashboard() {
 
     localStorage.setItem(`zeply_clothing_banners_${slug}`, JSON.stringify(updatedBanners));
 
+    const otherThemeBanner = {
+      tag: clothingCustomConfig.other_tag,
+      title: clothingCustomConfig.other_title,
+      subtitle: clothingCustomConfig.other_subtitle,
+      btnText: clothingCustomConfig.other_btnText,
+      img: clothingCustomConfig.other_image,
+      bg: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)'
+    };
+    localStorage.setItem(`zeply_theme_banner_${slug}`, JSON.stringify(otherThemeBanner));
+
     if (store?.id) {
       try {
         await supabase
@@ -565,7 +615,8 @@ export default function ClientDashboard() {
           .update({
             currency: clothingCustomConfig.currency,
             promotional_banners: updatedBanners,
-            selected_theme: 'clothing-and-shoes',
+            interstitial_banner: otherThemeBanner,
+            selected_theme: currentTheme,
             free_shipping_threshold: clothingCustomConfig.freeShippingThreshold
           })
           .eq('id', store.id);
@@ -579,11 +630,12 @@ export default function ClientDashboard() {
       currency: clothingCustomConfig.currency,
       free_shipping_threshold: clothingCustomConfig.freeShippingThreshold,
       promotional_banners: updatedBanners,
-      selected_theme: 'clothing-and-shoes'
+      interstitial_banner: otherThemeBanner,
+      selected_theme: currentTheme
     }));
 
     confetti({ particleCount: 70, spread: 70 });
-    showToast('✓ Ajustes de la landing, banners, envío gratis y moneda guardados correctamente.');
+    showToast('✓ Ajustes de la tienda, secciones, ofertas y moneda guardados correctamente.');
   };
 
   const loadSessionAndData = async () => {
@@ -6205,10 +6257,11 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                           <button
                             type="button"
                             onClick={() => {
+                              const targetSlug = store?.slug || 'tienda-demo';
                               if (thm.id === 'clothing-and-shoes') {
                                 window.open('/plantillas/ropa-calzado', '_blank');
                               } else {
-                                window.open(`/tienda/${store?.slug}?theme=${thm.id}&demo=true`, '_blank');
+                                window.open(`/tienda/${targetSlug}?theme=${thm.id}&demo=true`, '_blank');
                               }
                             }}
                             style={{
@@ -6235,11 +6288,12 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                           <button
                             type="button"
                             onClick={() => {
+                              const targetSlug = store?.slug || 'tienda-demo';
                               setSelectedTheme(thm.id);
-                              localStorage.setItem(`zeply_theme_${store?.slug}`, thm.id);
+                              localStorage.setItem(`zeply_theme_${targetSlug}`, thm.id);
                               setPrimaryColor(thm.color);
                               setBrandColors({ ...brandColors, primary: thm.color, cartButton: thm.color, addToCart: thm.color });
-                              localStorage.setItem(`zeply_store_colors_${store?.slug}`, JSON.stringify({ ...brandColors, primary: thm.color }));
+                              localStorage.setItem(`zeply_store_colors_${targetSlug}`, JSON.stringify({ ...brandColors, primary: thm.color }));
                               confetti({ particleCount: 60, spread: 60 });
                               showToast(`✓ Tema ${thm.name} aplicado a tu tienda con éxito.`);
                             }}
@@ -6297,7 +6351,10 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                     <div style={{ display: 'flex', gap: '10px' }}>
                       <button
                         type="button"
-                        onClick={() => window.open(`/tienda/${store?.slug}?theme=clothing-and-shoes`, '_blank')}
+                        onClick={() => {
+                          const targetSlug = store?.slug || 'tienda-demo';
+                          window.open(selectedTheme === 'clothing-and-shoes' ? '/plantillas/ropa-calzado' : `/tienda/${targetSlug}?theme=${selectedTheme}`, '_blank');
+                        }}
                         style={{
                           display: 'flex',
                           alignItems: 'center',
@@ -6457,151 +6514,566 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                     />
                   </div>
 
-                  {/* Fila 3: Editor de las 3 Secciones de Oferta Clave */}
-                  <h4 style={{ fontSize: '1rem', fontWeight: 900, color: '#0b1528', margin: '0 0 16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span>🔥</span>
-                    <span>Editor de Secciones Promocionales (Banners Home & Filtros):</span>
-                  </h4>
+                  {/* Si el tema seleccionado es Urbano (Ropa & Sneakers): Editor Completo de Secciones */}
+                  {selectedTheme === 'clothing-and-shoes' ? (
+                    <>
+                      {/* 1. Editor del Hero Banner Principal (Carrusel de Sneakers & Moda) */}
+                      <div style={{ marginBottom: '28px', padding: '24px', borderRadius: '20px', backgroundColor: '#f8fafc', border: '1.5px solid #cbd5e1' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
+                          <span style={{ fontSize: '0.72rem', fontWeight: 900, backgroundColor: '#0f172a', color: '#ffffff', padding: '4px 10px', borderRadius: '8px' }}>
+                            HERO PRINCIPAL
+                          </span>
+                          <strong style={{ fontSize: '1rem', color: '#0f172a' }}>Banner Principal & Carrusel de Sneakers</strong>
+                        </div>
 
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: '20px', marginBottom: '28px' }}>
-                    {/* Sección 1: Zona 2x1 */}
-                    <div style={{ padding: '20px', borderRadius: '18px', backgroundColor: '#fff1f2', border: '1.5px solid #fecdd3', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <span style={{ fontSize: '0.68rem', fontWeight: 900, backgroundColor: '#e11d48', color: '#ffffff', padding: '3px 8px', borderRadius: '6px' }}>
-                          SECCIÓN 1
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px', marginBottom: '16px' }}>
+                          <div>
+                            <label style={{ fontSize: '0.78rem', fontWeight: 800, color: '#334155', display: 'block', marginBottom: '4px' }}>
+                              Título Principal del Banner:
+                            </label>
+                            <input
+                              type="text"
+                              value={clothingCustomConfig.hero_title}
+                              onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, hero_title: e.target.value })}
+                              style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1.5px solid #cbd5e1', fontSize: '0.85rem', fontWeight: 700, color: '#0f172a', boxSizing: 'border-box' }}
+                            />
+                          </div>
+
+                          <div>
+                            <label style={{ fontSize: '0.78rem', fontWeight: 800, color: '#334155', display: 'block', marginBottom: '4px' }}>
+                              Subtítulo / Texto Descriptivo:
+                            </label>
+                            <textarea
+                              rows={2}
+                              value={clothingCustomConfig.hero_subtitle}
+                              onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, hero_subtitle: e.target.value })}
+                              style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1.5px solid #cbd5e1', fontSize: '0.82rem', resize: 'none', color: '#0f172a', boxSizing: 'border-box' }}
+                            />
+                          </div>
+                        </div>
+
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px', marginBottom: '16px' }}>
+                          <div>
+                            <label style={{ fontSize: '0.78rem', fontWeight: 800, color: '#334155', display: 'block', marginBottom: '4px' }}>
+                              Texto Botón 1 (Catálogo):
+                            </label>
+                            <input
+                              type="text"
+                              value={clothingCustomConfig.hero_cta_explore}
+                              onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, hero_cta_explore: e.target.value })}
+                              style={{ width: '100%', padding: '9px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.85rem', fontWeight: 700, boxSizing: 'border-box' }}
+                            />
+                          </div>
+
+                          <div>
+                            <label style={{ fontSize: '0.78rem', fontWeight: 800, color: '#334155', display: 'block', marginBottom: '4px' }}>
+                              Texto Botón 2 (Promo 2x1):
+                            </label>
+                            <input
+                              type="text"
+                              value={clothingCustomConfig.hero_cta_promo}
+                              onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, hero_cta_promo: e.target.value })}
+                              style={{ width: '100%', padding: '9px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.85rem', fontWeight: 700, boxSizing: 'border-box' }}
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <label style={{ fontSize: '0.78rem', fontWeight: 800, color: '#334155', display: 'block', marginBottom: '4px' }}>
+                            👟 Imágenes del Carrusel de Calzado (Una URL por línea - 2, 4 o hasta 6 imágenes según tu plan):
+                          </label>
+                          <textarea
+                            rows={3}
+                            value={clothingCustomConfig.hero_images}
+                            onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, hero_images: e.target.value })}
+                            placeholder="https://images.unsplash.com/...&#10;https://images.unsplash.com/..."
+                            style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1.5px solid #cbd5e1', fontSize: '0.78rem', fontFamily: 'monospace', color: '#0f172a', boxSizing: 'border-box' }}
+                          />
+                          <span style={{ fontSize: '0.72rem', color: '#64748b', display: 'block', marginTop: '4px' }}>
+                            El carrusel rota automáticamente y permite a los compradores deslizar entre los modelos destacados.
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* 2. Editor de las 3 Secciones de Oferta Clave (2x1, -40%, Envíos) */}
+                      <h4 style={{ fontSize: '1rem', fontWeight: 900, color: '#0b1528', margin: '0 0 16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <span>🔥</span>
+                        <span>Editor de Secciones Promocionales (Banners Home & Filtros):</span>
+                      </h4>
+
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: '20px', marginBottom: '28px' }}>
+                        {/* Sección 1: Zona 2x1 */}
+                        <div style={{ padding: '20px', borderRadius: '18px', backgroundColor: '#fff1f2', border: '1.5px solid #fecdd3', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <span style={{ fontSize: '0.68rem', fontWeight: 900, backgroundColor: '#e11d48', color: '#ffffff', padding: '3px 8px', borderRadius: '6px' }}>
+                              SECCIÓN 1
+                            </span>
+                            <strong style={{ fontSize: '0.9rem', color: '#9f1239' }}>Zona 2x1 Flash</strong>
+                          </div>
+
+                          <div>
+                            <label style={{ fontSize: '0.74rem', fontWeight: 800, color: '#9f1239', display: 'block', marginBottom: '3px' }}>
+                              Título del Banner:
+                            </label>
+                            <input
+                              type="text"
+                              value={clothingCustomConfig.banner2x1_title}
+                              onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, banner2x1_title: e.target.value })}
+                              style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #f43f5e', fontSize: '0.82rem', fontWeight: 700, boxSizing: 'border-box' }}
+                            />
+                          </div>
+
+                          <div>
+                            <label style={{ fontSize: '0.74rem', fontWeight: 800, color: '#9f1239', display: 'block', marginBottom: '3px' }}>
+                              Descripción / Promoción:
+                            </label>
+                            <textarea
+                              rows={2}
+                              value={clothingCustomConfig.banner2x1_desc}
+                              onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, banner2x1_desc: e.target.value })}
+                              style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #f43f5e', fontSize: '0.8rem', resize: 'none', boxSizing: 'border-box' }}
+                            />
+                          </div>
+
+                          <div>
+                            <label style={{ fontSize: '0.74rem', fontWeight: 800, color: '#9f1239', display: 'block', marginBottom: '3px' }}>
+                              Texto del Botón CTA:
+                            </label>
+                            <input
+                              type="text"
+                              value={clothingCustomConfig.banner2x1_cta}
+                              onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, banner2x1_cta: e.target.value })}
+                              style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #f43f5e', fontSize: '0.82rem', fontWeight: 700, boxSizing: 'border-box' }}
+                            />
+                          </div>
+                        </div>
+
+                        {/* Sección 2: Zona Liquidación -40% */}
+                        <div style={{ padding: '20px', borderRadius: '18px', backgroundColor: '#f8fafc', border: '1.5px solid #cbd5e1', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <span style={{ fontSize: '0.68rem', fontWeight: 900, backgroundColor: '#0f172a', color: '#fbbf24', padding: '3px 8px', borderRadius: '6px' }}>
+                              SECCIÓN 2
+                            </span>
+                            <strong style={{ fontSize: '0.9rem', color: '#0f172a' }}>Zona Liquidación -40%</strong>
+                          </div>
+
+                          <div>
+                            <label style={{ fontSize: '0.74rem', fontWeight: 800, color: '#334155', display: 'block', marginBottom: '3px' }}>
+                              Título del Banner:
+                            </label>
+                            <input
+                              type="text"
+                              value={clothingCustomConfig.banner40_title}
+                              onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, banner40_title: e.target.value })}
+                              style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #94a3b8', fontSize: '0.82rem', fontWeight: 700, boxSizing: 'border-box' }}
+                            />
+                          </div>
+
+                          <div>
+                            <label style={{ fontSize: '0.74rem', fontWeight: 800, color: '#334155', display: 'block', marginBottom: '3px' }}>
+                              Descripción / Promoción:
+                            </label>
+                            <textarea
+                              rows={2}
+                              value={clothingCustomConfig.banner40_desc}
+                              onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, banner40_desc: e.target.value })}
+                              style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #94a3b8', fontSize: '0.8rem', resize: 'none', boxSizing: 'border-box' }}
+                            />
+                          </div>
+
+                          <div>
+                            <label style={{ fontSize: '0.74rem', fontWeight: 800, color: '#334155', display: 'block', marginBottom: '3px' }}>
+                              Texto del Botón CTA:
+                            </label>
+                            <input
+                              type="text"
+                              value={clothingCustomConfig.banner40_cta}
+                              onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, banner40_cta: e.target.value })}
+                              style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #94a3b8', fontSize: '0.82rem', fontWeight: 700, boxSizing: 'border-box' }}
+                            />
+                          </div>
+                        </div>
+
+                        {/* Sección 3: Zona Envío Gratis */}
+                        <div style={{ padding: '20px', borderRadius: '18px', backgroundColor: '#ecfdf5', border: '1.5px solid #a7f3d0', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <span style={{ fontSize: '0.68rem', fontWeight: 900, backgroundColor: '#059669', color: '#ffffff', padding: '3px 8px', borderRadius: '6px' }}>
+                              SECCIÓN 3
+                            </span>
+                            <strong style={{ fontSize: '0.9rem', color: '#065f46' }}>Zona Envío Gratis</strong>
+                          </div>
+
+                          <div>
+                            <label style={{ fontSize: '0.74rem', fontWeight: 800, color: '#065f46', display: 'block', marginBottom: '3px' }}>
+                              Título del Banner:
+                            </label>
+                            <input
+                              type="text"
+                              value={clothingCustomConfig.bannerFree_title}
+                              onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, bannerFree_title: e.target.value })}
+                              style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #10b981', fontSize: '0.82rem', fontWeight: 700, boxSizing: 'border-box' }}
+                            />
+                          </div>
+
+                          <div>
+                            <label style={{ fontSize: '0.74rem', fontWeight: 800, color: '#065f46', display: 'block', marginBottom: '3px' }}>
+                              Descripción / Promoción:
+                            </label>
+                            <textarea
+                              rows={2}
+                              value={clothingCustomConfig.bannerFree_desc}
+                              onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, bannerFree_desc: e.target.value })}
+                              style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #10b981', fontSize: '0.8rem', resize: 'none', boxSizing: 'border-box' }}
+                            />
+                          </div>
+
+                          <div>
+                            <label style={{ fontSize: '0.74rem', fontWeight: 800, color: '#065f46', display: 'block', marginBottom: '3px' }}>
+                              Texto del Botón CTA:
+                            </label>
+                            <input
+                              type="text"
+                              value={clothingCustomConfig.bannerFree_cta}
+                              onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, bannerFree_cta: e.target.value })}
+                              style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #10b981', fontSize: '0.82rem', fontWeight: 700, boxSizing: 'border-box' }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* 3. Editor de Especialidades de la Tienda (4 Categorías Rápidas) */}
+                      <div style={{ marginBottom: '28px', padding: '24px', borderRadius: '20px', backgroundColor: '#f8fafc', border: '1.5px solid #cbd5e1' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
+                          <span style={{ fontSize: '0.72rem', fontWeight: 900, backgroundColor: '#2563eb', color: '#ffffff', padding: '4px 10px', borderRadius: '8px' }}>
+                            CATEGORÍAS
+                          </span>
+                          <strong style={{ fontSize: '1rem', color: '#0f172a' }}>Especialidades de la Tienda (4 Categorías Rápidas)</strong>
+                        </div>
+
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
+                          <div style={{ padding: '14px', borderRadius: '14px', backgroundColor: '#ffffff', border: '1px solid #e2e8f0' }}>
+                            <strong style={{ fontSize: '0.8rem', color: '#0f172a', display: 'block', marginBottom: '8px' }}>Categoría 1: Calzado</strong>
+                            <label style={{ fontSize: '0.72rem', fontWeight: 800, color: '#64748b', display: 'block', marginBottom: '2px' }}>Título:</label>
+                            <input
+                              type="text"
+                              value={clothingCustomConfig.cat1_title}
+                              onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, cat1_title: e.target.value })}
+                              style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.8rem', fontWeight: 700, marginBottom: '8px', boxSizing: 'border-box' }}
+                            />
+                            <label style={{ fontSize: '0.72rem', fontWeight: 800, color: '#64748b', display: 'block', marginBottom: '2px' }}>URL de Imagen:</label>
+                            <input
+                              type="text"
+                              value={clothingCustomConfig.cat1_image}
+                              onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, cat1_image: e.target.value })}
+                              style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.74rem', boxSizing: 'border-box' }}
+                            />
+                          </div>
+
+                          <div style={{ padding: '14px', borderRadius: '14px', backgroundColor: '#ffffff', border: '1px solid #e2e8f0' }}>
+                            <strong style={{ fontSize: '0.8rem', color: '#0f172a', display: 'block', marginBottom: '8px' }}>Categoría 2: Chaquetas</strong>
+                            <label style={{ fontSize: '0.72rem', fontWeight: 800, color: '#64748b', display: 'block', marginBottom: '2px' }}>Título:</label>
+                            <input
+                              type="text"
+                              value={clothingCustomConfig.cat2_title}
+                              onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, cat2_title: e.target.value })}
+                              style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.8rem', fontWeight: 700, marginBottom: '8px', boxSizing: 'border-box' }}
+                            />
+                            <label style={{ fontSize: '0.72rem', fontWeight: 800, color: '#64748b', display: 'block', marginBottom: '2px' }}>URL de Imagen:</label>
+                            <input
+                              type="text"
+                              value={clothingCustomConfig.cat2_image}
+                              onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, cat2_image: e.target.value })}
+                              style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.74rem', boxSizing: 'border-box' }}
+                            />
+                          </div>
+
+                          <div style={{ padding: '14px', borderRadius: '14px', backgroundColor: '#ffffff', border: '1px solid #e2e8f0' }}>
+                            <strong style={{ fontSize: '0.8rem', color: '#0f172a', display: 'block', marginBottom: '8px' }}>Categoría 3: Camisetas</strong>
+                            <label style={{ fontSize: '0.72rem', fontWeight: 800, color: '#64748b', display: 'block', marginBottom: '2px' }}>Título:</label>
+                            <input
+                              type="text"
+                              value={clothingCustomConfig.cat3_title}
+                              onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, cat3_title: e.target.value })}
+                              style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.8rem', fontWeight: 700, marginBottom: '8px', boxSizing: 'border-box' }}
+                            />
+                            <label style={{ fontSize: '0.72rem', fontWeight: 800, color: '#64748b', display: 'block', marginBottom: '2px' }}>URL de Imagen:</label>
+                            <input
+                              type="text"
+                              value={clothingCustomConfig.cat3_image}
+                              onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, cat3_image: e.target.value })}
+                              style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.74rem', boxSizing: 'border-box' }}
+                            />
+                          </div>
+
+                          <div style={{ padding: '14px', borderRadius: '14px', backgroundColor: '#ffffff', border: '1px solid #e2e8f0' }}>
+                            <strong style={{ fontSize: '0.8rem', color: '#0f172a', display: 'block', marginBottom: '8px' }}>Categoría 4: Pantalones</strong>
+                            <label style={{ fontSize: '0.72rem', fontWeight: 800, color: '#64748b', display: 'block', marginBottom: '2px' }}>Título:</label>
+                            <input
+                              type="text"
+                              value={clothingCustomConfig.cat4_title}
+                              onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, cat4_title: e.target.value })}
+                              style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.8rem', fontWeight: 700, marginBottom: '8px', boxSizing: 'border-box' }}
+                            />
+                            <label style={{ fontSize: '0.72rem', fontWeight: 800, color: '#64748b', display: 'block', marginBottom: '2px' }}>URL de Imagen:</label>
+                            <input
+                              type="text"
+                              value={clothingCustomConfig.cat4_image}
+                              onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, cat4_image: e.target.value })}
+                              style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.74rem', boxSizing: 'border-box' }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* 4. Editor de Banners Verticales Editoriales (2 Columnas) */}
+                      <div style={{ marginBottom: '28px', padding: '24px', borderRadius: '20px', backgroundColor: '#f8fafc', border: '1.5px solid #cbd5e1' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
+                          <span style={{ fontSize: '0.72rem', fontWeight: 900, backgroundColor: '#7c3aed', color: '#ffffff', padding: '4px 10px', borderRadius: '8px' }}>
+                            SHOWCASE VERTICAL
+                          </span>
+                          <strong style={{ fontSize: '1rem', color: '#0f172a' }}>Banners Verticales Editoriales (2 Columnas)</strong>
+                        </div>
+
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '20px' }}>
+                          {/* Banner Vertical 1 */}
+                          <div style={{ padding: '16px', borderRadius: '16px', backgroundColor: '#ffffff', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                            <strong style={{ fontSize: '0.88rem', color: '#0f172a' }}>Banner Vertical 1 (Calzado / Drop)</strong>
+                            <div>
+                              <label style={{ fontSize: '0.72rem', fontWeight: 800, color: '#64748b', display: 'block', marginBottom: '2px' }}>Etiqueta / Tag:</label>
+                              <input
+                                type="text"
+                                value={clothingCustomConfig.vertical1_tag}
+                                onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, vertical1_tag: e.target.value })}
+                                style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.8rem', boxSizing: 'border-box' }}
+                              />
+                            </div>
+                            <div>
+                              <label style={{ fontSize: '0.72rem', fontWeight: 800, color: '#64748b', display: 'block', marginBottom: '2px' }}>Título:</label>
+                              <input
+                                type="text"
+                                value={clothingCustomConfig.vertical1_title}
+                                onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, vertical1_title: e.target.value })}
+                                style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.82rem', fontWeight: 700, boxSizing: 'border-box' }}
+                              />
+                            </div>
+                            <div>
+                              <label style={{ fontSize: '0.72rem', fontWeight: 800, color: '#64748b', display: 'block', marginBottom: '2px' }}>Descripción:</label>
+                              <textarea
+                                rows={2}
+                                value={clothingCustomConfig.vertical1_desc}
+                                onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, vertical1_desc: e.target.value })}
+                                style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.78rem', resize: 'none', boxSizing: 'border-box' }}
+                              />
+                            </div>
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                              <div>
+                                <label style={{ fontSize: '0.72rem', fontWeight: 800, color: '#64748b', display: 'block', marginBottom: '2px' }}>Texto Botón CTA:</label>
+                                <input
+                                  type="text"
+                                  value={clothingCustomConfig.vertical1_cta}
+                                  onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, vertical1_cta: e.target.value })}
+                                  style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.8rem', fontWeight: 700, boxSizing: 'border-box' }}
+                                />
+                              </div>
+                              <div>
+                                <label style={{ fontSize: '0.72rem', fontWeight: 800, color: '#64748b', display: 'block', marginBottom: '2px' }}>URL de Imagen:</label>
+                                <input
+                                  type="text"
+                                  value={clothingCustomConfig.vertical1_image}
+                                  onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, vertical1_image: e.target.value })}
+                                  style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.75rem', boxSizing: 'border-box' }}
+                                />
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Banner Vertical 2 */}
+                          <div style={{ padding: '16px', borderRadius: '16px', backgroundColor: '#ffffff', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                            <strong style={{ fontSize: '0.88rem', color: '#0f172a' }}>Banner Vertical 2 (Ropa / Chaquetas)</strong>
+                            <div>
+                              <label style={{ fontSize: '0.72rem', fontWeight: 800, color: '#64748b', display: 'block', marginBottom: '2px' }}>Etiqueta / Tag:</label>
+                              <input
+                                type="text"
+                                value={clothingCustomConfig.vertical2_tag}
+                                onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, vertical2_tag: e.target.value })}
+                                style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.8rem', boxSizing: 'border-box' }}
+                              />
+                            </div>
+                            <div>
+                              <label style={{ fontSize: '0.72rem', fontWeight: 800, color: '#64748b', display: 'block', marginBottom: '2px' }}>Título:</label>
+                              <input
+                                type="text"
+                                value={clothingCustomConfig.vertical2_title}
+                                onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, vertical2_title: e.target.value })}
+                                style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.82rem', fontWeight: 700, boxSizing: 'border-box' }}
+                              />
+                            </div>
+                            <div>
+                              <label style={{ fontSize: '0.72rem', fontWeight: 800, color: '#64748b', display: 'block', marginBottom: '2px' }}>Descripción:</label>
+                              <textarea
+                                rows={2}
+                                value={clothingCustomConfig.vertical2_desc}
+                                onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, vertical2_desc: e.target.value })}
+                                style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.78rem', resize: 'none', boxSizing: 'border-box' }}
+                              />
+                            </div>
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                              <div>
+                                <label style={{ fontSize: '0.72rem', fontWeight: 800, color: '#64748b', display: 'block', marginBottom: '2px' }}>Texto Botón CTA:</label>
+                                <input
+                                  type="text"
+                                  value={clothingCustomConfig.vertical2_cta}
+                                  onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, vertical2_cta: e.target.value })}
+                                  style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.8rem', fontWeight: 700, boxSizing: 'border-box' }}
+                                />
+                              </div>
+                              <div>
+                                <label style={{ fontSize: '0.72rem', fontWeight: 800, color: '#64748b', display: 'block', marginBottom: '2px' }}>URL de Imagen:</label>
+                                <input
+                                  type="text"
+                                  value={clothingCustomConfig.vertical2_image}
+                                  onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, vertical2_image: e.target.value })}
+                                  style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.75rem', boxSizing: 'border-box' }}
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* 5. Editor de Carrusel Lookbook / Outfit Urbano */}
+                      <div style={{ marginBottom: '28px', padding: '24px', borderRadius: '20px', backgroundColor: '#f8fafc', border: '1.5px solid #cbd5e1' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
+                          <span style={{ fontSize: '0.72rem', fontWeight: 900, backgroundColor: '#059669', color: '#ffffff', padding: '4px 10px', borderRadius: '8px' }}>
+                            LOOKBOOK
+                          </span>
+                          <strong style={{ fontSize: '1rem', color: '#0f172a' }}>Carrusel de Outfits Completos & Combos</strong>
+                        </div>
+
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
+                          <div>
+                            <label style={{ fontSize: '0.74rem', fontWeight: 800, color: '#334155', display: 'block', marginBottom: '3px' }}>
+                              Título del Look / Outfit:
+                            </label>
+                            <input
+                              type="text"
+                              value={clothingCustomConfig.lookbook_title}
+                              onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, lookbook_title: e.target.value })}
+                              style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.82rem', fontWeight: 700, boxSizing: 'border-box' }}
+                            />
+                          </div>
+
+                          <div>
+                            <label style={{ fontSize: '0.74rem', fontWeight: 800, color: '#334155', display: 'block', marginBottom: '3px' }}>
+                              Prendas Incluidas / Subtítulo:
+                            </label>
+                            <input
+                              type="text"
+                              value={clothingCustomConfig.lookbook_subtitle}
+                              onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, lookbook_subtitle: e.target.value })}
+                              style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.82rem', boxSizing: 'border-box' }}
+                            />
+                          </div>
+
+                          <div>
+                            <label style={{ fontSize: '0.74rem', fontWeight: 800, color: '#334155', display: 'block', marginBottom: '3px' }}>
+                              Precio Combo ({clothingCustomConfig.currency}):
+                            </label>
+                            <input
+                              type="number"
+                              value={clothingCustomConfig.lookbook_price}
+                              onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, lookbook_price: Number(e.target.value) })}
+                              style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.85rem', fontWeight: 800, boxSizing: 'border-box' }}
+                            />
+                          </div>
+
+                          <div>
+                            <label style={{ fontSize: '0.74rem', fontWeight: 800, color: '#334155', display: 'block', marginBottom: '3px' }}>
+                              URL de Imagen del Outfit:
+                            </label>
+                            <input
+                              type="text"
+                              value={clothingCustomConfig.lookbook_image}
+                              onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, lookbook_image: e.target.value })}
+                              style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.75rem', boxSizing: 'border-box' }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    /* Editor para otros temas (Toluca, Baires, Élixir, Atlántico, Ipanema, Recife) */
+                    <div style={{ marginBottom: '28px', padding: '24px', borderRadius: '20px', backgroundColor: '#f8fafc', border: '1.5px solid #cbd5e1' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
+                        <span style={{ fontSize: '0.72rem', fontWeight: 900, backgroundColor: '#0f172a', color: '#ffffff', padding: '4px 10px', borderRadius: '8px' }}>
+                          BANNER DESTACADO
                         </span>
-                        <strong style={{ fontSize: '0.9rem', color: '#9f1239' }}>Zona 2x1 Flash</strong>
+                        <strong style={{ fontSize: '1rem', color: '#0f172a' }}>Banner Editorial Intermedio del Tema Activo</strong>
                       </div>
 
-                      <div>
-                        <label style={{ fontSize: '0.74rem', fontWeight: 800, color: '#9f1239', display: 'block', marginBottom: '3px' }}>
-                          Título del Banner:
-                        </label>
-                        <input
-                          type="text"
-                          value={clothingCustomConfig.banner2x1_title}
-                          onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, banner2x1_title: e.target.value })}
-                          style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #f43f5e', fontSize: '0.82rem', fontWeight: 700, boxSizing: 'border-box' }}
-                        />
-                      </div>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
+                        <div>
+                          <label style={{ fontSize: '0.74rem', fontWeight: 800, color: '#334155', display: 'block', marginBottom: '3px' }}>
+                            Etiqueta Superior / Tag:
+                          </label>
+                          <input
+                            type="text"
+                            value={clothingCustomConfig.other_tag}
+                            onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, other_tag: e.target.value })}
+                            style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.82rem', boxSizing: 'border-box' }}
+                          />
+                        </div>
 
-                      <div>
-                        <label style={{ fontSize: '0.74rem', fontWeight: 800, color: '#9f1239', display: 'block', marginBottom: '3px' }}>
-                          Descripción / Promoción:
-                        </label>
-                        <textarea
-                          rows={2}
-                          value={clothingCustomConfig.banner2x1_desc}
-                          onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, banner2x1_desc: e.target.value })}
-                          style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #f43f5e', fontSize: '0.8rem', resize: 'none', boxSizing: 'border-box' }}
-                        />
-                      </div>
+                        <div>
+                          <label style={{ fontSize: '0.74rem', fontWeight: 800, color: '#334155', display: 'block', marginBottom: '3px' }}>
+                            Título Principal:
+                          </label>
+                          <input
+                            type="text"
+                            value={clothingCustomConfig.other_title}
+                            onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, other_title: e.target.value })}
+                            style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.82rem', fontWeight: 700, boxSizing: 'border-box' }}
+                          />
+                        </div>
 
-                      <div>
-                        <label style={{ fontSize: '0.74rem', fontWeight: 800, color: '#9f1239', display: 'block', marginBottom: '3px' }}>
-                          Texto del Botón CTA:
-                        </label>
-                        <input
-                          type="text"
-                          value={clothingCustomConfig.banner2x1_cta}
-                          onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, banner2x1_cta: e.target.value })}
-                          style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #f43f5e', fontSize: '0.82rem', fontWeight: 700, boxSizing: 'border-box' }}
-                        />
+                        <div>
+                          <label style={{ fontSize: '0.74rem', fontWeight: 800, color: '#334155', display: 'block', marginBottom: '3px' }}>
+                            Subtítulo / Texto:
+                          </label>
+                          <input
+                            type="text"
+                            value={clothingCustomConfig.other_subtitle}
+                            onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, other_subtitle: e.target.value })}
+                            style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.82rem', boxSizing: 'border-box' }}
+                          />
+                        </div>
+
+                        <div>
+                          <label style={{ fontSize: '0.74rem', fontWeight: 800, color: '#334155', display: 'block', marginBottom: '3px' }}>
+                            Texto Botón CTA:
+                          </label>
+                          <input
+                            type="text"
+                            value={clothingCustomConfig.other_btnText}
+                            onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, other_btnText: e.target.value })}
+                            style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.82rem', fontWeight: 700, boxSizing: 'border-box' }}
+                          />
+                        </div>
+
+                        <div style={{ gridColumn: '1 / -1' }}>
+                          <label style={{ fontSize: '0.74rem', fontWeight: 800, color: '#334155', display: 'block', marginBottom: '3px' }}>
+                            URL de Imagen de Fondo / Destacada:
+                          </label>
+                          <input
+                            type="text"
+                            value={clothingCustomConfig.other_image}
+                            onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, other_image: e.target.value })}
+                            style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.8rem', boxSizing: 'border-box' }}
+                          />
+                        </div>
                       </div>
                     </div>
-
-                    {/* Sección 2: Zona Liquidación -40% */}
-                    <div style={{ padding: '20px', borderRadius: '18px', backgroundColor: '#f8fafc', border: '1.5px solid #cbd5e1', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <span style={{ fontSize: '0.68rem', fontWeight: 900, backgroundColor: '#0f172a', color: '#fbbf24', padding: '3px 8px', borderRadius: '6px' }}>
-                          SECCIÓN 2
-                        </span>
-                        <strong style={{ fontSize: '0.9rem', color: '#0f172a' }}>Zona Liquidación -40%</strong>
-                      </div>
-
-                      <div>
-                        <label style={{ fontSize: '0.74rem', fontWeight: 800, color: '#334155', display: 'block', marginBottom: '3px' }}>
-                          Título del Banner:
-                        </label>
-                        <input
-                          type="text"
-                          value={clothingCustomConfig.banner40_title}
-                          onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, banner40_title: e.target.value })}
-                          style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #94a3b8', fontSize: '0.82rem', fontWeight: 700, boxSizing: 'border-box' }}
-                        />
-                      </div>
-
-                      <div>
-                        <label style={{ fontSize: '0.74rem', fontWeight: 800, color: '#334155', display: 'block', marginBottom: '3px' }}>
-                          Descripción / Promoción:
-                        </label>
-                        <textarea
-                          rows={2}
-                          value={clothingCustomConfig.banner40_desc}
-                          onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, banner40_desc: e.target.value })}
-                          style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #94a3b8', fontSize: '0.8rem', resize: 'none', boxSizing: 'border-box' }}
-                        />
-                      </div>
-
-                      <div>
-                        <label style={{ fontSize: '0.74rem', fontWeight: 800, color: '#334155', display: 'block', marginBottom: '3px' }}>
-                          Texto del Botón CTA:
-                        </label>
-                        <input
-                          type="text"
-                          value={clothingCustomConfig.banner40_cta}
-                          onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, banner40_cta: e.target.value })}
-                          style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #94a3b8', fontSize: '0.82rem', fontWeight: 700, boxSizing: 'border-box' }}
-                        />
-                      </div>
-                    </div>
-
-                    {/* Sección 3: Zona Envío Gratis */}
-                    <div style={{ padding: '20px', borderRadius: '18px', backgroundColor: '#ecfdf5', border: '1.5px solid #a7f3d0', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <span style={{ fontSize: '0.68rem', fontWeight: 900, backgroundColor: '#059669', color: '#ffffff', padding: '3px 8px', borderRadius: '6px' }}>
-                          SECCIÓN 3
-                        </span>
-                        <strong style={{ fontSize: '0.9rem', color: '#065f46' }}>Zona Envío Gratis</strong>
-                      </div>
-
-                      <div>
-                        <label style={{ fontSize: '0.74rem', fontWeight: 800, color: '#065f46', display: 'block', marginBottom: '3px' }}>
-                          Título del Banner:
-                        </label>
-                        <input
-                          type="text"
-                          value={clothingCustomConfig.bannerFree_title}
-                          onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, bannerFree_title: e.target.value })}
-                          style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #10b981', fontSize: '0.82rem', fontWeight: 700, boxSizing: 'border-box' }}
-                        />
-                      </div>
-
-                      <div>
-                        <label style={{ fontSize: '0.74rem', fontWeight: 800, color: '#065f46', display: 'block', marginBottom: '3px' }}>
-                          Descripción / Promoción:
-                        </label>
-                        <textarea
-                          rows={2}
-                          value={clothingCustomConfig.bannerFree_desc}
-                          onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, bannerFree_desc: e.target.value })}
-                          style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #10b981', fontSize: '0.8rem', resize: 'none', boxSizing: 'border-box' }}
-                        />
-                      </div>
-
-                      <div>
-                        <label style={{ fontSize: '0.74rem', fontWeight: 800, color: '#065f46', display: 'block', marginBottom: '3px' }}>
-                          Texto del Botón CTA:
-                        </label>
-                        <input
-                          type="text"
-                          value={clothingCustomConfig.bannerFree_cta}
-                          onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, bannerFree_cta: e.target.value })}
-                          style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #10b981', fontSize: '0.82rem', fontWeight: 700, boxSizing: 'border-box' }}
-                        />
-                      </div>
-                    </div>
-                  </div>
+                  )}
 
                   {/* Botón de Guardado Final */}
                   <div style={{ display: 'flex', justifyContent: 'flex-end', paddingTop: '16px', borderTop: '1px solid #e2e8f0' }}>
@@ -6623,7 +7095,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                         gap: '8px',
                       }}
                     >
-                      <span>💾 Guardar Todos los Ajustes de la Landing</span>
+                      <span>💾 Guardar Todos los Ajustes del Tema y Secciones</span>
                     </button>
                   </div>
                 </div>

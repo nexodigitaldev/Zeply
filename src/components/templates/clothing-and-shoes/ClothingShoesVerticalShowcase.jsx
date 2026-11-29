@@ -5,10 +5,38 @@ export default function ClothingShoesVerticalShowcase({
   onExploreCatalog,
   onOpenProductDetail,
   products = [],
-  currency = 'COP'
+  currency = 'COP',
+  vertical1 = null,
+  vertical2 = null,
+  customLookbook = null
 }) {
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  const v1 = {
+    title: vertical1?.title || "Sneakers High-Top & Siluetas Urbanas",
+    tag: vertical1?.tag || "🔥 Drop Exclusivo",
+    desc: vertical1?.desc || "Ediciones limitadas diseñadas para resistir el asfalto. Amortiguación reactiva y estilo contemporáneo.",
+    image: vertical1?.image || "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80",
+    cta: vertical1?.cta || "Explorar Calzado"
+  };
+
+  const v2 = {
+    title: vertical2?.title || "Chaquetas & Capuchas 100% Algodón",
+    tag: vertical2?.tag || "⚡ Streetwear Heavyweight",
+    desc: vertical2?.desc || "Prendas confeccionadas con gramaje pesado para máxima estructura, caída impecable y calidez.",
+    image: vertical2?.image || "https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=800&q=80",
+    cta: vertical2?.cta || "Ver Colección Ropa"
+  };
+
   // Carrusel Lookbook Interactivo
-  const lookbookSlides = [
+  const lookbookSlides = customLookbook && customLookbook.length > 0 ? customLookbook : [
     {
       id: 1,
       title: "Outfit Urbano All-Black",
@@ -47,7 +75,7 @@ export default function ClothingShoesVerticalShowcase({
     return () => clearInterval(timer);
   }, [lookbookSlides.length]);
 
-  const currentLook = lookbookSlides[activeSlide];
+  const currentLook = lookbookSlides[activeSlide] || lookbookSlides[0];
 
   return (
     <section style={{ maxWidth: '1280px', margin: '0 auto', padding: '16px 20px 64px' }}>
@@ -65,7 +93,7 @@ export default function ClothingShoesVerticalShowcase({
         <div
           onClick={onExploreCatalog}
           style={{
-            height: '480px',
+            height: isMobile ? '380px' : '480px',
             borderRadius: '28px',
             position: 'relative',
             overflow: 'hidden',
@@ -84,8 +112,8 @@ export default function ClothingShoesVerticalShowcase({
           }}
         >
           <img
-            src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80"
-            alt="Sneakers High-Top Limited"
+            src={v1.image}
+            alt={v1.title}
             style={{ width: '100%', height: '100%', objectFit: 'cover' }}
           />
           <div 
@@ -102,7 +130,7 @@ export default function ClothingShoesVerticalShowcase({
               bottom: 0,
               left: 0,
               right: 0,
-              padding: '32px',
+              padding: isMobile ? '24px 20px' : '32px',
               display: 'flex',
               flexDirection: 'column',
               gap: '10px'
@@ -121,13 +149,13 @@ export default function ClothingShoesVerticalShowcase({
                 borderRadius: '8px'
               }}
             >
-              🔥 Drop Exclusivo
+              {v1.tag}
             </span>
-            <h3 style={{ fontSize: '1.8rem', fontWeight: 900, color: '#ffffff', margin: 0, lineHeight: 1.15 }}>
-              Sneakers High-Top & Siluetas Urbanas
+            <h3 style={{ fontSize: isMobile ? '1.4rem' : '1.8rem', fontWeight: 900, color: '#ffffff', margin: 0, lineHeight: 1.15 }}>
+              {v1.title}
             </h3>
-            <p style={{ fontSize: '0.82rem', color: '#cbd5e1', margin: 0, lineHeight: 1.5 }}>
-              Ediciones limitadas diseñadas para resistir el asfalto. Amortiguación reactiva y estilo contemporáneo.
+            <p style={{ fontSize: '0.82rem', color: '#cbd5e1', margin: 0, lineHeight: 1.5, display: isMobile ? '-webkit-box' : 'block', WebkitLineClamp: isMobile ? 2 : 'none', WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+              {v1.desc}
             </p>
             <div style={{ paddingTop: '8px' }}>
               <span 
@@ -144,7 +172,7 @@ export default function ClothingShoesVerticalShowcase({
                   boxShadow: '0 4px 14px rgba(255,255,255,0.2)'
                 }}
               >
-                <span>Explorar Calzado</span>
+                <span>{v1.cta}</span>
                 <ArrowRight size={15} />
               </span>
             </div>
@@ -155,7 +183,7 @@ export default function ClothingShoesVerticalShowcase({
         <div
           onClick={onExploreCatalog}
           style={{
-            height: '480px',
+            height: isMobile ? '380px' : '480px',
             borderRadius: '28px',
             position: 'relative',
             overflow: 'hidden',
@@ -174,8 +202,8 @@ export default function ClothingShoesVerticalShowcase({
           }}
         >
           <img
-            src="https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=800&q=80"
-            alt="Jackets and Hoodies Heavyweight"
+            src={v2.image}
+            alt={v2.title}
             style={{ width: '100%', height: '100%', objectFit: 'cover' }}
           />
           <div 
@@ -192,7 +220,7 @@ export default function ClothingShoesVerticalShowcase({
               bottom: 0,
               left: 0,
               right: 0,
-              padding: '32px',
+              padding: isMobile ? '24px 20px' : '32px',
               display: 'flex',
               flexDirection: 'column',
               gap: '10px'
@@ -211,13 +239,13 @@ export default function ClothingShoesVerticalShowcase({
                 borderRadius: '8px'
               }}
             >
-              ⚡ Streetwear Heavyweight
+              {v2.tag}
             </span>
-            <h3 style={{ fontSize: '1.8rem', fontWeight: 900, color: '#ffffff', margin: 0, lineHeight: 1.15 }}>
-              Chaquetas & Capuchas 100% Algodón
+            <h3 style={{ fontSize: isMobile ? '1.4rem' : '1.8rem', fontWeight: 900, color: '#ffffff', margin: 0, lineHeight: 1.15 }}>
+              {v2.title}
             </h3>
-            <p style={{ fontSize: '0.82rem', color: '#cbd5e1', margin: 0, lineHeight: 1.5 }}>
-              Prendas confeccionadas con gramaje pesado para máxima estructura, caída impecable y calidez.
+            <p style={{ fontSize: '0.82rem', color: '#cbd5e1', margin: 0, lineHeight: 1.5, display: isMobile ? '-webkit-box' : 'block', WebkitLineClamp: isMobile ? 2 : 'none', WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+              {v2.desc}
             </p>
             <div style={{ paddingTop: '8px' }}>
               <span 
@@ -234,7 +262,7 @@ export default function ClothingShoesVerticalShowcase({
                   boxShadow: '0 4px 14px rgba(255,255,255,0.2)'
                 }}
               >
-                <span>Ver Colección Ropa</span>
+                <span>{v2.cta}</span>
                 <ArrowRight size={15} />
               </span>
             </div>

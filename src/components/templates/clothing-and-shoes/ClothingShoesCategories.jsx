@@ -1,8 +1,17 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { ArrowRight } from 'lucide-react';
 
-export default function ClothingShoesCategories({ onFilterCategory, onExploreAll }) {
-  const categories = [
+export default function ClothingShoesCategories({ onFilterCategory, onExploreAll, customCategories = null }) {
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  const defaultCategories = [
     {
       id: "calzado",
       title: "Sneakers & Calzado",
@@ -32,6 +41,8 @@ export default function ClothingShoesCategories({ onFilterCategory, onExploreAll
       image: "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=600&q=80"
     }
   ];
+
+  const categories = customCategories || defaultCategories;
 
   return (
     <section 
@@ -101,8 +112,8 @@ export default function ClothingShoesCategories({ onFilterCategory, onExploreAll
       <div 
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
-          gap: '20px'
+          gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(auto-fit, minmax(250px, 1fr))',
+          gap: isMobile ? '12px' : '20px'
         }}
       >
         {categories.map((cat) => (
@@ -110,8 +121,8 @@ export default function ClothingShoesCategories({ onFilterCategory, onExploreAll
             key={cat.id}
             onClick={() => onFilterCategory(cat.id)}
             style={{
-              height: '320px',
-              borderRadius: '24px',
+              height: isMobile ? '210px' : '320px',
+              borderRadius: isMobile ? '16px' : '24px',
               overflow: 'hidden',
               position: 'relative',
               backgroundColor: '#0f172a',

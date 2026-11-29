@@ -7,6 +7,7 @@ import ClothingShoesVerticalShowcase from './ClothingShoesVerticalShowcase';
 import ClothingShoesCatalog from './ClothingShoesCatalog';
 import ClothingShoesPDP from './ClothingShoesPDP';
 import ClothingShoesCartDrawer from './ClothingShoesCartDrawer';
+import ClothingShoesCheckoutModal from './ClothingShoesCheckoutModal';
 import ClothingShoesSizeGuideModal from './ClothingShoesSizeGuideModal';
 import ClothingShoesFooter from './ClothingShoesFooter';
 import { defaultClothingShoesConfig, defaultClothingShoesProducts, formatCurrency } from './defaultClothingShoesData';
@@ -32,7 +33,8 @@ export default function ClothingShoesLanding({
       freeShippingThreshold: store?.free_shipping_threshold || defaultClothingShoesConfig.freeShippingThreshold || 150000,
       promoTimerHours: store?.promo_timer_hours || 4,
       banners: store?.promotional_banners || defaultClothingShoesConfig.banners,
-      shopifyDomain: store?.shopify_domain || defaultClothingShoesConfig.shopifyDomain
+      shopifyDomain: store?.shopify_domain || defaultClothingShoesConfig.shopifyDomain,
+      clothingSections: store?.clothing_sections || null
     };
   });
 
@@ -50,10 +52,28 @@ export default function ClothingShoesLanding({
         currency: store.currency || prev.currency || 'COP',
         freeShippingThreshold: store.free_shipping_threshold || prev.freeShippingThreshold,
         banners: store.promotional_banners || prev.banners,
-        shopifyDomain: store.shopify_domain || prev.shopifyDomain
+        shopifyDomain: store.shopify_domain || prev.shopifyDomain,
+        clothingSections: store.clothing_sections || prev.clothingSections
       }));
     }
   }, [store]);
+
+  // Cargar personalizaciones guardadas de localStorage si no vienen en store
+  useEffect(() => {
+    const slug = store?.slug || 'tienda-demo';
+    if (typeof window !== 'undefined') {
+      try {
+        const stored = localStorage.getItem(`zeply_clothing_config_${slug}`);
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          setStoreConfig((prev) => ({
+            ...prev,
+            clothingSections: { ...(prev.clothingSections || {}), ...parsed }
+          }));
+        }
+      } catch (e) {}
+    }
+  }, [store?.slug]);
 
   // Lista de productos del nicho
   const catalogProducts = useMemo(() => {
@@ -87,13 +107,22 @@ export default function ClothingShoesLanding({
     return defaultClothingShoesProducts;
   }, [products]);
 
-  // Estados de navegación
+  // Estados de navegación y responsive
   const [currentTab, setCurrentTab] = useState('home'); // 'home' | 'catalog' | 'product'
   const [activeCampaign, setActiveCampaign] = useState(null); // '2x1' | '40off' | 'envio-gratis' | null
   const [selectedProduct, setSelectedProduct] = useState(catalogProducts[0]);
   const [isSizeGuideOpen, setIsSizeGuideOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isCheckoutModalOpen, setIsCheckoutModalOpen] = useState(false);
   const [toastNotification, setToastNotification] = useState(null);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   // Animación de lanzar canasta al carrito
   const [flyingItem, setFlyingItem] = useState(null);
@@ -218,28 +247,104 @@ export default function ClothingShoesLanding({
     );
   };
 
-  // Checkout con Shopify
-  const handleShopifyCheckout = (itemsToBuy) => {
-    if (onShopifyCheckout) {
-      onShopifyCheckout(itemsToBuy);
-      return;
-    }
-    const total = itemsToBuy.reduce((acc, it) => acc + it.price * it.quantity, 0);
-    const summary = itemsToBuy.map((it) => `${it.quantity}x ${it.title} (Talla: ${it.selectedSize})`).join(', ');
-    
-    if (storeConfig.shopifyDomain) {
-      window.open(`https://${storeConfig.shopifyDomain}/cart`, '_blank');
-      return;
-    }
-
-    alert(
-      `⚡ Sesión de Compra Protegida:\n\n` +
-      `Se ha generado la orden de compra segura para:\n` +
-      `• Productos: ${summary}\n` +
-      `• Total: ${formatCurrency(total, storeConfig.currency || 'COP')}\n\n` +
-      `En producción, esto procesa el pago seguro mediante Nequi, Bre-B, Tarjetas o Pago Contra Entrega.`
-    );
+  // Abrir Formulario de Checkout Oficial
+  const handleOpenCheckout = (itemsToBuy = null) => {
+    setIsCartOpen(false);
+    setIsCheckoutModalOpen(true);
   };
+
+  // Secciones personalizadas desde el panel de administración
+  const customHeroImages = useMemo(() => {
+    const raw = storeConfig.clothingSections?.hero_images;
+    if (!raw) return null;
+    if (Array.isArray(raw)) return raw;
+    if (typeof raw === 'string') {
+      const split = raw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+      return split.length > 0 ? split : null;
+    }
+    return null;
+  }, [storeConfig.clothingSections?.hero_images]);
+
+  const customCategories = useMemo(() => {
+    const sec = storeConfig.clothingSections;
+    if (!sec) return null;
+    if (sec.cat1_title || sec.cat2_title || sec.cat3_title || sec.cat4_title) {
+      return [
+        {
+          id: "calzado",
+          title: sec.cat1_title || "Sneakers & Calzado",
+          subtitle: "Deportivos, casuales y retro",
+          modelsCount: "42 MODELOS",
+          image: sec.cat1_image || "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=600&q=80"
+        },
+        {
+          id: "chaquetas",
+          title: sec.cat2_title || "Chaquetas & Hoodies",
+          subtitle: "Algodón pesado y térmicas",
+          modelsCount: "28 MODELOS",
+          image: sec.cat2_image || "https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=600&q=80"
+        },
+        {
+          id: "camisetas",
+          title: sec.cat3_title || "Camisetas & Tops",
+          subtitle: "Corte regular y oversize 240g",
+          modelsCount: "35 MODELOS",
+          image: sec.cat3_image || "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=600&q=80"
+        },
+        {
+          id: "joggers",
+          title: sec.cat4_title || "Pantalones & Joggers",
+          subtitle: "Cargos y denim elastano",
+          modelsCount: "19 MODELOS",
+          image: sec.cat4_image || "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=600&q=80"
+        }
+      ];
+    }
+    return null;
+  }, [storeConfig.clothingSections]);
+
+  const customVertical1 = useMemo(() => {
+    const sec = storeConfig.clothingSections;
+    if (!sec) return null;
+    if (!sec.vertical1_title && !sec.vertical1_desc && !sec.vertical1_image) return null;
+    return {
+      title: sec.vertical1_title,
+      tag: sec.vertical1_tag,
+      desc: sec.vertical1_desc,
+      image: sec.vertical1_image,
+      cta: sec.vertical1_cta
+    };
+  }, [storeConfig.clothingSections]);
+
+  const customVertical2 = useMemo(() => {
+    const sec = storeConfig.clothingSections;
+    if (!sec) return null;
+    if (!sec.vertical2_title && !sec.vertical2_desc && !sec.vertical2_image) return null;
+    return {
+      title: sec.vertical2_title,
+      tag: sec.vertical2_tag,
+      desc: sec.vertical2_desc,
+      image: sec.vertical2_image,
+      cta: sec.vertical2_cta
+    };
+  }, [storeConfig.clothingSections]);
+
+  const customLookbook = useMemo(() => {
+    const sec = storeConfig.clothingSections;
+    if (!sec) return null;
+    if (!sec.lookbook_title && !sec.lookbook_image) return null;
+    return [
+      {
+        id: 1,
+        title: sec.lookbook_title || "Outfit Urbano All-Black",
+        tag: "LOOK PERSONALIZADO #01",
+        subtitle: sec.lookbook_subtitle || "Hoodie Oversize Pesado 320g + Jogger Cargo Táctico + Sneakers High Pro",
+        price: Number(sec.lookbook_price) || 369000,
+        image: sec.lookbook_image || "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1200&q=80",
+        badge: "Exclusivo"
+      }
+    ];
+  }, [storeConfig.clothingSections]);
 
   return (
     <div 
@@ -271,6 +376,11 @@ export default function ClothingShoesLanding({
             onOpenProductDetail={handleOpenProductDetail}
             featuredProduct={catalogProducts[0]}
             currency={storeConfig.currency || 'COP'}
+            title={storeConfig.clothingSections?.hero_title}
+            subtitle={storeConfig.clothingSections?.hero_subtitle}
+            ctaExplore={storeConfig.clothingSections?.hero_cta_explore}
+            ctaPromo={storeConfig.clothingSections?.hero_cta_promo}
+            customImages={customHeroImages}
           />
 
           {/* Banners de Ofertas Clave (2x1, -40%, Envío gratis) */}
@@ -286,6 +396,7 @@ export default function ClothingShoesLanding({
               handleSwitchTab('catalog');
             }}
             onExploreAll={() => handleSwitchTab('catalog')}
+            customCategories={customCategories}
           />
 
           {/* Banners Verticales Editoriales y Carrusel de Outfits */}
@@ -294,6 +405,9 @@ export default function ClothingShoesLanding({
             onOpenProductDetail={handleOpenProductDetail}
             products={catalogProducts}
             currency={storeConfig.currency || 'COP'}
+            vertical1={customVertical1}
+            vertical2={customVertical2}
+            customLookbook={customLookbook}
           />
 
           {/* Tendencias de la Semana (Home Grid de 4 productos) */}
@@ -331,8 +445,8 @@ export default function ClothingShoesLanding({
               <div 
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-                  gap: '24px'
+                  gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(auto-fit, minmax(260px, 1fr))',
+                  gap: isMobile ? '12px' : '24px'
                 }}
               >
                 {catalogProducts.slice(0, 4).map((p) => (
@@ -340,7 +454,7 @@ export default function ClothingShoesLanding({
                     key={p.id}
                     style={{
                       backgroundColor: '#ffffff',
-                      borderRadius: '20px',
+                      borderRadius: isMobile ? '16px' : '20px',
                       border: '1px solid #e2e8f0',
                       overflow: 'hidden',
                       boxShadow: '0 4px 14px rgba(0,0,0,0.03)',
@@ -360,7 +474,7 @@ export default function ClothingShoesLanding({
                   >
                     <div
                       style={{
-                        height: '270px',
+                        height: isMobile ? '160px' : '270px',
                         backgroundColor: '#f1f5f9',
                         position: 'relative',
                         overflow: 'hidden',
@@ -379,17 +493,17 @@ export default function ClothingShoesLanding({
                         }}
                       />
                       {/* Badge compacto individual para no tapar la prenda */}
-                      <div style={{ position: 'absolute', top: '10px', left: '10px', zIndex: 5 }}>
+                      <div style={{ position: 'absolute', top: isMobile ? '6px' : '10px', left: isMobile ? '6px' : '10px', zIndex: 5 }}>
                         {p.discount ? (
                           <span 
                             style={{
                               backgroundColor: '#e11d48',
                               color: '#ffffff',
-                              fontSize: '0.65rem',
+                              fontSize: isMobile ? '0.58rem' : '0.65rem',
                               fontWeight: 900,
                               textTransform: 'uppercase',
-                              padding: '3px 8px',
-                              borderRadius: '6px',
+                              padding: '2px 6px',
+                              borderRadius: '4px',
                               boxShadow: '0 2px 6px rgba(225, 29, 72, 0.4)'
                             }}
                           >
@@ -400,11 +514,11 @@ export default function ClothingShoesLanding({
                             style={{
                               backgroundColor: 'rgba(15, 23, 42, 0.85)',
                               color: '#ffffff',
-                              fontSize: '0.65rem',
+                              fontSize: isMobile ? '0.58rem' : '0.65rem',
                               fontWeight: 900,
                               textTransform: 'uppercase',
-                              padding: '3px 8px',
-                              borderRadius: '6px'
+                              padding: '2px 6px',
+                              borderRadius: '4px'
                             }}
                           >
                             {p.badge}
@@ -413,10 +527,10 @@ export default function ClothingShoesLanding({
                       </div>
                     </div>
 
-                    <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', flex: 1 }}>
+                    <div style={{ padding: isMobile ? '10px' : '16px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', flex: 1 }}>
                       <div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                          <span style={{ fontSize: '0.68rem', fontWeight: 800, textTransform: 'uppercase', color: '#94a3b8' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2px' }}>
+                          <span style={{ fontSize: isMobile ? '0.62rem' : '0.68rem', fontWeight: 800, textTransform: 'uppercase', color: '#94a3b8' }}>
                             {p.category === 'calzado' ? '👟 Calzado' : '👕 Ropa'}
                           </span>
                         </div>
@@ -424,43 +538,42 @@ export default function ClothingShoesLanding({
                         <h4
                           onClick={() => handleOpenProductDetail(p)}
                           style={{
-                            fontSize: '0.96rem',
+                            fontSize: isMobile ? '0.82rem' : '0.96rem',
                             fontWeight: 800,
                             color: '#0b1528',
-                            margin: '0 0 4px',
-                            lineHeight: 1.3,
-                            cursor: 'pointer'
+                            margin: '0 0 2px',
+                            lineHeight: 1.25,
+                            cursor: 'pointer',
+                            display: '-webkit-box',
+                            WebkitLineClamp: 2,
+                            WebkitBoxOrient: 'vertical',
+                            overflow: 'hidden'
                           }}
                         >
                           {p.title}
                         </h4>
-                        <p style={{ fontSize: '0.74rem', color: '#64748b', margin: 0 }}>
-                          Tallas: {p.sizes.slice(0, 4).join(', ')}...
+                        <p style={{ fontSize: isMobile ? '0.68rem' : '0.74rem', color: '#64748b', margin: 0 }}>
+                          Tallas: {p.sizes.slice(0, 3).join(', ')}
                         </p>
                       </div>
 
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '16px', paddingTop: '12px', borderTop: '1px solid #f1f5f9' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: isMobile ? '8px' : '16px', paddingTop: isMobile ? '8px' : '12px', borderTop: '1px solid #f1f5f9' }}>
                         <div>
-                          <span style={{ fontSize: '1.15rem', fontWeight: 900, color: '#0b1528' }}>
+                          <span style={{ fontSize: isMobile ? '0.92rem' : '1.15rem', fontWeight: 900, color: '#0b1528' }}>
                             {formatCurrency(p.price, storeConfig.currency || 'COP')}
                           </span>
-                          {p.comparePrice && (
-                            <span style={{ fontSize: '0.78rem', color: '#94a3b8', textDecoration: 'line-through', marginLeft: '6px' }}>
-                              {formatCurrency(p.comparePrice, storeConfig.currency || 'COP')}
-                            </span>
-                          )}
                         </div>
 
                         <button
                           type="button"
                           onClick={(e) => handleAddToCart(p, p.sizes[0], p.colors?.[0]?.name, 1, e)}
                           style={{
-                            padding: '8px 16px',
+                            padding: isMobile ? '5px 10px' : '8px 16px',
                             backgroundColor: '#0f172a',
                             color: '#ffffff',
                             fontWeight: 800,
-                            fontSize: '0.78rem',
-                            borderRadius: '10px',
+                            fontSize: isMobile ? '0.72rem' : '0.78rem',
+                            borderRadius: '8px',
                             border: 'none',
                             cursor: 'pointer',
                             transition: 'background-color 0.2s, transform 0.15s'
@@ -503,16 +616,7 @@ export default function ClothingShoesLanding({
           onSelectProduct={handleOpenProductDetail}
           onBuyNowShopify={(prod, size, color, qty) => {
             handleAddToCart(prod, size, color, qty);
-            handleShopifyCheckout([
-              {
-                id: prod.id,
-                title: prod.title,
-                price: prod.price,
-                selectedSize: size,
-                selectedColor: color,
-                quantity: qty
-              }
-            ]);
+            handleOpenCheckout();
           }}
           onOpenSizeGuide={() => setIsSizeGuideOpen(true)}
         />
@@ -541,8 +645,53 @@ export default function ClothingShoesLanding({
         customFreeShippingThreshold={storeConfig.freeShippingThreshold}
         onUpdateQty={handleUpdateCartQty}
         onRemoveItem={handleRemoveCartItem}
-        onCheckoutShopify={handleShopifyCheckout}
+        onCheckoutShopify={handleOpenCheckout}
       />
+
+      {/* Modal de Checkout Oficial con Formulario (Nombre, Dirección, Ciudad, Barrio y Pago Contra Entrega) */}
+      <ClothingShoesCheckoutModal
+        isOpen={isCheckoutModalOpen}
+        onClose={() => setIsCheckoutModalOpen(false)}
+        items={cartItems}
+        currency={storeConfig.currency || 'COP'}
+        primaryColor={storeConfig.primaryColor || '#0f172a'}
+        store={store}
+        freeShippingThreshold={storeConfig.freeShippingThreshold}
+        onOrderSuccess={() => {
+          setCartItems([]);
+        }}
+      />
+
+      {/* Botón Flotante Oficial de WhatsApp */}
+      <a
+        href={`https://wa.me/${(store?.whatsapp || store?.phone || '573000000000').replace(/\D/g, '').startsWith('57') ? (store?.whatsapp || store?.phone || '573000000000').replace(/\D/g, '') : '57' + (store?.whatsapp || store?.phone || '573000000000').replace(/\D/g, '')}?text=Hola,%20tengo%20una%20consulta%20sobre%20los%20productos%20de%20la%20tienda`}
+        target="_blank"
+        rel="noopener noreferrer"
+        style={{
+          position: 'fixed',
+          bottom: '24px',
+          right: '24px',
+          zIndex: 99990,
+          width: '56px',
+          height: '56px',
+          borderRadius: '50%',
+          backgroundColor: '#25D366',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          boxShadow: '0 8px 24px rgba(37, 211, 102, 0.45)',
+          cursor: 'pointer',
+          transition: 'transform 0.2s',
+          textDecoration: 'none'
+        }}
+        onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.1)'}
+        onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+        title="Atención Directa por WhatsApp"
+      >
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+          <path fillRule="evenodd" clipRule="evenodd" d="M16 3C8.82 3 3 8.82 3 16c0 2.4.65 4.65 1.78 6.58L3 29l6.63-1.74A12.93 12.93 0 0016 29c7.18 0 13-5.82 13-13S23.18 3 16 3zm6.54 18.35c-.27.76-1.56 1.4-2.16 1.49-.57.08-1.3.12-2.1-.14-.5-.16-1.15-.38-1.98-.75-3.5-1.52-5.78-5.06-5.96-5.3-.17-.23-1.43-1.9-1.43-3.63 0-1.72.9-2.57 1.22-2.92.32-.35.7-.44.93-.44.24 0 .47 0 .68.01.22.01.52-.08.81.62.3.72 1.02 2.5 1.11 2.68.09.18.15.4.03.63-.12.24-.18.38-.36.6-.18.21-.38.47-.54.63-.18.18-.37.38-.16.74.21.36.94 1.55 2.01 2.51 1.39 1.23 2.56 1.62 2.92 1.8.36.18.57.15.78-.09.21-.24.9-1.05 1.14-1.41.24-.36.48-.3.81-.18.33.12 2.1 1 2.46 1.17.36.18.6.27.69.42.09.15.09.87-.18 1.63z" fill="#ffffff" />
+        </svg>
+      </a>
 
       {/* Animación: Ítem volando hacia el Carrito */}
       {flyingItem && (

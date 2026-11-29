@@ -97,7 +97,14 @@ export default function StoreFront() {
   // Carrusel de 4 Cards en Productos Sugeridos (Vista Producto Individual)
   const [suggestedSlideIndex, setSuggestedSlideIndex] = useState(0);
   // Tema Seleccionado (Toluca, Baires, Élixir, Atlántico, Ipanema, Recife)
-  const [activeThemeId, setActiveThemeId] = useState('toluca-electronics');
+  const [activeThemeId, setActiveThemeId] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const p = new URLSearchParams(window.location.search);
+      const urlTheme = p.get('theme');
+      if (urlTheme) return urlTheme;
+    }
+    return 'toluca-electronics';
+  });
   const categoriesMenuTimeoutRef = useRef(null);
   const [isMobileScreen, setIsMobileScreen] = useState(typeof window !== 'undefined' ? window.innerWidth < 768 : false);
   const [isWhatsAppTooltipHovered, setIsWhatsAppTooltipHovered] = useState(false);
@@ -1153,6 +1160,7 @@ export default function StoreFront() {
     let announcementText = null;
     let freeShippingThreshold = null;
     let promoTimerHours = null;
+    let clothingSections = null;
 
     if (store?.slug && typeof window !== 'undefined') {
       try {
@@ -1165,6 +1173,7 @@ export default function StoreFront() {
           if (parsed.announcementText) announcementText = parsed.announcementText;
           if (parsed.freeShippingThreshold) freeShippingThreshold = parsed.freeShippingThreshold;
           if (parsed.promoTimerHours) promoTimerHours = parsed.promoTimerHours;
+          clothingSections = parsed;
         }
       } catch (e) {}
     }
@@ -1175,7 +1184,8 @@ export default function StoreFront() {
       currency: customCurrency,
       announcement_text: announcementText || store?.announcement_text,
       free_shipping_threshold: freeShippingThreshold || store?.free_shipping_threshold,
-      promo_timer_hours: promoTimerHours || store?.promo_timer_hours || 4
+      promo_timer_hours: promoTimerHours || store?.promo_timer_hours || 4,
+      clothing_sections: clothingSections || store?.clothing_sections || null
     };
 
     return (

@@ -568,20 +568,12 @@ export default function ClothingShoesPDP({
             <p style={{ fontSize: '0.74rem', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 900, color: '#64748b', margin: '0 0 10px' }}>
               Pago 100% Protegido
             </p>
-            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
-              <div style={{ height: '32px', padding: '4px 10px', backgroundColor: '#ffffff', borderRadius: '8px', border: '1px solid #cbd5e1', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 1px 3px rgba(0,0,0,0.06)' }}>
-                <img src="/assets/payments/nequi.png" alt="Nequi" style={{ height: '18px', width: 'auto', maxWidth: '60px', objectFit: 'contain' }} />
-              </div>
-              <div style={{ height: '32px', padding: '4px 10px', backgroundColor: '#ffffff', borderRadius: '8px', border: '1px solid #cbd5e1', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 1px 3px rgba(0,0,0,0.06)' }}>
-                <img src="/assets/payments/bre-b.png" alt="Bre-B" style={{ height: '18px', width: 'auto', maxWidth: '60px', objectFit: 'contain' }} />
-              </div>
-              <div style={{ height: '32px', padding: '4px 10px', backgroundColor: '#ffffff', borderRadius: '8px', border: '1px solid #cbd5e1', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 1px 3px rgba(0,0,0,0.06)' }}>
-                <img src="/assets/payments/mastercard.png" alt="Mastercard" style={{ height: '18px', width: 'auto', maxWidth: '52px', objectFit: 'contain' }} />
-              </div>
-              <div style={{ height: '32px', padding: '4px 10px', backgroundColor: '#ffffff', borderRadius: '8px', border: '1px solid #cbd5e1', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 1px 3px rgba(0,0,0,0.06)' }}>
-                <img src="/assets/payments/visa.png" alt="Visa" style={{ height: '16px', width: 'auto', maxWidth: '52px', objectFit: 'contain' }} />
-              </div>
-              <div style={{ height: '32px', padding: '0 12px', backgroundColor: '#059669', color: '#ffffff', borderRadius: '8px', border: '1px solid #047857', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontWeight: 900, fontSize: '0.76rem', letterSpacing: '0.03em', textTransform: 'uppercase', boxShadow: '0 2px 6px rgba(5, 150, 105, 0.25)' }}>
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
+              <img src="/assets/payments/nequi.png" alt="Nequi" style={{ height: '28px', width: 'auto', maxWidth: '85px', objectFit: 'contain' }} />
+              <img src="/assets/payments/bre-b.png" alt="Bre-B" style={{ height: '28px', width: 'auto', maxWidth: '85px', objectFit: 'contain' }} />
+              <img src="/assets/payments/mastercard.png" alt="Mastercard" style={{ height: '28px', width: 'auto', maxWidth: '75px', objectFit: 'contain' }} />
+              <img src="/assets/payments/visa.png" alt="Visa" style={{ height: '26px', width: 'auto', maxWidth: '75px', objectFit: 'contain' }} />
+              <div style={{ height: '34px', padding: '0 14px', backgroundColor: '#059669', color: '#ffffff', borderRadius: '10px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontWeight: 900, fontSize: '0.8rem', letterSpacing: '0.04em', textTransform: 'uppercase', boxShadow: '0 3px 8px rgba(5, 150, 105, 0.3)' }}>
                 Contra Entrega
               </div>
             </div>
