@@ -172,10 +172,12 @@ export default function ClientRegister() {
   return (
     <div
       style={{
-        minHeight: '100vh',
+        height: '100vh',
+        maxHeight: '100vh',
         display: 'flex',
         backgroundColor: '#ffffff',
         fontFamily: "'Inter', 'Plus Jakarta Sans', system-ui, sans-serif",
+        overflow: 'hidden',
       }}
     >
       {/* ============================================================== */}
@@ -188,60 +190,62 @@ export default function ClientRegister() {
           flexDirection: 'column',
           justifyContent: 'center',
           alignItems: 'center',
-          padding: '40px 28px',
-          maxWidth: '580px',
+          padding: '24px 32px',
+          maxWidth: '540px',
           margin: '0 auto',
+          height: '100vh',
+          boxSizing: 'border-box',
         }}
       >
-        <div style={{ width: '100%', maxWidth: '420px' }}>
+        <div style={{ width: '100%', maxWidth: '390px' }}>
           {/* Logo Zeply */}
           <Link
             to="/"
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '10px',
+              gap: '8px',
               textDecoration: 'none',
-              marginBottom: '32px',
+              marginBottom: '16px',
             }}
           >
             <div
               style={{
-                width: '38px',
-                height: '38px',
-                borderRadius: '10px',
+                width: '32px',
+                height: '32px',
+                borderRadius: '8px',
                 backgroundColor: '#0050f0',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 color: '#ffffff',
-                boxShadow: '0 4px 12px rgba(0, 80, 240, 0.3)',
+                boxShadow: '0 4px 12px rgba(0, 80, 240, 0.25)',
               }}
             >
-              <Store size={20} />
+              <Store size={18} />
             </div>
-            <span style={{ fontSize: '1.45rem', fontWeight: 900, color: '#0b1528', letterSpacing: '-0.5px' }}>
+            <span style={{ fontSize: '1.35rem', fontWeight: 900, color: '#0b1528', letterSpacing: '-0.5px' }}>
               zeply
             </span>
           </Link>
 
           <h1
             style={{
-              fontSize: '1.85rem',
+              fontSize: '1.65rem',
               fontWeight: 800,
               color: '#0b1528',
               letterSpacing: '-0.02em',
-              margin: '0 0 6px',
+              margin: '0 0 4px',
             }}
           >
             Crea tu tienda gratis
           </h1>
-          <p style={{ fontSize: '0.92rem', color: '#64748b', margin: '0 0 24px', lineHeight: 1.4 }}>
-            Todo lo que necesitas para darle impulso a tu marca por WhatsApp y web.
+          <p style={{ fontSize: '0.84rem', color: '#64748b', margin: '0 0 16px', lineHeight: 1.35 }}>
+            Todo lo que necesitas para impulsar tu marca por WhatsApp y web.
           </p>
 
           {/* Botones de Registro Rápido */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '20px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px', marginBottom: '14px' }}>
             <button
               type="button"
               onClick={() => {
@@ -256,23 +260,22 @@ export default function ClientRegister() {
                 setShowOnboarding(true);
               }}
               style={{
-                width: '100%',
-                padding: '11px 16px',
+                padding: '9px 12px',
                 borderRadius: '999px',
                 backgroundColor: '#0050f0',
                 color: '#ffffff',
                 border: 'none',
                 fontWeight: 700,
-                fontSize: '0.88rem',
+                fontSize: '0.8rem',
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                gap: '10px',
-                boxShadow: '0 4px 14px rgba(0, 80, 240, 0.25)',
+                gap: '6px',
+                boxShadow: '0 2px 8px rgba(0, 80, 240, 0.2)',
               }}
             >
-              <span>Continuar con Google</span>
+              <span>Google</span>
             </button>
 
             <button
@@ -289,22 +292,21 @@ export default function ClientRegister() {
                 setShowOnboarding(true);
               }}
               style={{
-                width: '100%',
-                padding: '11px 16px',
+                padding: '9px 12px',
                 borderRadius: '999px',
-                backgroundColor: '#0050f0',
+                backgroundColor: '#0f172a',
                 color: '#ffffff',
                 border: 'none',
                 fontWeight: 700,
-                fontSize: '0.88rem',
+                fontSize: '0.8rem',
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                gap: '10px',
+                gap: '6px',
               }}
             >
-              <span>Continuar con Apple</span>
+              <span>Apple</span>
             </button>
           </div>
 
@@ -312,10 +314,10 @@ export default function ClientRegister() {
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: '12px',
-              margin: '20px 0',
+              gap: '10px',
+              margin: '12px 0',
               color: '#94a3b8',
-              fontSize: '0.82rem',
+              fontSize: '0.78rem',
             }}
           >
             <div style={{ flex: 1, height: '1px', backgroundColor: '#e2e8f0' }} />
@@ -326,51 +328,67 @@ export default function ClientRegister() {
           {errorMsg && (
             <div
               style={{
-                padding: '10px 14px',
-                borderRadius: '10px',
+                padding: '8px 12px',
+                borderRadius: '8px',
                 backgroundColor: '#fef2f2',
                 border: '1px solid #fecaca',
                 color: '#dc2626',
-                fontSize: '0.82rem',
-                marginBottom: '16px',
+                fontSize: '0.78rem',
+                marginBottom: '10px',
               }}
             >
               {errorMsg}
             </div>
           )}
 
-          {/* Formulario Tradicional */}
-          <form onSubmit={handleRegisterSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          {/* Formulario Tradicional Compacto Sin Scroll */}
+          <form onSubmit={handleRegisterSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '9px' }}>
             <div>
-              <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
-                Nombre comercial de tu tienda o marca *
+              <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#1e293b', display: 'block', marginBottom: '2px' }}>
+                Nombre comercial de tu tienda *
               </label>
               <input
                 type="text"
                 required
-                placeholder="Ej: Urban Moda, Aura Store, Tienda Bogotá..."
+                placeholder="Ej: Urban Moda, Aura Store..."
                 value={formData.storeName}
                 onChange={(e) => setFormData({ ...formData, storeName: e.target.value })}
-                style={{ width: '100%', padding: '11px 14px', borderRadius: '10px', border: '1.5px solid #cbd5e1', fontSize: '0.88rem', outline: 'none' }}
+                style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1.5px solid #cbd5e1', fontSize: '0.82rem', outline: 'none', boxSizing: 'border-box' }}
               />
             </div>
 
-            <div>
-              <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
-                WhatsApp oficial para recibir pedidos *
-              </label>
-              <input
-                type="tel"
-                required
-                placeholder="Ej: 312 456 7890"
-                value={formData.whatsapp}
-                onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
-                style={{ width: '100%', padding: '11px 14px', borderRadius: '10px', border: '1.5px solid #cbd5e1', fontSize: '0.88rem', outline: 'none' }}
-              />
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px' }}>
+              <div>
+                <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#1e293b', display: 'block', marginBottom: '2px' }}>
+                  WhatsApp pedidos *
+                </label>
+                <input
+                  type="tel"
+                  required
+                  placeholder="312 456 7890"
+                  value={formData.whatsapp}
+                  onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
+                  style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1.5px solid #cbd5e1', fontSize: '0.82rem', outline: 'none', boxSizing: 'border-box' }}
+                />
+              </div>
+
+              <div>
+                <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#1e293b', display: 'block', marginBottom: '2px' }}>
+                  Contraseña *
+                </label>
+                <input
+                  type="password"
+                  required
+                  placeholder="Mínimo 6 car."
+                  value={formData.password}
+                  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                  style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1.5px solid #cbd5e1', fontSize: '0.82rem', outline: 'none', boxSizing: 'border-box' }}
+                />
+              </div>
             </div>
 
             <div>
-              <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
+              <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#1e293b', display: 'block', marginBottom: '2px' }}>
                 Correo electrónico *
               </label>
               <input
@@ -379,21 +397,7 @@ export default function ClientRegister() {
                 placeholder="tu@email.com"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                style={{ width: '100%', padding: '11px 14px', borderRadius: '10px', border: '1.5px solid #cbd5e1', fontSize: '0.88rem', outline: 'none' }}
-              />
-            </div>
-
-            <div>
-              <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
-                Contraseña segura *
-              </label>
-              <input
-                type="password"
-                required
-                placeholder="Mínimo 6 caracteres"
-                value={formData.password}
-                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                style={{ width: '100%', padding: '11px 14px', borderRadius: '10px', border: '1.5px solid #cbd5e1', fontSize: '0.88rem', outline: 'none' }}
+                style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1.5px solid #cbd5e1', fontSize: '0.82rem', outline: 'none', boxSizing: 'border-box' }}
               />
             </div>
 
@@ -401,34 +405,34 @@ export default function ClientRegister() {
               type="submit"
               style={{
                 width: '100%',
-                padding: '13px 20px',
+                padding: '11px 16px',
                 borderRadius: '999px',
                 backgroundColor: '#0050f0',
                 color: '#ffffff',
                 border: 'none',
                 fontWeight: 800,
-                fontSize: '0.96rem',
+                fontSize: '0.9rem',
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: '8px',
-                marginTop: '8px',
-                boxShadow: '0 6px 20px rgba(0, 80, 240, 0.35)',
+                marginTop: '4px',
+                boxShadow: '0 4px 14px rgba(0, 80, 240, 0.3)',
               }}
             >
               <span>Crear mi tienda gratis</span>
-              <ArrowRight size={17} />
+              <ArrowRight size={15} />
             </button>
           </form>
 
-          <p style={{ fontSize: '0.74rem', color: '#94a3b8', textAlign: 'center', marginTop: '16px' }}>
-            Al continuar, aceptas las políticas, términos y condiciones de Zeply.
+          <p style={{ fontSize: '0.7rem', color: '#94a3b8', textAlign: 'center', marginTop: '10px', marginBottom: 0 }}>
+            Al continuar, aceptas las políticas y términos de Zeply.
           </p>
 
-          <div style={{ textAlign: 'center', marginTop: '24px', borderTop: '1px solid #f1f5f9', paddingTop: '18px' }}>
-            <span style={{ fontSize: '0.86rem', color: '#64748b' }}>¿Ya tienes una tienda? </span>
-            <Link to="/portal/login" style={{ fontSize: '0.86rem', color: '#0050f0', fontWeight: 800, textDecoration: 'none' }}>
+          <div style={{ textAlign: 'center', marginTop: '14px', borderTop: '1px solid #f1f5f9', paddingTop: '10px' }}>
+            <span style={{ fontSize: '0.8rem', color: '#64748b' }}>¿Ya tienes una tienda? </span>
+            <Link to="/portal/login" style={{ fontSize: '0.8rem', color: '#0050f0', fontWeight: 800, textDecoration: 'none' }}>
               Accede ahora &gt;
             </Link>
           </div>

@@ -91,6 +91,10 @@ export default function StoreFront() {
   // Carrusel Infinito de 4 Cards en Productos Más Destacados
   const [featuredSlideIndex, setFeaturedSlideIndex] = useState(0);
   const [isFeaturedPaused, setIsFeaturedPaused] = useState(false);
+  // Carrusel de 4 Cards en Productos Sugeridos (Vista Producto Individual)
+  const [suggestedSlideIndex, setSuggestedSlideIndex] = useState(0);
+  // Tema Seleccionado (Toluca, Baires, Élixir, Atlántico, Ipanema, Recife)
+  const [activeThemeId, setActiveThemeId] = useState('toluca-electronics');
 
   // Animación de Bolsito Volador al Carrito
   const [flyingBag, setFlyingBag] = useState(null);
@@ -273,7 +277,11 @@ export default function StoreFront() {
 
     setStore(foundStore);
 
-    // Cargar envíos personalizados
+    // Cargar Tema Seleccionado
+    const storedTheme = localStorage.getItem(`zeply_theme_${foundStore.slug}`);
+    if (storedTheme) {
+      setActiveThemeId(storedTheme);
+    }
     const storedShipping = localStorage.getItem(`zeply_store_shipping_${foundStore.slug}`);
     if (storedShipping) {
       try {
@@ -414,7 +422,7 @@ export default function StoreFront() {
           stock: 9,
           sku: 'BLZ-06',
           images: [
-            'https://images.unsplash.com/photo-1548624149-f9b1859aa9d0?w=600&auto=format&fit=crop&q=80',
+            'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=600&auto=format&fit=crop&q=80',
           ],
           variations: { sizes: ['XS', 'S', 'M', 'L'], colors: ['Blanco', 'Negro'] },
           is_active: true,
@@ -489,7 +497,7 @@ export default function StoreFront() {
           category: 'Chaquetas & Abrigos',
           stock: 9,
           sku: 'BLZ-06',
-          images: ['https://images.unsplash.com/photo-1548624149-f9b1859aa9d0?w=600&auto=format&fit=crop&q=80'],
+          images: ['https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=600&auto=format&fit=crop&q=80'],
           variations: { sizes: ['XS', 'S', 'M', 'L'], colors: ['Blanco', 'Negro'] },
           is_active: true,
         },
@@ -938,6 +946,10 @@ export default function StoreFront() {
             alt={p.name}
             style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
             loading="lazy"
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80';
+            }}
           />
 
           {/* BADGE CUADRADO ROJO COMPACTO (SOLO SI TIENE DESCUENTO) */}
@@ -1272,31 +1284,37 @@ export default function StoreFront() {
                     left: 0,
                     marginTop: '8px',
                     backgroundColor: '#ffffff',
-                    borderRadius: '16px',
-                    padding: '16px',
-                    boxShadow: '0 20px 40px -10px rgba(0,0,0,0.18)',
+                    borderRadius: '20px',
+                    padding: '24px',
+                    boxShadow: '0 25px 50px -12px rgba(0,0,0,0.22)',
                     border: '1px solid #e2e8f0',
-                    minWidth: '380px',
+                    minWidth: '720px',
+                    maxWidth: '850px',
                     zIndex: 60,
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px', paddingBottom: '8px', borderBottom: '1px solid #f1f5f9' }}>
-                    <span style={{ fontSize: '0.75rem', fontWeight: 900, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                      Explorar Categorías ({categories.length})
-                    </span>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', paddingBottom: '12px', borderBottom: '1px solid #f1f5f9' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <span style={{ fontSize: '0.85rem', fontWeight: 900, color: '#0b1528', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                        Departamentos & Categorías ({categories.length})
+                      </span>
+                      <span style={{ fontSize: '0.72rem', backgroundColor: `${primaryColor}15`, color: primaryColor, padding: '3px 10px', borderRadius: '999px', fontWeight: 800 }}>
+                        Catálogo Completo
+                      </span>
+                    </div>
                     <button
                       onClick={() => {
                         setFilterCategory('ALL');
                         setViewMode('catalog');
                         setIsCategoriesDropdownOpen(false);
                       }}
-                      style={{ border: 'none', background: 'none', color: primaryColor, fontSize: '0.72rem', fontWeight: 800, cursor: 'pointer' }}
+                      style={{ border: 'none', background: 'none', color: primaryColor, fontSize: '0.8rem', fontWeight: 800, cursor: 'pointer' }}
                     >
-                      Ver todo →
+                      Ver todos los productos →
                     </button>
                   </div>
 
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '6px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}>
                     {categories.map((c) => (
                       <button
                         key={c}
@@ -1308,18 +1326,19 @@ export default function StoreFront() {
                         }}
                         style={{
                           textAlign: 'left',
-                          padding: '10px 12px',
-                          borderRadius: '10px',
+                          padding: '12px 14px',
+                          borderRadius: '12px',
                           border: '1px solid',
                           borderColor: filterCategory === c ? primaryColor : '#f1f5f9',
                           backgroundColor: filterCategory === c ? `${primaryColor}15` : '#f8fafc',
-                          color: filterCategory === c ? primaryColor : '#334155',
+                          color: filterCategory === c ? primaryColor : '#1e293b',
                           fontWeight: filterCategory === c ? 800 : 700,
-                          fontSize: '0.84rem',
+                          fontSize: '0.86rem',
                           cursor: 'pointer',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'space-between',
+                          gap: '8px',
                           transition: 'all 0.15s ease',
                         }}
                         onMouseEnter={(e) => {
@@ -1331,15 +1350,15 @@ export default function StoreFront() {
                           if (filterCategory !== c) {
                             e.currentTarget.style.backgroundColor = '#f8fafc';
                             e.currentTarget.style.borderColor = '#f1f5f9';
-                            e.currentTarget.style.color = '#334155';
+                            e.currentTarget.style.color = '#1e293b';
                           }
                         }}
                       >
-                        <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                          <span style={{ color: primaryColor }}>•</span>
-                          <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '110px' }}>{c}</span>
+                        <span style={{ display: 'flex', alignItems: 'center', gap: '8px', whiteSpace: 'normal', wordBreak: 'break-word', lineHeight: 1.25 }}>
+                          <span style={{ color: primaryColor, fontSize: '1.2rem', lineHeight: 1 }}>•</span>
+                          <span style={{ fontWeight: 800 }}>{c}</span>
                         </span>
-                        <span style={{ fontSize: '0.7rem', color: '#94a3b8', backgroundColor: '#ffffff', padding: '2px 6px', borderRadius: '4px', border: '1px solid #e2e8f0' }}>
+                        <span style={{ fontSize: '0.72rem', color: '#64748b', backgroundColor: '#ffffff', padding: '2px 8px', borderRadius: '6px', border: '1px solid #e2e8f0', fontWeight: 800, flexShrink: 0 }}>
                           {products.filter((p) => p.category === c).length}
                         </span>
                       </button>
@@ -1377,7 +1396,7 @@ export default function StoreFront() {
 
             <button
               onClick={() => {
-                setShowPoliciesModal('shipping');
+                setPolicyModalType('shipping');
               }}
               style={{
                 border: 'none',
@@ -1672,9 +1691,9 @@ export default function StoreFront() {
               </button>
             </div>
 
-            {/* CARRUSEL INFINITO DE 4 CARDS CON CONTROLES Y AUTOPLAY PAUSADO */}
+            {/* CARRUSEL DE 4 CARDS EXACTAS SIN CORTES NI MOCHOS */}
             <div
-              style={{ position: 'relative', overflow: 'hidden', padding: '6px 2px' }}
+              style={{ position: 'relative', overflow: 'hidden', padding: '6px 0', width: '100%' }}
               onMouseEnter={() => setIsFeaturedPaused(true)}
               onMouseLeave={() => setIsFeaturedPaused(false)}
             >
@@ -1682,16 +1701,17 @@ export default function StoreFront() {
                 style={{
                   display: 'flex',
                   gap: '20px',
-                  transition: 'transform 0.55s cubic-bezier(0.16, 1, 0.3, 1)',
-                  transform: `translateX(-${featuredSlideIndex * 300}px)`,
+                  transition: 'transform 0.5s cubic-bezier(0.16, 1, 0.3, 1)',
+                  transform: `translateX(calc(-${featuredSlideIndex} * (25% + 5px)))`,
                 }}
               >
                 {(products.slice(0, 12).length > 0 ? products.slice(0, 12) : featuredProducts).map((p) => (
                   <div
                     key={p.id}
                     style={{
-                      flex: '0 0 280px',
-                      maxWidth: '300px',
+                      flex: '0 0 calc(25% - 15px)',
+                      minWidth: '240px',
+                      boxSizing: 'border-box',
                     }}
                   >
                     <ProductCard p={p} />
@@ -1709,11 +1729,11 @@ export default function StoreFront() {
                   top: '50%',
                   transform: 'translateY(-50%)',
                   zIndex: 20,
-                  width: '38px',
-                  height: '38px',
+                  width: '40px',
+                  height: '40px',
                   borderRadius: '50%',
                   backgroundColor: '#ffffff',
-                  boxShadow: '0 4px 14px rgba(0,0,0,0.15)',
+                  boxShadow: '0 4px 14px rgba(0,0,0,0.2)',
                   border: '1px solid #cbd5e1',
                   display: 'flex',
                   alignItems: 'center',
@@ -1728,18 +1748,18 @@ export default function StoreFront() {
 
               <button
                 type="button"
-                onClick={() => setFeaturedSlideIndex((prev) => (prev + 1) % Math.max(1, products.slice(0, 12).length - 3))}
+                onClick={() => setFeaturedSlideIndex((prev) => (prev + 1) % Math.max(1, (products.slice(0, 12).length || 8) - 3))}
                 style={{
                   position: 'absolute',
                   right: '6px',
                   top: '50%',
                   transform: 'translateY(-50%)',
                   zIndex: 20,
-                  width: '38px',
-                  height: '38px',
+                  width: '40px',
+                  height: '40px',
                   borderRadius: '50%',
                   backgroundColor: '#ffffff',
-                  boxShadow: '0 4px 14px rgba(0,0,0,0.15)',
+                  boxShadow: '0 4px 14px rgba(0,0,0,0.2)',
                   border: '1px solid #cbd5e1',
                   display: 'flex',
                   alignItems: 'center',
@@ -1753,6 +1773,120 @@ export default function StoreFront() {
               </button>
             </div>
           </div>
+
+          {/* BANNER EDITORIAL INTERMEDIO DEL TEMA ADAPTADO (TIENDANUBE STYLE) */}
+          {(() => {
+            const themeBanners = {
+              'toluca-electronics': {
+                tag: 'EDICIÓN TECNOLÓGICA & GADGETS',
+                title: 'Potencia tu Espacio de Trabajo con Audio & Accesorios Pro',
+                subtitle: 'Disfruta de sonido envolvente, conectividad rápida y garantía directa de 12 meses.',
+                btnText: 'Explorar Tecnología →',
+                category: 'Relojes & Accesorios',
+                bg: 'linear-gradient(135deg, #0b1528 0%, #1e3a8a 100%)',
+                img: 'https://images.unsplash.com/photo-1550009158-9ebf69173e03?w=800&auto=format&fit=crop&q=80',
+              },
+              'baires-jewelry': {
+                tag: 'ALTA JOYERÍA & RELOJERÍA SUIZA',
+                title: 'Piezas Exclusivas en Oro 18K y Circonias Seleccionadas',
+                subtitle: 'Cada joya incluye estuche de lujo de cortesía y certificado de autenticidad.',
+                btnText: 'Ver Joyería Fina →',
+                category: 'Joyería Fina',
+                bg: 'linear-gradient(135deg, #18181b 0%, #78350f 100%)',
+                img: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=800&auto=format&fit=crop&q=80',
+              },
+              'elixir-perfume': {
+                tag: 'ALTA PERFUMERÍA & ESENCIAS DE NICHO',
+                title: 'Fragancias Inolvidables con Fijación Prolongada de +14 Horas',
+                subtitle: 'Notas olfativas francesas e italianas que dejan huella donde quiera que vayas.',
+                btnText: 'Descubrir Fragancias →',
+                category: 'Perfumería',
+                bg: 'linear-gradient(135deg, #3b0764 0%, #831843 100%)',
+                img: 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=800&auto=format&fit=crop&q=80',
+              },
+              'atlantico-moda': {
+                tag: 'COLECCIÓN BOUTIQUE EXCLUSIVA',
+                title: 'Sastrería & Streetwear Elegante con Confección Nacional',
+                subtitle: 'Prendas con caída impecable diseñadas para destacar tu estilo en toda ocasión.',
+                btnText: 'Ver Ropa & Moda →',
+                category: 'Chaquetas & Abrigos',
+                bg: 'linear-gradient(135deg, #0f172a 0%, #831843 100%)',
+                img: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=800&auto=format&fit=crop&q=80',
+              },
+              'ipanema-sports': {
+                tag: 'ALTO RENDIMIENTO & FITNESS',
+                title: 'Sneakers & Ropa Deportiva para Romper tus Límites',
+                subtitle: 'Amortiguación reactiva, materiales transpirables y máxima durabilidad.',
+                btnText: 'Ver Línea Deportiva →',
+                category: 'Pantalones & Jeans',
+                bg: 'linear-gradient(135deg, #064e3b 0%, #065f46 100%)',
+                img: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&auto=format&fit=crop&q=80',
+              },
+              'recife-deco': {
+                tag: 'DISEÑO DE INTERIORES & HOGAR',
+                title: 'Ambientes Cálidos con Muebles & Decoración Natural',
+                subtitle: 'Maderas seleccionadas y estilo escandinavo para transformar tu hogar.',
+                btnText: 'Ver Hogar & Deco →',
+                category: 'Muebles & Sillas',
+                bg: 'linear-gradient(135deg, #14532d 0%, #1c1917 100%)',
+                img: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=800&auto=format&fit=crop&q=80',
+              },
+            };
+            const currentThemeBanner = themeBanners[activeThemeId] || themeBanners['toluca-electronics'];
+            return (
+              <div
+                style={{
+                  background: currentThemeBanner.bg,
+                  borderRadius: '24px',
+                  padding: '36px',
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+                  gap: '24px',
+                  alignItems: 'center',
+                  marginBottom: '48px',
+                  color: '#ffffff',
+                  boxShadow: '0 20px 40px rgba(0,0,0,0.18)',
+                  position: 'relative',
+                  overflow: 'hidden',
+                }}
+              >
+                <div>
+                  <span style={{ fontSize: '0.74rem', fontWeight: 900, letterSpacing: '1px', textTransform: 'uppercase', color: '#facc15', backgroundColor: 'rgba(250, 204, 21, 0.15)', padding: '4px 12px', borderRadius: '999px', display: 'inline-block', marginBottom: '12px' }}>
+                    {currentThemeBanner.tag}
+                  </span>
+                  <h3 style={{ fontSize: '1.65rem', fontWeight: 900, margin: '0 0 8px', lineHeight: 1.25, color: '#ffffff' }}>
+                    {currentThemeBanner.title}
+                  </h3>
+                  <p style={{ fontSize: '0.88rem', color: '#e2e8f0', margin: '0 0 20px', lineHeight: 1.5, maxWidth: '480px' }}>
+                    {currentThemeBanner.subtitle}
+                  </p>
+                  <button
+                    onClick={() => {
+                      setFilterCategory(currentThemeBanner.category);
+                      setViewMode('catalog');
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    style={{
+                      padding: '11px 24px',
+                      borderRadius: '999px',
+                      backgroundColor: '#ffffff',
+                      color: '#0b1528',
+                      fontWeight: 900,
+                      fontSize: '0.86rem',
+                      border: 'none',
+                      cursor: 'pointer',
+                      boxShadow: '0 4px 14px rgba(0,0,0,0.2)',
+                    }}
+                  >
+                    {currentThemeBanner.btnText}
+                  </button>
+                </div>
+                <div style={{ height: '220px', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 10px 30px rgba(0,0,0,0.3)', border: '1px solid rgba(255,255,255,0.15)' }}>
+                  <img src={currentThemeBanner.img} alt="Theme Banner" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                </div>
+              </div>
+            );
+          })()}
 
           {/* BANNER INTERMEDIO DE VALOR AGREGADO */}
           <div
@@ -2389,46 +2523,121 @@ export default function StoreFront() {
                 </div>
               </div>
             </div>
+          </div>
 
-            {/* SECCIÓN DE PRODUCTOS SUGERIDOS / RECOMENDADOS */}
-            <div style={{ marginTop: '60px', borderTop: '1px solid #e2e8f0', paddingTop: '40px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '10px' }}>
-                <div>
-                  <h3 style={{ fontSize: '1.45rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
-                    ✨ También te Podría Gustar
-                  </h3>
-                  <p style={{ fontSize: '0.85rem', color: '#64748b', margin: '4px 0 0' }}>
-                    Completa tu look con estas referencias en stock
-                  </p>
-                </div>
-
-                <button
-                  onClick={() => { setViewMode('catalog'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    backgroundColor: 'transparent',
-                    border: 'none',
-                    color: primaryColor,
-                    fontWeight: 800,
-                    fontSize: '0.88rem',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <span>Ver Catálogo Completo</span>
-                  <ArrowRight size={15} />
-                </button>
+          {/* SECCIÓN DE PRODUCTOS SUGERIDOS / RECOMENDADOS (CARRUSEL DE 12 ITEMS Y 4 CARDS VISIBLES) */}
+          <div style={{ marginTop: '48px', backgroundColor: '#ffffff', borderRadius: '24px', padding: '32px 24px', border: '1px solid #e2e8f0' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '10px' }}>
+              <div>
+                <h3 style={{ fontSize: '1.5rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
+                  ✨ Productos Sugeridos & Recomendados
+                </h3>
+                <p style={{ fontSize: '0.85rem', color: '#64748b', margin: '4px 0 0' }}>
+                  Referencias similares en tendencia listas para despachar hoy
+                </p>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '20px' }}>
+              <button
+                onClick={() => { setViewMode('catalog'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  backgroundColor: 'transparent',
+                  border: 'none',
+                  color: primaryColor,
+                  fontWeight: 800,
+                  fontSize: '0.88rem',
+                  cursor: 'pointer',
+                }}
+              >
+                <span>Ver Catálogo Completo</span>
+                <ArrowRight size={15} />
+              </button>
+            </div>
+
+            {/* CARRUSEL DE 4 CARDS DE PRODUCTOS SUGERIDOS */}
+            <div style={{ position: 'relative', overflow: 'hidden', padding: '6px 0', width: '100%' }}>
+              <div
+                style={{
+                  display: 'flex',
+                  gap: '20px',
+                  transition: 'transform 0.5s cubic-bezier(0.16, 1, 0.3, 1)',
+                  transform: `translateX(calc(-${suggestedSlideIndex} * (25% + 5px)))`,
+                }}
+              >
                 {products
                   .filter((p) => String(p.id) !== String(selectedProductDetail.id))
-                  .slice(0, 4)
+                  .slice(0, 12)
                   .map((p) => (
-                    <ProductCard key={p.id} p={p} />
+                    <div
+                      key={p.id}
+                      style={{
+                        flex: '0 0 calc(25% - 15px)',
+                        minWidth: '240px',
+                        boxSizing: 'border-box',
+                      }}
+                    >
+                      <ProductCard p={p} />
+                    </div>
                   ))}
               </div>
+
+              {/* Botones de Navegación del Carrusel Sugeridos */}
+              <button
+                type="button"
+                onClick={() => setSuggestedSlideIndex((prev) => Math.max(0, prev - 1))}
+                style={{
+                  position: 'absolute',
+                  left: '6px',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  zIndex: 20,
+                  width: '40px',
+                  height: '40px',
+                  borderRadius: '50%',
+                  backgroundColor: '#ffffff',
+                  boxShadow: '0 4px 14px rgba(0,0,0,0.2)',
+                  border: '1px solid #cbd5e1',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#0b1528',
+                  cursor: 'pointer',
+                  opacity: suggestedSlideIndex === 0 ? 0.35 : 0.95,
+                }}
+              >
+                <ChevronLeft size={20} />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  const maxSlides = Math.max(1, products.filter((p) => String(p.id) !== String(selectedProductDetail.id)).slice(0, 12).length - 3);
+                  setSuggestedSlideIndex((prev) => (prev + 1) % maxSlides);
+                }}
+                style={{
+                  position: 'absolute',
+                  right: '6px',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  zIndex: 20,
+                  width: '40px',
+                  height: '40px',
+                  borderRadius: '50%',
+                  backgroundColor: '#ffffff',
+                  boxShadow: '0 4px 14px rgba(0,0,0,0.2)',
+                  border: '1px solid #cbd5e1',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#0b1528',
+                  cursor: 'pointer',
+                  opacity: 0.95,
+                }}
+              >
+                <ChevronRight size={20} />
+              </button>
             </div>
           </div>
         </main>

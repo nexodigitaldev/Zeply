@@ -417,6 +417,9 @@ export default function ClientDashboard() {
   const [landingCopied, setLandingCopied] = useState(false);
   const [showLandingPreviewModal, setShowLandingPreviewModal] = useState(false);
   const [selectedFunnelCombo, setSelectedFunnelCombo] = useState(2);
+  const [funnelSelectedImage, setFunnelSelectedImage] = useState(0);
+  const [funnelSelectedSize, setFunnelSelectedSize] = useState('');
+  const [funnelSelectedColor, setFunnelSelectedColor] = useState('');
 
   // Formulario de Perfil & Ajustes de Tienda
   const [profileForm, setProfileForm] = useState({
@@ -893,19 +896,20 @@ export default function ClientDashboard() {
 
   // Formateador ultra-seguro de fechas para que NUNCA lance Invalid time value ni bloquee la app
   const safeFormatDate = (dateVal) => {
-    if (!dateVal) return 'Hoy';
-    try {
-      const d = new Date(dateVal);
-      if (isNaN(d.getTime())) return 'Reciente';
-      return d.toLocaleDateString('es-CO', {
-        day: 'numeric',
-        month: 'short',
-        hour: '2-digit',
-        minute: '2-digit',
-      });
-    } catch (e) {
-      return 'Reciente';
+    let d = new Date();
+    if (dateVal) {
+      const parsed = new Date(dateVal);
+      if (!isNaN(parsed.getTime())) d = parsed;
     }
+    const day = String(d.getDate()).padStart(2, '0');
+    const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+    const month = months[d.getMonth()];
+    const year = d.getFullYear();
+    let hours = d.getHours();
+    const ampm = hours >= 12 ? 'PM' : 'AM';
+    hours = hours % 12 || 12;
+    const mins = String(d.getMinutes()).padStart(2, '0');
+    return `${day} ${month} ${year} • ${hours}:${mins} ${ampm}`;
   };
 
   // Función para traducir estados de orden al español (defensiva con fallback seguro)
@@ -3540,39 +3544,41 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                           boxShadow: '0 2px 8px rgba(0,0,0,0.02)',
                         }}
                       >
-                        <div>
-                          {/* Fila superior: Teléfono y Fecha */}
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px', fontSize: '0.82rem' }}>
-                            <span style={{ fontWeight: 800, color: '#0b1528' }}>
-                              📱 Teléfono: +{o?.customer_phone || ''}
-                            </span>
-                            <span style={{ color: '#cbd5e1' }}>•</span>
-                            <span style={{ fontSize: '0.78rem', color: '#64748b', backgroundColor: '#f1f5f9', padding: '3px 8px', borderRadius: '6px', fontWeight: 600 }}>
-                              📅 Fecha: {safeFormatDate(o?.created_at)}
-                            </span>
-                          </div>
-
-                          {/* Fila principal: Nombre del cliente y número de orden a la derecha */}
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '6px' }}>
-                            <span style={{ fontSize: '1.08rem', fontWeight: 900, color: '#0b1528' }}>
+                        <div style={{ flex: '1 1 360px', minWidth: '280px' }}>
+                          {/* Fila principal: Nombre del cliente, número de orden y fecha al lado sin teléfono */}
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px', flexWrap: 'wrap' }}>
+                            <span style={{ fontSize: '1.1rem', fontWeight: 900, color: '#0b1528' }}>
                               👤 {o?.customer_name || 'Cliente'}
                             </span>
                             <span
                               style={{
-                                fontSize: '0.85rem',
+                                fontSize: '0.82rem',
                                 fontWeight: 900,
                                 color: primaryColor,
                                 backgroundColor: `${primaryColor}15`,
                                 padding: '3px 10px',
                                 borderRadius: '999px',
-                                letterSpacing: '0.5px',
+                                letterSpacing: '0.4px',
                               }}
                             >
                               {o?.order_number || `#ORD-${o?.id || '100'}`}
                             </span>
+                            <span
+                              style={{
+                                fontSize: '0.78rem',
+                                color: '#475569',
+                                backgroundColor: '#f1f5f9',
+                                padding: '3px 9px',
+                                borderRadius: '6px',
+                                fontWeight: 700,
+                              }}
+                            >
+                              📅 {safeFormatDate(o?.created_at)}
+                            </span>
                           </div>
+
                           {(o?.city || o?.barrio || o?.address) && (
-                            <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: '3px', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                            <div style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                               <span>📍 {o?.address || 'Dirección no especificada'}</span>
                               {o?.barrio && (
                                 <span style={{ backgroundColor: '#eff6ff', color: '#1d4ed8', padding: '2px 8px', borderRadius: '6px', fontWeight: 700 }}>
@@ -3587,13 +3593,13 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                             </div>
                           )}
                           {o?.carrier && (
-                            <div style={{ fontSize: '0.75rem', color: '#0d9488', marginTop: '3px', fontWeight: 700 }}>
+                            <div style={{ fontSize: '0.76rem', color: '#0d9488', marginTop: '4px', fontWeight: 700 }}>
                               🚚 Despachado por: <strong>{o.carrier}</strong> {o.tracking_number ? `(Guía: ${o.tracking_number})` : ''}
                             </div>
                           )}
-                          <div style={{ fontSize: '0.82rem', color: '#475569', marginTop: '6px', display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                          <div style={{ fontSize: '0.82rem', color: '#475569', marginTop: '8px', display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                             {safeGetOrderItems(o?.items).map((it, idx) => (
-                              <span key={idx} style={{ backgroundColor: '#f8fafc', padding: '3px 8px', borderRadius: '6px', border: '1px solid #e2e8f0' }}>
+                              <span key={idx} style={{ backgroundColor: '#f8fafc', padding: '4px 9px', borderRadius: '6px', border: '1px solid #e2e8f0', fontSize: '0.78rem' }}>
                                 🛍️ {it?.quantity || 1}x {it?.product_name || 'Producto'} {it?.size ? `(${it.size})` : ''} {it?.color ? `• ${it.color}` : ''}
                               </span>
                             ))}
@@ -5979,16 +5985,38 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                     id: 'toluca-electronics',
                     name: 'Toluca (Electrónica & Mega Menú)',
                     niche: 'Tecnología, Audio & Gadgets',
-                    tag: 'Mega Menú Activo',
+                    tag: 'Incluido Starter',
+                    plan: 'STARTER',
                     color: '#0050f0',
                     img: 'https://images.unsplash.com/photo-1550009158-9ebf69173e03?w=700&auto=format&fit=crop&q=80',
-                    desc: 'Incluye Mega Menú horizontal desplegable por categorías (limpieza, sonido, celulares, electrodomésticos).',
+                    desc: 'Incluye Mega Menú horizontal desplegable por categorías (tecnología, sonido, accesorios, periféricos).',
+                  },
+                  {
+                    id: 'baires-jewelry',
+                    name: 'Baires (Joyería Fina & Relojes)',
+                    niche: 'Joyería de Lujo & Alta Relojería',
+                    tag: 'Incluido Starter',
+                    plan: 'STARTER',
+                    color: '#d97706',
+                    img: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=700&auto=format&fit=crop&q=80',
+                    desc: 'Tonos dorados y negros con tarjetas elegantes para resaltar joyas, gemas y relojes de alta gama.',
+                  },
+                  {
+                    id: 'elixir-perfume',
+                    name: 'Élixir París (Alta Perfumería)',
+                    niche: 'Perfumería, Fragancias & Esencias',
+                    tag: 'Plan Pro / Premium',
+                    plan: 'PRO',
+                    color: '#831843',
+                    img: 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=700&auto=format&fit=crop&q=80',
+                    desc: 'Diseño sensorial estilo boutique parisina con pirámides olfativas y presentación de lujo.',
                   },
                   {
                     id: 'atlantico-moda',
                     name: 'Atlántico (Indumentaria & Boutique)',
                     niche: 'Moda, Ropa & Streetwear',
-                    tag: 'Gratis',
+                    tag: 'Incluido Starter',
+                    plan: 'STARTER',
                     color: '#db2777',
                     img: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=700&auto=format&fit=crop&q=80',
                     desc: 'Fotografía amplia estilo editorial, selector de tallas y colores visual y botón directo de compra por WhatsApp.',
@@ -5997,7 +6025,8 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                     id: 'ipanema-sports',
                     name: 'Ipanema (Ropa Deportiva & Calzado)',
                     niche: 'Sneakers, Calzado & Fitness',
-                    tag: 'Nuevo editor',
+                    tag: 'Plan Pro / Premium',
+                    plan: 'PRO',
                     color: '#059669',
                     img: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=700&auto=format&fit=crop&q=80',
                     desc: 'Diseño enérgico con llamadas a la acción en alto contraste, badges de descuentos y envío rápido garantizado.',
@@ -6006,19 +6035,11 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                     id: 'recife-deco',
                     name: 'Recife (Deco & Hogar)',
                     niche: 'Muebles, Plantas & Decoración',
-                    tag: 'Gratis',
+                    tag: 'Plan Pro / Premium',
+                    plan: 'PRO',
                     color: '#1b4332',
                     img: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=700&auto=format&fit=crop&q=80',
                     desc: 'Paleta orgánica minimalista, tipografía refinada y visualizador de ambientes para el hogar.',
-                  },
-                  {
-                    id: 'baires-jewelry',
-                    name: 'Baires (Joyería & Relojes)',
-                    niche: 'Joyería de Lujo & Accesorios',
-                    tag: 'Exclusivo',
-                    color: '#d97706',
-                    img: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=700&auto=format&fit=crop&q=80',
-                    desc: 'Tonos dorados y negros con tarjetas elegantes para resaltar joyas, gemas y relojes de alta gama.',
                   },
                 ].map((thm) => {
                   const isCurrent = selectedTheme === thm.id;
@@ -6575,7 +6596,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                 {selectedOrderForModal.status !== 'CONFIRMED' && selectedOrderForModal.status !== 'SHIPPED' && selectedOrderForModal.status !== 'DELIVERED' && (
                   <button
                     onClick={() => handleUpdateOrderStatus(selectedOrderForModal.id, 'CONFIRMED')}
-                    style={{ flex: 1, padding: '10px 14px', borderRadius: '10px', backgroundColor: '#0284c7', color: '#ffffff', border: 'none', fontWeight: 800, fontSize: '0.82rem', cursor: 'pointer' }}
+                    style={{ flex: 1, padding: '10px 14px', borderRadius: '10px', backgroundColor: primaryColor, color: '#ffffff', border: 'none', fontWeight: 800, fontSize: '0.82rem', cursor: 'pointer', boxShadow: `0 2px 8px ${primaryColor}30` }}
                   >
                     ✓ Confirmar Pedido
                   </button>
@@ -6588,16 +6609,16 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                       setDispatchCarrier(selectedOrderForModal.carrier || 'Coordinadora');
                       setDispatchTrackingNumber(selectedOrderForModal.tracking_number || '');
                     }}
-                    style={{ flex: 1, padding: '10px 14px', borderRadius: '10px', backgroundColor: '#d97706', color: '#ffffff', border: 'none', fontWeight: 800, fontSize: '0.82rem', cursor: 'pointer' }}
+                    style={{ flex: 1, padding: '10px 14px', borderRadius: '10px', backgroundColor: `${primaryColor}15`, color: primaryColor, border: `1.5px solid ${primaryColor}`, fontWeight: 800, fontSize: '0.82rem', cursor: 'pointer' }}
                   >
-                    🚚 Despachar / Enviar Pedido
+                    🚚 Despachar / Asignar Guía
                   </button>
                 )}
 
                 {selectedOrderForModal.status !== 'DELIVERED' && (
                   <button
                     onClick={() => handleUpdateOrderStatus(selectedOrderForModal.id, 'DELIVERED')}
-                    style={{ flex: 1, padding: '10px 14px', borderRadius: '10px', backgroundColor: '#16a34a', color: '#ffffff', border: 'none', fontWeight: 800, fontSize: '0.82rem', cursor: 'pointer' }}
+                    style={{ flex: 1, padding: '10px 14px', borderRadius: '10px', backgroundColor: '#0f172a', color: '#ffffff', border: 'none', fontWeight: 800, fontSize: '0.82rem', cursor: 'pointer' }}
                   >
                     📦 Marcar como Entregado
                   </button>
@@ -6610,14 +6631,14 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                         handleUpdateOrderStatus(selectedOrderForModal.id, 'CANCELLED');
                       }
                     }}
-                    style={{ padding: '10px 14px', borderRadius: '10px', backgroundColor: '#fee2e2', color: '#dc2626', border: 'none', fontWeight: 800, fontSize: '0.82rem', cursor: 'pointer' }}
+                    style={{ padding: '10px 14px', borderRadius: '10px', backgroundColor: '#fef2f2', color: '#dc2626', border: '1px solid #fecaca', fontWeight: 800, fontSize: '0.82rem', cursor: 'pointer' }}
                   >
                     Cancelar
                   </button>
                 )}
               </div>
 
-              {/* Botón Principal para Notificar por WhatsApp SIN EMOJIS */}
+              {/* Botón Principal para Notificar por WhatsApp en estilo del Tema */}
               <button
                 onClick={() => handleOpenNotificationModal(selectedOrderForModal)}
                 style={{
@@ -6625,7 +6646,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                   marginTop: '6px',
                   padding: '13px',
                   borderRadius: '12px',
-                  backgroundColor: '#16a34a',
+                  backgroundColor: primaryColor,
                   color: '#ffffff',
                   border: 'none',
                   fontWeight: 900,
@@ -6635,11 +6656,11 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: '8px',
-                  boxShadow: '0 4px 14px rgba(22, 163, 74, 0.35)',
+                  boxShadow: `0 4px 14px ${primaryColor}40`,
                 }}
               >
                 <MessageCircle size={18} />
-                <span>Notificar al Cliente por WhatsApp (Mensaje Profesional)</span>
+                <span>Notificar al Cliente por WhatsApp</span>
               </button>
             </div>
           </div>
@@ -6879,30 +6900,122 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                 {generatedLanding.pain}
               </p>
 
-              {/* Foto Principal de Producto con Badge */}
-              <div style={{ position: 'relative', borderRadius: '18px', overflow: 'hidden', marginBottom: '20px', boxShadow: '0 10px 25px -5px rgba(0,0,0,0.1)' }}>
-                <img
-                  src={generatedLanding.product?.images?.[0] || 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800'}
-                  alt={generatedLanding.product?.name}
-                  style={{ width: '100%', height: '340px', objectFit: 'cover', display: 'block' }}
-                />
-                <div
-                  style={{
-                    position: 'absolute',
-                    top: '14px',
-                    left: '14px',
-                    backgroundColor: '#16a34a',
-                    color: '#ffffff',
-                    padding: '6px 12px',
-                    borderRadius: '8px',
-                    fontSize: '0.78rem',
-                    fontWeight: 900,
-                    boxShadow: '0 4px 10px rgba(0,0,0,0.2)',
-                  }}
-                >
-                  ✓ PAGO CONTRAENTREGA DISPONIBLE
+              {/* Galería Interactiva con Varias Imágenes (Estilo Shopify) */}
+              <div style={{ marginBottom: '24px' }}>
+                <div style={{ position: 'relative', borderRadius: '20px', overflow: 'hidden', marginBottom: '12px', boxShadow: '0 12px 30px -5px rgba(0,0,0,0.12)', backgroundColor: '#f8fafc', height: '360px' }}>
+                  <img
+                    src={generatedLanding.product?.images?.[funnelSelectedImage] || generatedLanding.product?.images?.[0] || 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800'}
+                    alt={generatedLanding.product?.name}
+                    style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', transition: 'all 0.3s ease' }}
+                  />
+                  <div
+                    style={{
+                      position: 'absolute',
+                      top: '14px',
+                      left: '14px',
+                      backgroundColor: '#16a34a',
+                      color: '#ffffff',
+                      padding: '6px 14px',
+                      borderRadius: '8px',
+                      fontSize: '0.78rem',
+                      fontWeight: 900,
+                      boxShadow: '0 4px 10px rgba(0,0,0,0.2)',
+                    }}
+                  >
+                    ✓ PAGO CONTRAENTREGA DISPONIBLE
+                  </div>
                 </div>
+
+                {/* Miniaturas de Varias Fotos del Producto */}
+                {generatedLanding.product?.images && generatedLanding.product.images.length > 1 && (
+                  <div style={{ display: 'flex', gap: '10px', overflowX: 'auto', paddingBottom: '6px' }}>
+                    {generatedLanding.product.images.map((img, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => setFunnelSelectedImage(idx)}
+                        style={{
+                          width: '74px',
+                          height: '74px',
+                          borderRadius: '12px',
+                          overflow: 'hidden',
+                          border: funnelSelectedImage === idx ? '2.5px solid #0050f0' : '1px solid #cbd5e1',
+                          padding: 0,
+                          cursor: 'pointer',
+                          backgroundColor: '#ffffff',
+                          flexShrink: 0,
+                          boxShadow: funnelSelectedImage === idx ? '0 4px 12px rgba(0, 80, 240, 0.3)' : 'none',
+                        }}
+                      >
+                        <img src={img} alt="Thumb" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
+
+              {/* Selector de Variantes (Talla y Color) */}
+              {(generatedLanding.product?.variations?.sizes?.length > 0 || generatedLanding.product?.variations?.colors?.length > 0) && (
+                <div style={{ backgroundColor: '#f8fafc', padding: '16px', borderRadius: '16px', border: '1px solid #e2e8f0', marginBottom: '20px' }}>
+                  {generatedLanding.product?.variations?.sizes?.length > 0 && (
+                    <div style={{ marginBottom: '12px' }}>
+                      <label style={{ fontSize: '0.78rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '6px' }}>
+                        Selecciona tu Talla:
+                      </label>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                        {generatedLanding.product.variations.sizes.map((s) => (
+                          <button
+                            key={s}
+                            type="button"
+                            onClick={() => setFunnelSelectedSize(s)}
+                            style={{
+                              padding: '6px 14px',
+                              borderRadius: '8px',
+                              border: (funnelSelectedSize || generatedLanding.product.variations.sizes[0]) === s ? '2px solid #0050f0' : '1px solid #cbd5e1',
+                              backgroundColor: (funnelSelectedSize || generatedLanding.product.variations.sizes[0]) === s ? '#eff6ff' : '#ffffff',
+                              color: (funnelSelectedSize || generatedLanding.product.variations.sizes[0]) === s ? '#0050f0' : '#475569',
+                              fontWeight: 800,
+                              fontSize: '0.8rem',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            {s}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {generatedLanding.product?.variations?.colors?.length > 0 && (
+                    <div>
+                      <label style={{ fontSize: '0.78rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '6px' }}>
+                        Color Preferido:
+                      </label>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                        {generatedLanding.product.variations.colors.map((c) => (
+                          <button
+                            key={c}
+                            type="button"
+                            onClick={() => setFunnelSelectedColor(c)}
+                            style={{
+                              padding: '6px 14px',
+                              borderRadius: '8px',
+                              border: (funnelSelectedColor || generatedLanding.product.variations.colors[0]) === c ? '2px solid #0050f0' : '1px solid #cbd5e1',
+                              backgroundColor: (funnelSelectedColor || generatedLanding.product.variations.colors[0]) === c ? '#eff6ff' : '#ffffff',
+                              color: (funnelSelectedColor || generatedLanding.product.variations.colors[0]) === c ? '#0050f0' : '#475569',
+                              fontWeight: 800,
+                              fontSize: '0.8rem',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            {c}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* Beneficios Clave con Checks */}
               <div style={{ backgroundColor: '#f8fafc', padding: '16px', borderRadius: '14px', border: '1px solid #e2e8f0', marginBottom: '24px' }}>
@@ -7017,7 +7130,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
               {/* Botón CTA Gigante de WhatsApp */}
               <a
                 href={`https://api.whatsapp.com/send?phone=${(store?.whatsapp || '573124567890').replace(/\D/g, '')}&text=${encodeURIComponent(
-                  `¡Hola ${store?.name || ''}! Quiero pedir el combo de ${selectedFunnelCombo} unidades de ${generatedLanding.product?.name} con pago contraentrega en mi casa.`
+                  `¡Hola ${store?.name || ''}! Quiero pedir el combo de ${selectedFunnelCombo} unidades de ${generatedLanding.product?.name}${funnelSelectedSize ? ` (Talla: ${funnelSelectedSize})` : ''}${funnelSelectedColor ? ` (Color: ${funnelSelectedColor})` : ''} con pago contraentrega en mi casa.`
                 )}`}
                 target="_blank"
                 rel="noreferrer"
