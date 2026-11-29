@@ -51,32 +51,15 @@ export default function Navbar() {
             textDecoration: 'none',
           }}
         >
-          <div
+          <img
+            src="/zeply-logo.png"
+            alt="Zeply"
             style={{
-              width: '34px',
-              height: '34px',
-              borderRadius: '50%',
-              backgroundColor: '#0284c7',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#ffffff',
-              boxShadow: '0 2px 8px rgba(2, 132, 199, 0.3)',
+              height: '32px',
+              width: 'auto',
+              display: 'block',
             }}
-          >
-            <Store size={18} strokeWidth={2.4} />
-          </div>
-          <span
-            style={{
-              fontFamily: 'var(--font-display)',
-              fontWeight: 800,
-              fontSize: '1.35rem',
-              letterSpacing: '-0.02em',
-              color: '#0284c7',
-            }}
-          >
-            zeply
-          </span>
+          />
         </Link>
 
         {/* Links Centrales - Limpios y Espaciados */}

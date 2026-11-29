@@ -398,7 +398,7 @@ export default function MasterDashboard() {
       {/* ── SIDEBAR IZQUIERDO CON SCROLL INTELIGENTE ── */}
       <aside style={styles.sidebar} className="smart-scroll">
         <div style={styles.sidebarHeader}>
-          <div style={styles.brandTitle}>Zeply</div>
+          <img src="/zeply-logo.png" alt="Zeply" style={{ height: '30px', width: 'auto', marginBottom: '6px' }} />
           <div style={styles.adminBadge}>Master Admin</div>
         </div>
 

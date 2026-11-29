@@ -3152,8 +3152,9 @@ export default function StoreFront() {
             </button>
           </div>
 
-          <a href="https://tienda-zeply.vercel.app/" target="_blank" rel="noreferrer" style={{ fontSize: '0.78rem', color: '#64748b', textDecoration: 'none' }}>
-            <span>⚡ Impulsado por </span><strong style={{ color: primaryColor }}>Zeply</strong>
+          <a href="https://tienda-zeply.vercel.app/" target="_blank" rel="noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.78rem', color: '#64748b', textDecoration: 'none' }}>
+            <span>⚡ Impulsado por</span>
+            <img src="/zeply-logo.png" alt="Zeply" style={{ height: '18px', width: 'auto', verticalAlign: 'middle' }} />
           </a>
         </div>
       </footer>

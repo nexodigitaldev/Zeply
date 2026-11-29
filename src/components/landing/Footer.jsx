@@ -48,32 +48,15 @@ export default function Footer() {
         {/* Columna de Marca */}
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
-            <div
+            <img
+              src="/zeply-logo.png"
+              alt="Zeply"
               style={{
-                width: '38px',
-                height: '38px',
-                borderRadius: '11px',
-                background: 'linear-gradient(135deg, #0ea5e9 0%, #14b8a6 100%)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#ffffff',
-                boxShadow: '0 4px 12px rgba(14, 165, 233, 0.3)',
+                height: '34px',
+                width: 'auto',
+                filter: 'brightness(0) invert(1)',
               }}
-            >
-              <Store size={22} />
-            </div>
-            <span
-              style={{
-                fontFamily: 'var(--font-display)',
-                fontWeight: 800,
-                fontSize: '1.45rem',
-                color: '#ffffff',
-                letterSpacing: '-0.02em',
-              }}
-            >
-              Zeply
-            </span>
+            />
           </div>
 
           <p style={{ fontSize: '0.88rem', lineHeight: 1.65, color: '#94a3b8', marginBottom: '22px' }}>

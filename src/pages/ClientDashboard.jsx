@@ -1984,8 +1984,9 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                 <LogOut size={16} />
                 <span>Cerrar Sesión</span>
               </button>
-              <div style={{ fontSize: '0.72rem', color: '#64748b' }}>
-                ⚡ Impulsado por Zeply
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <span style={{ fontSize: '0.72rem', color: '#64748b' }}>⚡ Impulsado por</span>
+                <img src="/zeply-logo.png" alt="Zeply" style={{ height: '18px', width: 'auto' }} />
               </div>
             </div>
           </div>
@@ -2103,16 +2104,11 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
             <span>Cerrar Sesión</span>
           </button>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <div style={{ width: '22px', height: '22px', borderRadius: '6px', backgroundColor: primaryColor, color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 900, fontSize: '0.75rem' }}>
-              ⚡
-            </div>
-            <span style={{ fontSize: '0.78rem', fontWeight: 800, color: '#0f172a' }}>
-              Zeply Platform
-            </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', paddingTop: '4px' }}>
+            <img src="/zeply-logo.png" alt="Zeply" style={{ height: '24px', width: 'auto' }} />
           </div>
           <p style={{ fontSize: '0.68rem', color: '#64748b', margin: 0, lineHeight: 1.3 }}>
-            Impulsado por Zeply • SaaS E-commerce
+            Ecosistema de Comercio & Embudos
           </p>
         </div>
       </aside>

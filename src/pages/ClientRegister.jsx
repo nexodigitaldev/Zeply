@@ -263,24 +263,15 @@ export default function ClientRegister() {
               marginBottom: '16px',
             }}
           >
-            <div
+            <img
+              src="/zeply-logo.png"
+              alt="Zeply"
               style={{
-                width: '32px',
-                height: '32px',
-                borderRadius: '8px',
-                backgroundColor: '#0050f0',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#ffffff',
-                boxShadow: '0 4px 12px rgba(0, 80, 240, 0.25)',
+                height: '34px',
+                width: 'auto',
+                display: 'block',
               }}
-            >
-              <Store size={18} />
-            </div>
-            <span style={{ fontSize: '1.35rem', fontWeight: 900, color: '#0b1528', letterSpacing: '-0.5px' }}>
-              zeply
-            </span>
+            />
           </Link>
 
           <h1

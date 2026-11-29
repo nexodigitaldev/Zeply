@@ -1418,8 +1418,9 @@ ${checkoutData.notes ? `• *Indicaciones:* ${checkoutData.notes}\n` : ''}━━
           <p style={{ margin: '0 0 6px', fontWeight: 700, color: pal.text }}>
             {store?.name || 'Tienda Oficial'} • Envíos Seguros a Toda Colombia
           </p>
-          <p style={{ margin: 0 }}>
-            Tecnología y logística impulsada por Zeply.
+          <p style={{ margin: 0, display: 'inline-flex', alignItems: 'center', gap: '6px', justifyContent: 'center' }}>
+            <span>Tecnología y logística impulsada por</span>
+            <img src="/zeply-logo.png" alt="Zeply" style={{ height: '16px', width: 'auto', filter: pal.isDark ? 'brightness(0) invert(1)' : 'none' }} />
           </p>
         </footer>
       </div>

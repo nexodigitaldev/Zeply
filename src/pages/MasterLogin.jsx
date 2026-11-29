@@ -66,7 +66,7 @@ export default function MasterLogin() {
       <div style={styles.card}>
         {/* Brand Header */}
         <div style={styles.header}>
-          <div style={styles.brandTitle}>Zeply</div>
+          <img src="/zeply-logo.png" alt="Zeply" style={{ height: '34px', width: 'auto', marginBottom: '8px' }} />
           <h1 style={styles.title}>Master Admin</h1>
           <p style={styles.subtitle}>Panel Exclusivo de Control Central • Otto Donado</p>
         </div>
