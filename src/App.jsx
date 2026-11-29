@@ -9,6 +9,7 @@ const ClientDashboard = lazy(() => import('./pages/ClientDashboard'));
 const MasterLogin = lazy(() => import('./pages/MasterLogin'));
 const MasterDashboard = lazy(() => import('./pages/MasterDashboard'));
 const MagazineViewer = lazy(() => import('./pages/MagazineViewer'));
+const StoreFront = lazy(() => import('./pages/StoreFront'));
 
 // Componente de carga suave con estética Zeply
 function PageLoadingFallback() {
@@ -82,6 +83,10 @@ export default function App() {
           <Route path="/login" element={<Navigate to="/portal/login" replace />} />
           <Route path="/portal" element={<ClientDashboard />} />
           <Route path="/portal/dashboard" element={<ClientDashboard />} />
+
+          {/* Tienda Online Pública con Carrito Lateral y Banners */}
+          <Route path="/tienda/:slug" element={<StoreFront />} />
+          <Route path="/tienda" element={<StoreFront />} />
 
           {/* Revista Digital Interactiva (Pública para clientes y tiendas) */}
           <Route path="/revista/:slug" element={<MagazineViewer />} />
