@@ -63,7 +63,7 @@ const FacebookLogo = ({ size = 20 }) => (
 
 const WhatsAppOfficialLogo = ({ size = 20, color = "#25D366" }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill={color}>
-    <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
+    <path fillRule="evenodd" clipRule="evenodd" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2ZM12.04 3.67C16.59 3.67 20.28 7.37 20.28 11.92C20.28 16.47 16.59 20.17 12.04 20.17C10.61 20.17 9.22 19.8 8.01 19.08L7.72 18.91L4.6 19.73L5.43 16.69L5.24 16.39C4.46 15.15 4.05 13.72 4.05 11.91C4.05 7.37 7.48 3.67 12.04 3.67ZM16.57 14.53C16.32 14.41 15.1 13.81 14.87 13.73C14.65 13.65 14.48 13.61 14.32 13.85C14.15 14.1 13.68 14.65 13.54 14.82C13.39 14.98 13.25 15 13 14.88C12.75 14.75 11.95 14.49 11 13.64C10.26 12.98 9.76 12.16 9.61 11.91C9.47 11.66 9.6 11.53 9.72 11.41C9.83 11.3 9.97 11.12 10.09 10.98C10.22 10.83 10.26 10.73 10.34 10.56C10.43 10.4 10.38 10.25 10.32 10.13C10.26 10.01 9.76 8.79 9.56 8.28C9.36 7.79 9.15 7.85 9 7.85C8.85 7.84 8.68 7.84 8.52 7.84C8.35 7.84 8.08 7.9 7.85 8.15C7.62 8.4 6.98 9 6.98 10.22C6.98 11.44 7.87 12.61 8 12.78C8.12 12.94 9.75 15.45 12.24 16.53C12.83 16.79 13.29 16.94 13.65 17.06C14.25 17.25 14.79 17.22 15.22 17.16C15.7 17.09 16.7 16.56 16.91 15.97C17.11 15.39 17.11 14.89 17.05 14.79C16.99 14.69 16.82 14.65 16.57 14.53Z"/>
   </svg>
 );
 
@@ -433,7 +433,7 @@ export default function StoreFront() {
           stock: 9,
           sku: 'BLZ-06',
           images: [
-            'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=600&auto=format&fit=crop&q=80',
+            'https://images.unsplash.com/photo-1544441893-675973e31985?w=600&auto=format&fit=crop&q=80',
           ],
           variations: { sizes: ['XS', 'S', 'M', 'L'], colors: ['Blanco', 'Negro'] },
           is_active: true,
@@ -508,7 +508,7 @@ export default function StoreFront() {
           category: 'Chaquetas & Abrigos',
           stock: 9,
           sku: 'BLZ-06',
-          images: ['https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=600&auto=format&fit=crop&q=80'],
+          images: ['https://images.unsplash.com/photo-1544441893-675973e31985?w=600&auto=format&fit=crop&q=80'],
           variations: { sizes: ['XS', 'S', 'M', 'L'], colors: ['Blanco', 'Negro'] },
           is_active: true,
         },
@@ -1009,31 +1009,12 @@ export default function StoreFront() {
               <span>🚚 Envío Gratis</span>
             </div>
           )}
-
-          {/* SKU */}
-          {p.sku && (
-            <span
-              style={{
-                position: 'absolute',
-                bottom: '8px',
-                right: '10px',
-                backgroundColor: 'rgba(255,255,255,0.9)',
-                color: '#475569',
-                fontSize: '0.68rem',
-                fontWeight: 800,
-                padding: '2px 6px',
-                borderRadius: '4px',
-              }}
-            >
-              Ref: {p.sku}
-            </span>
-          )}
         </div>
 
         {/* Detalles del Producto con la Categoría debajo */}
         <div style={{ padding: '14px', display: 'flex', flexDirection: 'column', flex: 1, justifyContent: 'space-between' }}>
           <div>
-            {/* CATEGORÍA AL LADO DEL TÍTULO */}
+            {/* CATEGORÍA Y STOCK */}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
               <span
                 style={{
@@ -1043,7 +1024,7 @@ export default function StoreFront() {
                   backgroundColor: `${primaryColor}15`,
                   padding: '2px 7px',
                   borderRadius: '6px',
-                  maxWidth: '120px',
+                  maxWidth: '110px',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
                   whiteSpace: 'nowrap',
@@ -1051,8 +1032,8 @@ export default function StoreFront() {
               >
                 {p.category}
               </span>
-              <span style={{ fontSize: '0.68rem', color: '#16a34a', fontWeight: 700 }}>
-                ● En Stock
+              <span style={{ fontSize: '0.68rem', color: '#16a34a', fontWeight: 800 }}>
+                ● {p.stock || 12} en stock
               </span>
             </div>
 
@@ -1089,15 +1070,17 @@ export default function StoreFront() {
           </div>
 
           <div>
-            {/* Precios con Altura Uniforme */}
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', margin: '6px 0 10px', minHeight: '26px' }}>
-              <span style={{ fontSize: '1.2rem', fontWeight: 900, color: '#0b1528', fontFamily: 'var(--font-display)' }}>
+            {/* Precios con Altura Uniforme y Compare Price debajo */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', margin: '6px 0 10px', minHeight: '34px' }}>
+              <span style={{ fontSize: isMobileScreen ? '1.05rem' : '1.18rem', fontWeight: 900, color: '#0b1528', fontFamily: 'var(--font-display)', lineHeight: 1.15 }}>
                 ${p.price?.toLocaleString('es-CO')}
               </span>
-              {p.compare_at_price && p.compare_at_price > p.price && (
-                <span style={{ fontSize: '0.8rem', color: '#94a3b8', textDecoration: 'line-through' }}>
+              {p.compare_at_price && p.compare_at_price > p.price ? (
+                <span style={{ fontSize: '0.75rem', color: '#94a3b8', textDecoration: 'line-through' }}>
                   ${p.compare_at_price.toLocaleString('es-CO')}
                 </span>
+              ) : (
+                <div style={{ height: '14px' }} />
               )}
             </div>
 
@@ -1124,7 +1107,7 @@ export default function StoreFront() {
               }}
             >
               <ShoppingBag size={15} />
-              <span>Agregar al Carrito</span>
+              <span>Agregar</span>
             </button>
           </div>
         </div>
@@ -1493,8 +1476,8 @@ export default function StoreFront() {
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: '8px',
-                padding: '8px 16px',
+                gap: isMobileScreen ? '0px' : '8px',
+                padding: isMobileScreen ? '9px 12px' : '8px 16px',
                 borderRadius: '999px',
                 backgroundColor: cartButtonColor,
                 color: '#ffffff',
@@ -1503,23 +1486,27 @@ export default function StoreFront() {
                 fontSize: '0.88rem',
                 cursor: 'pointer',
                 boxShadow: `0 4px 14px ${cartButtonColor}40`,
+                position: 'relative',
               }}
+              title="Carrito de compras"
             >
-              <ShoppingBag size={18} />
-              <span className="hidden sm:inline">Carrito</span>
+              <ShoppingBag size={isMobileScreen ? 20 : 18} />
+              {!isMobileScreen && <span>Carrito</span>}
               {cartTotalItems > 0 && (
                 <span
                   style={{
                     backgroundColor: '#ffffff',
                     color: primaryColor,
-                    fontSize: '0.75rem',
+                    fontSize: '0.72rem',
                     fontWeight: 900,
-                    width: '22px',
-                    height: '22px',
-                    borderRadius: '50%',
+                    minWidth: '20px',
+                    height: '20px',
+                    padding: '0 5px',
+                    borderRadius: '10px',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
+                    marginLeft: isMobileScreen ? '4px' : '0',
                   }}
                 >
                   {cartTotalItems}
@@ -1717,7 +1704,7 @@ export default function StoreFront() {
           <div style={{ marginBottom: '48px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
               <div>
-                <h2 style={{ fontSize: '1.6rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
+                <h2 style={{ fontSize: isMobileScreen ? '1.2rem' : '1.6rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
                   ✨ Productos Más Destacados
                 </h2>
                 <p style={{ fontSize: '0.85rem', color: '#64748b', margin: '4px 0 0' }}>
@@ -1753,17 +1740,19 @@ export default function StoreFront() {
               <div
                 style={{
                   display: 'flex',
-                  gap: '20px',
+                  gap: isMobileScreen ? '12px' : '20px',
                   transition: 'transform 0.5s cubic-bezier(0.16, 1, 0.3, 1)',
-                  transform: `translateX(calc(-${featuredSlideIndex} * (25% + 5px)))`,
+                  transform: isMobileScreen
+                    ? `translateX(calc(-${featuredSlideIndex} * (50% + 6px)))`
+                    : `translateX(calc(-${featuredSlideIndex} * (25% + 5px)))`,
                 }}
               >
                 {(products.slice(0, 12).length > 0 ? products.slice(0, 12) : featuredProducts).map((p) => (
                   <div
                     key={p.id}
                     style={{
-                      flex: '0 0 calc(25% - 15px)',
-                      minWidth: '240px',
+                      flex: isMobileScreen ? '0 0 calc(50% - 6px)' : '0 0 calc(25% - 15px)',
+                      minWidth: isMobileScreen ? '140px' : '220px',
                       boxSizing: 'border-box',
                     }}
                   >
@@ -1801,7 +1790,7 @@ export default function StoreFront() {
 
               <button
                 type="button"
-                onClick={() => setFeaturedSlideIndex((prev) => (prev + 1) % Math.max(1, (products.slice(0, 12).length || 8) - 3))}
+                onClick={() => setFeaturedSlideIndex((prev) => (prev + 1) % Math.max(1, (products.slice(0, 12).length || 8) - (isMobileScreen ? 1 : 3)))}
                 style={{
                   position: 'absolute',
                   right: '6px',
@@ -1988,7 +1977,7 @@ export default function StoreFront() {
           {/* SECCIÓN 2: 5 NOVEDADES DE TEMPORADA */}
           <div>
             <div style={{ marginBottom: '24px' }}>
-              <h2 style={{ fontSize: '1.6rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
+              <h2 style={{ fontSize: isMobileScreen ? '1.2rem' : '1.6rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
                 🔥 Novedades & Tendencias de Temporada
               </h2>
               <p style={{ fontSize: '0.85rem', color: '#64748b', margin: '4px 0 0' }}>
@@ -2355,18 +2344,29 @@ export default function StoreFront() {
       {/* 5. VISTA INDIVIDUAL DE PRODUCTO CON DETALLES & ENVÍO           */}
       {/* ============================================================== */}
       {viewMode === 'product' && selectedProductDetail && (
-        <main style={{ maxWidth: '1200px', margin: '30px auto', padding: '0 20px' }}>
+        <main style={{ maxWidth: '1200px', margin: isMobileScreen ? '16px auto' : '30px auto', padding: isMobileScreen ? '0 12px' : '0 20px' }}>
           <button
             onClick={() => setViewMode('home')}
-            style={{ border: 'none', background: 'none', color: primaryColor, fontWeight: 800, fontSize: '0.88rem', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px', marginBottom: '24px' }}
+            style={{ border: 'none', background: 'none', color: primaryColor, fontWeight: 800, fontSize: '0.88rem', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px', marginBottom: '18px' }}
           >
             <ChevronLeft size={18} />
             <span>Volver al Catálogo</span>
           </button>
 
-          <div style={{ backgroundColor: '#ffffff', borderRadius: '24px', border: '1px solid #e2e8f0', padding: '32px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '36px', alignItems: 'start' }}>
+          <div
+            style={{
+              backgroundColor: '#ffffff',
+              borderRadius: isMobileScreen ? '16px' : '24px',
+              border: '1px solid #e2e8f0',
+              padding: isMobileScreen ? '16px' : '32px',
+              display: 'grid',
+              gridTemplateColumns: isMobileScreen ? '1fr' : 'repeat(auto-fit, minmax(340px, 1fr))',
+              gap: isMobileScreen ? '20px' : '36px',
+              alignItems: 'start',
+            }}
+          >
             {/* Galería de Fotos del Producto y Variaciones Inteligentes (Sticky en Desktop) */}
-            <div style={{ position: 'sticky', top: '90px' }}>
+            <div style={{ position: isMobileScreen ? 'static' : 'sticky', top: '90px' }}>
               <div style={{ width: '100%', paddingTop: '100%', position: 'relative', borderRadius: '20px', overflow: 'hidden', backgroundColor: '#f1f5f9', marginBottom: '14px', border: '1px solid #e2e8f0' }}>
                 <img
                   src={selectedProductDetail.images?.[detailSelectedImage] || selectedProductDetail.images?.[0]}
@@ -2434,13 +2434,13 @@ export default function StoreFront() {
                   <span style={{ fontSize: '0.75rem', color: '#64748b' }}>Ref: {selectedProductDetail.sku}</span>
                 </div>
 
-                <h1 style={{ fontSize: '1.8rem', fontWeight: 900, color: '#0b1528', margin: '0 0 12px' }}>
+                <h1 style={{ fontSize: isMobileScreen ? '1.35rem' : '1.8rem', fontWeight: 900, color: '#0b1528', margin: '0 0 12px' }}>
                   {selectedProductDetail.name}
                 </h1>
 
                 {/* Precios */}
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: '12px', marginBottom: '18px' }}>
-                  <span style={{ fontSize: '1.8rem', fontWeight: 900, color: '#0b1528', fontFamily: 'var(--font-display)' }}>
+                  <span style={{ fontSize: isMobileScreen ? '1.35rem' : '1.8rem', fontWeight: 900, color: '#0b1528', fontFamily: 'var(--font-display)' }}>
                     ${selectedProductDetail.price.toLocaleString('es-CO')} COP
                   </span>
                   {selectedProductDetail.compare_at_price && (
@@ -2567,13 +2567,14 @@ export default function StoreFront() {
                       fontSize: '0.95rem',
                       display: 'flex',
                       alignItems: 'center',
+                      justifyContent: 'center',
                       gap: '8px',
                       cursor: 'pointer',
                       boxShadow: '0 4px 14px rgba(22, 163, 74, 0.35)',
                     }}
                   >
                     <WhatsAppOfficialLogo size={18} color="#ffffff" />
-                    <span>Pedir por WhatsApp</span>
+                    <span style={{ color: '#ffffff' }}>Pedir por WhatsApp</span>
                   </button>
                 </div>
 
@@ -2627,9 +2628,11 @@ export default function StoreFront() {
               <div
                 style={{
                   display: 'flex',
-                  gap: '20px',
+                  gap: isMobileScreen ? '12px' : '20px',
                   transition: 'transform 0.5s cubic-bezier(0.16, 1, 0.3, 1)',
-                  transform: `translateX(calc(-${suggestedSlideIndex} * (25% + 5px)))`,
+                  transform: isMobileScreen
+                    ? `translateX(calc(-${suggestedSlideIndex} * (50% + 6px)))`
+                    : `translateX(calc(-${suggestedSlideIndex} * (25% + 5px)))`,
                 }}
               >
                 {products
@@ -2639,8 +2642,8 @@ export default function StoreFront() {
                     <div
                       key={p.id}
                       style={{
-                        flex: '0 0 calc(25% - 15px)',
-                        minWidth: '240px',
+                        flex: isMobileScreen ? '0 0 calc(50% - 6px)' : '0 0 calc(25% - 15px)',
+                        minWidth: isMobileScreen ? '140px' : '220px',
                         boxSizing: 'border-box',
                       }}
                     >
@@ -2679,7 +2682,7 @@ export default function StoreFront() {
               <button
                 type="button"
                 onClick={() => {
-                  const maxSlides = Math.max(1, products.filter((p) => String(p.id) !== String(selectedProductDetail.id)).slice(0, 12).length - 3);
+                  const maxSlides = Math.max(1, products.filter((p) => String(p.id) !== String(selectedProductDetail.id)).slice(0, 12).length - (isMobileScreen ? 1 : 3));
                   setSuggestedSlideIndex((prev) => (prev + 1) % maxSlides);
                 }}
                 style={{
@@ -3063,99 +3066,142 @@ export default function StoreFront() {
         </div>
       )}
 
-      {/* Footer Centrado */}
-      <footer style={{ borderTop: '1px solid #e2e8f0', backgroundColor: '#ffffff', padding: '40px 20px', marginTop: '60px' }}>
-        <div style={{ maxWidth: '800px', margin: '0 auto', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: '18px' }}>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', marginBottom: '6px' }}>
-              <div style={{ width: '28px', height: '28px', borderRadius: '8px', backgroundColor: primaryColor, color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '0.82rem' }}>
+      {/* Footer Profesional 3 Columnas en Desktop y Centrado en Móvil */}
+      <footer style={{ borderTop: '1px solid #e2e8f0', backgroundColor: '#ffffff', padding: isMobileScreen ? '32px 16px' : '48px 32px', marginTop: '60px' }}>
+        <div
+          style={{
+            maxWidth: '1280px',
+            margin: '0 auto',
+            display: isMobileScreen ? 'flex' : 'grid',
+            flexDirection: 'column',
+            gridTemplateColumns: '1.2fr 1fr 1fr',
+            gap: isMobileScreen ? '24px' : '36px',
+            alignItems: isMobileScreen ? 'center' : 'start',
+            textAlign: isMobileScreen ? 'center' : 'left',
+          }}
+        >
+          {/* Columna 1: Información de la Tienda */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', alignItems: isMobileScreen ? 'center' : 'flex-start' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <div style={{ width: '34px', height: '34px', borderRadius: '10px', backgroundColor: primaryColor, color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 900, fontSize: '0.95rem', boxShadow: `0 3px 8px ${primaryColor}30` }}>
                 {store.name?.charAt(0)}
               </div>
-              <span style={{ fontWeight: 800, fontSize: '1.05rem', color: '#0b1528' }}>{store.name}</span>
+              <span style={{ fontWeight: 900, fontSize: '1.15rem', color: '#0b1528' }}>{store.name}</span>
             </div>
-            <p style={{ fontSize: '0.8rem', color: '#64748b', margin: 0 }}>
-              Tienda Oficial Online • Envíos a toda Colombia
+            <p style={{ fontSize: '0.84rem', color: '#64748b', margin: 0, lineHeight: 1.5, maxWidth: '340px' }}>
+              Tienda Oficial Online con despachos directos y garantía en toda Colombia. Compra segura con atención por WhatsApp.
             </p>
           </div>
 
-          {/* Redes Sociales Oficiales */}
-          {store.social && (
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '16px' }}>
-              {store.social.whatsapp && (
-                <a
-                  href={`https://api.whatsapp.com/send?phone=${store.social.whatsapp.replace(/\D/g, '')}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  title="WhatsApp Oficial"
-                  style={{ display: 'flex', alignItems: 'center' }}
-                >
-                  <WhatsAppOfficialLogo size={20} />
-                </a>
-              )}
-              {store.social.instagram && (
-                <a
-                  href={store.social.instagram.startsWith('http') ? store.social.instagram : `https://instagram.com/${store.social.instagram.replace('@', '')}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  title="Instagram"
-                  style={{ display: 'flex', alignItems: 'center' }}
-                >
-                  <InstagramLogo size={20} />
-                </a>
-              )}
-              {store.social.tiktok && (
-                <a
-                  href={store.social.tiktok.startsWith('http') ? store.social.tiktok : `https://tiktok.com/@${store.social.tiktok.replace('@', '')}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  title="TikTok"
-                  style={{ display: 'flex', alignItems: 'center' }}
-                >
-                  <TikTokLogo size={20} />
-                </a>
-              )}
-              {store.social.facebook && (
-                <a
-                  href={store.social.facebook.startsWith('http') ? store.social.facebook : `https://facebook.com/${store.social.facebook}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  title="Facebook"
-                  style={{ display: 'flex', alignItems: 'center' }}
-                >
-                  <FacebookLogo size={20} />
-                </a>
-              )}
+          {/* Columna 2: Políticas y Garantías */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', alignItems: isMobileScreen ? 'center' : 'flex-start' }}>
+            <span style={{ fontSize: '0.78rem', fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              Políticas & Términos
+            </span>
+            <div style={{ display: 'flex', flexDirection: isMobileScreen ? 'row' : 'column', gap: isMobileScreen ? '12px' : '8px', flexWrap: 'wrap', justifyContent: isMobileScreen ? 'center' : 'flex-start' }}>
+              <button
+                onClick={() => setPolicyModalType('shipping')}
+                style={{ border: 'none', background: 'none', padding: 0, color: '#475569', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer', textAlign: 'left', transition: 'color 0.15s' }}
+                onMouseEnter={(e) => { e.currentTarget.style.color = primaryColor; }}
+                onMouseLeave={(e) => { e.currentTarget.style.color = '#475569'; }}
+              >
+                🚚 Políticas de Envío y Tiempos
+              </button>
+              <button
+                onClick={() => setPolicyModalType('returns')}
+                style={{ border: 'none', background: 'none', padding: 0, color: '#475569', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer', textAlign: 'left', transition: 'color 0.15s' }}
+                onMouseEnter={(e) => { e.currentTarget.style.color = primaryColor; }}
+                onMouseLeave={(e) => { e.currentTarget.style.color = '#475569'; }}
+              >
+                🔄 Cambios, Tallas y Devoluciones
+              </button>
+              <button
+                onClick={() => setPolicyModalType('terms')}
+                style={{ border: 'none', background: 'none', padding: 0, color: '#475569', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer', textAlign: 'left', transition: 'color 0.15s' }}
+                onMouseEnter={(e) => { e.currentTarget.style.color = primaryColor; }}
+                onMouseLeave={(e) => { e.currentTarget.style.color = '#475569'; }}
+              >
+                ⚖️ Términos del Servicio & Privacidad
+              </button>
             </div>
-          )}
-
-          {/* Enlaces a Políticas de Tienda */}
-          <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center' }}>
-            <button
-              onClick={() => setPolicyModalType('shipping')}
-              style={{ border: 'none', background: 'none', color: '#64748b', fontSize: '0.8rem', cursor: 'pointer', textDecoration: 'underline' }}
-            >
-              Políticas de Envío
-            </button>
-            <span style={{ color: '#cbd5e1' }}>•</span>
-            <button
-              onClick={() => setPolicyModalType('returns')}
-              style={{ border: 'none', background: 'none', color: '#64748b', fontSize: '0.8rem', cursor: 'pointer', textDecoration: 'underline' }}
-            >
-              Cambios & Devoluciones
-            </button>
-            <span style={{ color: '#cbd5e1' }}>•</span>
-            <button
-              onClick={() => setPolicyModalType('terms')}
-              style={{ border: 'none', background: 'none', color: '#64748b', fontSize: '0.8rem', cursor: 'pointer', textDecoration: 'underline' }}
-            >
-              Términos & Privacidad
-            </button>
           </div>
 
-          <a href="https://tienda-zeply.vercel.app/" target="_blank" rel="noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.78rem', color: '#64748b', textDecoration: 'none' }}>
-            <span>⚡ Impulsado por</span>
-            <img src="/zeply-logo.png" alt="Zeply" style={{ height: '18px', width: 'auto', verticalAlign: 'middle' }} />
-          </a>
+          {/* Columna 3: Canales Oficiales & Impulsado por Zeply */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', alignItems: isMobileScreen ? 'center' : 'flex-end', textAlign: isMobileScreen ? 'center' : 'right' }}>
+            <span style={{ fontSize: '0.78rem', fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              Atención & Redes
+            </span>
+            {store.social && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                {store.social.whatsapp && (
+                  <a
+                    href={`https://api.whatsapp.com/send?phone=${store.social.whatsapp.replace(/\D/g, '')}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    title="WhatsApp Oficial"
+                    style={{ display: 'flex', alignItems: 'center', padding: '6px', borderRadius: '8px', backgroundColor: '#f1f5f9', color: '#16a34a' }}
+                  >
+                    <WhatsAppOfficialLogo size={20} color="#16a34a" />
+                  </a>
+                )}
+                {store.social.instagram && (
+                  <a
+                    href={store.social.instagram.startsWith('http') ? store.social.instagram : `https://instagram.com/${store.social.instagram.replace('@', '')}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    title="Instagram"
+                    style={{ display: 'flex', alignItems: 'center', padding: '6px', borderRadius: '8px', backgroundColor: '#f1f5f9' }}
+                  >
+                    <InstagramLogo size={20} />
+                  </a>
+                )}
+                {store.social.tiktok && (
+                  <a
+                    href={store.social.tiktok.startsWith('http') ? store.social.tiktok : `https://tiktok.com/@${store.social.tiktok.replace('@', '')}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    title="TikTok"
+                    style={{ display: 'flex', alignItems: 'center', padding: '6px', borderRadius: '8px', backgroundColor: '#f1f5f9' }}
+                  >
+                    <TikTokLogo size={20} />
+                  </a>
+                )}
+                {store.social.facebook && (
+                  <a
+                    href={store.social.facebook.startsWith('http') ? store.social.facebook : `https://facebook.com/${store.social.facebook}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    title="Facebook"
+                    style={{ display: 'flex', alignItems: 'center', padding: '6px', borderRadius: '8px', backgroundColor: '#f1f5f9' }}
+                  >
+                    <FacebookLogo size={20} />
+                  </a>
+                )}
+              </div>
+            )}
+
+            <a
+              href="https://tienda-zeply.vercel.app/"
+              target="_blank"
+              rel="noreferrer"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                fontSize: '0.78rem',
+                color: '#64748b',
+                textDecoration: 'none',
+                marginTop: '4px',
+                padding: '6px 12px',
+                borderRadius: '8px',
+                backgroundColor: '#f8fafc',
+                border: '1px solid #e2e8f0',
+              }}
+            >
+              <span>⚡ Impulsado por</span>
+              <img src="/zeply-logo.png" alt="Zeply" style={{ height: '20px', width: 'auto', verticalAlign: 'middle' }} />
+            </a>
+          </div>
         </div>
       </footer>
 

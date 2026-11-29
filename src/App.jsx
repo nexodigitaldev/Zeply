@@ -77,6 +77,7 @@ export default function App() {
           
           {/* Registro y Creación de Tiendas para Clientes */}
           <Route path="/registro" element={<ClientRegister />} />
+          <Route path="/portal/register" element={<ClientRegister />} />
 
           {/* Portal y Paneles Administrativos para Clientes */}
           <Route path="/portal/login" element={<ClientLogin />} />

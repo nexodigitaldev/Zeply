@@ -252,60 +252,65 @@ export default function ClientRegister() {
         }}
       >
         <div style={{ width: '100%', maxWidth: '390px' }}>
-          {/* Logo Zeply */}
-          <Link
-            to="/"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              textDecoration: 'none',
-              marginBottom: '16px',
-            }}
-          >
-            <img
-              src="/zeply-logo.png"
-              alt="Zeply"
+          {/* Logo Zeply Centrado y Más Arriba */}
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '16px' }}>
+            <Link
+              to="/"
               style={{
-                height: '34px',
-                width: 'auto',
-                display: 'block',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                textDecoration: 'none',
               }}
-            />
-          </Link>
+            >
+              <img
+                src="/zeply-logo.png"
+                alt="Zeply"
+                style={{
+                  height: '44px',
+                  width: 'auto',
+                  display: 'block',
+                  imageRendering: '-webkit-optimize-contrast',
+                  filter: 'drop-shadow(0 2px 8px rgba(0, 139, 229, 0.15))',
+                }}
+              />
+            </Link>
+          </div>
 
-          <h1
-            style={{
-              fontSize: '1.65rem',
-              fontWeight: 800,
-              color: '#0b1528',
-              letterSpacing: '-0.02em',
-              margin: '0 0 4px',
-            }}
-          >
-            Crea tu tienda gratis
-          </h1>
-          <p style={{ fontSize: '0.84rem', color: '#64748b', margin: '0 0 12px', lineHeight: 1.35 }}>
-            Todo lo que necesitas para impulsar tu marca por WhatsApp y web.
-          </p>
+          <div style={{ textAlign: 'center', marginBottom: '14px' }}>
+            <h1
+              style={{
+                fontSize: '1.65rem',
+                fontWeight: 900,
+                color: '#0b1528',
+                letterSpacing: '-0.02em',
+                margin: '0 0 4px',
+              }}
+            >
+              Crea tu tienda gratis
+            </h1>
+            <p style={{ fontSize: '0.84rem', color: '#64748b', margin: '0 0 10px', lineHeight: 1.35 }}>
+              Todo lo que necesitas para impulsar tu marca por WhatsApp y web.
+            </p>
 
-          {/* Insignia de 7 Días de Prueba Gratis */}
-          <div
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              backgroundColor: '#ecfdf5',
-              border: '1px solid #a7f3d0',
-              padding: '6px 12px',
-              borderRadius: '999px',
-              marginBottom: '14px',
-            }}
-          >
-            <Sparkles size={14} color="#059669" />
-            <span style={{ fontSize: '0.76rem', fontWeight: 800, color: '#065f46' }}>
-              7 Días de Prueba Gratis sin Tarjeta
-            </span>
+            {/* Insignia de 7 Días de Prueba Gratis */}
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                backgroundColor: '#ecfdf5',
+                border: '1px solid #a7f3d0',
+                padding: '6px 12px',
+                borderRadius: '999px',
+                marginBottom: '4px',
+              }}
+            >
+              <Sparkles size={14} color="#059669" />
+              <span style={{ fontSize: '0.76rem', fontWeight: 800, color: '#065f46' }}>
+                7 Días de Prueba Gratis sin Tarjeta
+              </span>
+            </div>
           </div>
 
           {errorMsg && (

@@ -89,7 +89,7 @@ const TEMPLATES_MARQUEE = [
     niche: 'Muebles & Sillas',
     type: 'desktop',
     frameColor: '#334155',
-    image: 'https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=800&auto=format&fit=crop&q=80',
+    image: 'https://images.unsplash.com/photo-1592078615290-033ee584e267?w=800&auto=format&fit=crop&q=80',
     productName: 'Silla Eames Signature Black',
     price: '$380.000 COP',
   },

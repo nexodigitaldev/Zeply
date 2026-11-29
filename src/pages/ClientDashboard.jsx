@@ -495,6 +495,9 @@ export default function ClientDashboard() {
     if (localSession) {
       try {
         currentStore = JSON.parse(localSession);
+        if (currentStore && !currentStore.name && currentStore.storeName) {
+          currentStore.name = currentStore.storeName;
+        }
       } catch (e) {
         console.warn('Error reading session');
       }
@@ -1943,10 +1946,10 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
               <div style={{ padding: '20px', borderBottom: '1px solid #f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                   <div style={{ width: '38px', height: '38px', borderRadius: '10px', backgroundColor: primaryColor, color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 900 }}>
-                    {store?.name?.charAt(0) || 'A'}
+                    {(store?.name || store?.storeName || 'Aura Moda').charAt(0).toUpperCase()}
                   </div>
                   <div>
-                    <h3 style={{ fontSize: '0.95rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>{store?.name}</h3>
+                    <h3 style={{ fontSize: '0.95rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>{store?.name || store?.storeName || 'Aura Moda & Joyería'}</h3>
                     <span style={{ fontSize: '0.7rem', color: '#16a34a', fontWeight: 700 }}>Tienda Online Activa</span>
                   </div>
                 </div>
@@ -1984,9 +1987,9 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                 <LogOut size={16} />
                 <span>Cerrar Sesión</span>
               </button>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <span style={{ fontSize: '0.72rem', color: '#64748b' }}>⚡ Impulsado por</span>
-                <img src="/zeply-logo.png" alt="Zeply" style={{ height: '18px', width: 'auto' }} />
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '4px', textAlign: 'center' }}>
+                <img src="/zeply-logo.png" alt="Zeply" style={{ height: '22px', width: 'auto', display: 'block', margin: '0 auto' }} />
+                <span style={{ fontSize: '0.68rem', color: '#64748b' }}>Ecosistema de Comercio & Embudos</span>
               </div>
             </div>
           </div>
@@ -2039,7 +2042,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                 flexShrink: 0,
               }}
             >
-              {store?.name?.charAt(0) || 'A'}
+              {(store?.name || store?.storeName || 'Aura Moda').charAt(0).toUpperCase()}
             </div>
             <div style={{ overflow: 'hidden' }}>
               <h2
@@ -2054,7 +2057,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                   margin: 0,
                 }}
               >
-                {store?.name || 'Mi Tienda Online'}
+                {store?.name || store?.storeName || 'Aura Moda & Joyería'}
               </h2>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '3px' }}>
                 <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#10b981' }} />
@@ -2104,12 +2107,12 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
             <span>Cerrar Sesión</span>
           </button>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', paddingTop: '4px' }}>
-            <img src="/zeply-logo.png" alt="Zeply" style={{ height: '24px', width: 'auto' }} />
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '4px', paddingTop: '4px', textAlign: 'center' }}>
+            <img src="/zeply-logo.png" alt="Zeply" style={{ height: '26px', width: 'auto', display: 'block', margin: '0 auto' }} />
+            <p style={{ fontSize: '0.68rem', color: '#64748b', margin: 0, lineHeight: 1.3 }}>
+              Ecosistema de Comercio & Embudos
+            </p>
           </div>
-          <p style={{ fontSize: '0.68rem', color: '#64748b', margin: 0, lineHeight: 1.3 }}>
-            Ecosistema de Comercio & Embudos
-          </p>
         </div>
       </aside>
 

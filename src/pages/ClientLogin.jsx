@@ -183,33 +183,36 @@ export default function ClientLogin() {
         }}
       >
         <div style={{ width: '100%', maxWidth: '390px' }}>
-          {/* Logo Zeply */}
-          <Link
-            to="/"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              textDecoration: 'none',
-              marginBottom: '18px',
-            }}
-          >
-            <img
-              src="/zeply-logo.png"
-              alt="Zeply"
+          {/* Logo Zeply Centrado y Más Arriba */}
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '22px' }}>
+            <Link
+              to="/"
               style={{
-                height: '36px',
-                width: 'auto',
-                display: 'block',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                textDecoration: 'none',
               }}
-            />
-          </Link>
+            >
+              <img
+                src="/zeply-logo.png"
+                alt="Zeply"
+                style={{
+                  height: '46px',
+                  width: 'auto',
+                  display: 'block',
+                  imageRendering: '-webkit-optimize-contrast',
+                  filter: 'drop-shadow(0 2px 8px rgba(0, 139, 229, 0.15))',
+                }}
+              />
+            </Link>
+          </div>
 
-          {/* Título */}
-          <div style={{ marginBottom: '20px' }}>
+          {/* Título Centrado */}
+          <div style={{ textAlign: 'center', marginBottom: '24px' }}>
             <h1
               style={{
-                fontSize: '1.4rem',
+                fontSize: '1.5rem',
                 fontWeight: 900,
                 color: '#0b1528',
                 letterSpacing: '-0.5px',
@@ -360,7 +363,7 @@ export default function ClientLogin() {
 
           <div style={{ textAlign: 'center', marginTop: '20px', borderTop: '1px solid #f1f5f9', paddingTop: '14px' }}>
             <span style={{ fontSize: '0.82rem', color: '#64748b' }}>¿Aún no tienes una tienda? </span>
-            <Link to="/portal/register" style={{ fontSize: '0.82rem', color: '#0050f0', fontWeight: 800, textDecoration: 'none' }}>
+            <Link to="/registro" style={{ fontSize: '0.82rem', color: '#0050f0', fontWeight: 800, textDecoration: 'none' }}>
               Crea tu tienda gratis &gt;
             </Link>
           </div>
