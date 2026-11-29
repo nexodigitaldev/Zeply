@@ -33,10 +33,13 @@ import {
   Tag,
   ShieldCheck,
   ChevronRight,
+  ChevronLeft,
   Menu,
   X,
   Upload,
   Image as ImageIcon,
+  Copy,
+  RotateCcw,
   Calendar,
   Percent,
   BarChart3,
@@ -294,17 +297,47 @@ export default function ClientDashboard() {
     selectedSizes: ['S', 'M', 'L'],
     selectedColors: ['Negro', 'Blanco'],
     images: ['', '', ''],
+    colorImages: {},
     is_active: true,
   });
 
-  // Formulario de Banners
+  // Formulario de Banners con soporte de texto en imagen vs overlay
   const [bannerForm, setBannerForm] = useState({
     title: '',
     subtitle: '',
     buttonText: 'Ver Colección',
     linkCategory: '',
     image: '',
+    textMode: 'overlay', // 'overlay' | 'image_only'
     active: true,
+  });
+
+  // Modales y Gestión de Pedidos CRM
+  const [selectedOrderForModal, setSelectedOrderForModal] = useState(null);
+  const [dispatchOrderModal, setDispatchOrderModal] = useState(null);
+  const [dispatchCarrier, setDispatchCarrier] = useState('Coordinadora');
+  const [dispatchTrackingNumber, setDispatchTrackingNumber] = useState('');
+  const [notificationModalOrder, setNotificationModalOrder] = useState(null);
+  const [notificationMessage, setNotificationMessage] = useState('');
+  const [copiedToast, setCopiedToast] = useState(false);
+
+  // Paginación de Inventario (20 por página)
+  const [inventoryPage, setInventoryPage] = useState(1);
+
+  // Formulario de Perfil & Ajustes de Tienda
+  const [profileForm, setProfileForm] = useState({
+    name: '',
+    slogan: '',
+    niche: 'ropa',
+    whatsapp: '',
+    support_whatsapp: '',
+    floating_whatsapp: true,
+    instagram: '',
+    tiktok: '',
+    facebook: '',
+    shipping_policy: '',
+    returns_policy: '',
+    terms_policy: '',
   });
 
   useEffect(() => {
@@ -379,15 +412,32 @@ export default function ClientDashboard() {
       });
     }
 
-    // Cargar redes sociales
+    // Cargar redes sociales y perfil
+    let parsedSocial = { instagram: 'auramodacol', tiktok: 'auramodaofficial', facebook: 'auramodajoyeria', whatsapp: currentStore.whatsapp || '573124567890' };
     const storedSocial = localStorage.getItem(`zeply_store_social_${currentStore.slug}`);
     if (storedSocial) {
       try {
-        setSocialLinks(JSON.parse(storedSocial));
+        parsedSocial = { ...parsedSocial, ...JSON.parse(storedSocial) };
+        setSocialLinks(parsedSocial);
       } catch (e) {
         console.warn(e);
       }
     }
+
+    setProfileForm({
+      name: currentStore.name || 'Aura Moda & Joyería',
+      slogan: currentStore.slogan || 'Moda y Joyería Exclusiva con despacho a toda Colombia',
+      niche: currentStore.niche || 'ropa',
+      whatsapp: currentStore.whatsapp || '573124567890',
+      support_whatsapp: currentStore.support_whatsapp || currentStore.whatsapp || '573124567890',
+      floating_whatsapp: currentStore.floating_whatsapp !== false,
+      instagram: parsedSocial.instagram || 'auramodacol',
+      tiktok: parsedSocial.tiktok || 'auramodaofficial',
+      facebook: parsedSocial.facebook || 'auramodajoyeria',
+      shipping_policy: currentStore.shipping_policy || '',
+      returns_policy: currentStore.returns_policy || '',
+      terms_policy: currentStore.terms_policy || '',
+    });
 
     // Cargar dominio propio si existe
     const storedDomain = localStorage.getItem(`zeply_store_domain_${currentStore.slug}`);
@@ -603,10 +653,18 @@ export default function ClientDashboard() {
       {
         id: 'ord-1044',
         order_number: '#1044',
-        customer_name: 'Camila Restrepo (Medellín)',
+        customer_name: 'Camila Restrepo',
         customer_phone: '573001234567',
+        city: 'Medellín',
+        barrio: 'El Poblado',
+        address: 'Cra 43A # 1Sur-180 Apto 902',
+        notes: 'Entregar en recepción con portería 24h',
+        carrier: 'Coordinadora',
+        tracking_number: 'CR-90234120',
         items: [{ product_name: 'Chaqueta Bomber Cuero', quantity: 1, size: 'M', color: 'Negro', price: 295000, cost: 145000 }],
-        total: 295000,
+        subtotal: 295000,
+        shipping_cost: 12000,
+        total: 307000,
         cost_total: 145000,
         status: 'CONFIRMED',
         created_at: new Date(Date.now() - 3600000 * 2).toISOString(), // Hoy
@@ -614,10 +672,18 @@ export default function ClientDashboard() {
       {
         id: 'ord-1043',
         order_number: '#1043',
-        customer_name: 'Santiago Morales (Bogotá)',
+        customer_name: 'Santiago Morales',
         customer_phone: '573109876543',
+        city: 'Bogotá D.C.',
+        barrio: 'Chicó Reservado',
+        address: 'Calle 94 # 11A-32 Casa 4',
+        notes: 'Llamar antes de llegar',
+        carrier: 'Inter Rapidísimo',
+        tracking_number: 'IR-88291039',
         items: [{ product_name: 'Reloj Cronógrafo Signature Black', quantity: 1, size: 'Única', color: 'Negro', price: 420000, cost: 210000 }],
-        total: 420000,
+        subtotal: 420000,
+        shipping_cost: 9500,
+        total: 429500,
         cost_total: 210000,
         status: 'SHIPPED',
         created_at: new Date(Date.now() - 3600000 * 26).toISOString(), // Ayer
@@ -625,10 +691,18 @@ export default function ClientDashboard() {
       {
         id: 'ord-1042',
         order_number: '#1042',
-        customer_name: 'Valentina Ospina (Cali)',
+        customer_name: 'Valentina Ospina',
         customer_phone: '573185554321',
-        items: [{ product_name: 'Vestido Midi Silk Floral', quantity: 1, size: 'S', color: 'Rosa', price: 189000, cost: 85000 }],
-        total: 189000,
+        city: 'Cali',
+        barrio: 'Ciudad Jardín',
+        address: 'Av San Joaquín # 14-25',
+        notes: 'Dejar con el vigilante',
+        carrier: 'Servientrega',
+        tracking_number: 'SV-77192834',
+        items: [{ product_name: 'Vestido Midi Silk Floral', quantity: 1, size: 'S', color: 'Rosa Pastel', price: 189000, cost: 85000 }],
+        subtotal: 189000,
+        shipping_cost: 13000,
+        total: 202000,
         cost_total: 85000,
         status: 'DELIVERED',
         created_at: new Date(Date.now() - 3600000 * 72).toISOString(), // Hace 3 días
@@ -636,10 +710,18 @@ export default function ClientDashboard() {
       {
         id: 'ord-1041',
         order_number: '#1041',
-        customer_name: 'Andrés Felipe Gómez (Barranquilla)',
+        customer_name: 'Andrés Felipe Gómez',
         customer_phone: '573017778899',
+        city: 'Barranquilla',
+        barrio: 'Villa Country',
+        address: 'Calle 78 # 53-40 Apto 5B',
+        notes: 'Entregar de 2pm a 6pm',
+        carrier: 'Envía',
+        tracking_number: '',
         items: [{ product_name: 'Pantalón Cargo Wide-Leg', quantity: 2, size: 'L', color: 'Verde Militar', price: 165000, cost: 75000 }],
-        total: 330000,
+        subtotal: 330000,
+        shipping_cost: 14500,
+        total: 344500,
         cost_total: 150000,
         status: 'CONFIRMED',
         created_at: new Date(Date.now() - 3600000 * 120).toISOString(),
@@ -647,10 +729,18 @@ export default function ClientDashboard() {
       {
         id: 'ord-1040',
         order_number: '#1040',
-        customer_name: 'Daniela Salazar (Bucaramanga)',
+        customer_name: 'Daniela Salazar',
         customer_phone: '573154443322',
+        city: 'Bucaramanga',
+        barrio: 'Cabecera del Llano',
+        address: 'Cra 35 # 48-12',
+        notes: '',
+        carrier: 'Coordinadora',
+        tracking_number: 'CR-11928374',
         items: [{ product_name: 'Anillo Solitario Oro 18K', quantity: 1, size: 'Talla 7', color: 'Oro Amarillo', price: 289000, cost: 130000 }],
-        total: 289000,
+        subtotal: 289000,
+        shipping_cost: 13500,
+        total: 302500,
         cost_total: 130000,
         status: 'DELIVERED',
         created_at: new Date(Date.now() - 3600000 * 160).toISOString(),
@@ -767,6 +857,36 @@ export default function ClientDashboard() {
     setStore(updatedStore);
     localStorage.setItem('zeply_client_session', JSON.stringify(updatedStore));
     showToast('✓ Redes sociales guardadas exitosamente.');
+  };
+
+  // Guardar perfil y ajustes integrales de la tienda
+  const handleSaveProfile = (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    const updatedStore = {
+      ...store,
+      name: profileForm.name || store.name,
+      slogan: profileForm.slogan || '',
+      niche: profileForm.niche || 'ropa',
+      whatsapp: profileForm.whatsapp || store.whatsapp,
+      support_whatsapp: profileForm.support_whatsapp || profileForm.whatsapp || store.whatsapp,
+      floating_whatsapp: profileForm.floating_whatsapp,
+      shipping_policy: profileForm.shipping_policy || '',
+      returns_policy: profileForm.returns_policy || '',
+      terms_policy: profileForm.terms_policy || '',
+    };
+    setStore(updatedStore);
+    localStorage.setItem('zeply_client_session', JSON.stringify(updatedStore));
+
+    const updatedSocial = {
+      instagram: (profileForm.instagram || '').replace(/^https?:\/\/(www\.)?instagram\.com\//, '').replace('@', ''),
+      tiktok: (profileForm.tiktok || '').replace(/^https?:\/\/(www\.)?tiktok\.com\/@?/, '').replace('@', ''),
+      facebook: (profileForm.facebook || '').replace(/^https?:\/\/(www\.)?facebook\.com\//, ''),
+      whatsapp: profileForm.whatsapp,
+    };
+    setSocialLinks(updatedSocial);
+    localStorage.setItem(`zeply_store_social_${store.slug}`, JSON.stringify(updatedSocial));
+
+    showToast('✓ Perfil y ajustes guardados con éxito.');
   };
 
   // Guardar dominio propio
@@ -945,6 +1065,7 @@ export default function ClientDashboard() {
       sku: productForm.sku || `REF-${Math.floor(100 + Math.random() * 900)}`,
       stock: parseInt(productForm.stock, 10) || 10,
       images: productForm.images.filter((img) => Boolean(img)),
+      colorImages: productForm.colorImages || {},
       variations: {
         sizes: productForm.selectedSizes,
         colors: productForm.selectedColors,
@@ -979,7 +1100,7 @@ export default function ClientDashboard() {
     });
   };
 
-  // Crear Banner
+  // Crear Banner con soporte de texto en imagen vs overlay
   const handleCreateBanner = (e) => {
     e.preventDefault();
     const planInfo = PLAN_LIMITS[store?.plan] || PLAN_LIMITS.STARTER;
@@ -988,18 +1109,23 @@ export default function ClientDashboard() {
       return;
     }
 
-    if (!bannerForm.title || !bannerForm.image) {
-      alert('Ingresa un título y sube una imagen.');
+    if (!bannerForm.image) {
+      alert('Sube una imagen para el banner.');
+      return;
+    }
+    if (bannerForm.textMode !== 'image_only' && !bannerForm.title) {
+      alert('Ingresa un título para el banner.');
       return;
     }
 
     const newBanner = {
       id: `banner-${Date.now()}`,
-      title: bannerForm.title,
-      subtitle: bannerForm.subtitle,
+      title: bannerForm.textMode === 'image_only' ? (bannerForm.title || 'Banner Promocional') : bannerForm.title,
+      subtitle: bannerForm.textMode === 'image_only' ? '' : (bannerForm.subtitle || ''),
       buttonText: bannerForm.buttonText || 'Ver Colección',
       linkCategory: bannerForm.linkCategory,
       image: bannerForm.image,
+      textMode: bannerForm.textMode || 'overlay',
       active: bannerForm.active,
       created_at: new Date().toISOString(),
     };
@@ -1008,7 +1134,7 @@ export default function ClientDashboard() {
     setBanners(updated);
     localStorage.setItem(`zeply_store_banners_${store.slug}`, JSON.stringify(updated));
     showToast('✓ Banner guardado y visible en tu tienda online.');
-    setBannerForm({ title: '', subtitle: '', buttonText: 'Ver Colección', linkCategory: '', image: '', active: true });
+    setBannerForm({ title: '', subtitle: '', buttonText: 'Ver Colección', linkCategory: '', image: '', textMode: 'overlay', active: true });
   };
 
   const handleDeleteBanner = (bannerId) => {
@@ -1051,19 +1177,114 @@ export default function ClientDashboard() {
     localStorage.setItem(`zeply_store_products_${store.slug}`, JSON.stringify(updated));
   };
 
-  const handleUpdateOrderStatus = (orderId, newStatus) => {
-    const updated = orders.map((o) => (o.id === orderId ? { ...o, status: newStatus } : o));
+  const handleUpdateOrderStatus = (orderId, newStatus, carrier = null, trackingNumber = null) => {
+    const updated = orders.map((o) => {
+      if (o.id === orderId) {
+        return {
+          ...o,
+          status: newStatus,
+          ...(carrier !== null ? { carrier } : {}),
+          ...(trackingNumber !== null ? { tracking_number: trackingNumber } : {}),
+        };
+      }
+      return o;
+    });
     setOrders(updated);
     localStorage.setItem(`zeply_store_orders_${store.slug}`, JSON.stringify(updated));
     showToast(`Estado de orden actualizado a ${getStatusLabel(newStatus).text}`);
+    if (selectedOrderForModal && selectedOrderForModal.id === orderId) {
+      setSelectedOrderForModal((prev) => ({
+        ...prev,
+        status: newStatus,
+        ...(carrier !== null ? { carrier } : {}),
+        ...(trackingNumber !== null ? { tracking_number: trackingNumber } : {}),
+      }));
+    }
   };
 
+  // Generador de mensaje profesional para WhatsApp SIN EMOJIS
+  const generateWhatsAppMessageNoEmojis = (order) => {
+    const statusText = getStatusLabel(order?.status).text;
+    const clientName = order?.customer_name ? order.customer_name.split('(')[0].trim() : 'Cliente';
+
+    let itemsText = '';
+    if (order?.items && Array.isArray(order.items)) {
+      itemsText = order.items.map((it) => {
+        const variantParts = [];
+        if (it.size) variantParts.push(`Talla: ${it.size}`);
+        if (it.color) variantParts.push(`Color: ${it.color}`);
+        const variantStr = variantParts.length > 0 ? ` (${variantParts.join(' | ')})` : '';
+        return `- ${it.quantity || 1}x ${it.product_name || 'Producto'}${variantStr} : $${Number((it.price || 0) * (it.quantity || 1)).toLocaleString('es-CO')} COP`;
+      }).join('\n');
+    }
+
+    let shippingBlock = '';
+    if (order?.status === 'SHIPPED' || order?.tracking_number) {
+      shippingBlock = `\nINFORMACION DE DESPACHO Y GUIA:\nTransportadora: ${order.carrier || 'Transportadora Aliada'}\nNumero de Guia: ${order.tracking_number || 'Pendiente'}\nPuede realizar el seguimiento de su paquete directamente en la pagina web de la transportadora.\n`;
+    }
+
+    const addressParts = [];
+    if (order?.address) addressParts.push(`Direccion: ${order.address}`);
+    if (order?.barrio) addressParts.push(`Barrio: ${order.barrio}`);
+    if (order?.city) addressParts.push(`Ciudad: ${order.city}`);
+    const addressStr = addressParts.length > 0 ? `\nDATOS DE ENTREGA:\n${addressParts.join('\n')}\n` : '';
+
+    return `Estimado(a) ${clientName},
+
+Le saludamos cordialmente de ${store?.name || 'nuestra tienda'}.
+
+Le informamos sobre la actualizacion de su pedido con numero de orden: ${order?.order_number || '#ORD'}
+Estado actual: ${statusText.toUpperCase()}
+
+RESUMEN DE PRODUCTOS:
+${itemsText}
+
+Total: $${Number(order?.total || 0).toLocaleString('es-CO')} COP
+${addressStr}${shippingBlock}
+Si tiene alguna consulta adicional sobre su envio, no dude en comunicarse por esta via.
+
+Atentamente,
+${store?.name || 'Equipo de Atencion al Cliente'}`;
+  };
+
+  // Abrir modal de previsualización de notificación WhatsApp (SIN EMOJIS)
+  const handleOpenNotificationModal = (order) => {
+    setNotificationModalOrder(order);
+    const msg = generateWhatsAppMessageNoEmojis(order);
+    setNotificationMessage(msg);
+  };
+
+  // Restablecer Colores por Defecto
+  const handleResetDefaultColors = () => {
+    const defaults = {
+      primary: '#0284c7',
+      cartButton: '#0284c7',
+      addToCart: '#0284c7',
+      discountBadge: '#ef4444',
+      titles: '#0b1528',
+    };
+    handleUpdateBrandColors(defaults);
+    showToast('Colores restablecidos por defecto exitosamente');
+  };
+
+  // Filtrado y Paginación de 20 productos por página
+  const ITEMS_PER_PAGE = 20;
+  const filteredProductsList = useMemo(() => {
+    return products.filter((p) => {
+      const matchesSearch = !searchTerm || p.name.toLowerCase().includes(searchTerm.toLowerCase()) || (p.sku && p.sku.toLowerCase().includes(searchTerm.toLowerCase()));
+      const matchesCat = filterCategory === 'ALL' || (p.category && p.category.toLowerCase() === filterCategory.toLowerCase());
+      return matchesSearch && matchesCat;
+    });
+  }, [products, searchTerm, filterCategory]);
+
+  const totalInventoryPages = Math.ceil(filteredProductsList.length / ITEMS_PER_PAGE) || 1;
+  const paginatedProducts = useMemo(() => {
+    const start = (inventoryPage - 1) * ITEMS_PER_PAGE;
+    return filteredProductsList.slice(start, start + ITEMS_PER_PAGE);
+  }, [filteredProductsList, inventoryPage]);
+
   const openWhatsAppWithOrder = (order) => {
-    const clientPhone = (order.customer_phone || '').replace(/\D/g, '');
-    const statusText = getStatusLabel(order.status).text;
-    const msg = `Hola ${order.customer_name}, te escribimos de *${store.name}* sobre tu orden *${order.order_number}*. Tu pedido se encuentra actualmente: *${statusText}*. ¡Gracias por tu compra!`;
-    const url = `https://api.whatsapp.com/send?phone=${clientPhone}&text=${encodeURIComponent(msg)}`;
-    window.open(url, '_blank');
+    handleOpenNotificationModal(order);
   };
 
   // Métricas avanzadas filtradas interactivas por Mes Y por Período
@@ -1329,6 +1550,28 @@ export default function ClientDashboard() {
       >
         <BookOpen size={18} />
         <span>Revista Digital PDF</span>
+      </button>
+
+      <button
+        onClick={() => { setActiveTab('profile'); setMobileSidebarOpen(false); }}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '12px',
+          padding: '11px 14px',
+          borderRadius: '12px',
+          border: 'none',
+          width: '100%',
+          textAlign: 'left',
+          fontSize: '0.88rem',
+          fontWeight: 700,
+          cursor: 'pointer',
+          backgroundColor: activeTab === 'profile' ? `${primaryColor}15` : 'transparent',
+          color: activeTab === 'profile' ? primaryColor : '#475569',
+        }}
+      >
+        <Settings size={18} />
+        <span>Perfil & Ajustes</span>
       </button>
 
       <button
@@ -2340,6 +2583,60 @@ export default function ClientDashboard() {
                         </label>
                       </div>
 
+                      {/* ASOCIACIÓN DE FOTOS A COLORES */}
+                      {productForm.selectedColors.length > 0 && (productForm.images[0] || productForm.images[1]) && (
+                        <div style={{ marginTop: '10px', marginBottom: '16px', padding: '14px', backgroundColor: '#f8fafc', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
+                          <span style={{ fontSize: '0.8rem', fontWeight: 800, color: '#0b1528', display: 'block', marginBottom: '8px' }}>
+                            🎨 Asociar foto a un color (El catálogo cambiará la imagen al elegir el color):
+                          </span>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                            {productForm.images[0] && (
+                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+                                <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#475569' }}>Foto Principal:</span>
+                                <select
+                                  value={Object.keys(productForm.colorImages || {}).find((k) => productForm.colorImages[k] === productForm.images[0]) || ''}
+                                  onChange={(e) => {
+                                    const c = e.target.value;
+                                    setProductForm({
+                                      ...productForm,
+                                      colorImages: { ...(productForm.colorImages || {}), ...(c ? { [c]: productForm.images[0] } : {}) },
+                                    });
+                                  }}
+                                  style={{ padding: '6px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.78rem', backgroundColor: '#fff' }}
+                                >
+                                  <option value="">Ninguno / Foto General</option>
+                                  {productForm.selectedColors.map((col) => (
+                                    <option key={col} value={col}>Color: {col}</option>
+                                  ))}
+                                </select>
+                              </div>
+                            )}
+
+                            {productForm.images[1] && (
+                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+                                <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#475569' }}>Foto Secundaria:</span>
+                                <select
+                                  value={Object.keys(productForm.colorImages || {}).find((k) => productForm.colorImages[k] === productForm.images[1]) || ''}
+                                  onChange={(e) => {
+                                    const c = e.target.value;
+                                    setProductForm({
+                                      ...productForm,
+                                      colorImages: { ...(productForm.colorImages || {}), ...(c ? { [c]: productForm.images[1] } : {}) },
+                                    });
+                                  }}
+                                  style={{ padding: '6px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.78rem', backgroundColor: '#fff' }}
+                                >
+                                  <option value="">Ninguno / Foto General</option>
+                                  {productForm.selectedColors.map((col) => (
+                                    <option key={col} value={col}>Color: {col}</option>
+                                  ))}
+                                </select>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      )}
+
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px', backgroundColor: '#f0fdfa', borderRadius: '12px', border: '1px solid #ccfbf1' }}>
                         <span style={{ fontSize: '0.84rem', fontWeight: 800, color: '#0f766e' }}>Publicar Inmediatamente en Tienda</span>
                         <input type="checkbox" checked={productForm.is_active} onChange={(e) => setProductForm({ ...productForm, is_active: e.target.checked })} style={{ width: '18px', height: '18px', accentColor: '#0d9488' }} />
@@ -2395,21 +2692,69 @@ export default function ClientDashboard() {
                 <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0' }}>
                   <h3 style={{ fontSize: '1.1rem', fontWeight: 900, color: '#0b1528', marginBottom: '16px' }}>+ Añadir Nuevo Banner</h3>
                   <form onSubmit={handleCreateBanner} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                    
+                    {/* Selector de Tipo de Banner */}
+                    <div>
+                      <label style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '8px' }}>
+                        Diseño y Estilo del Banner:
+                      </label>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px' }}>
+                        <button
+                          type="button"
+                          onClick={() => setBannerForm({ ...bannerForm, textMode: 'overlay' })}
+                          style={{
+                            padding: '10px 8px',
+                            borderRadius: '10px',
+                            border: bannerForm.textMode === 'overlay' ? `2px solid ${primaryColor}` : '1px solid #cbd5e1',
+                            backgroundColor: bannerForm.textMode === 'overlay' ? `${primaryColor}15` : '#ffffff',
+                            color: bannerForm.textMode === 'overlay' ? primaryColor : '#475569',
+                            fontWeight: 800,
+                            fontSize: '0.78rem',
+                            cursor: 'pointer',
+                            textAlign: 'center',
+                          }}
+                        >
+                          Texto Superpuesto (Título y Botón)
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setBannerForm({ ...bannerForm, textMode: 'image_only' })}
+                          style={{
+                            padding: '10px 8px',
+                            borderRadius: '10px',
+                            border: bannerForm.textMode === 'image_only' ? `2px solid ${primaryColor}` : '1px solid #cbd5e1',
+                            backgroundColor: bannerForm.textMode === 'image_only' ? `${primaryColor}15` : '#ffffff',
+                            color: bannerForm.textMode === 'image_only' ? primaryColor : '#475569',
+                            fontWeight: 800,
+                            fontSize: '0.78rem',
+                            cursor: 'pointer',
+                            textAlign: 'center',
+                          }}
+                        >
+                          Texto Integrado en la Foto (Solo Imagen)
+                        </button>
+                      </div>
+                    </div>
+
                     <input
                       type="text"
-                      required
-                      placeholder="Título Principal (ej. Gran Liquidación de Verano)"
+                      required={bannerForm.textMode !== 'image_only'}
+                      placeholder={bannerForm.textMode === 'image_only' ? '(Opcional) Nombre interno del banner' : 'Título Principal (ej. Gran Liquidación)'}
                       value={bannerForm.title}
                       onChange={(e) => setBannerForm({ ...bannerForm, title: e.target.value })}
                       style={{ padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
                     />
-                    <input
-                      type="text"
-                      placeholder="Subtítulo (ej. Envíos a toda Colombia)"
-                      value={bannerForm.subtitle}
-                      onChange={(e) => setBannerForm({ ...bannerForm, subtitle: e.target.value })}
-                      style={{ padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
-                    />
+                    
+                    {bannerForm.textMode !== 'image_only' && (
+                      <input
+                        type="text"
+                        placeholder="Subtítulo (ej. Envíos a toda Colombia directos a WhatsApp)"
+                        value={bannerForm.subtitle}
+                        onChange={(e) => setBannerForm({ ...bannerForm, subtitle: e.target.value })}
+                        style={{ padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
+                      />
+                    )}
+
                     <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '12px', borderRadius: '10px', border: `1px dashed ${primaryColor}`, backgroundColor: `${primaryColor}10`, color: primaryColor, fontWeight: 800, fontSize: '0.85rem', cursor: 'pointer' }}>
                       <Upload size={16} />
                       <span>{isConvertingBanner ? 'Procesando a WebP...' : '📱 Subir Imagen de Banner (1200x400)'}</span>
@@ -2439,10 +2784,16 @@ export default function ClientDashboard() {
                     <div key={b.id} style={{ backgroundColor: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', overflow: 'hidden' }}>
                       <div style={{ height: '140px', position: 'relative' }}>
                         <img src={b.image} alt={b.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                        <div style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(0,0,0,0.4)', padding: '16px', color: '#fff', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
-                          <h4 style={{ margin: '0 0 2px', fontSize: '1rem', fontWeight: 900 }}>{b.title}</h4>
-                          <p style={{ margin: 0, fontSize: '0.75rem' }}>{b.subtitle}</p>
-                        </div>
+                        {b.textMode !== 'image_only' ? (
+                          <div style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(0,0,0,0.4)', padding: '16px', color: '#fff', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
+                            <h4 style={{ margin: '0 0 2px', fontSize: '1rem', fontWeight: 900 }}>{b.title}</h4>
+                            <p style={{ margin: 0, fontSize: '0.75rem' }}>{b.subtitle}</p>
+                          </div>
+                        ) : (
+                          <span style={{ position: 'absolute', top: '10px', right: '10px', backgroundColor: 'rgba(15, 23, 42, 0.8)', color: '#fff', fontSize: '0.72rem', fontWeight: 800, padding: '3px 8px', borderRadius: '6px' }}>
+                            ✓ Banner de Imagen Completa (Sin texto superpuesto)
+                          </span>
+                        )}
                       </div>
                       <div style={{ padding: '12px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                         <button onClick={() => handleToggleBanner(b.id)} style={{ border: 'none', background: 'none', color: b.active ? '#16a34a' : '#64748b', fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer' }}>
@@ -2460,20 +2811,58 @@ export default function ClientDashboard() {
           )}
 
           {/* ============================================================== */}
-          {/* MÓDULO 4: INVENTARIO & STOCK EN ANCHO COMPLETO                 */}
+          {/* MÓDULO 4: INVENTARIO & STOCK CON PAGINACIÓN DE 20 ARTÍCULOS    */}
           {/* ============================================================== */}
           {activeTab === 'inventory' && (
             <div style={{ width: '100%' }}>
-              <div style={{ marginBottom: '22px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <h2 style={{ fontSize: '1.5rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
-                  Inventario & Stock de Productos ({products.length})
-                </h2>
+              <div style={{ marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
+                <div>
+                  <h2 style={{ fontSize: '1.5rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
+                    Inventario & Stock de Productos ({products.length})
+                  </h2>
+                  <p style={{ fontSize: '0.85rem', color: '#64748b', margin: '4px 0 0' }}>
+                    Paginación automática de 20 artículos por página con búsqueda y filtro de categorías
+                  </p>
+                </div>
                 <button
                   onClick={() => setActiveTab('createProduct')}
-                  style={{ padding: '10px 18px', borderRadius: '999px', backgroundColor: primaryColor, color: '#ffffff', fontWeight: 800, fontSize: '0.85rem', border: 'none', cursor: 'pointer' }}
+                  style={{ padding: '10px 18px', borderRadius: '999px', backgroundColor: primaryColor, color: '#ffffff', fontWeight: 800, fontSize: '0.85rem', border: 'none', cursor: 'pointer', boxShadow: `0 4px 12px ${primaryColor}40` }}
                 >
                   + Crear Producto
                 </button>
+              </div>
+
+              {/* BARRA DE BÚSQUEDA Y FILTRO */}
+              <div style={{ backgroundColor: '#ffffff', borderRadius: '16px', padding: '14px 18px', border: '1px solid #e2e8f0', marginBottom: '16px', display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1, minWidth: '240px', backgroundColor: '#f8fafc', padding: '8px 12px', borderRadius: '10px', border: '1px solid #cbd5e1' }}>
+                  <Search size={16} color="#94a3b8" />
+                  <input
+                    type="text"
+                    placeholder="Buscar por nombre o SKU..."
+                    value={searchTerm}
+                    onChange={(e) => { setSearchTerm(e.target.value); setInventoryPage(1); }}
+                    style={{ border: 'none', background: 'none', outline: 'none', width: '100%', fontSize: '0.85rem' }}
+                  />
+                  {searchTerm && (
+                    <button onClick={() => setSearchTerm('')} style={{ border: 'none', background: 'none', cursor: 'pointer', color: '#94a3b8' }}>
+                      <X size={14} />
+                    </button>
+                  )}
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <span style={{ fontSize: '0.8rem', fontWeight: 800, color: '#64748b' }}>Categoría:</span>
+                  <select
+                    value={filterCategory}
+                    onChange={(e) => { setFilterCategory(e.target.value); setInventoryPage(1); }}
+                    style={{ padding: '8px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.82rem', backgroundColor: '#ffffff', fontWeight: 700 }}
+                  >
+                    <option value="ALL">Todas las categorías</option>
+                    {customCategories.map((c, i) => (
+                      <option key={i} value={c}>{c}</option>
+                    ))}
+                  </select>
+                </div>
               </div>
 
               <div style={{ backgroundColor: '#ffffff', borderRadius: '18px', border: '1px solid #e2e8f0', overflow: 'hidden' }}>
@@ -2490,52 +2879,132 @@ export default function ClientDashboard() {
                     </tr>
                   </thead>
                   <tbody>
-                    {products.map((prod) => {
-                      const cost = prod.cost_price || prod.price * 0.5;
-                      const profit = prod.price - cost;
-                      const marginPct = prod.price > 0 ? Math.round((profit / prod.price) * 100) : 50;
-                      return (
-                        <tr key={prod.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                          <td style={{ padding: '14px 18px' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                              <img src={prod.images?.[0] || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80'} alt={prod.name} style={{ width: '48px', height: '48px', borderRadius: '10px', objectFit: 'cover' }} />
-                              <div>
-                                <div style={{ fontWeight: 800, color: '#0b1528' }}>{prod.name}</div>
-                                <span style={{ fontSize: '0.72rem', color: '#64748b' }}>{prod.variations?.sizes?.join(', ')}</span>
+                    {paginatedProducts.length === 0 ? (
+                      <tr>
+                        <td colSpan={7} style={{ padding: '40px 18px', textAlign: 'center', color: '#94a3b8', fontSize: '0.9rem' }}>
+                          No se encontraron artículos con los filtros aplicados.
+                        </td>
+                      </tr>
+                    ) : (
+                      paginatedProducts.map((prod) => {
+                        const cost = prod.cost_price || prod.price * 0.5;
+                        const profit = prod.price - cost;
+                        const marginPct = prod.price > 0 ? Math.round((profit / prod.price) * 100) : 50;
+                        return (
+                          <tr key={prod.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                            <td style={{ padding: '14px 18px' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                <img src={prod.images?.[0] || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80'} alt={prod.name} style={{ width: '48px', height: '48px', borderRadius: '10px', objectFit: 'cover' }} />
+                                <div>
+                                  <div style={{ fontWeight: 800, color: '#0b1528' }}>{prod.name}</div>
+                                  <span style={{ fontSize: '0.72rem', color: '#64748b' }}>{prod.variations?.sizes?.join(', ')}</span>
+                                </div>
                               </div>
-                            </div>
-                          </td>
-                          <td style={{ padding: '14px 18px' }}>
-                            <div>{prod.category}</div>
-                            <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>Ref: {prod.sku}</span>
-                          </td>
-                          <td style={{ padding: '14px 18px', fontWeight: 900 }}>${prod.price.toLocaleString('es-CO')}</td>
-                          <td style={{ padding: '14px 18px' }}>
-                            <div style={{ fontSize: '0.78rem', color: '#64748b' }}>Costo: ${Math.round(cost).toLocaleString('es-CO')}</div>
-                            <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#16a34a' }}>+${Math.round(profit).toLocaleString('es-CO')} ({marginPct}%)</span>
-                          </td>
-                          <td style={{ padding: '14px 18px' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                              <button onClick={() => handleStockAdjust(prod.id, -1)} style={{ width: '26px', height: '26px', borderRadius: '6px', border: '1px solid #cbd5e1', cursor: 'pointer' }}>-</button>
-                              <span style={{ fontWeight: 800 }}>{prod.stock}</span>
-                              <button onClick={() => handleStockAdjust(prod.id, 1)} style={{ width: '26px', height: '26px', borderRadius: '6px', border: '1px solid #cbd5e1', cursor: 'pointer' }}>+</button>
-                            </div>
-                          </td>
-                          <td style={{ padding: '14px 18px' }}>
-                            <button onClick={() => handleToggleActive(prod.id)} style={{ border: 'none', borderRadius: '999px', padding: '4px 10px', fontSize: '0.72rem', fontWeight: 800, cursor: 'pointer', backgroundColor: prod.is_active ? '#dcfce7' : '#f1f5f9', color: prod.is_active ? '#16a34a' : '#64748b' }}>
-                              {prod.is_active ? 'Visible' : 'Pausado'}
-                            </button>
-                          </td>
-                          <td style={{ padding: '14px 18px', textAlign: 'right' }}>
-                            <button onClick={() => handleDeleteProduct(prod.id)} style={{ border: 'none', background: 'none', color: '#ef4444', cursor: 'pointer' }}>
-                              <Trash2 size={16} />
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    })}
+                            </td>
+                            <td style={{ padding: '14px 18px' }}>
+                              <div>{prod.category}</div>
+                              <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>Ref: {prod.sku}</span>
+                            </td>
+                            <td style={{ padding: '14px 18px', fontWeight: 900 }}>${prod.price.toLocaleString('es-CO')}</td>
+                            <td style={{ padding: '14px 18px' }}>
+                              <div style={{ fontSize: '0.78rem', color: '#64748b' }}>Costo: ${Math.round(cost).toLocaleString('es-CO')}</div>
+                              <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#16a34a' }}>+${Math.round(profit).toLocaleString('es-CO')} ({marginPct}%)</span>
+                            </td>
+                            <td style={{ padding: '14px 18px' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                <button onClick={() => handleStockAdjust(prod.id, -1)} style={{ width: '26px', height: '26px', borderRadius: '6px', border: '1px solid #cbd5e1', cursor: 'pointer' }}>-</button>
+                                <span style={{ fontWeight: 800 }}>{prod.stock}</span>
+                                <button onClick={() => handleStockAdjust(prod.id, 1)} style={{ width: '26px', height: '26px', borderRadius: '6px', border: '1px solid #cbd5e1', cursor: 'pointer' }}>+</button>
+                              </div>
+                            </td>
+                            <td style={{ padding: '14px 18px' }}>
+                              <button onClick={() => handleToggleActive(prod.id)} style={{ border: 'none', borderRadius: '999px', padding: '4px 10px', fontSize: '0.72rem', fontWeight: 800, cursor: 'pointer', backgroundColor: prod.is_active ? '#dcfce7' : '#f1f5f9', color: prod.is_active ? '#16a34a' : '#64748b' }}>
+                                {prod.is_active ? 'Visible' : 'Pausado'}
+                              </button>
+                            </td>
+                            <td style={{ padding: '14px 18px', textAlign: 'right' }}>
+                              <button onClick={() => handleDeleteProduct(prod.id)} style={{ border: 'none', background: 'none', color: '#ef4444', cursor: 'pointer' }}>
+                                <Trash2 size={16} />
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
                   </tbody>
                 </table>
+
+                {/* CONTROLES DE PAGINACIÓN */}
+                {totalInventoryPages > 1 && (
+                  <div style={{ padding: '14px 20px', borderTop: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', backgroundColor: '#f8fafc' }}>
+                    <span style={{ fontSize: '0.82rem', color: '#64748b' }}>
+                      Mostrando {(inventoryPage - 1) * ITEMS_PER_PAGE + 1} a {Math.min(inventoryPage * ITEMS_PER_PAGE, filteredProductsList.length)} de {filteredProductsList.length} artículos (Página {inventoryPage} de {totalInventoryPages})
+                    </span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <button
+                        disabled={inventoryPage === 1}
+                        onClick={() => setInventoryPage(Math.max(1, inventoryPage - 1))}
+                        style={{
+                          padding: '6px 12px',
+                          borderRadius: '8px',
+                          border: '1px solid #cbd5e1',
+                          backgroundColor: '#ffffff',
+                          color: inventoryPage === 1 ? '#94a3b8' : '#0b1528',
+                          fontSize: '0.8rem',
+                          fontWeight: 700,
+                          cursor: inventoryPage === 1 ? 'not-allowed' : 'pointer',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                        }}
+                      >
+                        <ChevronLeft size={14} />
+                        <span>Anterior</span>
+                      </button>
+
+                      {Array.from({ length: totalInventoryPages }, (_, idx) => idx + 1).map((pg) => (
+                        <button
+                          key={pg}
+                          onClick={() => setInventoryPage(pg)}
+                          style={{
+                            width: '32px',
+                            height: '32px',
+                            borderRadius: '8px',
+                            border: inventoryPage === pg ? `1px solid ${primaryColor}` : '1px solid #cbd5e1',
+                            backgroundColor: inventoryPage === pg ? primaryColor : '#ffffff',
+                            color: inventoryPage === pg ? '#ffffff' : '#475569',
+                            fontWeight: 800,
+                            fontSize: '0.82rem',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {pg}
+                        </button>
+                      ))}
+
+                      <button
+                        disabled={inventoryPage === totalInventoryPages}
+                        onClick={() => setInventoryPage(Math.min(totalInventoryPages, inventoryPage + 1))}
+                        style={{
+                          padding: '6px 12px',
+                          borderRadius: '8px',
+                          border: '1px solid #cbd5e1',
+                          backgroundColor: '#ffffff',
+                          color: inventoryPage === totalInventoryPages ? '#94a3b8' : '#0b1528',
+                          fontSize: '0.8rem',
+                          fontWeight: 700,
+                          cursor: inventoryPage === totalInventoryPages ? 'not-allowed' : 'pointer',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                        }}
+                      >
+                        <span>Siguiente</span>
+                        <ChevronRight size={14} />
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -2634,9 +3103,24 @@ export default function ClientDashboard() {
                           <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#1e293b' }}>
                             👤 {o?.customer_name || 'Cliente'} • 📱 +{o?.customer_phone || ''}
                           </div>
-                          {o?.address && (
-                            <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: '3px' }}>
-                              📍 {o.address}
+                          {(o?.city || o?.barrio || o?.address) && (
+                            <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: '3px', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                              <span>📍 {o?.address || 'Dirección no especificada'}</span>
+                              {o?.barrio && (
+                                <span style={{ backgroundColor: '#eff6ff', color: '#1d4ed8', padding: '2px 8px', borderRadius: '6px', fontWeight: 700 }}>
+                                  Barrio: {o.barrio}
+                                </span>
+                              )}
+                              {o?.city && (
+                                <span style={{ fontWeight: 700, color: '#475569' }}>
+                                  • {o.city}
+                                </span>
+                              )}
+                            </div>
+                          )}
+                          {o?.carrier && (
+                            <div style={{ fontSize: '0.75rem', color: '#0d9488', marginTop: '3px', fontWeight: 700 }}>
+                              🚚 Despachado por: <strong>{o.carrier}</strong> {o.tracking_number ? `(Guía: ${o.tracking_number})` : ''}
                             </div>
                           )}
                           <div style={{ fontSize: '0.82rem', color: '#475569', marginTop: '6px', display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
@@ -2648,15 +3132,38 @@ export default function ClientDashboard() {
                           </div>
                         </div>
 
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
                           <div style={{ textAlign: 'right' }}>
-                            <div style={{ fontSize: '1.3rem', fontWeight: 900, color: '#0b1528' }}>
+                            <div style={{ fontSize: '1.25rem', fontWeight: 900, color: '#0b1528' }}>
                               ${totalNumber.toLocaleString('es-CO')}
                             </div>
                             <span style={{ fontSize: '0.72rem', color: '#16a34a', fontWeight: 700 }}>
                               ✓ Sin comisiones (0%)
                             </span>
                           </div>
+
+                          {/* BOTÓN VER DETALLE CENTRAL */}
+                          <button
+                            type="button"
+                            onClick={() => setSelectedOrderForModal(o)}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '6px',
+                              padding: '9px 14px',
+                              borderRadius: '10px',
+                              backgroundColor: '#ffffff',
+                              border: '1px solid #cbd5e1',
+                              color: '#0b1528',
+                              fontWeight: 800,
+                              fontSize: '0.82rem',
+                              cursor: 'pointer',
+                              boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+                            }}
+                          >
+                            <Eye size={15} color={primaryColor} />
+                            <span>Ver</span>
+                          </button>
 
                           {/* SELECTOR EN ESPAÑOL */}
                           <select
@@ -2680,7 +3187,7 @@ export default function ClientDashboard() {
                           </select>
 
                           <button
-                            onClick={() => openWhatsAppWithOrder(o)}
+                            onClick={() => handleOpenNotificationModal(o)}
                             style={{
                               display: 'flex',
                               alignItems: 'center',
@@ -3062,9 +3569,32 @@ export default function ClientDashboard() {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))', gap: '24px', marginBottom: '28px' }}>
                 {/* 1. SELECTOR MULTI-TOKEN DE COLORES */}
                 <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '28px', border: '1px solid #e2e8f0' }}>
-                  <h3 style={{ fontSize: '1.1rem', fontWeight: 900, color: '#0b1528', marginBottom: '14px' }}>
-                    Paletas Predefinidas (1-Clic)
-                  </h3>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
+                    <h3 style={{ fontSize: '1.1rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
+                      Paletas Predefinidas (1-Clic)
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={handleResetDefaultColors}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        padding: '6px 12px',
+                        borderRadius: '8px',
+                        backgroundColor: '#ffffff',
+                        border: '1px solid #cbd5e1',
+                        color: '#475569',
+                        fontSize: '0.78rem',
+                        fontWeight: 800,
+                        cursor: 'pointer',
+                      }}
+                      title="Restablecer todos los colores a los valores por defecto"
+                    >
+                      <RotateCcw size={13} />
+                      <span>↺ Restablecer por Defecto</span>
+                    </button>
+                  </div>
 
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '10px', marginBottom: '24px' }}>
                     {[
@@ -3507,6 +4037,299 @@ export default function ClientDashboard() {
           )}
 
           {/* ============================================================== */}
+          {/* MÓDULO 8: PERFIL DE TIENDA & AJUSTES INTEGRALES                */}
+          {/* ============================================================== */}
+          {activeTab === 'profile' && (
+            <div style={{ width: '100%' }}>
+              <div style={{ marginBottom: '22px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+                <div>
+                  <h2 style={{ fontSize: '1.5rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
+                    ⚙️ Perfil de Tienda & Ajustes Generales
+                  </h2>
+                  <p style={{ fontSize: '0.85rem', color: '#64748b', margin: '4px 0 0' }}>
+                    Administra el nombre de tu marca, líneas oficiales de WhatsApp, redes sociales y políticas comerciales
+                  </p>
+                </div>
+                <button
+                  onClick={() => window.open(`/tienda/${store?.slug}`, '_blank')}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '9px 16px',
+                    borderRadius: '10px',
+                    backgroundColor: '#ffffff',
+                    border: '1px solid #cbd5e1',
+                    color: '#0b1528',
+                    fontWeight: 800,
+                    fontSize: '0.82rem',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <Eye size={15} />
+                  <span>Ver Tienda Pública</span>
+                </button>
+              </div>
+
+              <form onSubmit={handleSaveProfile} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))', gap: '24px' }}>
+                {/* 1. Identidad de Marca */}
+                <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                  <h3 style={{ fontSize: '1.1rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
+                    Identidad Comercial de la Marca
+                  </h3>
+
+                  <div>
+                    <label style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
+                      Nombre de la Tienda *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={profileForm.name}
+                      onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })}
+                      style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
+                    />
+                  </div>
+
+                  <div>
+                    <label style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
+                      Eslogan o Lema Comercial
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Ej: Moda y Joyería Exclusiva en Colombia"
+                      value={profileForm.slogan}
+                      onChange={(e) => setProfileForm({ ...profileForm, slogan: e.target.value })}
+                      style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
+                    />
+                  </div>
+
+                  <div>
+                    <label style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
+                      Nicho Comercial
+                    </label>
+                    <select
+                      value={profileForm.niche}
+                      onChange={(e) => setProfileForm({ ...profileForm, niche: e.target.value })}
+                      style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.85rem', backgroundColor: '#fff' }}
+                    >
+                      <option value="ropa">Ropa, Streetwear & Accesorios</option>
+                      <option value="joyeria">Joyería, Relojes & Bisutería Fina</option>
+                      <option value="calzado">Calzado & Zapatos</option>
+                      <option value="belleza">Belleza, Skincare & Cosmética</option>
+                      <option value="tecnologia">Tecnología, Gadgets & Audio</option>
+                      <option value="hogar">Hogar, Decoración & Muebles</option>
+                    </select>
+                  </div>
+
+                  <div style={{ padding: '12px', backgroundColor: '#f8fafc', borderRadius: '10px', border: '1px solid #e2e8f0', fontSize: '0.78rem', color: '#64748b' }}>
+                    💡 El slug actual de tu tienda es: <strong>/tienda/{store?.slug}</strong>. Este enlace es el que compartes con tus clientes o en tu biografía.
+                  </div>
+                </div>
+
+                {/* 2. Líneas Oficiales de WhatsApp & Botón Flotante */}
+                <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                  <h3 style={{ fontSize: '1.1rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
+                    Líneas de WhatsApp & Atención
+                  </h3>
+
+                  <div>
+                    <label style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
+                      WhatsApp Oficial para Recibir Pedidos *
+                    </label>
+                    <input
+                      type="tel"
+                      required
+                      placeholder="573124567890"
+                      value={profileForm.whatsapp}
+                      onChange={(e) => setProfileForm({ ...profileForm, whatsapp: e.target.value })}
+                      style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
+                    />
+                    <span style={{ fontSize: '0.72rem', color: '#64748b', display: 'block', marginTop: '3px' }}>
+                      Incluye código de país (ej. 57 para Colombia). Aquí llegarán todos los carritos y pedidos.
+                    </span>
+                  </div>
+
+                  <div>
+                    <label style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
+                      WhatsApp Secundario de Soporte / Asesoría
+                    </label>
+                    <input
+                      type="tel"
+                      placeholder="573001234567"
+                      value={profileForm.support_whatsapp}
+                      onChange={(e) => setProfileForm({ ...profileForm, support_whatsapp: e.target.value })}
+                      style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
+                    />
+                    <span style={{ fontSize: '0.72rem', color: '#64748b', display: 'block', marginTop: '3px' }}>
+                      Línea alternativa para atención al cliente y preguntas de envíos.
+                    </span>
+                  </div>
+
+                  {/* Toggle Botón Flotante de WhatsApp */}
+                  <div style={{ padding: '14px', borderRadius: '12px', backgroundColor: '#f0fdf4', border: '1px solid #bbf7d0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+                    <div>
+                      <div style={{ fontSize: '0.88rem', fontWeight: 800, color: '#166534' }}>
+                        Botón Flotante de WhatsApp
+                      </div>
+                      <span style={{ fontSize: '0.75rem', color: '#15803d' }}>
+                        Muestra un botón interactivo en la esquina inferior derecha de tu tienda web pública
+                      </span>
+                    </div>
+                    <label style={{ position: 'relative', display: 'inline-block', width: '48px', height: '26px' }}>
+                      <input
+                        type="checkbox"
+                        checked={profileForm.floating_whatsapp}
+                        onChange={(e) => setProfileForm({ ...profileForm, floating_whatsapp: e.target.checked })}
+                        style={{ opacity: 0, width: 0, height: 0 }}
+                      />
+                      <span style={{
+                        position: 'absolute', cursor: 'pointer', inset: 0,
+                        backgroundColor: profileForm.floating_whatsapp ? '#16a34a' : '#cbd5e1',
+                        borderRadius: '26px', transition: '0.3s'
+                      }}>
+                        <span style={{
+                          position: 'absolute', content: "''", height: '20px', width: '20px', left: profileForm.floating_whatsapp ? '24px' : '3px', bottom: '3px',
+                          backgroundColor: 'white', borderRadius: '50%', transition: '0.3s'
+                        }} />
+                      </span>
+                    </label>
+                  </div>
+                </div>
+
+                {/* 3. Redes Sociales Oficiales con Autodetección */}
+                <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                  <h3 style={{ fontSize: '1.1rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
+                    Redes Sociales Oficiales
+                  </h3>
+                  <p style={{ fontSize: '0.8rem', color: '#64748b', margin: 0 }}>
+                    Ingresa tus enlaces o usuarios. El sistema detecta y limpia el identificador automáticamente:
+                  </p>
+
+                  {/* Instagram */}
+                  <div>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', marginBottom: '4px' }}>
+                      <InstagramLogo size={16} />
+                      <span>Instagram</span>
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="usuario o https://instagram.com/usuario"
+                      value={profileForm.instagram}
+                      onChange={(e) => setProfileForm({ ...profileForm, instagram: e.target.value })}
+                      style={{ width: '100%', padding: '9px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
+                    />
+                  </div>
+
+                  {/* TikTok */}
+                  <div>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', marginBottom: '4px' }}>
+                      <TikTokLogo size={16} />
+                      <span>TikTok</span>
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="@usuario o https://tiktok.com/@usuario"
+                      value={profileForm.tiktok}
+                      onChange={(e) => setProfileForm({ ...profileForm, tiktok: e.target.value })}
+                      style={{ width: '100%', padding: '9px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
+                    />
+                  </div>
+
+                  {/* Facebook */}
+                  <div>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', marginBottom: '4px' }}>
+                      <FacebookLogo size={16} />
+                      <span>Facebook</span>
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="página o https://facebook.com/pagina"
+                      value={profileForm.facebook}
+                      onChange={(e) => setProfileForm({ ...profileForm, facebook: e.target.value })}
+                      style={{ width: '100%', padding: '9px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
+                    />
+                  </div>
+                </div>
+
+                {/* 4. Políticas Comerciales de la Tienda */}
+                <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                  <h3 style={{ fontSize: '1.1rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
+                    Políticas de la Tienda
+                  </h3>
+                  <p style={{ fontSize: '0.8rem', color: '#64748b', margin: 0 }}>
+                    Personaliza los textos informativos para tus clientes en el pie de página de tu tienda online:
+                  </p>
+
+                  <div>
+                    <label style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
+                      Políticas de Envío y Tiempos de Entrega
+                    </label>
+                    <textarea
+                      rows={3}
+                      placeholder="Describe los tiempos de despacho, transportadoras y condiciones..."
+                      value={profileForm.shipping_policy}
+                      onChange={(e) => setProfileForm({ ...profileForm, shipping_policy: e.target.value })}
+                      style={{ width: '100%', padding: '9px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.82rem', resize: 'vertical' }}
+                    />
+                  </div>
+
+                  <div>
+                    <label style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
+                      Políticas de Cambios, Garantías & Devoluciones
+                    </label>
+                    <textarea
+                      rows={3}
+                      placeholder="Plazo de cambios (ej. 30 días), estado del producto..."
+                      value={profileForm.returns_policy}
+                      onChange={(e) => setProfileForm({ ...profileForm, returns_policy: e.target.value })}
+                      style={{ width: '100%', padding: '9px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.82rem', resize: 'vertical' }}
+                    />
+                  </div>
+
+                  <div>
+                    <label style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
+                      Términos del Servicio & Privacidad
+                    </label>
+                    <textarea
+                      rows={2}
+                      placeholder="Condiciones de compra y tratamiento de datos..."
+                      value={profileForm.terms_policy}
+                      onChange={(e) => setProfileForm({ ...profileForm, terms_policy: e.target.value })}
+                      style={{ width: '100%', padding: '9px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.82rem', resize: 'vertical' }}
+                    />
+                  </div>
+                </div>
+
+                {/* Botón Guardar Ancho Completo */}
+                <div style={{ gridColumn: '1 / -1', marginTop: '10px' }}>
+                  <button
+                    type="submit"
+                    style={{
+                      padding: '14px 28px',
+                      borderRadius: '12px',
+                      backgroundColor: primaryColor,
+                      color: '#ffffff',
+                      border: 'none',
+                      fontWeight: 900,
+                      fontSize: '1rem',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '8px',
+                      boxShadow: `0 4px 14px ${primaryColor}40`,
+                    }}
+                  >
+                    <Check size={18} />
+                    <span>Guardar Todos los Ajustes del Perfil</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          )}
+
+          {/* ============================================================== */}
           {/* MÓDULO 9: MI PLAN, CONEXIÓN DE DOMINIO Y ASESORÍA DE VENTAS    */}
           {/* ============================================================== */}
           {activeTab === 'plan' && (
@@ -3830,6 +4653,517 @@ export default function ClientDashboard() {
           )}
         </main>
       </div>
+
+      {/* ============================================================== */}
+      {/* MODAL 1: DETALLE COMPLETO DEL PEDIDO CRM                       */}
+      {/* ============================================================== */}
+      {selectedOrderForModal && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 100,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: 'rgba(15, 23, 42, 0.7)',
+            backdropFilter: 'blur(4px)',
+            padding: '20px',
+          }}
+          onClick={() => setSelectedOrderForModal(null)}
+        >
+          <div
+            style={{
+              width: '100%',
+              maxWidth: '640px',
+              backgroundColor: '#ffffff',
+              borderRadius: '24px',
+              padding: '28px',
+              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+              maxHeight: '90vh',
+              overflowY: 'auto',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header Modal */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '20px', borderBottom: '1px solid #f1f5f9', paddingBottom: '14px' }}>
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '4px' }}>
+                  <h3 style={{ fontSize: '1.3rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
+                    Orden {selectedOrderForModal.order_number || `#ORD-${selectedOrderForModal.id}`}
+                  </h3>
+                  <span
+                    style={{
+                      fontSize: '0.75rem',
+                      fontWeight: 800,
+                      padding: '4px 10px',
+                      borderRadius: '999px',
+                      backgroundColor: getStatusLabel(selectedOrderForModal.status).bg,
+                      color: getStatusLabel(selectedOrderForModal.status).color,
+                    }}
+                  >
+                    {getStatusLabel(selectedOrderForModal.status).text}
+                  </span>
+                </div>
+                <span style={{ fontSize: '0.8rem', color: '#64748b' }}>
+                  Fecha: {safeFormatDate(selectedOrderForModal.created_at)}
+                </span>
+              </div>
+              <button
+                onClick={() => setSelectedOrderForModal(null)}
+                style={{ border: 'none', background: 'none', color: '#64748b', cursor: 'pointer', padding: '4px' }}
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            {/* Datos del Cliente & Dirección */}
+            <div style={{ backgroundColor: '#f8fafc', padding: '16px', borderRadius: '16px', border: '1px solid #e2e8f0', marginBottom: '18px' }}>
+              <div style={{ fontSize: '0.82rem', fontWeight: 900, color: '#0b1528', textTransform: 'uppercase', marginBottom: '10px' }}>
+                👤 Información del Cliente & Entrega
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '10px', fontSize: '0.85rem' }}>
+                <div>
+                  <span style={{ color: '#64748b', fontSize: '0.75rem', display: 'block' }}>Nombre:</span>
+                  <strong>{selectedOrderForModal.customer_name}</strong>
+                </div>
+                <div>
+                  <span style={{ color: '#64748b', fontSize: '0.75rem', display: 'block' }}>WhatsApp:</span>
+                  <a
+                    href={`https://api.whatsapp.com/send?phone=${(selectedOrderForModal.customer_phone || '').replace(/\D/g, '')}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{ color: '#16a34a', fontWeight: 800, textDecoration: 'none' }}
+                  >
+                    +{selectedOrderForModal.customer_phone}
+                  </a>
+                </div>
+                <div>
+                  <span style={{ color: '#64748b', fontSize: '0.75rem', display: 'block' }}>Ciudad:</span>
+                  <strong>{selectedOrderForModal.city || 'No especificada'}</strong>
+                </div>
+                <div>
+                  <span style={{ color: '#64748b', fontSize: '0.75rem', display: 'block' }}>Barrio / Sector:</span>
+                  <strong style={{ color: '#1d4ed8', backgroundColor: '#eff6ff', padding: '2px 8px', borderRadius: '6px' }}>
+                    {selectedOrderForModal.barrio || 'No especificado'}
+                  </strong>
+                </div>
+                <div style={{ gridColumn: '1 / -1' }}>
+                  <span style={{ color: '#64748b', fontSize: '0.75rem', display: 'block' }}>Dirección de Entrega:</span>
+                  <strong>{selectedOrderForModal.address || 'Entrega en local / Punto acordado'}</strong>
+                </div>
+                {selectedOrderForModal.notes && (
+                  <div style={{ gridColumn: '1 / -1', backgroundColor: '#fef3c7', padding: '8px 12px', borderRadius: '8px', color: '#92400e', fontSize: '0.8rem' }}>
+                    <strong>Notas del Cliente:</strong> {selectedOrderForModal.notes}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Datos de Despacho (si existe guía) */}
+            {(selectedOrderForModal.carrier || selectedOrderForModal.tracking_number) && (
+              <div style={{ backgroundColor: '#f0fdfa', padding: '14px 16px', borderRadius: '14px', border: '1px solid #ccfbf1', marginBottom: '18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+                <div>
+                  <div style={{ fontSize: '0.75rem', color: '#0f766e', fontWeight: 700 }}>DESPACHO ASIGNADO:</div>
+                  <div style={{ fontSize: '0.9rem', fontWeight: 900, color: '#115e59' }}>
+                    {selectedOrderForModal.carrier || 'Transportadora'} • Guía: {selectedOrderForModal.tracking_number || 'Pendiente'}
+                  </div>
+                </div>
+                <button
+                  onClick={() => {
+                    setDispatchOrderModal(selectedOrderForModal);
+                    setDispatchCarrier(selectedOrderForModal.carrier || 'Coordinadora');
+                    setDispatchTrackingNumber(selectedOrderForModal.tracking_number || '');
+                  }}
+                  style={{ border: '1px solid #0d9488', backgroundColor: '#ffffff', color: '#0d9488', padding: '5px 10px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 800, cursor: 'pointer' }}
+                >
+                  Cambiar Guía
+                </button>
+              </div>
+            )}
+
+            {/* Artículos Ordenados */}
+            <div style={{ marginBottom: '20px' }}>
+              <div style={{ fontSize: '0.82rem', fontWeight: 900, color: '#0b1528', textTransform: 'uppercase', marginBottom: '10px' }}>
+                🛍️ Artículos del Pedido
+              </div>
+              <div style={{ border: '1px solid #e2e8f0', borderRadius: '14px', overflow: 'hidden' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.84rem' }}>
+                  <thead style={{ backgroundColor: '#f8fafc', borderBottom: '1px solid #e2e8f0', color: '#64748b', fontSize: '0.75rem' }}>
+                    <tr>
+                      <th style={{ padding: '10px 14px' }}>Producto</th>
+                      <th style={{ padding: '10px 14px' }}>Cant</th>
+                      <th style={{ padding: '10px 14px' }}>Precio</th>
+                      <th style={{ padding: '10px 14px', textAlign: 'right' }}>Total</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(selectedOrderForModal.items || []).map((it, idx) => (
+                      <tr key={idx} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                        <td style={{ padding: '10px 14px' }}>
+                          <div style={{ fontWeight: 800, color: '#0b1528' }}>{it.product_name}</div>
+                          <div style={{ fontSize: '0.72rem', color: '#64748b' }}>
+                            {it.size ? `Talla: ${it.size}` : ''} {it.color ? `• Color: ${it.color}` : ''}
+                          </div>
+                        </td>
+                        <td style={{ padding: '10px 14px', fontWeight: 700 }}>{it.quantity || 1}</td>
+                        <td style={{ padding: '10px 14px' }}>${Number(it.price || 0).toLocaleString('es-CO')}</td>
+                        <td style={{ padding: '10px 14px', textAlign: 'right', fontWeight: 800 }}>
+                          ${Number((it.price || 0) * (it.quantity || 1)).toLocaleString('es-CO')}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Resumen Financiero */}
+            <div style={{ backgroundColor: '#f8fafc', padding: '14px 18px', borderRadius: '14px', border: '1px solid #e2e8f0', marginBottom: '22px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', color: '#475569', marginBottom: '4px' }}>
+                <span>Subtotal Artículos:</span>
+                <strong>${Number(selectedOrderForModal.subtotal || selectedOrderForModal.total).toLocaleString('es-CO')} COP</strong>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', color: '#475569', marginBottom: '8px' }}>
+                <span>Costo de Envío:</span>
+                <strong>{selectedOrderForModal.shipping_cost ? `$${Number(selectedOrderForModal.shipping_cost).toLocaleString('es-CO')} COP` : 'Calculado / Contraentrega'}</strong>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '1.1rem', fontWeight: 900, color: '#0b1528', borderTop: '1px dashed #cbd5e1', paddingTop: '8px' }}>
+                <span>Total a Cobrar:</span>
+                <span style={{ color: '#16a34a' }}>${Number(selectedOrderForModal.total || 0).toLocaleString('es-CO')} COP</span>
+              </div>
+            </div>
+
+            {/* Botones de Flujo de Trabajo (Workflow de Estado) */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <span style={{ fontSize: '0.78rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase' }}>
+                Acciones de Estado de la Orden:
+              </span>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                {selectedOrderForModal.status !== 'CONFIRMED' && selectedOrderForModal.status !== 'SHIPPED' && selectedOrderForModal.status !== 'DELIVERED' && (
+                  <button
+                    onClick={() => handleUpdateOrderStatus(selectedOrderForModal.id, 'CONFIRMED')}
+                    style={{ flex: 1, padding: '10px 14px', borderRadius: '10px', backgroundColor: '#0284c7', color: '#ffffff', border: 'none', fontWeight: 800, fontSize: '0.82rem', cursor: 'pointer' }}
+                  >
+                    ✓ Confirmar Pedido
+                  </button>
+                )}
+
+                {selectedOrderForModal.status !== 'SHIPPED' && selectedOrderForModal.status !== 'DELIVERED' && (
+                  <button
+                    onClick={() => {
+                      setDispatchOrderModal(selectedOrderForModal);
+                      setDispatchCarrier(selectedOrderForModal.carrier || 'Coordinadora');
+                      setDispatchTrackingNumber(selectedOrderForModal.tracking_number || '');
+                    }}
+                    style={{ flex: 1, padding: '10px 14px', borderRadius: '10px', backgroundColor: '#d97706', color: '#ffffff', border: 'none', fontWeight: 800, fontSize: '0.82rem', cursor: 'pointer' }}
+                  >
+                    🚚 Despachar / Enviar Pedido
+                  </button>
+                )}
+
+                {selectedOrderForModal.status !== 'DELIVERED' && (
+                  <button
+                    onClick={() => handleUpdateOrderStatus(selectedOrderForModal.id, 'DELIVERED')}
+                    style={{ flex: 1, padding: '10px 14px', borderRadius: '10px', backgroundColor: '#16a34a', color: '#ffffff', border: 'none', fontWeight: 800, fontSize: '0.82rem', cursor: 'pointer' }}
+                  >
+                    📦 Marcar como Entregado
+                  </button>
+                )}
+
+                {selectedOrderForModal.status !== 'CANCELLED' && (
+                  <button
+                    onClick={() => {
+                      if (window.confirm('¿Deseas marcar esta orden como cancelada?')) {
+                        handleUpdateOrderStatus(selectedOrderForModal.id, 'CANCELLED');
+                      }
+                    }}
+                    style={{ padding: '10px 14px', borderRadius: '10px', backgroundColor: '#fee2e2', color: '#dc2626', border: 'none', fontWeight: 800, fontSize: '0.82rem', cursor: 'pointer' }}
+                  >
+                    Cancelar
+                  </button>
+                )}
+              </div>
+
+              {/* Botón Principal para Notificar por WhatsApp SIN EMOJIS */}
+              <button
+                onClick={() => handleOpenNotificationModal(selectedOrderForModal)}
+                style={{
+                  width: '100%',
+                  marginTop: '6px',
+                  padding: '13px',
+                  borderRadius: '12px',
+                  backgroundColor: '#16a34a',
+                  color: '#ffffff',
+                  border: 'none',
+                  fontWeight: 900,
+                  fontSize: '0.92rem',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '8px',
+                  boxShadow: '0 4px 14px rgba(22, 163, 74, 0.35)',
+                }}
+              >
+                <MessageCircle size={18} />
+                <span>Notificar al Cliente por WhatsApp (Mensaje Profesional)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ============================================================== */}
+      {/* MODAL 2: ASIGNAR TRANSPORTADORA Y NÚMERO DE GUÍA               */}
+      {/* ============================================================== */}
+      {dispatchOrderModal && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 110,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: 'rgba(15, 23, 42, 0.75)',
+            backdropFilter: 'blur(4px)',
+            padding: '20px',
+          }}
+          onClick={() => setDispatchOrderModal(null)}
+        >
+          <div
+            style={{
+              width: '100%',
+              maxWidth: '480px',
+              backgroundColor: '#ffffff',
+              borderRadius: '24px',
+              padding: '26px',
+              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid #f1f5f9', paddingBottom: '12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Truck size={20} color={primaryColor} />
+                <h3 style={{ fontSize: '1.15rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
+                  Despachar Pedido {dispatchOrderModal.order_number}
+                </h3>
+              </div>
+              <button onClick={() => setDispatchOrderModal(null)} style={{ border: 'none', background: 'none', color: '#64748b', cursor: 'pointer' }}>
+                <X size={20} />
+              </button>
+            </div>
+
+            <p style={{ fontSize: '0.85rem', color: '#64748b', margin: '0 0 16px', lineHeight: 1.5 }}>
+              Ingresa los datos del despacho. El pedido pasará a estado <strong>En Camino / Despachado</strong> y podrás notificar al cliente el número de guía por WhatsApp.
+            </p>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleUpdateOrderStatus(dispatchOrderModal.id, 'SHIPPED', dispatchCarrier, dispatchTrackingNumber);
+                setDispatchOrderModal(null);
+                // Abrir automáticamente el modal de notificación sin emojis
+                handleOpenNotificationModal({
+                  ...dispatchOrderModal,
+                  status: 'SHIPPED',
+                  carrier: dispatchCarrier,
+                  tracking_number: dispatchTrackingNumber,
+                });
+              }}
+              style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}
+            >
+              <div>
+                <label style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
+                  Transportadora Aliada *
+                </label>
+                <select
+                  value={dispatchCarrier}
+                  onChange={(e) => setDispatchCarrier(e.target.value)}
+                  style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.88rem', backgroundColor: '#fff' }}
+                >
+                  {(shippingConfig?.carriers || []).map((c) => (
+                    <option key={c.name} value={c.name}>{c.name}</option>
+                  ))}
+                  <option value="Inter Rapidísimo">Inter Rapidísimo</option>
+                  <option value="Coordinadora">Coordinadora</option>
+                  <option value="Servientrega">Servientrega</option>
+                  <option value="Envía">Envía</option>
+                  <option value="TCC">TCC</option>
+                  <option value="Domicilio Express Propio">Domicilio Express Propio</option>
+                </select>
+              </div>
+
+              <div>
+                <label style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
+                  Número de Guía o Código de Rastreo *
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="Ej: CR-98432109, IR-7728192..."
+                  value={dispatchTrackingNumber}
+                  onChange={(e) => setDispatchTrackingNumber(e.target.value)}
+                  style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.9rem', fontWeight: 700 }}
+                />
+              </div>
+
+              <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
+                <button
+                  type="button"
+                  onClick={() => setDispatchOrderModal(null)}
+                  style={{ flex: 1, padding: '12px', borderRadius: '10px', border: '1px solid #cbd5e1', backgroundColor: '#f8fafc', color: '#475569', fontWeight: 800, cursor: 'pointer' }}
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  style={{ flex: 2, padding: '12px', borderRadius: '10px', border: 'none', backgroundColor: '#16a34a', color: '#ffffff', fontWeight: 900, cursor: 'pointer' }}
+                >
+                  Guardar y Preparar WhatsApp
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ============================================================== */}
+      {/* MODAL 3: NOTIFICACIÓN DE WHATSAPP (ESTRICTAMENTE SIN EMOJIS)   */}
+      {/* ============================================================== */}
+      {notificationModalOrder && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 120,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: 'rgba(15, 23, 42, 0.75)',
+            backdropFilter: 'blur(4px)',
+            padding: '20px',
+          }}
+          onClick={() => setNotificationModalOrder(null)}
+        >
+          <div
+            style={{
+              width: '100%',
+              maxWidth: '560px',
+              backgroundColor: '#ffffff',
+              borderRadius: '24px',
+              padding: '28px',
+              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+              maxHeight: '90vh',
+              overflowY: 'auto',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px', borderBottom: '1px solid #f1f5f9', paddingBottom: '12px' }}>
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                  <MessageCircle size={20} color="#16a34a" />
+                  <h3 style={{ fontSize: '1.2rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
+                    Notificación para WhatsApp
+                  </h3>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <span style={{ fontSize: '0.75rem', color: '#16a34a', backgroundColor: '#f0fdf4', padding: '3px 8px', borderRadius: '6px', fontWeight: 800 }}>
+                    ✓ 0 Emojis • Formato Profesional
+                  </span>
+                  <span style={{ fontSize: '0.75rem', color: '#64748b' }}>
+                    Cliente: {notificationModalOrder.customer_name}
+                  </span>
+                </div>
+              </div>
+              <button onClick={() => setNotificationModalOrder(null)} style={{ border: 'none', background: 'none', color: '#64748b', cursor: 'pointer' }}>
+                <X size={20} />
+              </button>
+            </div>
+
+            <p style={{ fontSize: '0.82rem', color: '#64748b', margin: '0 0 12px' }}>
+              Puedes editar o personalizar el texto antes de enviarlo. El mensaje tiene formato limpio, organizado con saltos de línea y sin emojis:
+            </p>
+
+            <textarea
+              rows={11}
+              value={notificationMessage}
+              onChange={(e) => setNotificationMessage(e.target.value)}
+              style={{
+                width: '100%',
+                padding: '12px 14px',
+                borderRadius: '12px',
+                border: '1px solid #cbd5e1',
+                fontSize: '0.82rem',
+                lineHeight: 1.5,
+                fontFamily: 'monospace',
+                backgroundColor: '#f8fafc',
+                color: '#0b1528',
+                resize: 'vertical',
+                marginBottom: '16px',
+              }}
+            />
+
+            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard.writeText(notificationMessage);
+                  setCopiedToast(true);
+                  setTimeout(() => setCopiedToast(false), 2500);
+                }}
+                style={{
+                  flex: 1,
+                  padding: '12px 16px',
+                  borderRadius: '10px',
+                  border: '1px solid #cbd5e1',
+                  backgroundColor: copiedToast ? '#f0fdf4' : '#ffffff',
+                  color: copiedToast ? '#16a34a' : '#0b1528',
+                  fontWeight: 800,
+                  fontSize: '0.85rem',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '6px',
+                }}
+              >
+                {copiedToast ? <Check size={16} /> : <Copy size={16} />}
+                <span>{copiedToast ? '¡Mensaje Copiado!' : 'Copiar Mensaje'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  const clientPhone = (notificationModalOrder.customer_phone || '').replace(/\D/g, '');
+                  const url = `https://api.whatsapp.com/send?phone=${clientPhone}&text=${encodeURIComponent(notificationMessage)}`;
+                  window.open(url, '_blank');
+                }}
+                style={{
+                  flex: 1.5,
+                  padding: '12px 16px',
+                  borderRadius: '10px',
+                  border: 'none',
+                  backgroundColor: '#16a34a',
+                  color: '#ffffff',
+                  fontWeight: 900,
+                  fontSize: '0.88rem',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '8px',
+                  boxShadow: '0 4px 14px rgba(22, 163, 74, 0.4)',
+                }}
+              >
+                <MessageCircle size={18} />
+                <span>Abrir Chat de WhatsApp</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <style>{`
         @keyframes fadeInUp {

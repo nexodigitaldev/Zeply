@@ -123,6 +123,7 @@ export default function StoreFront() {
     phone: '',
     department: 'Cundinamarca',
     city: 'Bogotá D.C. (Local)',
+    barrio: '',
     address: '',
     deliveryMethod: 'delivery', // 'delivery', 'pickup'
     carrier: 'Inter Rapidísimo',
@@ -131,6 +132,22 @@ export default function StoreFront() {
 
   // Selección de variantes de productos en la grid
   const [selectedVariants, setSelectedVariants] = useState({});
+  // Modal de Pedido Directo por WhatsApp (1-Producto)
+  const [isDirectWhatsAppOpen, setIsDirectWhatsAppOpen] = useState(false);
+  const [directProduct, setDirectProduct] = useState(null);
+  const [directQuantity, setDirectQuantity] = useState(1);
+  const [directCustomerInfo, setDirectCustomerInfo] = useState({
+    name: '',
+    phone: '',
+    city: 'Bogotá D.C. (Local)',
+    barrio: '',
+    address: '',
+    notes: '',
+  });
+
+  // Modales de Políticas Legales en el Footer
+  const [policyModalType, setPolicyModalType] = useState(null); // 'terms', 'shipping', 'returns', null
+
 
   useEffect(() => {
     loadStoreData();
@@ -248,12 +265,17 @@ export default function StoreFront() {
           price: 295000,
           compare_at_price: 390000,
           category: 'Chaquetas & Abrigos',
+          brand: 'Aura Collection',
           stock: 18,
           sku: 'BOM-01',
           images: [
             'https://images.unsplash.com/photo-1551028719-00167b16eac5?w=600&auto=format&fit=crop&q=80',
             'https://images.unsplash.com/photo-1520975916090-3105956dac38?w=600&auto=format&fit=crop&q=80',
           ],
+          colorImages: {
+            'Negro': 'https://images.unsplash.com/photo-1551028719-00167b16eac5?w=600&auto=format&fit=crop&q=80',
+            'Beige': 'https://images.unsplash.com/photo-1520975916090-3105956dac38?w=600&auto=format&fit=crop&q=80',
+          },
           variations: { sizes: ['S', 'M', 'L', 'XL'], colors: ['Negro', 'Beige'] },
           is_active: true,
         },
@@ -264,12 +286,18 @@ export default function StoreFront() {
           price: 189000,
           compare_at_price: 250000,
           category: 'Vestidos',
+          brand: 'Aura Elegance',
           stock: 12,
           sku: 'VES-02',
           images: [
             'https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=600&auto=format&fit=crop&q=80',
+            'https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?w=600&auto=format&fit=crop&q=80',
           ],
-          variations: { sizes: ['XS', 'S', 'M'], colors: ['Rosa Pastel', 'Azul Navy'] },
+          colorImages: {
+            'Rosa Pastel': 'https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=600&auto=format&fit=crop&q=80',
+            'Blanco': 'https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?w=600&auto=format&fit=crop&q=80',
+          },
+          variations: { sizes: ['XS', 'S', 'M'], colors: ['Rosa Pastel', 'Blanco'] },
           is_active: true,
         },
         {
@@ -499,6 +527,7 @@ export default function StoreFront() {
     orderText += `👤 *Cliente:* ${customerInfo.name}\n`;
     orderText += `📱 *WhatsApp:* ${customerInfo.phone}\n`;
     orderText += `🏙️ *Ciudad / Dpto:* ${customerInfo.city} (${customerInfo.department})\n`;
+    orderText += `🏘️ *Barrio / Sector:* ${customerInfo.barrio || 'Centro'}\n`;
     orderText += `📍 *Dirección:* ${customerInfo.address || 'Acordar por chat'}\n`;
     orderText += `🚚 *Método:* ${customerInfo.deliveryMethod === 'delivery' ? 'Envío a Domicilio' : 'Retiro en Tienda'}\n`;
     if (customerInfo.deliveryMethod === 'delivery') {
@@ -526,7 +555,10 @@ export default function StoreFront() {
       order_number: `#${orderNumber}`,
       customer_name: `${customerInfo.name} (${customerInfo.city})`,
       customer_phone: customerInfo.phone,
+      city: customerInfo.city,
+      barrio: customerInfo.barrio || '',
       address: customerInfo.address,
+      notes: customerInfo.notes || '',
       items: cart.map((i) => ({
         product_name: i.product.name,
         quantity: i.quantity,
@@ -553,6 +585,87 @@ export default function StoreFront() {
       window.open(waUrl, '_blank');
     }, 400);
   };
+
+  // Abrir Modal de Pedido Directo por WhatsApp
+  const handleOpenDirectWhatsAppModal = (prod) => {
+    setDirectProduct(prod);
+    setDirectQuantity(1);
+    setDirectCustomerInfo((prev) => ({
+      ...prev,
+      name: customerInfo.name || '',
+      phone: customerInfo.phone || '',
+      city: customerInfo.city || 'Bogotá D.C. (Local)',
+      barrio: customerInfo.barrio || '',
+      address: customerInfo.address || '',
+    }));
+    setIsDirectWhatsAppOpen(true);
+  };
+
+  // Enviar Pedido Directo por WhatsApp (1 Producto)
+  const handleSendDirectWhatsAppOrder = (e) => {
+    e.preventDefault();
+    if (!directProduct) return;
+    const variant = selectedVariants[directProduct.id] || {};
+    const chosenSize = variant.size || directProduct.variations?.sizes?.[0] || 'Estándar';
+    const chosenColor = variant.color || directProduct.variations?.colors?.[0] || 'Original';
+
+    const matchedRate = shippingRates.find((r) => r.city === directCustomerInfo.city) || shippingRates[0] || { price: 10000 };
+    const unitPrice = directProduct.price;
+    const subtotal = unitPrice * directQuantity;
+    const shippingPrice = subtotal >= 150000 ? 0 : matchedRate.price;
+    const grandTotal = subtotal + shippingPrice;
+    const orderNumber = Math.floor(1000 + Math.random() * 9000);
+
+    let text = `🛍️ *¡PEDIDO DIRECTO A WHATSAPP!*\n`;
+    text += `*Tienda:* ${store.name}\n`;
+    text += `*Orden #:* #${orderNumber}\n\n`;
+    text += `👤 *Cliente:* ${directCustomerInfo.name}\n`;
+    text += `📱 *WhatsApp:* ${directCustomerInfo.phone}\n`;
+    text += `🏙️ *Ciudad:* ${directCustomerInfo.city}\n`;
+    text += `🏘️ *Barrio / Sector:* ${directCustomerInfo.barrio || 'Centro'}\n`;
+    text += `📍 *Dirección:* ${directCustomerInfo.address}\n`;
+    if (directCustomerInfo.notes) text += `📝 *Notas:* ${directCustomerInfo.notes}\n`;
+    text += `\n📦 *PRODUCTO SELECCIONADO:*\n`;
+    text += `• *${directProduct.name}*\n`;
+    text += `  Talla: ${chosenSize} | Color: ${chosenColor}\n`;
+    text += `  Cantidad: ${directQuantity} x $${unitPrice.toLocaleString('es-CO')} COP\n`;
+    text += `  Subtotal: $${subtotal.toLocaleString('es-CO')} COP\n`;
+    text += `🚚 *Envío:* ${shippingPrice === 0 ? '¡Envío Gratis Aplicado!' : `$${shippingPrice.toLocaleString('es-CO')} COP`}\n`;
+    text += `\n💰 *TOTAL A PAGAR: $${grandTotal.toLocaleString('es-CO')} COP*\n\n`;
+    text += `Hola, deseo confirmar mi pedido directo para coordinar el despacho. ¡Muchas gracias!`;
+
+    const newOrderObj = {
+      id: `ord-${Date.now()}`,
+      order_number: `#${orderNumber}`,
+      customer_name: `${directCustomerInfo.name} (${directCustomerInfo.city})`,
+      customer_phone: directCustomerInfo.phone,
+      city: directCustomerInfo.city,
+      barrio: directCustomerInfo.barrio || '',
+      address: directCustomerInfo.address,
+      notes: directCustomerInfo.notes,
+      items: [{
+        product_name: directProduct.name,
+        quantity: directQuantity,
+        size: chosenSize,
+        color: chosenColor,
+        price: unitPrice,
+      }],
+      total: grandTotal,
+      status: 'CONFIRMED',
+      created_at: new Date().toISOString(),
+    };
+
+    const existingOrders = JSON.parse(localStorage.getItem(`zeply_store_orders_${store.slug}`) || '[]');
+    localStorage.setItem(`zeply_store_orders_${store.slug}`, JSON.stringify([newOrderObj, ...existingOrders]));
+
+    confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+    setIsDirectWhatsAppOpen(false);
+
+    const cleanPhone = (store.whatsapp || '573124567890').replace(/\D/g, '');
+    const waUrl = `https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(text)}`;
+    setTimeout(() => window.open(waUrl, '_blank'), 300);
+  };
+
 
   // Filtrado de productos para el Catálogo Completo (con aislamiento estricto de categoría y marca)
   const filteredProducts = useMemo(() => {
@@ -1079,48 +1192,57 @@ export default function StoreFront() {
               >
                 <img
                   src={b.image}
-                  alt={b.title}
-                  style={{ width: '100%', height: '360px', objectFit: 'cover', filter: 'brightness(0.68)' }}
-                />
-                <div
+                  alt={b.title || 'Banner de tienda'}
                   style={{
-                    position: 'absolute',
-                    inset: 0,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'center',
-                    padding: '30px 40px',
-                    color: '#ffffff',
-                    maxWidth: '680px',
+                    width: '100%',
+                    height: '360px',
+                    objectFit: 'cover',
+                    filter: b.textMode === 'image_only' ? 'none' : 'brightness(0.68)',
+                    cursor: 'pointer',
                   }}
-                >
-                  <h2 style={{ fontSize: 'clamp(1.6rem, 3.5vw, 2.5rem)', fontWeight: 900, lineHeight: 1.15, marginBottom: '10px', fontFamily: 'var(--font-display)' }}>
-                    {b.title}
-                  </h2>
-                  <p style={{ fontSize: '1rem', color: '#f1f5f9', marginBottom: '18px', lineHeight: 1.4 }}>
-                    {b.subtitle}
-                  </p>
-                  <button
-                    onClick={() => { setViewMode('catalog'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                  onClick={() => { setViewMode('catalog'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                />
+                {b.textMode !== 'image_only' && (
+                  <div
                     style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '8px',
-                      padding: '12px 24px',
-                      borderRadius: '999px',
-                      backgroundColor: '#ffffff',
-                      color: '#0b1528',
-                      fontWeight: 800,
-                      fontSize: '0.9rem',
-                      border: 'none',
-                      cursor: 'pointer',
-                      width: 'fit-content',
+                      position: 'absolute',
+                      inset: 0,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'center',
+                      padding: '30px 40px',
+                      color: '#ffffff',
+                      maxWidth: '680px',
                     }}
                   >
-                    <span>{b.buttonText || 'Ver Colección'}</span>
-                    <ArrowRight size={16} />
-                  </button>
-                </div>
+                    <h2 style={{ fontSize: 'clamp(1.6rem, 3.5vw, 2.5rem)', fontWeight: 900, lineHeight: 1.15, marginBottom: '10px', fontFamily: 'var(--font-display)' }}>
+                      {b.title}
+                    </h2>
+                    <p style={{ fontSize: '1rem', color: '#f1f5f9', marginBottom: '18px', lineHeight: 1.4 }}>
+                      {b.subtitle}
+                    </p>
+                    <button
+                      onClick={() => { setViewMode('catalog'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '8px',
+                        padding: '12px 24px',
+                        borderRadius: '999px',
+                        backgroundColor: '#ffffff',
+                        color: '#0b1528',
+                        fontWeight: 800,
+                        fontSize: '0.9rem',
+                        border: 'none',
+                        cursor: 'pointer',
+                        width: 'fit-content',
+                      }}
+                    >
+                      <span>{b.buttonText || 'Ver Colección'}</span>
+                      <ArrowRight size={16} />
+                    </button>
+                  </div>
+                )}
               </div>
             ))}
           </div>
@@ -1581,35 +1703,56 @@ export default function StoreFront() {
           </button>
 
           <div style={{ backgroundColor: '#ffffff', borderRadius: '24px', border: '1px solid #e2e8f0', padding: '32px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '36px' }}>
-            {/* Galería de Fotos del Producto */}
+            {/* Galería de Fotos del Producto y Variaciones Inteligentes */}
             <div>
-              <div style={{ width: '100%', paddingTop: '100%', position: 'relative', borderRadius: '20px', overflow: 'hidden', backgroundColor: '#f1f5f9', marginBottom: '14px' }}>
+              <div style={{ width: '100%', paddingTop: '100%', position: 'relative', borderRadius: '20px', overflow: 'hidden', backgroundColor: '#f1f5f9', marginBottom: '14px', border: '1px solid #e2e8f0' }}>
                 <img
                   src={selectedProductDetail.images?.[detailSelectedImage] || selectedProductDetail.images?.[0]}
                   alt={selectedProductDetail.name}
-                  style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
+                  style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', transition: 'all 0.3s ease' }}
                 />
               </div>
 
-              {/* Miniaturas */}
+              {/* Variaciones de fotos debajo de la imagen principal */}
               {selectedProductDetail.images && selectedProductDetail.images.length > 1 && (
-                <div style={{ display: 'flex', gap: '10px' }}>
-                  {selectedProductDetail.images.map((img, idx) => (
-                    <div
-                      key={idx}
-                      onClick={() => setDetailSelectedImage(idx)}
-                      style={{
-                        width: '70px',
-                        height: '70px',
-                        borderRadius: '12px',
-                        overflow: 'hidden',
-                        cursor: 'pointer',
-                        border: detailSelectedImage === idx ? `2px solid ${primaryColor}` : '1px solid #cbd5e1',
-                      }}
-                    >
-                      <img src={img} alt="Thumb" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                    </div>
-                  ))}
+                <div>
+                  <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#64748b', display: 'block', marginBottom: '8px' }}>
+                    Variaciones & Ángulos ({selectedProductDetail.images.length}):
+                  </span>
+                  <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                    {selectedProductDetail.images.map((img, idx) => {
+                      const associatedColor = selectedProductDetail.colorImages 
+                        ? Object.keys(selectedProductDetail.colorImages).find((k) => selectedProductDetail.colorImages[k] === img)
+                        : selectedProductDetail.variations?.colors?.[idx];
+                      return (
+                        <div
+                          key={idx}
+                          onClick={() => {
+                            setDetailSelectedImage(idx);
+                            if (associatedColor) {
+                              handleVariantSelect(selectedProductDetail.id, 'color', associatedColor);
+                            }
+                          }}
+                          style={{
+                            width: '72px',
+                            borderRadius: '10px',
+                            overflow: 'hidden',
+                            cursor: 'pointer',
+                            border: detailSelectedImage === idx ? `2px solid ${primaryColor}` : '1px solid #cbd5e1',
+                            boxShadow: detailSelectedImage === idx ? `0 2px 8px ${primaryColor}40` : 'none',
+                            backgroundColor: '#ffffff',
+                          }}
+                        >
+                          <img src={img} alt="Thumb" style={{ width: '100%', height: '62px', objectFit: 'cover' }} />
+                          {associatedColor && (
+                            <div style={{ fontSize: '0.62rem', fontWeight: 800, textAlign: 'center', padding: '2px 0', backgroundColor: '#f8fafc', color: '#1e293b', borderTop: '1px solid #f1f5f9' }}>
+                              {associatedColor}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
             </div>
@@ -1673,31 +1816,47 @@ export default function StoreFront() {
                   </div>
                 )}
 
-                {/* Colores */}
+                {/* Colores con Cambio Inteligente de Foto */}
                 {selectedProductDetail.variations?.colors && (
                   <div style={{ marginBottom: '24px' }}>
                     <label style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '6px' }}>
                       Color:
                     </label>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                      {selectedProductDetail.variations.colors.map((c) => (
-                        <button
-                          key={c}
-                          onClick={() => handleVariantSelect(selectedProductDetail.id, 'color', c)}
-                          style={{
-                            padding: '6px 12px',
-                            borderRadius: '999px',
-                            fontWeight: 700,
-                            fontSize: '0.78rem',
-                            border: (selectedVariants[selectedProductDetail.id]?.color || selectedProductDetail.variations.colors[0]) === c ? `2px solid ${primaryColor}` : '1px solid #cbd5e1',
-                            backgroundColor: (selectedVariants[selectedProductDetail.id]?.color || selectedProductDetail.variations.colors[0]) === c ? `${primaryColor}15` : '#ffffff',
-                            color: (selectedVariants[selectedProductDetail.id]?.color || selectedProductDetail.variations.colors[0]) === c ? primaryColor : '#475569',
-                            cursor: 'pointer',
-                          }}
-                        >
-                          {c}
-                        </button>
-                      ))}
+                      {selectedProductDetail.variations.colors.map((c) => {
+                        const isColorActive = (selectedVariants[selectedProductDetail.id]?.color || selectedProductDetail.variations.colors[0]) === c;
+                        return (
+                          <button
+                            key={c}
+                            onClick={() => {
+                              handleVariantSelect(selectedProductDetail.id, 'color', c);
+                              // Cambiar foto principal según el color
+                              if (selectedProductDetail.colorImages && selectedProductDetail.colorImages[c]) {
+                                const targetImg = selectedProductDetail.colorImages[c];
+                                const foundIdx = selectedProductDetail.images?.indexOf(targetImg);
+                                if (foundIdx !== -1 && foundIdx !== undefined) setDetailSelectedImage(foundIdx);
+                              } else {
+                                const cIdx = selectedProductDetail.variations.colors.indexOf(c);
+                                if (cIdx !== -1 && selectedProductDetail.images?.[cIdx]) {
+                                  setDetailSelectedImage(cIdx);
+                                }
+                              }
+                            }}
+                            style={{
+                              padding: '6px 14px',
+                              borderRadius: '999px',
+                              fontWeight: 800,
+                              fontSize: '0.78rem',
+                              border: isColorActive ? `2px solid ${primaryColor}` : '1px solid #cbd5e1',
+                              backgroundColor: isColorActive ? `${primaryColor}15` : '#ffffff',
+                              color: isColorActive ? primaryColor : '#475569',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            {c}
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 )}
@@ -1729,36 +1888,36 @@ export default function StoreFront() {
                     <span>Agregar al Carrito</span>
                   </button>
 
-                  <a
-                    href={`https://api.whatsapp.com/send?phone=${(store.whatsapp || '573124567890').replace(/\D/g, '')}&text=${encodeURIComponent(`Hola ${store.name}, deseo comprar el producto: *${selectedProductDetail.name}* (Ref: ${selectedProductDetail.sku}) por $${selectedProductDetail.price.toLocaleString('es-CO')} COP.`)}`}
-                    target="_blank"
-                    rel="noreferrer"
+                  <button
+                    onClick={() => handleOpenDirectWhatsAppModal(selectedProductDetail)}
                     style={{
                       padding: '14px 20px',
                       borderRadius: '12px',
-                      backgroundColor: '#10b981',
+                      backgroundColor: '#16a34a',
                       color: '#ffffff',
-                      textDecoration: 'none',
+                      border: 'none',
                       fontWeight: 800,
                       fontSize: '0.95rem',
                       display: 'flex',
                       alignItems: 'center',
                       gap: '8px',
+                      cursor: 'pointer',
+                      boxShadow: '0 4px 14px rgba(22, 163, 74, 0.35)',
                     }}
                   >
-                    <MessageCircle size={18} />
-                    <span>Pedir Directo</span>
-                  </a>
+                    <WhatsAppOfficialLogo size={18} />
+                    <span>Pedir por WhatsApp</span>
+                  </button>
                 </div>
 
-                {/* Cobertura de Envíos */}
-                <div style={{ backgroundColor: '#f8fafc', padding: '16px', borderRadius: '14px', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.82rem', fontWeight: 800, color: '#0b1528' }}>
+                {/* Cobertura de Envíos Exacta Solicitada */}
+                <div style={{ backgroundColor: '#f8fafc', padding: '14px 16px', borderRadius: '14px', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.88rem', fontWeight: 800, color: '#0b1528' }}>
                     <Truck size={16} color={primaryColor} />
-                    <span>Envíos rápidos a todo el país</span>
+                    <span>Envío rápido a todo el país</span>
                   </div>
-                  <span style={{ fontSize: '0.78rem', color: '#64748b' }}>
-                    Bogotá (1-2 días) • Medellín y Cali (2 días) • Costa y Santanderes (2-3 días) con {activeCarriers.join(', ')}.
+                  <span style={{ fontSize: '0.8rem', color: '#64748b' }}>
+                    De 2 a 5 días hábiles
                   </span>
                 </div>
               </div>
@@ -1927,7 +2086,7 @@ export default function StoreFront() {
                     </div>
                   </div>
 
-                  {/* Ciudad y Departamento (Calcula el envío automáticamente) */}
+                  {/* Ciudad y Barrio */}
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px' }}>
                     <div>
                       <label style={{ fontSize: '0.72rem', fontWeight: 800, color: '#475569', display: 'block', marginBottom: '3px' }}>
@@ -1948,6 +2107,21 @@ export default function StoreFront() {
 
                     <div>
                       <label style={{ fontSize: '0.72rem', fontWeight: 800, color: '#475569', display: 'block', marginBottom: '3px' }}>
+                        Barrio / Sector *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="Ej: El Poblado, Chapinero..."
+                        value={customerInfo.barrio || ''}
+                        onChange={(e) => setCustomerInfo({ ...customerInfo, barrio: e.target.value })}
+                        style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.82rem' }}
+                      />
+                    </div>
+                  </div>
+
+                    <div>
+                      <label style={{ fontSize: '0.72rem', fontWeight: 800, color: '#475569', display: 'block', marginBottom: '3px' }}>
                         Método de Entrega
                       </label>
                       <select
@@ -1959,7 +2133,6 @@ export default function StoreFront() {
                         <option value="pickup">Retiro en Local (Gratis)</option>
                       </select>
                     </div>
-                  </div>
 
                   {/* Dirección */}
                   <div>
@@ -2124,11 +2297,370 @@ export default function StoreFront() {
             </div>
           )}
 
+          {/* Enlaces a Políticas de Tienda */}
+          <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', alignItems: 'center' }}>
+            <button
+              onClick={() => setPolicyModalType('shipping')}
+              style={{ border: 'none', background: 'none', color: '#64748b', fontSize: '0.78rem', cursor: 'pointer', textDecoration: 'underline' }}
+            >
+              Políticas de Envío
+            </button>
+            <button
+              onClick={() => setPolicyModalType('returns')}
+              style={{ border: 'none', background: 'none', color: '#64748b', fontSize: '0.78rem', cursor: 'pointer', textDecoration: 'underline' }}
+            >
+              Cambios & Devoluciones
+            </button>
+            <button
+              onClick={() => setPolicyModalType('terms')}
+              style={{ border: 'none', background: 'none', color: '#64748b', fontSize: '0.78rem', cursor: 'pointer', textDecoration: 'underline' }}
+            >
+              Términos & Privacidad
+            </button>
+          </div>
+
           <a href="https://tienda-zeply.vercel.app/" target="_blank" rel="noreferrer" style={{ fontSize: '0.78rem', color: '#64748b', textDecoration: 'none' }}>
             <span>⚡ Impulsado por </span><strong style={{ color: primaryColor }}>Zeply</strong>
           </a>
         </div>
       </footer>
+
+      {/* ============================================================== */}
+      {/* 7. MODAL DE PEDIDO DIRECTO POR WHATSAPP (1 PRODUCTO RÁPIDO)     */}
+      {/* ============================================================== */}
+      {isDirectWhatsAppOpen && directProduct && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 70,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: 'rgba(15, 23, 42, 0.65)',
+            backdropFilter: 'blur(4px)',
+            padding: '20px',
+          }}
+          onClick={() => setIsDirectWhatsAppOpen(false)}
+        >
+          <div
+            style={{
+              width: '100%',
+              maxWidth: '480px',
+              backgroundColor: '#ffffff',
+              borderRadius: '24px',
+              padding: '24px',
+              boxShadow: '0 20px 40px rgba(0,0,0,0.2)',
+              maxHeight: '90vh',
+              overflowY: 'auto',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid #f1f5f9', paddingBottom: '12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <WhatsAppOfficialLogo size={22} />
+                <h3 style={{ fontSize: '1.15rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
+                  Pedir por WhatsApp
+                </h3>
+              </div>
+              <button onClick={() => setIsDirectWhatsAppOpen(false)} style={{ border: 'none', background: 'none', color: '#64748b', cursor: 'pointer' }}>
+                <X size={20} />
+              </button>
+            </div>
+
+            {/* Resumen del producto seleccionado */}
+            <div style={{ display: 'flex', gap: '14px', padding: '12px', backgroundColor: '#f8fafc', borderRadius: '14px', border: '1px solid #e2e8f0', marginBottom: '18px' }}>
+              <img
+                src={directProduct.images?.[0]}
+                alt={directProduct.name}
+                style={{ width: '68px', height: '68px', borderRadius: '10px', objectFit: 'cover' }}
+              />
+              <div style={{ flex: 1 }}>
+                <h4 style={{ fontSize: '0.9rem', fontWeight: 900, color: '#0b1528', margin: '0 0 2px' }}>{directProduct.name}</h4>
+                <div style={{ fontSize: '0.75rem', color: '#64748b', marginBottom: '6px' }}>
+                  Talla: <strong>{selectedVariants[directProduct.id]?.size || directProduct.variations?.sizes?.[0] || 'Estándar'}</strong> • Color: <strong>{selectedVariants[directProduct.id]?.color || directProduct.variations?.colors?.[0] || 'Original'}</strong>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <span style={{ fontSize: '1rem', fontWeight: 900, color: '#0b1528' }}>
+                    ${(directProduct.price * directQuantity).toLocaleString('es-CO')} COP
+                  </span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: '#fff', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '2px 8px' }}>
+                    <button type="button" onClick={() => setDirectQuantity(Math.max(1, directQuantity - 1))} style={{ border: 'none', background: 'none', cursor: 'pointer', fontWeight: 900 }}>-</button>
+                    <span style={{ fontSize: '0.82rem', fontWeight: 800 }}>{directQuantity}</span>
+                    <button type="button" onClick={() => setDirectQuantity(directQuantity + 1)} style={{ border: 'none', background: 'none', cursor: 'pointer', fontWeight: 900 }}>+</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Formulario de envío directo */}
+            <form onSubmit={handleSendDirectWhatsAppOrder} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <div>
+                <label style={{ fontSize: '0.78rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
+                  Nombre y Apellidos *
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="Tu nombre completo..."
+                  value={directCustomerInfo.name}
+                  onChange={(e) => setDirectCustomerInfo({ ...directCustomerInfo, name: e.target.value })}
+                  style={{ width: '100%', padding: '9px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
+                />
+              </div>
+
+              <div>
+                <label style={{ fontSize: '0.78rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
+                  Número de WhatsApp para coordinar entrega *
+                </label>
+                <input
+                  type="tel"
+                  required
+                  placeholder="Ej: 312 456 7890"
+                  value={directCustomerInfo.phone}
+                  onChange={(e) => setDirectCustomerInfo({ ...directCustomerInfo, phone: e.target.value })}
+                  style={{ width: '100%', padding: '9px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
+                />
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px' }}>
+                <div>
+                  <label style={{ fontSize: '0.78rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
+                    Ciudad de Destino *
+                  </label>
+                  <select
+                    value={directCustomerInfo.city}
+                    onChange={(e) => setDirectCustomerInfo({ ...directCustomerInfo, city: e.target.value })}
+                    style={{ width: '100%', padding: '9px 10px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.82rem', backgroundColor: '#fff' }}
+                  >
+                    {shippingRates.map((r) => (
+                      <option key={r.city} value={r.city}>{r.city} (${r.price.toLocaleString('es-CO')})</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label style={{ fontSize: '0.78rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
+                    Barrio / Sector *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Ej: El Poblado, Chapinero..."
+                    value={directCustomerInfo.barrio}
+                    onChange={(e) => setDirectCustomerInfo({ ...directCustomerInfo, barrio: e.target.value })}
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label style={{ fontSize: '0.78rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
+                  Dirección Completa de Entrega *
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="Calle / Carrera / Apto o Casa..."
+                  value={directCustomerInfo.address}
+                  onChange={(e) => setDirectCustomerInfo({ ...directCustomerInfo, address: e.target.value })}
+                  style={{ width: '100%', padding: '9px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
+                />
+              </div>
+
+              <div>
+                <label style={{ fontSize: '0.78rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
+                  Notas u Observaciones (Opcional)
+                </label>
+                <input
+                  type="text"
+                  placeholder="Punto de referencia, horario preferido..."
+                  value={directCustomerInfo.notes}
+                  onChange={(e) => setDirectCustomerInfo({ ...directCustomerInfo, notes: e.target.value })}
+                  style={{ width: '100%', padding: '9px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.85rem' }}
+                />
+              </div>
+
+              {/* Total Final */}
+              <div style={{ backgroundColor: '#f0fdf4', padding: '12px 14px', borderRadius: '12px', border: '1px solid #bbf7d0', marginTop: '6px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#166534', marginBottom: '4px' }}>
+                  <span>Subtotal ({directQuantity} und):</span>
+                  <strong>${(directProduct.price * directQuantity).toLocaleString('es-CO')} COP</strong>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#166534', marginBottom: '6px' }}>
+                  <span>Envío a {directCustomerInfo.city}:</span>
+                  <strong>{directProduct.price * directQuantity >= 150000 ? '¡Gratis!' : `$${((shippingRates.find(r => r.city === directCustomerInfo.city)?.price) || 12000).toLocaleString('es-CO')} COP`}</strong>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '1.05rem', fontWeight: 900, color: '#14532d', borderTop: '1px dashed #86efac', paddingTop: '6px' }}>
+                  <span>Total a Pagar:</span>
+                  <span>${((directProduct.price * directQuantity) + (directProduct.price * directQuantity >= 150000 ? 0 : ((shippingRates.find(r => r.city === directCustomerInfo.city)?.price) || 12000))).toLocaleString('es-CO')} COP</span>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                style={{
+                  marginTop: '8px',
+                  width: '100%',
+                  padding: '14px',
+                  borderRadius: '12px',
+                  backgroundColor: '#16a34a',
+                  color: '#ffffff',
+                  border: 'none',
+                  fontWeight: 900,
+                  fontSize: '0.95rem',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '8px',
+                  boxShadow: '0 4px 14px rgba(22, 163, 74, 0.4)',
+                }}
+              >
+                <WhatsAppOfficialLogo size={20} />
+                <span>Confirmar y Enviar Pedido a WhatsApp</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ============================================================== */}
+      {/* 8. MODAL DE POLÍTICAS DE LA TIENDA                              */}
+      {/* ============================================================== */}
+      {policyModalType && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 80,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: 'rgba(15, 23, 42, 0.65)',
+            backdropFilter: 'blur(4px)',
+            padding: '20px',
+          }}
+          onClick={() => setPolicyModalType(null)}
+        >
+          <div
+            style={{
+              width: '100%',
+              maxWidth: '520px',
+              backgroundColor: '#ffffff',
+              borderRadius: '24px',
+              padding: '28px',
+              boxShadow: '0 20px 40px rgba(0,0,0,0.2)',
+              maxHeight: '80vh',
+              overflowY: 'auto',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid #f1f5f9', paddingBottom: '12px' }}>
+              <h3 style={{ fontSize: '1.2rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
+                {policyModalType === 'shipping' && '🚚 Políticas de Envío y Tiempos de Entrega'}
+                {policyModalType === 'returns' && '🔄 Políticas de Cambio & Garantías'}
+                {policyModalType === 'terms' && '📜 Términos del Servicio & Privacidad'}
+              </h3>
+              <button onClick={() => setPolicyModalType(null)} style={{ border: 'none', background: 'none', color: '#64748b', cursor: 'pointer' }}>
+                <X size={20} />
+              </button>
+            </div>
+
+            <div style={{ fontSize: '0.88rem', color: '#475569', lineHeight: 1.6 }}>
+              {policyModalType === 'shipping' && (
+                store.shipping_policy ? (
+                  <div style={{ whiteSpace: 'pre-wrap' }}>{store.shipping_policy}</div>
+                ) : (
+                  <div>
+                    <p>En <strong>{store.name}</strong> realizamos despachos a nivel nacional a través de transportadoras aliadas certificadas (Coordinadora, Inter Rapidísimo, Servientrega y Envía).</p>
+                    <p><strong>Tiempos de entrega habituales:</strong><br/>
+                    • Bogotá y Medellín: 1 a 2 días hábiles.<br/>
+                    • Cali, Barranquilla, Bucaramanga y Eje Cafetero: 2 a 3 días hábiles.<br/>
+                    • Resto de Colombia y destinos especiales: 3 a 5 días hábiles.</p>
+                    <p>Una vez despachado el paquete, te notificamos por WhatsApp el número de guía para que puedas rastrearlo en tiempo real.</p>
+                  </div>
+                )
+              )}
+
+              {policyModalType === 'returns' && (
+                store.returns_policy ? (
+                  <div style={{ whiteSpace: 'pre-wrap' }}>{store.returns_policy}</div>
+                ) : (
+                  <div>
+                    <p>Tu satisfacción es nuestra prioridad en <strong>{store.name}</strong>.</p>
+                    <p><strong>Condiciones para cambios de talla o referencia:</strong><br/>
+                    • Cuentas con un plazo de hasta 30 días calendario tras recibir tu pedido.<br/>
+                    • La prenda o artículo debe estar en su estado original, sin señales de uso, con etiquetas y empaque original intacto.<br/>
+                    • Para iniciar una solicitud de cambio, comunícate directamente con nuestra línea de WhatsApp oficial.</p>
+                  </div>
+                )
+              )}
+
+              {policyModalType === 'terms' && (
+                store.terms_policy ? (
+                  <div style={{ whiteSpace: 'pre-wrap' }}>{store.terms_policy}</div>
+                ) : (
+                  <div>
+                    <p>Al realizar una compra en <strong>{store.name}</strong> a través de nuestra plataforma Zeply, aceptas que los pedidos son coordinados directamente con la tienda por medio de WhatsApp.</p>
+                    <p><strong>Protección de datos personales:</strong><br/>
+                    Tus datos de contacto, dirección y teléfono se emplean exclusivamente para la gestión de la compra, facturación y despacho de tu orden, garantizando la total privacidad y confidencialidad.</p>
+                  </div>
+                )
+              )}
+            </div>
+
+            <button
+              onClick={() => setPolicyModalType(null)}
+              style={{
+                marginTop: '20px',
+                width: '100%',
+                padding: '11px',
+                borderRadius: '10px',
+                backgroundColor: primaryColor,
+                color: '#ffffff',
+                border: 'none',
+                fontWeight: 800,
+                cursor: 'pointer',
+              }}
+            >
+              Entendido
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ============================================================== */}
+      {/* 9. BOTÓN FLOTANTE OFICIAL DE WHATSAPP                           */}
+      {/* ============================================================== */}
+      {store.floating_whatsapp !== false && (
+        <a
+          href={`https://api.whatsapp.com/send?phone=${(store.whatsapp || '573124567890').replace(/\D/g, '')}&text=${encodeURIComponent(`Hola ${store.name}, tengo una consulta sobre sus productos.`)}`}
+          target="_blank"
+          rel="noreferrer"
+          title="Chatea con nosotros por WhatsApp"
+          style={{
+            position: 'fixed',
+            bottom: '24px',
+            right: '24px',
+            zIndex: 50,
+            width: '56px',
+            height: '56px',
+            borderRadius: '50%',
+            backgroundColor: '#25D366',
+            color: '#ffffff',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            boxShadow: '0 6px 20px rgba(37, 211, 102, 0.45)',
+            cursor: 'pointer',
+            transition: 'transform 0.2s, box-shadow 0.2s',
+          }}
+          className="hover:scale-105"
+        >
+          <WhatsAppOfficialLogo size={32} />
+        </a>
+      )}
 
       <style>{`
         @keyframes spin { to { transform: rotate(360deg); } }
