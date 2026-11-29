@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import confetti from 'canvas-confetti';
 import { 
-  Store, 
   ArrowRight, 
   CheckCircle2, 
   Sparkles,
@@ -543,10 +542,16 @@ export default function ClientRegister() {
           >
             {/* Header del Modal */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Store size={22} color="#0050f0" />
-                <span style={{ fontWeight: 900, fontSize: '1.2rem', color: '#0b1528' }}>zeply</span>
-              </div>
+              <img
+                src="/zeply-logo.png"
+                alt="Zeply"
+                style={{
+                  height: '28px',
+                  width: 'auto',
+                  display: 'block',
+                  imageRendering: '-webkit-optimize-contrast',
+                }}
+              />
               <button
                 type="button"
                 onClick={handleFinishOnboarding}

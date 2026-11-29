@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
 import EmyLandingFunnel from '../components/EmyLandingFunnel';
+import ClothingShoesLanding from '../components/templates/clothing-and-shoes/ClothingShoesLanding';
 import {
   ShoppingBag,
   Search,
@@ -1127,6 +1128,25 @@ export default function StoreFront() {
         product={targetProduct}
         store={store}
         isModal={false}
+      />
+    );
+  }
+
+  // Plantilla independiente de alto rendimiento para el nicho de Ropa y Calzado (React + Tailwind)
+  const isClothingAndShoesTheme =
+    activeThemeId === 'clothing-and-shoes' ||
+    searchParams.get('theme') === 'clothing-and-shoes' ||
+    searchParams.get('plantilla') === 'ropa-calzado' ||
+    (typeof window !== 'undefined' && (
+      window.location.pathname.includes('ropa-calzado') ||
+      window.location.pathname.includes('clothing-and-shoes')
+    ));
+
+  if (isClothingAndShoesTheme) {
+    return (
+      <ClothingShoesLanding
+        store={store}
+        products={products}
       />
     );
   }

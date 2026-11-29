@@ -9,6 +9,7 @@ const ClientDashboard = lazy(() => import('./pages/ClientDashboard'));
 const MasterLogin = lazy(() => import('./pages/MasterLogin'));
 const MasterDashboard = lazy(() => import('./pages/MasterDashboard'));
 const StoreFront = lazy(() => import('./pages/StoreFront'));
+const ClothingShoesLanding = lazy(() => import('./components/templates/clothing-and-shoes/ClothingShoesLanding'));
 
 // Componente de carga suave con estética Zeply
 function PageLoadingFallback() {
@@ -93,6 +94,11 @@ export default function App() {
           <Route path="/tienda" element={<StoreFront />} />
           <Route path="/landing/:slug" element={<StoreFront />} />
           <Route path="/landing/:slug/:productId" element={<StoreFront />} />
+
+          {/* Plantilla Especializada Independiente: Ropa y Calzado */}
+          <Route path="/plantillas/ropa-calzado" element={<ClothingShoesLanding />} />
+          <Route path="/plantilla/ropa-calzado" element={<ClothingShoesLanding />} />
+          <Route path="/landing-ropa-zapatos" element={<ClothingShoesLanding />} />
 
           {/* Rutas Protegidas y Ocultas del Panel Central de Zeply */}
           <Route path="/zeply-core-v9x" element={<MasterLogin />} />

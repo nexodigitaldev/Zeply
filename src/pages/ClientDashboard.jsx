@@ -5952,6 +5952,16 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '24px' }}>
                 {[
                   {
+                    id: 'clothing-and-shoes',
+                    name: 'Urbano (Ropa, Sneakers & Shopify)',
+                    niche: 'Moda Urbana, Sneakers & Streetwear',
+                    tag: '🔥 Nueva Landing Especializada',
+                    plan: 'STARTER',
+                    color: '#0f172a',
+                    img: 'https://images.unsplash.com/photo-1552346154-21d32810aba3?w=700&auto=format&fit=crop&q=80',
+                    desc: 'Landing independiente en React + Tailwind con banners de ofertas (2x1, -40%, envío gratis), catálogo con filtros de tallas (EUR/letras) y ficha de producto con checkout de Shopify.',
+                  },
+                  {
                     id: 'toluca-electronics',
                     name: 'Toluca (Electrónica & Mega Menú)',
                     niche: 'Tecnología, Audio & Gadgets',
@@ -6121,6 +6131,134 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                   );
                 })}
               </div>
+
+              {/* Panel de Personalización Exclusivo de la Plantilla de Ropa y Zapatos */}
+              {selectedTheme === 'clothing-and-shoes' && (
+                <div style={{ marginTop: '32px', padding: '28px', backgroundColor: '#ffffff', borderRadius: '24px', border: '1px solid #e2e8f0', boxShadow: '0 8px 30px rgba(0,0,0,0.04)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
+                    <div>
+                      <span style={{ fontSize: '0.72rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#0050f0', display: 'block', marginBottom: '4px' }}>
+                        Configuración Activa de Plantilla
+                      </span>
+                      <h3 style={{ fontSize: '1.25rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
+                        Personalizar Landing de Ropa, Calzado & Shopify
+                      </h3>
+                      <p style={{ fontSize: '0.84rem', color: '#64748b', margin: '4px 0 0' }}>
+                        Ajusta tu paleta de colores corporativos, edita los 3 banners de ofertas y conecta tu checkout de Shopify.
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => window.open(`/tienda/${store?.slug}?theme=clothing-and-shoes`, '_blank')}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px',
+                        padding: '10px 18px',
+                        borderRadius: '999px',
+                        backgroundColor: '#0f172a',
+                        color: '#ffffff',
+                        fontWeight: 800,
+                        fontSize: '0.84rem',
+                        border: 'none',
+                        cursor: 'pointer',
+                        boxShadow: '0 4px 14px rgba(15, 23, 42, 0.25)',
+                      }}
+                    >
+                      <Eye size={15} />
+                      <span>Previsualizar Mi Landing</span>
+                    </button>
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px', marginBottom: '24px' }}>
+                    {/* Color Primario */}
+                    <div style={{ padding: '16px', borderRadius: '16px', backgroundColor: '#f8fafc', border: '1px solid #e2e8f0' }}>
+                      <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 800, color: '#334155', marginBottom: '8px' }}>
+                        Color Primario (Header, Títulos & Botones):
+                      </label>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <input
+                          type="color"
+                          value={primaryColor}
+                          onChange={(e) => {
+                            setPrimaryColor(e.target.value);
+                            setBrandColors({ ...brandColors, primary: e.target.value });
+                            localStorage.setItem(`zeply_store_colors_${store?.slug}`, JSON.stringify({ ...brandColors, primary: e.target.value }));
+                          }}
+                          style={{ width: '42px', height: '42px', borderRadius: '12px', border: '1px solid #cbd5e1', cursor: 'pointer', padding: '2px' }}
+                        />
+                        <span style={{ fontFamily: 'monospace', fontWeight: 800, color: '#0f172a', fontSize: '0.9rem' }}>
+                          {primaryColor}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Color de Acento / Checkout */}
+                    <div style={{ padding: '16px', borderRadius: '16px', backgroundColor: '#f8fafc', border: '1px solid #e2e8f0' }}>
+                      <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 800, color: '#334155', marginBottom: '8px' }}>
+                        Color de Acento (Botón Comprar Shopify):
+                      </label>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <input
+                          type="color"
+                          value={brandColors.accent || '#10b981'}
+                          onChange={(e) => {
+                            const newCols = { ...brandColors, accent: e.target.value };
+                            setBrandColors(newCols);
+                            localStorage.setItem(`zeply_store_colors_${store?.slug}`, JSON.stringify(newCols));
+                          }}
+                          style={{ width: '42px', height: '42px', borderRadius: '12px', border: '1px solid #cbd5e1', cursor: 'pointer', padding: '2px' }}
+                        />
+                        <span style={{ fontFamily: 'monospace', fontWeight: 800, color: '#0f172a', fontSize: '0.9rem' }}>
+                          {brandColors.accent || '#10b981'}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Conexión Dominio Shopify */}
+                    <div style={{ padding: '16px', borderRadius: '16px', backgroundColor: '#f8fafc', border: '1px solid #e2e8f0' }}>
+                      <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 800, color: '#334155', marginBottom: '8px' }}>
+                        Dominio Shopify (Checkout 1-Clic):
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="tu-tienda.myshopify.com"
+                        value={store?.shopify_domain || ''}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setStore({ ...store, shopify_domain: val });
+                          localStorage.setItem(`zeply_shopify_domain_${store?.slug}`, val);
+                        }}
+                        style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.85rem', fontWeight: 600, color: '#0f172a' }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Resumen de Banners de Ofertas Administrables */}
+                  <div style={{ padding: '18px', borderRadius: '16px', backgroundColor: '#f1f5f9', border: '1px solid #e2e8f0' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
+                      <span style={{ fontSize: '0.82rem', fontWeight: 800, color: '#0f172a' }}>
+                        ⚡ Banners de Ofertas en la Home (Funcionales):
+                      </span>
+                      <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#10b981', backgroundColor: '#ecfdf5', padding: '3px 8px', borderRadius: '6px' }}>
+                        ● 3 Campañas Activas (2x1, -40%, Envío Gratis)
+                      </span>
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px', fontSize: '0.78rem', color: '#475569' }}>
+                      <div style={{ padding: '10px', backgroundColor: '#ffffff', borderRadius: '10px', border: '1px solid #e2e8f0' }}>
+                        <strong style={{ color: '#e11d48' }}>Banner 1:</strong> 2x1 en Sneakers Urbanos (Filtra calzado automáticamente)
+                      </div>
+                      <div style={{ padding: '10px', backgroundColor: '#ffffff', borderRadius: '10px', border: '1px solid #e2e8f0' }}>
+                        <strong style={{ color: '#d97706' }}>Banner 2:</strong> -40% Liquidación en Hoodies y Chaquetas
+                      </div>
+                      <div style={{ padding: '10px', backgroundColor: '#ffffff', borderRadius: '10px', border: '1px solid #e2e8f0' }}>
+                        <strong style={{ color: '#059669' }}>Banner 3:</strong> Envío Gratis en Outfit Completo (Calzado + Prenda)
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
