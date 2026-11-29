@@ -19,7 +19,7 @@ export default function RoiCalculator() {
 
   // Cálculos de conversión:
   // Modo manual: ~2% de conversión (muchos se pierden por falta de respuesta o fotos perdidas)
-  // Modo Zeply: ~7.2% de conversión (catálogo accesible 24/7 + revista interactiva + checkout instantáneo)
+  // Modo Zeply: ~7.2% de conversión (catálogo accesible 24/7 + embudo de venta + checkout instantáneo)
   const monthlyChats = dailyChats * 30;
   
   const manualOrders = Math.round(monthlyChats * 0.02);

@@ -39,7 +39,7 @@ export default function ProblemVsSolution() {
       feature: 'Disponibilidad y ventas 24/7',
       manual: 'Si estás dormido o almorzando, el cliente se va a tu competencia.',
       traditional: 'Funciona 24/7 pero con alta tasa de abandono de carrito (80%).',
-      zeply: 'Tu tienda y revista digital venden 24/7 y te dejan los pedidos listos.',
+      zeply: 'Tu tienda y embudos de venta venden 24/7 y te dejan los pedidos listos.',
     },
     {
       feature: 'Cobros y dinero de las ventas',
@@ -389,7 +389,7 @@ export default function ProblemVsSolution() {
                     3. Con Zeply
                   </h3>
                   <span style={{ fontSize: '0.78rem', color: '#0d9488', fontWeight: 700 }}>
-                    Tienda + WhatsApp + Revista PDF
+                    Tienda + WhatsApp + Embudos IA
                   </span>
                 </div>
               </div>

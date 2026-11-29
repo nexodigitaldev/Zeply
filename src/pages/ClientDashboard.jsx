@@ -1822,28 +1822,6 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
       </button>
 
       <button
-        onClick={() => { setActiveTab('magazine'); setMobileSidebarOpen(false); }}
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '12px',
-          padding: '11px 14px',
-          borderRadius: '12px',
-          border: 'none',
-          width: '100%',
-          textAlign: 'left',
-          fontSize: '0.88rem',
-          fontWeight: 700,
-          cursor: 'pointer',
-          backgroundColor: activeTab === 'magazine' ? `${primaryColor}15` : 'transparent',
-          color: activeTab === 'magazine' ? primaryColor : '#475569',
-        }}
-      >
-        <BookOpen size={18} />
-        <span>Revista Digital PDF</span>
-      </button>
-
-      <button
         onClick={() => { setActiveTab('profile'); setMobileSidebarOpen(false); }}
         style={{
           display: 'flex',
@@ -4665,7 +4643,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
 
                   <h4 style={{ fontWeight: 900, fontSize: '1.1rem', margin: '0 0 4px', color: '#0b1528' }}>{store?.name}</h4>
                   <p style={{ fontSize: '0.78rem', color: '#64748b', margin: '0 0 16px' }}>
-                    Escanea para ver el menú digital con tienda, revista y redes sociales
+                    Escanea para ver el menú digital con tienda oficial y redes sociales
                   </p>
 
                   <a
@@ -4705,14 +4683,6 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                         <span>Ver Tienda Online Oficial</span>
                       </button>
 
-                      <button
-                        onClick={() => window.open(`/revista/${store?.slug}`, '_blank')}
-                        style={{ padding: '9px 12px', borderRadius: '8px', backgroundColor: '#0f172a', color: '#fff', border: 'none', fontWeight: 800, fontSize: '0.8rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', cursor: 'pointer' }}
-                      >
-                        <BookOpen size={14} />
-                        <span>Catálogo Revista 3D Interactiva</span>
-                      </button>
-
                       {socialLinks.instagram && (
                         <div style={{ padding: '8px 12px', borderRadius: '8px', backgroundColor: '#ffffff', border: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.78rem', fontWeight: 700, color: '#1e293b' }}>
                           <InstagramLogo size={16} />
@@ -4741,94 +4711,6 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           )}
 
           {/* ============================================================== */}
-          {/* MÓDULO 8: REVISTA DIGITAL PDF                                  */}
-          {/* ============================================================== */}
-          {activeTab === 'magazine' && (
-            <div style={{ width: '100%' }}>
-              <div style={{ marginBottom: '22px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-                <div>
-                  <h2 style={{ fontSize: '1.5rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
-                    Catálogo Revista Digital 3D & PDF
-                  </h2>
-                  <p style={{ fontSize: '0.85rem', color: '#64748b', margin: '4px 0 0' }}>
-                    Experiencia interactiva estilo catálogo Avon/Ésika de 2 páginas con pedidos directos a WhatsApp
-                  </p>
-                </div>
-                <div style={{ display: 'flex', gap: '10px' }}>
-                  <Link
-                    to={`/revista/${store?.slug}`}
-                    target="_blank"
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '8px',
-                      padding: '10px 18px',
-                      borderRadius: '999px',
-                      backgroundColor: primaryColor,
-                      color: '#ffffff',
-                      fontWeight: 800,
-                      fontSize: '0.85rem',
-                      textDecoration: 'none',
-                    }}
-                  >
-                    <BookOpen size={16} />
-                    <span>Ver Revista Flipbook 3D</span>
-                    <ExternalLink size={14} />
-                  </Link>
-                  <button
-                    onClick={() => {
-                      showToast('Generando PDF...');
-                      downloadStorePdfCatalog(store, products);
-                    }}
-                    style={{
-                      padding: '10px 18px',
-                      borderRadius: '999px',
-                      backgroundColor: '#ffffff',
-                      border: '1px solid #cbd5e1',
-                      fontWeight: 800,
-                      fontSize: '0.85rem',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    Descargar PDF
-                  </button>
-                </div>
-              </div>
-
-              <div style={{ backgroundColor: '#0f172a', borderRadius: '24px', padding: '40px 20px', textAlign: 'center', color: '#ffffff' }}>
-                <BookOpen size={48} color={primaryColor} style={{ margin: '0 auto 16px' }} />
-                <h3 style={{ fontSize: '1.3rem', fontWeight: 900, margin: '0 0 8px' }}>
-                  Revista Interactiva de 2 Hojas Lista para Compartir
-                </h3>
-                <p style={{ fontSize: '0.85rem', color: '#94a3b8', maxWidth: '600px', margin: '0 auto 20px' }}>
-                  Tus clientes pueden hojear tus {products.length} productos con efecto de libro abierto realista y ordenar de inmediato por WhatsApp.
-                </p>
-                <Link
-                  to={`/revista/${store?.slug}`}
-                  target="_blank"
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                    padding: '12px 24px',
-                    borderRadius: '12px',
-                    backgroundColor: '#16a34a',
-                    color: '#ffffff',
-                    fontWeight: 900,
-                    textDecoration: 'none',
-                    fontSize: '0.9rem',
-                  }}
-                >
-                  <span>Abrir Revista en Pantalla Completa</span>
-                  <ExternalLink size={16} />
-                </Link>
-              </div>
-            </div>
-          )}
-
-          {/* ============================================================== */}
-          {/* MÓDULO 8: PERFIL DE TIENDA & AJUSTES INTEGRALES                */}
-                    {/* ============================================================== */}
           {/* MÓDULO 8: PERFIL DE TIENDA & POLÍTICAS INDEPENDIENTES CON IA   */}
           {/* ============================================================== */}
           {activeTab === 'profile' && (

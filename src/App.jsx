@@ -8,7 +8,6 @@ const ClientLogin = lazy(() => import('./pages/ClientLogin'));
 const ClientDashboard = lazy(() => import('./pages/ClientDashboard'));
 const MasterLogin = lazy(() => import('./pages/MasterLogin'));
 const MasterDashboard = lazy(() => import('./pages/MasterDashboard'));
-const MagazineViewer = lazy(() => import('./pages/MagazineViewer'));
 const StoreFront = lazy(() => import('./pages/StoreFront'));
 
 // Componente de carga suave con estética Zeply
@@ -30,12 +29,12 @@ function PageLoadingFallback() {
             height: '42px',
             borderRadius: '50%',
             border: '3px solid #e0f2fe',
-            borderTopColor: '#0ea5e9',
+            borderTopColor: '#0050f0',
             animation: 'spin 0.8s linear infinite',
             margin: '0 auto 12px',
           }}
         />
-        <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#0d9488' }}>
+        <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#0050f0' }}>
           Zeply • Cargando...
         </span>
       </div>
@@ -48,21 +47,25 @@ function PageLoadingFallback() {
   );
 }
 
-// Guardián de seguridad: Solo permite el acceso al Real Admin si tiene sesión válida
+// Guardián de seguridad: Solo permite el acceso al Panel Central si tiene sesión válida y vigente
 function ProtectedAdminRoute({ children }) {
   const session = localStorage.getItem('zeply_master_admin_session');
   if (!session) {
-    return <Navigate to="/rey-admin" replace />;
+    return <Navigate to="/zeply-core-v9x" replace />;
   }
   try {
     const parsed = JSON.parse(session);
-    if (parsed.email !== 'nexodigitaldev@gmail.com') {
+    const maxAgeMs = 8 * 60 * 60 * 1000; // 8 horas de sesión máxima
+    const loginTime = parsed.loginAt ? new Date(parsed.loginAt).getTime() : 0;
+    const isExpired = !loginTime || Date.now() - loginTime > maxAgeMs;
+
+    if (parsed.email !== 'nexodigitaldev@gmail.com' || parsed.role !== 'CORE_OWNER' || isExpired) {
       localStorage.removeItem('zeply_master_admin_session');
-      return <Navigate to="/rey-admin" replace />;
+      return <Navigate to="/zeply-core-v9x" replace />;
     }
   } catch {
     localStorage.removeItem('zeply_master_admin_session');
-    return <Navigate to="/rey-admin" replace />;
+    return <Navigate to="/zeply-core-v9x" replace />;
   }
   return children;
 }
@@ -72,9 +75,9 @@ export default function App() {
     <BrowserRouter>
       <Suspense fallback={<PageLoadingFallback />}>
         <Routes>
-          {/* Landing Page Principal de Zeply con SEO, GEO y Animaciones */}
+          {/* Landing Page Principal de Zeply */}
           <Route path="/" element={<LandingPage />} />
-          
+
           {/* Registro y Creación de Tiendas para Clientes */}
           <Route path="/registro" element={<ClientRegister />} />
           <Route path="/portal/register" element={<ClientRegister />} />
@@ -85,26 +88,31 @@ export default function App() {
           <Route path="/portal" element={<ClientDashboard />} />
           <Route path="/portal/dashboard" element={<ClientDashboard />} />
 
-          {/* Tienda Online Pública con Carrito Lateral y Banners */}
+          {/* Tienda Online Pública con Carrito Lateral y Embudos */}
           <Route path="/tienda/:slug" element={<StoreFront />} />
           <Route path="/tienda" element={<StoreFront />} />
           <Route path="/landing/:slug" element={<StoreFront />} />
           <Route path="/landing/:slug/:productId" element={<StoreFront />} />
 
-          {/* Revista Digital Interactiva (Pública para clientes y tiendas) */}
-          <Route path="/revista/:slug" element={<MagazineViewer />} />
-          <Route path="/revista" element={<MagazineViewer />} />
-
-          {/* Rutas de Acceso Real Admin / Superadmin */}
-          <Route path="/rey-admin" element={<MasterLogin />} />
+          {/* Rutas Protegidas y Ocultas del Panel Central de Zeply */}
+          <Route path="/zeply-core-v9x" element={<MasterLogin />} />
           <Route
-            path="/rey-admin/dashboard"
+            path="/zeply-core-v9x/console"
             element={
               <ProtectedAdminRoute>
                 <MasterDashboard />
               </ProtectedAdminRoute>
             }
           />
+
+          {/* Bloqueo de rutas de sondeo comunes (/admin, /dashboard, /rey-admin, /wp-admin) */}
+          <Route path="/admin" element={<Navigate to="/" replace />} />
+          <Route path="/admin/*" element={<Navigate to="/" replace />} />
+          <Route path="/dashboard" element={<Navigate to="/" replace />} />
+          <Route path="/dashboard/*" element={<Navigate to="/" replace />} />
+          <Route path="/rey-admin" element={<Navigate to="/" replace />} />
+          <Route path="/rey-admin/*" element={<Navigate to="/" replace />} />
+          <Route path="/wp-admin" element={<Navigate to="/" replace />} />
 
           {/* Fallback de seguridad al home */}
           <Route path="*" element={<Navigate to="/" replace />} />

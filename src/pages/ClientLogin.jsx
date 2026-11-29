@@ -2,6 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Store, ArrowRight, Eye, EyeOff, Sparkles, CheckCircle2 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import {
+  sanitizeInput,
+  isValidEmail,
+  checkLoginRateLimit,
+  recordFailedLoginAttempt,
+  resetLoginRateLimit,
+  formatRemainingLockTime,
+} from '../lib/security';
 
 const ENTREPRENEUR_PHOTOS = [
   {
@@ -54,18 +62,46 @@ export default function ClientLogin() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [currentPhotoIndex, setCurrentPhotoIndex] = useState(0);
+  const [rateLimitState, setRateLimitState] = useState(() => checkLoginRateLimit('client_login'));
 
   useEffect(() => {
     const photoTimer = setInterval(() => {
       setCurrentPhotoIndex((prev) => (prev + 1) % ENTREPRENEUR_PHOTOS.length);
     }, 4500);
-    return () => clearInterval(photoTimer);
+    const rlTimer = setInterval(() => {
+      setRateLimitState(checkLoginRateLimit('client_login'));
+    }, 1000);
+    return () => {
+      clearInterval(photoTimer);
+      clearInterval(rlTimer);
+    };
   }, []);
 
   const handleLogin = async (e) => {
     e.preventDefault();
     setErrorMsg('');
+
+    const currentRL = checkLoginRateLimit('client_login');
+    setRateLimitState(currentRL);
+    if (currentRL.blocked) {
+      setErrorMsg(`Demasiados intentos fallidos. Intenta de nuevo en ${formatRemainingLockTime(currentRL.remainingSeconds)}.`);
+      return;
+    }
+
+    const cleanEmail = sanitizeInput(email).toLowerCase();
+    if (!isValidEmail(cleanEmail) || password.trim().length < 4) {
+      const updatedRL = recordFailedLoginAttempt('client_login', cleanEmail || 'invalido');
+      setRateLimitState(updatedRL);
+      setErrorMsg(
+        updatedRL.blocked
+          ? `Cuenta bloqueada 30 min por seguridad (${formatRemainingLockTime(updatedRL.remainingSeconds)}).`
+          : `Correo o contraseña inválidos. Intentos restantes: ${updatedRL.remainingAttempts}.`
+      );
+      return;
+    }
+
     setLoading(true);
+    const safeSlugPrefix = cleanEmail.split('@')[0].replace(/[^a-z0-9-]/g, '');
 
     try {
       // 1. Verificar si hay tienda registrada en localStorage con este email
@@ -73,7 +109,8 @@ export default function ClientLogin() {
       if (localSession) {
         try {
           const parsed = JSON.parse(localSession);
-          if (parsed.email === email.trim() || email.includes('demo')) {
+          if (parsed.email === cleanEmail || cleanEmail.includes('demo')) {
+            resetLoginRateLimit('client_login');
             navigate('/portal/dashboard');
             return;
           }
@@ -82,12 +119,12 @@ export default function ClientLogin() {
         }
       }
 
-      // 2. Si no o es demo, consultar Supabase
+      // 2. Si no o es demo, consultar Supabase con slug sanitizado
       try {
         const { data: tenantData } = await supabase
           .from('tenants')
           .select('*')
-          .ilike('slug', `%${email.split('@')[0]}%`)
+          .ilike('slug', `%${safeSlugPrefix}%`)
           .limit(1);
 
         if (tenantData && tenantData.length > 0) {
@@ -102,9 +139,10 @@ export default function ClientLogin() {
             currency: t.currency || 'COP',
             currency_symbol: t.currency_symbol || '$',
             plan: t.plan || 'STARTER',
-            email: email,
+            email: cleanEmail,
             ownerName: t.name,
           };
+          resetLoginRateLimit('client_login');
           localStorage.setItem('zeply_client_session', JSON.stringify(newSession));
           navigate('/portal/dashboard');
           return;

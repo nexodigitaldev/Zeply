@@ -26,7 +26,7 @@ const STEPS = [
   {
     num: '02',
     title: 'Diseña tu tienda a tu estilo',
-    desc: 'Personaliza tu logotipo, colores de marca, banners deslizantes y activa tu revista digital interactiva con un solo clic.',
+    desc: 'Personaliza tu logotipo, colores de marca, banners deslizantes y elige tu plantilla profesional con un solo clic.',
     previewImg: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=700&auto=format&fit=crop&q=80',
     previewTitle: 'Banners & Identidad de Marca',
     previewPrice: 'Colores & Tipografías Propias',

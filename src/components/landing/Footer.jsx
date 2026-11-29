@@ -137,7 +137,7 @@ export default function Footer() {
           </h4>
           <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '11px', fontSize: '0.86rem' }}>
             <li><a href="#solucion" style={{ color: '#94a3b8', textDecoration: 'none' }}>Tiendas Online WhatsApp</a></li>
-            <li><a href="#revista-digital" style={{ color: '#94a3b8', textDecoration: 'none' }}>Revista Digital Interactiva PDF</a></li>
+            <li><a href="#beneficios" style={{ color: '#94a3b8', textDecoration: 'none' }}>Creador de Landings & Embudos IA</a></li>
             <li><a href="#comparativa" style={{ color: '#94a3b8', textDecoration: 'none' }}>Por Qué Elegir Zeply</a></li>
             <li><a href="#calculadora" style={{ color: '#94a3b8', textDecoration: 'none' }}>Simulador de Ventas & ROI</a></li>
             <li><a href="#precios" style={{ color: '#94a3b8', textDecoration: 'none' }}>Planes & Tarifas en COP</a></li>
@@ -306,7 +306,7 @@ export default function Footer() {
 
                 <div style={{ fontSize: '0.88rem', lineHeight: 1.65, color: '#475569', display: 'flex', flexDirection: 'column', gap: '14px' }}>
                   <p>
-                    <strong>1. Objeto del Servicio:</strong> Zeply proporciona una plataforma tecnológica en la nube (SaaS) que permite a comerciantes y marcas crear tiendas virtuales, catálogos en línea y revistas digitales interactivas para coordinar pedidos directamente a través de WhatsApp.
+                    <strong>1. Objeto del Servicio:</strong> Zeply proporciona una plataforma tecnológica en la nube (SaaS) que permite a comerciantes y marcas crear tiendas virtuales, catálogos en línea y embudos de venta para coordinar pedidos directamente a través de WhatsApp.
                   </p>
                   <p>
                     <strong>2. Cero Comisiones por Venta:</strong> Zeply no cobra porcentajes ni comisiones sobre el valor de los productos vendidos por los usuarios. Las transacciones comerciales son acordadas directamente entre el comerciante y el comprador final.

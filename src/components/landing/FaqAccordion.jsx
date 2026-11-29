@@ -206,7 +206,7 @@ export default function FaqAccordion() {
               lineHeight: 1.6,
             }}
           >
-            Todo lo que necesitas saber sobre tu tienda online, catálogo revista y cómo vender más por WhatsApp sin comisiones.
+            Todo lo que necesitas saber sobre tu tienda online, embudos de venta y cómo vender más por WhatsApp sin comisiones.
           </p>
         </div>
 

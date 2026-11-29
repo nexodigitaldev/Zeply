@@ -3,7 +3,6 @@ import Navbar from '../components/landing/Navbar';
 import HeroSection from '../components/landing/HeroSection';
 import StatsTicker from '../components/landing/StatsTicker';
 import ProblemVsSolution from '../components/landing/ProblemVsSolution';
-import MagazineFlipbook from '../components/landing/MagazineFlipbook';
 import StoreShowcase from '../components/landing/StoreShowcase';
 import RoiCalculator from '../components/landing/RoiCalculator';
 import FeaturesGrid from '../components/landing/FeaturesGrid';
@@ -28,11 +27,6 @@ export default function LandingPage() {
         {/* Por Qué Contratarnos: La Solución a los Chats de WhatsApp */}
         <div id="solucion">
           <ProblemVsSolution />
-        </div>
-
-        {/* Exclusivo Catálogo Revista Digital Estilo Avon/Ésika con Hojas que se Pasan */}
-        <div id="revista-digital">
-          <MagazineFlipbook />
         </div>
 
         {/* Vitrina de Tiendas con Botón Estático "Pedir por WhatsApp" */}

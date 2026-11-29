@@ -17,8 +17,8 @@ export default function FeaturesGrid() {
   const features = [
     {
       icon: BookOpen,
-      title: 'Revista Digital PDF Interactiva',
-      desc: 'El formato visual más atractivo del mercado. Tus clientes hojean tu catálogo como una revista de moda o tecnología de alta calidad y compran con un toque.',
+      title: 'Creador de Landings & Embudos IA',
+      desc: 'Genera páginas de aterrizaje de alta conversión para tus productos estrella en segundos con copy persuasivo, oferta y botón de pago contraentrega.',
       badge: 'EXCLUSIVO ZEPLY',
       color: '#0d9488',
       bg: '#f0fdfa',

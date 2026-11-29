@@ -9,7 +9,7 @@ export default function Navbar() {
 
   const navLinks = [
     { label: 'Beneficios', href: '#beneficios' },
-    { label: 'Catálogo Revista', href: '#revista-digital' },
+    { label: 'Tiendas Demo', href: '#tiendas' },
     { label: 'Precios', href: '#precios' },
     { label: 'Preguntas', href: '#faq' },
   ];
