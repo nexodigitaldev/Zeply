@@ -9,7 +9,8 @@ import {
   ShoppingBag,
   Eye,
   Truck,
-  Check
+  Check,
+  Star
 } from 'lucide-react';
 
 const WhatsAppIcon = ({ size = 18, color = '#ffffff' }) => (
@@ -19,12 +20,12 @@ const WhatsAppIcon = ({ size = 18, color = '#ffffff' }) => (
 );
 
 const NICHES = [
-  { text: 'Ropa & Moda', color: '#0ea5e9' },
-  { text: 'Calzado & Sneakers', color: '#10b981' },
-  { text: 'Joyería & Relojes', color: '#f59e0b' },
-  { text: 'Belleza & Skincare', color: '#ec4899' },
-  { text: 'Perfumería de Lujo', color: '#8b5cf6' },
-  { text: 'Tecnología & Celulares', color: '#06b6d4' },
+  { text: 'Ropa & Moda', color: '#0050f0' },
+  { text: 'Calzado & Sneakers', color: '#059669' },
+  { text: 'Joyería & Relojes', color: '#d97706' },
+  { text: 'Belleza & Skincare', color: '#db2777' },
+  { text: 'Perfumería de Lujo', color: '#7c3aed' },
+  { text: 'Tecnología & Celulares', color: '#0284c7' },
 ];
 
 export default function HeroSection() {
@@ -41,7 +42,7 @@ export default function HeroSection() {
       if (displayedText.length < fullText.length) {
         timer = setTimeout(() => {
           setDisplayedText(fullText.slice(0, displayedText.length + 1));
-        }, 90);
+        }, 85);
       } else {
         timer = setTimeout(() => {
           setIsDeleting(true);
@@ -51,7 +52,7 @@ export default function HeroSection() {
       if (displayedText.length > 0) {
         timer = setTimeout(() => {
           setDisplayedText(fullText.slice(0, displayedText.length - 1));
-        }, 45);
+        }, 40);
       } else {
         setIsDeleting(false);
         setNicheIdx((prev) => (prev + 1) % NICHES.length);
@@ -67,37 +68,25 @@ export default function HeroSection() {
     <section
       style={{
         position: 'relative',
-        minHeight: '94vh',
-        paddingTop: '120px',
-        paddingBottom: '70px',
-        background: 'radial-gradient(ellipse 90% 60% at 50% -15%, rgba(45, 212, 191, 0.22) 0%, rgba(14, 165, 233, 0.12) 40%, rgba(250, 252, 253, 0) 80%), #fafcfd',
+        minHeight: '92vh',
+        paddingTop: '125px',
+        paddingBottom: '80px',
+        backgroundColor: '#fafcfd',
         overflow: 'hidden',
       }}
     >
-      {/* Glows de fondo */}
+      {/* Glow suave superior */}
       <div
         style={{
           position: 'absolute',
-          top: '60px',
-          left: '8%',
-          width: '360px',
-          height: '360px',
+          top: '-10%',
+          left: '50%',
+          transform: 'translateX(-50%)',
+          width: '1000px',
+          height: '500px',
           borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(94, 234, 212, 0.25) 0%, rgba(255, 255, 255, 0) 70%)',
-          filter: 'blur(50px)',
-          pointerEvents: 'none',
-        }}
-      />
-      <div
-        style={{
-          position: 'absolute',
-          top: '180px',
-          right: '8%',
-          width: '420px',
-          height: '420px',
-          borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, rgba(255, 255, 255, 0) 70%)',
-          filter: 'blur(55px)',
+          background: 'radial-gradient(circle, rgba(224, 242, 254, 0.45) 0%, rgba(240, 253, 250, 0) 70%)',
+          filter: 'blur(70px)',
           pointerEvents: 'none',
         }}
       />
@@ -108,14 +97,14 @@ export default function HeroSection() {
           margin: '0 auto',
           padding: '0 24px',
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))',
           gap: '50px',
           alignItems: 'center',
           position: 'relative',
           zIndex: 10,
         }}
       >
-        {/* Columna Izquierda: Copy persuasivo con estilo máquina de escribir */}
+        {/* Columna Izquierda: Copy persuasivo con el nicho DEBAJO */}
         <div>
           {/* Badge Oficial */}
           <div
@@ -125,31 +114,24 @@ export default function HeroSection() {
               gap: '8px',
               padding: '6px 16px',
               borderRadius: '9999px',
-              background: 'linear-gradient(135deg, rgba(240, 253, 250, 0.95) 0%, rgba(224, 242, 254, 0.95) 100%)',
-              border: '1px solid rgba(45, 212, 191, 0.45)',
-              boxShadow: '0 2px 10px rgba(20, 184, 166, 0.12)',
+              backgroundColor: '#eff6ff',
+              border: '1px solid #bfdbfe',
               marginBottom: '20px',
             }}
           >
             <span
               style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: '18px',
-                height: '18px',
+                width: '8px',
+                height: '8px',
                 borderRadius: '50%',
-                background: '#10b981',
-                color: '#ffffff',
+                backgroundColor: '#0050f0',
               }}
-            >
-              <Zap size={11} strokeWidth={3} />
-            </span>
+            />
             <span
               style={{
                 fontSize: '0.82rem',
                 fontWeight: 800,
-                color: '#0d9488',
+                color: '#0050f0',
                 letterSpacing: '0.01em',
               }}
             >
@@ -157,37 +139,36 @@ export default function HeroSection() {
             </span>
           </div>
 
-          {/* H1 Principal con Efecto Escritura */}
+          {/* H1 Principal con el nicho DEBAJO en su propia línea */}
           <h1
             style={{
               fontFamily: 'var(--font-display)',
-              fontSize: 'clamp(2.4rem, 5vw, 3.8rem)',
+              fontSize: 'clamp(2.4rem, 4.6vw, 3.6rem)',
               fontWeight: 900,
               lineHeight: 1.15,
               letterSpacing: '-0.03em',
               color: '#0b1528',
-              marginBottom: '22px',
+              marginBottom: '20px',
             }}
           >
-            Crea tu Tienda Online para{' '}
-            <span
+            Crea tu Tienda Online para
+            <div
               style={{
                 color: activeColor,
-                borderBottom: `3px solid ${activeColor}`,
-                paddingBottom: '2px',
-                display: 'inline-block',
-                minWidth: '220px',
+                minHeight: '1.22em',
+                marginTop: '4px',
+                marginBottom: '4px',
+                fontWeight: 900,
               }}
             >
               {displayedText}
               <span style={{ animation: 'blink 1s step-end infinite', color: activeColor }}>|</span>
-            </span>
+            </div>
             <span
               style={{
                 display: 'block',
-                fontSize: 'clamp(1.9rem, 4vw, 2.8rem)',
-                color: '#0284c7',
-                marginTop: '8px',
+                fontSize: 'clamp(1.9rem, 3.8vw, 2.7rem)',
+                color: '#0050f0',
                 fontWeight: 900,
               }}
             >
@@ -195,77 +176,76 @@ export default function HeroSection() {
             </span>
           </h1>
 
-          {/* Párrafo descriptivo con SEO y propuesta de valor */}
+          {/* Párrafo descriptivo */}
           <p
             style={{
               fontSize: '1.1rem',
               lineHeight: 1.65,
               color: '#475569',
               marginBottom: '32px',
-              maxWidth: '560px',
+              maxWidth: '520px',
             }}
           >
-            <strong>Deja de perder ventas en chats desordenados.</strong> Zeply te da una tienda web moderna, 
-            un catálogo con fotos por color, inventario por tallas y un carrito inteligente que envía el pedido 
-            listo con dirección y total directamente al WhatsApp de tu negocio.
+            Deja de perder ventas en chats desordenados. Zeply te da una tienda web moderna, un catálogo con fotos por color, inventario por tallas y un carrito inteligente que envía el pedido estructurado al WhatsApp de tu negocio.
           </p>
 
-          {/* Grupo de Botones CTA */}
+          {/* CTAs */}
           <div
             style={{
               display: 'flex',
               flexWrap: 'wrap',
-              gap: '16px',
+              gap: '14px',
               alignItems: 'center',
-              marginBottom: '36px',
+              marginBottom: '32px',
             }}
           >
             <Link
               to="/registro"
-              className="shimmer-button"
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '10px',
-                fontSize: '1.05rem',
-                fontWeight: 900,
-                color: '#ffffff',
-                padding: '16px 32px',
+                padding: '16px 36px',
                 borderRadius: '9999px',
+                backgroundColor: '#0050f0',
+                color: '#ffffff',
+                fontSize: '1.02rem',
+                fontWeight: 800,
                 textDecoration: 'none',
-                boxShadow: '0 8px 24px rgba(14, 165, 233, 0.35)',
+                boxShadow: '0 8px 24px rgba(0, 80, 240, 0.35)',
+                transition: 'all 0.25s ease',
               }}
+              className="btn-hover-scale"
             >
-              <Sparkles size={18} />
               <span>Crear mi Tienda Gratis (7 Días)</span>
               <ArrowRight size={18} />
             </Link>
 
             <Link
               to="/tienda/aura-moda"
-              target="_blank"
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '8px',
-                fontSize: '0.95rem',
-                fontWeight: 800,
-                color: '#0f172a',
-                padding: '15px 24px',
+                padding: '15px 26px',
                 borderRadius: '9999px',
                 backgroundColor: '#ffffff',
-                border: '1px solid #cbd5e1',
+                color: '#0b1528',
+                fontSize: '0.96rem',
+                fontWeight: 700,
                 textDecoration: 'none',
-                boxShadow: '0 4px 12px rgba(0, 0, 0, 0.04)',
-                transition: 'all 0.2s ease',
+                border: '1.5px solid #cbd5e1',
+                boxShadow: '0 2px 8px rgba(15, 23, 42, 0.05)',
+                transition: 'all 0.25s ease',
               }}
+              className="btn-hover-scale"
             >
-              <Eye size={17} color="#0284c7" />
-              <span>Ver Tienda Pública Demo</span>
+              <Eye size={17} color="#0050f0" />
+              <span>Ver Tienda Demo</span>
             </Link>
           </div>
 
-          {/* Sellos de Confianza */}
+          {/* Micro-Garantías */}
           <div
             style={{
               display: 'flex',
@@ -292,190 +272,161 @@ export default function HeroSection() {
           </div>
         </div>
 
-        {/* Columna Derecha: Mockup Estable, Grande y de Alta Conversión */}
-        <div style={{ display: 'flex', justifyContent: 'center', position: 'relative' }}>
-          {/* Tarjeta Dispositivo Tienda Online */}
+        {/* Columna Derecha: Composición Limpia Estilo Tiendanube (Foto Emprendedora + Celular Mockup Elegante) */}
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', position: 'relative' }}>
           <div
             style={{
-              width: '100%',
-              maxWidth: '430px',
-              backgroundColor: '#ffffff',
-              borderRadius: '32px',
-              overflow: 'hidden',
-              boxShadow: '0 25px 60px -12px rgba(11, 21, 40, 0.25), 0 0 0 1px rgba(226, 232, 240, 0.9)',
-              position: 'relative',
               display: 'flex',
-              flexDirection: 'column',
+              alignItems: 'flex-end',
+              gap: '16px',
+              position: 'relative',
+              maxWidth: '520px',
+              width: '100%',
             }}
           >
-            {/* Barra Superior de la Tienda */}
+            {/* Foto 1: Emprendedora Feliz en Boutique (Captura Tiendanube 11) */}
             <div
               style={{
-                backgroundColor: '#0284c7',
-                padding: '10px 16px',
-                color: '#ffffff',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                fontSize: '0.75rem',
-                fontWeight: 800,
+                width: '46%',
+                height: '380px',
+                borderRadius: '28px',
+                overflow: 'hidden',
+                boxShadow: '0 20px 45px rgba(0, 0, 0, 0.1)',
+                position: 'relative',
+                flexShrink: 0,
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <div style={{ width: '28px', height: '28px', borderRadius: '8px', backgroundColor: '#ffffff', color: '#0284c7', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 900 }}>
-                  A
-                </div>
-                <div>
-                  <div style={{ lineHeight: 1.1 }}>Aura Moda & Joyería</div>
-                  <span style={{ fontSize: '0.65rem', color: '#bbf7d0', fontWeight: 700 }}>● Tienda Oficial Verificada</span>
-                </div>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: 'rgba(255,255,255,0.2)', padding: '4px 10px', borderRadius: '999px', fontSize: '0.72rem' }}>
-                <ShoppingBag size={13} />
-                <span>Carrito (2)</span>
-              </div>
-            </div>
-
-            {/* Banner Dinámico de la Tienda */}
-            <div
-              style={{
-                padding: '7px 14px',
-                backgroundColor: '#0369a1',
-                color: '#ffffff',
-                fontSize: '0.72rem',
-                fontWeight: 700,
-                textAlign: 'center',
-              }}
-            >
-              🚚 Envíos seguros a toda Colombia • Pago Contraentrega
-            </div>
-
-            {/* Hero Banner de Colección */}
-            <div style={{ position: 'relative', height: '140px', backgroundColor: '#0f172a' }}>
               <img
-                src="https://images.unsplash.com/photo-1551028719-00167b16eac5?w=600&auto=format&fit=crop&q=80"
-                alt="Banner Colección"
-                style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.8 }}
+                src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=600&auto=format&fit=crop&q=80"
+                alt="Emprendedora Colombiana"
+                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
               />
-              <div style={{ position: 'absolute', inset: 0, padding: '16px', display: 'flex', flexDirection: 'column', justifyContent: 'center', color: '#ffffff' }}>
-                <span style={{ fontSize: '0.68rem', fontWeight: 800, textTransform: 'uppercase', color: '#38bdf8' }}>Colección 2026</span>
-                <div style={{ fontSize: '1.05rem', fontWeight: 900, lineHeight: 1.2 }}>Tendencias Exclusivas en Streetwear</div>
-              </div>
-            </div>
-
-            {/* Ficha de Producto Destacado */}
-            <div style={{ padding: '18px', display: 'flex', flexDirection: 'column', gap: '14px', backgroundColor: '#ffffff' }}>
-              <div style={{ display: 'flex', gap: '14px', alignItems: 'center' }}>
-                <img
-                  src="https://images.unsplash.com/photo-1551028719-00167b16eac5?w=300&auto=format&fit=crop&q=80"
-                  alt="Chaqueta Bomber"
-                  style={{ width: '84px', height: '84px', borderRadius: '14px', objectFit: 'cover', border: '1px solid #e2e8f0' }}
-                />
-                <div style={{ flex: 1 }}>
-                  <div style={{ display: 'flex', gap: '6px', marginBottom: '4px' }}>
-                    <span style={{ fontSize: '0.65rem', fontWeight: 800, backgroundColor: '#fef3c7', color: '#b45309', padding: '2px 6px', borderRadius: '4px' }}>
-                      🔥 MÁS VENDIDO
-                    </span>
-                    <span style={{ fontSize: '0.65rem', fontWeight: 800, backgroundColor: '#dcfce7', color: '#166534', padding: '2px 6px', borderRadius: '4px' }}>
-                      EN STOCK
-                    </span>
-                  </div>
-                  <h4 style={{ fontSize: '0.92rem', fontWeight: 900, color: '#0b1528', margin: '0 0 4px' }}>
-                    Chaqueta Bomber Aviator Cuero
-                  </h4>
-                  <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
-                    <span style={{ fontSize: '1.15rem', fontWeight: 900, color: '#0b1528' }}>
-                      $295.000 COP
-                    </span>
-                    <span style={{ fontSize: '0.78rem', color: '#94a3b8', textDecoration: 'line-through' }}>
-                      $380.000
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Tallas y Colores */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#f8fafc', padding: '8px 12px', borderRadius: '10px', fontSize: '0.75rem' }}>
-                <div>
-                  <span style={{ color: '#64748b', fontWeight: 700 }}>Talla: </span>
-                  <strong style={{ color: '#0b1528' }}>M (Disponible)</strong>
-                </div>
-                <div>
-                  <span style={{ color: '#64748b', fontWeight: 700 }}>Color: </span>
-                  <strong style={{ color: '#0b1528' }}>Negro Mate</strong>
-                </div>
-              </div>
-
-              {/* Botón Principal: Pedir por WhatsApp */}
-              <a
-                href="https://wa.me/573124567890?text=Hola,%20deseo%20confirmar%20mi%20orden%20de%20la%20Chaqueta%20Bomber%20por%20$295.000%20COP"
-                target="_blank"
-                rel="noreferrer"
+              <div
                 style={{
-                  padding: '13px',
-                  borderRadius: '12px',
-                  backgroundColor: '#25D366',
-                  color: '#ffffff',
-                  fontWeight: 900,
-                  fontSize: '0.92rem',
+                  position: 'absolute',
+                  inset: 0,
+                  background: 'linear-gradient(180deg, rgba(0,0,0,0) 50%, rgba(11,21,40,0.8) 100%)',
+                  padding: '16px',
                   display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '8px',
-                  textDecoration: 'none',
-                  boxShadow: '0 6px 18px rgba(37, 211, 102, 0.4)',
+                  flexDirection: 'column',
+                  justifyContent: 'flex-end',
+                  color: '#ffffff',
                 }}
               >
-                <WhatsAppIcon size={20} color="#ffffff" />
-                <span>Pedir por WhatsApp (Orden Lista)</span>
-              </a>
-
-              {/* Garantía */}
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.72rem', color: '#64748b', paddingTop: '6px', borderTop: '1px solid #f1f5f9' }}>
-                <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  <Truck size={13} color="#0284c7" /> Despacho en 24h
-                </span>
-                <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  <ShieldCheck size={13} color="#16a34a" /> Garantía de cambio
-                </span>
-                <span>0% Comisiones</span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '2px' }}>
+                  {[...Array(5)].map((_, i) => (
+                    <Star key={i} size={12} fill="#f59e0b" color="#f59e0b" />
+                  ))}
+                </div>
+                <div style={{ fontWeight: 800, fontSize: '0.85rem' }}>+35 pedidos diarios</div>
+                <div style={{ fontSize: '0.7rem', color: '#cbd5e1' }}>Aura Moda • Bogotá</div>
               </div>
             </div>
 
-            {/* Toast Flotante con Datos Reales */}
+            {/* Celular Mockup KIO Estilo Tiendanube */}
+            <div
+              style={{
+                width: '54%',
+                borderRadius: '34px',
+                border: '8px solid #f97316',
+                backgroundColor: '#ffffff',
+                boxShadow: '0 25px 50px -12px rgba(249, 115, 22, 0.25), 0 10px 30px rgba(0,0,0,0.08)',
+                overflow: 'hidden',
+                display: 'flex',
+                flexDirection: 'column',
+              }}
+            >
+              {/* Header de la Tienda Móvil */}
+              <div style={{ padding: '12px 14px', backgroundColor: '#ffffff', borderBottom: '1px solid #f1f5f9', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span style={{ fontWeight: 900, fontSize: '0.95rem', color: '#f97316', letterSpacing: '-0.5px' }}>
+                  AURA
+                </span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.72rem', color: '#475569' }}>
+                  <span>🔍</span>
+                  <span>🛍️ (1)</span>
+                </div>
+              </div>
+
+              {/* Imagen del Producto en Celular */}
+              <div style={{ position: 'relative', height: '180px', backgroundColor: '#fff7ed' }}>
+                <img
+                  src="https://images.unsplash.com/photo-1551028719-00167b16eac5?w=500&auto=format&fit=crop&q=80"
+                  alt="Chaqueta Bomber Aviator"
+                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                />
+                <span style={{ position: 'absolute', top: '8px', left: '8px', backgroundColor: '#0b1528', color: '#ffffff', fontSize: '0.62rem', fontWeight: 800, padding: '2px 6px', borderRadius: '4px' }}>
+                  TOP VENTAS
+                </span>
+              </div>
+
+              {/* Info y Botón Comprar */}
+              <div style={{ padding: '14px', backgroundColor: '#ffffff' }}>
+                <div style={{ fontSize: '0.86rem', fontWeight: 800, color: '#0b1528', marginBottom: '2px' }}>
+                  Chaqueta Bomber Cuero
+                </div>
+                <div style={{ fontSize: '1.05rem', fontWeight: 900, color: '#0050f0', marginBottom: '10px' }}>
+                  $295.000 COP
+                </div>
+
+                <div
+                  style={{
+                    backgroundColor: '#16a34a',
+                    color: '#ffffff',
+                    borderRadius: '8px',
+                    padding: '9px',
+                    textAlign: 'center',
+                    fontSize: '0.78rem',
+                    fontWeight: 800,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '6px',
+                    boxShadow: '0 3px 10px rgba(22, 163, 74, 0.25)',
+                  }}
+                >
+                  <WhatsAppIcon size={14} color="#ffffff" />
+                  <span>Pedir por WhatsApp</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Floating Mini Bag Card (Exacto a Tiendanube Captura 11) */}
             <div
               style={{
                 position: 'absolute',
-                bottom: '12px',
-                left: '12px',
-                right: '12px',
-                backgroundColor: 'rgba(11, 21, 40, 0.94)',
-                backdropFilter: 'blur(8px)',
-                color: '#ffffff',
-                padding: '9px 12px',
-                borderRadius: '12px',
-                fontSize: '0.74rem',
+                bottom: '-20px',
+                left: '10%',
+                backgroundColor: '#ffffff',
+                borderRadius: '16px',
+                padding: '10px 14px',
+                boxShadow: '0 12px 30px rgba(0, 0, 0, 0.12)',
+                border: '1px solid #e2e8f0',
                 display: 'flex',
                 alignItems: 'center',
-                gap: '8px',
-                boxShadow: '0 8px 24px rgba(0,0,0,0.3)',
+                gap: '10px',
+                zIndex: 30,
               }}
             >
-              <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#22c55e', flexShrink: 0 }} />
-              <span style={{ flex: 1 }}>
-                <strong>Pedido #1043 recibido:</strong> $344.500 COP • Despacho programado
+              <img
+                src="https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=200&auto=format&fit=crop&q=80"
+                alt="Vestido Midi"
+                style={{ width: '42px', height: '42px', borderRadius: '10px', objectFit: 'cover' }}
+              />
+              <div>
+                <div style={{ fontSize: '0.74rem', fontWeight: 800, color: '#0b1528' }}>
+                  Vestido Midi Silk Floral
+                </div>
+                <div style={{ fontSize: '0.8rem', fontWeight: 900, color: '#16a34a' }}>
+                  $189.000 COP
+                </div>
+              </div>
+              <span style={{ fontSize: '0.68rem', backgroundColor: '#e0f2fe', color: '#0284c7', fontWeight: 800, padding: '3px 7px', borderRadius: '4px' }}>
+                ✓ Comprado
               </span>
             </div>
           </div>
         </div>
       </div>
-
-      <style>{`
-        @keyframes blink {
-          0%, 100% { opacity: 1; }
-          50% { opacity: 0; }
-        }
-      `}</style>
     </section>
   );
 }

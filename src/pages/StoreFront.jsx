@@ -340,6 +340,22 @@ export default function StoreFront() {
         },
         {
           id: 'prod-3',
+          name: 'Camisa Oversize Algodón Pima Blanco',
+          description: 'Básico esencial de alta densidad 240g con cuello reforzado.',
+          price: 119000,
+          compare_at_price: 150000,
+          category: 'Básicos',
+          brand: 'Aura Essentials',
+          stock: 20,
+          sku: 'CAM-03',
+          images: [
+            'https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=600&auto=format&fit=crop&q=80',
+          ],
+          variations: { sizes: ['S', 'M', 'L'], colors: ['Blanco', 'Negro'] },
+          is_active: true,
+        },
+        {
+          id: 'prod-4',
           name: 'Reloj Cronógrafo Signature Black Edition',
           description: 'Maquinaria de cuarzo japonesa, cristal de zafiro antirreflejo y correa de cuero genuino.',
           price: 420000,
@@ -354,7 +370,7 @@ export default function StoreFront() {
           is_active: true,
         },
         {
-          id: 'prod-4',
+          id: 'prod-5',
           name: 'Anillo Solitario Oro 18K & Circonia Suiza',
           description: 'Engaste clásico de 6 uñas con gema central de 2 quilates certificada.',
           price: 289000,
@@ -369,7 +385,7 @@ export default function StoreFront() {
           is_active: true,
         },
         {
-          id: 'prod-5',
+          id: 'prod-6',
           name: 'Pantalón Cargo Wide-Leg Oversize Drill',
           description: 'Algodón drill de alto gramaje con bolsillos funcionales y ajuste tobillero.',
           price: 165000,
@@ -384,7 +400,7 @@ export default function StoreFront() {
           is_active: true,
         },
         {
-          id: 'prod-6',
+          id: 'prod-7',
           name: 'Blazer Entallado Crepe Elegance',
           description: 'Sastrería contemporánea con solapas italianas y botones dorados de colección.',
           price: 245000,
@@ -396,21 +412,6 @@ export default function StoreFront() {
             'https://images.unsplash.com/photo-1548624149-f9b1859aa9d0?w=600&auto=format&fit=crop&q=80',
           ],
           variations: { sizes: ['XS', 'S', 'M', 'L'], colors: ['Blanco', 'Negro'] },
-          is_active: true,
-        },
-        {
-          id: 'prod-7',
-          name: 'Camisa Lino Italiano Relaxed Fit',
-          description: 'Fibra 100% natural transpirable con cuello francés y botones de nácar.',
-          price: 149000,
-          compare_at_price: 190000,
-          category: 'Camisas & Tops',
-          stock: 25,
-          sku: 'CAM-07',
-          images: [
-            'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=600&auto=format&fit=crop&q=80',
-          ],
-          variations: { sizes: ['S', 'M', 'L', 'XL'], colors: ['Beige', 'Blanco', 'Azul Navy'] },
           is_active: true,
         },
         {
@@ -429,6 +430,83 @@ export default function StoreFront() {
           is_active: true,
         },
       ];
+    }
+
+    // Asegurar que siempre contenga al menos 8 productos para carrusel fluido
+    if (loadedProds && loadedProds.length < 8) {
+      const existingIds = new Set(loadedProds.map((p) => String(p.id)));
+      const extraItems = [
+        {
+          id: 'prod-4',
+          name: 'Reloj Cronógrafo Signature Black Edition',
+          description: 'Maquinaria de cuarzo japonesa, cristal de zafiro antirreflejo y correa de cuero.',
+          price: 420000,
+          compare_at_price: 490000,
+          category: 'Relojes & Accesorios',
+          stock: 8,
+          sku: 'REL-03',
+          images: ['https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80'],
+          variations: { sizes: ['Única'], colors: ['Negro Mate', 'Plata'] },
+          is_active: true,
+        },
+        {
+          id: 'prod-5',
+          name: 'Anillo Solitario Oro 18K & Circonia Suiza',
+          description: 'Engaste clásico de 6 uñas con gema central de 2 quilates certificada.',
+          price: 289000,
+          compare_at_price: 350000,
+          category: 'Joyería Fina',
+          stock: 14,
+          sku: 'ANI-04',
+          images: ['https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=600&auto=format&fit=crop&q=80'],
+          variations: { sizes: ['Talla 6', 'Talla 7', 'Talla 8'], colors: ['Oro Amarillo', 'Oro Blanco'] },
+          is_active: true,
+        },
+        {
+          id: 'prod-6',
+          name: 'Pantalón Cargo Wide-Leg Oversize Drill',
+          description: 'Algodón drill de alto gramaje con bolsillos funcionales.',
+          price: 165000,
+          compare_at_price: 210000,
+          category: 'Pantalones & Jeans',
+          stock: 22,
+          sku: 'CAR-05',
+          images: ['https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=600&auto=format&fit=crop&q=80'],
+          variations: { sizes: ['S', 'M', 'L'], colors: ['Verde Militar', 'Negro'] },
+          is_active: true,
+        },
+        {
+          id: 'prod-7',
+          name: 'Blazer Entallado Crepe Elegance',
+          description: 'Sastrería contemporánea con solapas italianas y botones dorados.',
+          price: 245000,
+          compare_at_price: 320000,
+          category: 'Chaquetas & Abrigos',
+          stock: 9,
+          sku: 'BLZ-06',
+          images: ['https://images.unsplash.com/photo-1548624149-f9b1859aa9d0?w=600&auto=format&fit=crop&q=80'],
+          variations: { sizes: ['XS', 'S', 'M', 'L'], colors: ['Blanco', 'Negro'] },
+          is_active: true,
+        },
+        {
+          id: 'prod-8',
+          name: 'Cadena Eslabón Cubano Plata Ley 925',
+          description: 'Eslabones macizos diamantados de 55cm con broche de seguridad reforzado.',
+          price: 185000,
+          compare_at_price: 220000,
+          category: 'Joyería Fina',
+          stock: 15,
+          sku: 'CAD-08',
+          images: ['https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600&auto=format&fit=crop&q=80'],
+          variations: { sizes: ['50 cm', '55 cm', '60 cm'], colors: ['Plata Brillante'] },
+          is_active: true,
+        },
+      ];
+      const missing = extraItems.filter((it) => !existingIds.has(it.id));
+      loadedProds = [...loadedProds, ...missing];
+      try {
+        localStorage.setItem(`zeply_store_products_${foundStore.slug}`, JSON.stringify(loadedProds));
+      } catch (e) {}
     }
 
     setProducts(loadedProds);
@@ -1046,10 +1124,22 @@ export default function StoreFront() {
           </div>
 
           {/* Enlaces de Navegación Desktop */}
-          <div style={{ display: 'none', gap: '22px', alignItems: 'center' }} className="nav-desktop">
+          <div style={{ display: 'none', gap: '32px', alignItems: 'center' }} className="nav-desktop">
             <button
               onClick={() => { setViewMode('home'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-              style={{ border: 'none', background: 'none', fontSize: '0.88rem', fontWeight: viewMode === 'home' ? 900 : 600, color: viewMode === 'home' ? primaryColor : '#475569', cursor: 'pointer' }}
+              style={{
+                border: 'none',
+                background: 'none',
+                fontSize: '0.94rem',
+                fontWeight: viewMode === 'home' ? 900 : 700,
+                color: viewMode === 'home' ? primaryColor : '#334155',
+                cursor: 'pointer',
+                padding: '8px 12px',
+                borderRadius: '8px',
+                transition: 'all 0.2s ease',
+              }}
+              onMouseEnter={(e) => { e.currentTarget.style.color = primaryColor; }}
+              onMouseLeave={(e) => { if (viewMode !== 'home') e.currentTarget.style.color = '#334155'; }}
             >
               Inicio
             </button>
@@ -1063,19 +1153,33 @@ export default function StoreFront() {
               <button
                 onClick={() => setIsCategoriesDropdownOpen(!isCategoriesDropdownOpen)}
                 style={{
-                  border: 'none',
-                  background: 'none',
-                  fontSize: '0.88rem',
-                  fontWeight: viewMode === 'catalog' ? 900 : 600,
-                  color: viewMode === 'catalog' ? primaryColor : '#475569',
+                  border: `1.5px solid ${isCategoriesDropdownOpen ? primaryColor : '#e2e8f0'}`,
+                  backgroundColor: isCategoriesDropdownOpen ? `${primaryColor}10` : '#ffffff',
+                  fontSize: '0.94rem',
+                  fontWeight: 800,
+                  color: isCategoriesDropdownOpen ? primaryColor : '#1e293b',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '4px',
+                  gap: '8px',
+                  padding: '9px 18px',
+                  borderRadius: '10px',
+                  boxShadow: '0 2px 6px rgba(0,0,0,0.04)',
+                  transition: 'all 0.2s ease',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.borderColor = primaryColor;
+                  e.currentTarget.style.color = primaryColor;
+                }}
+                onMouseLeave={(e) => {
+                  if (!isCategoriesDropdownOpen) {
+                    e.currentTarget.style.borderColor = '#e2e8f0';
+                    e.currentTarget.style.color = '#1e293b';
+                  }
                 }}
               >
                 <span>Categorías</span>
-                <ChevronDown size={14} />
+                <ChevronDown size={15} color={primaryColor} />
               </button>
 
               {isCategoriesDropdownOpen && (
@@ -1084,42 +1188,19 @@ export default function StoreFront() {
                     position: 'absolute',
                     top: '100%',
                     left: 0,
+                    marginTop: '8px',
                     backgroundColor: '#ffffff',
                     borderRadius: '16px',
-                    padding: '12px',
-                    boxShadow: '0 16px 36px -8px rgba(0,0,0,0.18)',
+                    padding: '10px',
+                    boxShadow: '0 20px 40px -10px rgba(0,0,0,0.18)',
                     border: '1px solid #e2e8f0',
-                    width: '240px',
+                    minWidth: '220px',
                     zIndex: 60,
                     display: 'flex',
                     flexDirection: 'column',
                     gap: '4px',
                   }}
                 >
-                  <button
-                    onClick={() => {
-                      setFilterCategory('ALL');
-                      setViewMode('catalog');
-                      setIsCategoriesDropdownOpen(false);
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    style={{
-                      textAlign: 'left',
-                      padding: '8px 12px',
-                      borderRadius: '8px',
-                      border: 'none',
-                      backgroundColor: filterCategory === 'ALL' ? `${primaryColor}15` : 'transparent',
-                      color: filterCategory === 'ALL' ? primaryColor : '#0b1528',
-                      fontWeight: 800,
-                      fontSize: '0.82rem',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    🛍️ Ver Catálogo Completo ({products.length})
-                  </button>
-
-                  <div style={{ height: '1px', backgroundColor: '#f1f5f9', margin: '4px 0' }} />
-
                   {categories.map((c) => (
                     <button
                       key={c}
@@ -1131,22 +1212,90 @@ export default function StoreFront() {
                       }}
                       style={{
                         textAlign: 'left',
-                        padding: '8px 12px',
-                        borderRadius: '8px',
+                        padding: '10px 14px',
+                        borderRadius: '10px',
                         border: 'none',
                         backgroundColor: filterCategory === c ? `${primaryColor}15` : 'transparent',
-                        color: filterCategory === c ? primaryColor : '#475569',
+                        color: filterCategory === c ? primaryColor : '#334155',
                         fontWeight: filterCategory === c ? 800 : 600,
-                        fontSize: '0.82rem',
+                        fontSize: '0.86rem',
                         cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        transition: 'all 0.15s ease',
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.backgroundColor = `${primaryColor}15`;
+                        e.currentTarget.style.color = primaryColor;
+                      }}
+                      onMouseLeave={(e) => {
+                        if (filterCategory !== c) {
+                          e.currentTarget.style.backgroundColor = 'transparent';
+                          e.currentTarget.style.color = '#334155';
+                        }
                       }}
                     >
-                      • {c}
+                      <span>• {c}</span>
+                      <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>
+                        {products.filter((p) => p.category === c).length}
+                      </span>
                     </button>
                   ))}
                 </div>
               )}
             </div>
+
+            <button
+              onClick={() => {
+                setFilterCategory('ALL');
+                setViewMode('catalog');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              style={{
+                border: 'none',
+                background: 'none',
+                fontSize: '0.94rem',
+                fontWeight: 700,
+                color: '#334155',
+                cursor: 'pointer',
+                padding: '8px 12px',
+                borderRadius: '8px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                transition: 'all 0.2s ease',
+              }}
+              onMouseEnter={(e) => { e.currentTarget.style.color = primaryColor; }}
+              onMouseLeave={(e) => { e.currentTarget.style.color = '#334155'; }}
+            >
+              <span>🔥 Ofertas & Descuentos</span>
+            </button>
+
+            <button
+              onClick={() => {
+                setShowPoliciesModal('shipping');
+              }}
+              style={{
+                border: 'none',
+                background: 'none',
+                fontSize: '0.94rem',
+                fontWeight: 700,
+                color: '#334155',
+                cursor: 'pointer',
+                padding: '8px 12px',
+                borderRadius: '8px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                transition: 'all 0.2s ease',
+              }}
+              onMouseEnter={(e) => { e.currentTarget.style.color = primaryColor; }}
+              onMouseLeave={(e) => { e.currentTarget.style.color = '#334155'; }}
+            >
+              <Truck size={16} color={primaryColor} />
+              <span>Envíos Nacionales</span>
+            </button>
           </div>
 
           {/* Buscador & Carrito */}
@@ -1431,7 +1580,7 @@ export default function StoreFront() {
                   display: 'flex',
                   gap: '20px',
                   transition: 'transform 0.55s cubic-bezier(0.16, 1, 0.3, 1)',
-                  transform: `translateX(-${featuredSlideIndex * 260}px)`,
+                  transform: `translateX(-${featuredSlideIndex * 300}px)`,
                 }}
               >
                 {(products.slice(0, 12).length > 0 ? products.slice(0, 12) : featuredProducts).map((p) => (
@@ -2115,7 +2264,7 @@ export default function StoreFront() {
                       boxShadow: '0 4px 14px rgba(22, 163, 74, 0.35)',
                     }}
                   >
-                    <WhatsAppOfficialLogo size={18} />
+                    <WhatsAppOfficialLogo size={18} color="#ffffff" />
                     <span>Pedir por WhatsApp</span>
                   </button>
                 </div>
@@ -2130,6 +2279,47 @@ export default function StoreFront() {
                     De 2 a 5 días hábiles
                   </span>
                 </div>
+              </div>
+            </div>
+
+            {/* SECCIÓN DE PRODUCTOS SUGERIDOS / RECOMENDADOS */}
+            <div style={{ marginTop: '60px', borderTop: '1px solid #e2e8f0', paddingTop: '40px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '10px' }}>
+                <div>
+                  <h3 style={{ fontSize: '1.45rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
+                    ✨ También te Podría Gustar
+                  </h3>
+                  <p style={{ fontSize: '0.85rem', color: '#64748b', margin: '4px 0 0' }}>
+                    Completa tu look con estas referencias en stock
+                  </p>
+                </div>
+
+                <button
+                  onClick={() => { setViewMode('catalog'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    backgroundColor: 'transparent',
+                    border: 'none',
+                    color: primaryColor,
+                    fontWeight: 800,
+                    fontSize: '0.88rem',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <span>Ver Catálogo Completo</span>
+                  <ArrowRight size={15} />
+                </button>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '20px' }}>
+                {products
+                  .filter((p) => String(p.id) !== String(selectedProductDetail.id))
+                  .slice(0, 4)
+                  .map((p) => (
+                    <ProductCard key={p.id} p={p} />
+                  ))}
               </div>
             </div>
           </div>

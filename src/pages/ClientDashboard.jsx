@@ -48,7 +48,8 @@ import {
   HelpCircle,
   MapPin,
   Globe,
-  FileText
+  FileText,
+  Star
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { downloadStorePdfCatalog } from '../lib/pdfGenerator';
@@ -343,6 +344,24 @@ export default function ClientDashboard() {
   });
 
   // Modales y Gestión de Pedidos CRM
+  const safeGetOrderItems = (rawItems) => {
+    if (!rawItems) return [];
+    if (Array.isArray(rawItems)) return rawItems;
+    if (typeof rawItems === 'string') {
+      try {
+        const parsed = JSON.parse(rawItems);
+        if (Array.isArray(parsed)) return parsed;
+        if (typeof parsed === 'object' && parsed !== null) return Object.values(parsed);
+      } catch (e) {
+        return [];
+      }
+    }
+    if (typeof rawItems === 'object' && rawItems !== null) {
+      return Object.values(rawItems);
+    }
+    return [];
+  };
+
   const [selectedOrderForModal, setSelectedOrderForModal] = useState(null);
   const [dispatchOrderModal, setDispatchOrderModal] = useState(null);
   const [dispatchCarrier, setDispatchCarrier] = useState('Coordinadora');
@@ -373,6 +392,8 @@ export default function ClientDashboard() {
   const [isGeneratingLanding, setIsGeneratingLanding] = useState(false);
   const [generatedLanding, setGeneratedLanding] = useState(null);
   const [landingCopied, setLandingCopied] = useState(false);
+  const [showLandingPreviewModal, setShowLandingPreviewModal] = useState(false);
+  const [selectedFunnelCombo, setSelectedFunnelCombo] = useState(2);
 
   // Formulario de Perfil & Ajustes de Tienda
   const [profileForm, setProfileForm] = useState({
@@ -1267,8 +1288,9 @@ export default function ClientDashboard() {
     const clientName = order?.customer_name ? order.customer_name.split('(')[0].trim() : 'Cliente';
 
     let itemsText = '';
-    if (order?.items && Array.isArray(order.items)) {
-      itemsText = order.items.map((it) => {
+    const orderItems = safeGetOrderItems(order?.items);
+    if (orderItems.length > 0) {
+      itemsText = orderItems.map((it) => {
         const variantParts = [];
         if (it.size) variantParts.push(`Talla: ${it.size}`);
         if (it.color) variantParts.push(`Color: ${it.color}`);
@@ -1542,7 +1564,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
         }}
       >
         <Sparkles size={18} color="#d97706" />
-        <span>Creador de Landing ($1.000 COP)</span>
+        <span>Creador de Landing</span>
         <span
           style={{
             marginLeft: 'auto',
@@ -3300,7 +3322,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                             </div>
                           )}
                           <div style={{ fontSize: '0.82rem', color: '#475569', marginTop: '6px', display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                            {o?.items && Array.isArray(o.items) && o.items.map((it, idx) => (
+                            {safeGetOrderItems(o?.items).map((it, idx) => (
                               <span key={idx} style={{ backgroundColor: '#f8fafc', padding: '3px 8px', borderRadius: '6px', border: '1px solid #e2e8f0' }}>
                                 🛍️ {it?.quantity || 1}x {it?.product_name || 'Producto'} {it?.size ? `(${it.size})` : ''} {it?.color ? `• ${it.color}` : ''}
                               </span>
@@ -3706,6 +3728,66 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                       + Agregar
                     </button>
                   </form>
+                </div>
+              </div>
+
+              {/* ALIANZA ESTRATÉGICA CON ENVÍA Y TRANSPORTADORAS */}
+              <div
+                style={{
+                  marginTop: '28px',
+                  backgroundColor: '#ffffff',
+                  borderRadius: '20px',
+                  padding: '28px',
+                  border: '2px solid #10b981',
+                  boxShadow: '0 8px 25px rgba(16, 185, 129, 0.08)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: '20px',
+                }}
+              >
+                <div style={{ maxWidth: '720px' }}>
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: '#ecfdf5', color: '#047857', padding: '4px 10px', borderRadius: '6px', fontSize: '0.74rem', fontWeight: 800, marginBottom: '8px' }}>
+                    <ShieldCheck size={14} />
+                    <span>ALIANZA CORPORATIVA OFICIAL ZEPLY</span>
+                  </div>
+                  <h3 style={{ fontSize: '1.25rem', fontWeight: 900, color: '#0b1528', margin: '0 0 6px' }}>
+                    Convenio Logístico con Envía & Transportadoras Nacionales
+                  </h3>
+                  <p style={{ fontSize: '0.86rem', color: '#475569', margin: '0 0 14px', lineHeight: 1.5 }}>
+                    Por tener tu tienda activa en Zeply, obtienes tarifas corporativas con descuento en tus guías de <strong>Envía, Coordinadora e Inter Rapidísimo</strong>. Recogida en la puerta de tu bodega o casa sin costo adicional y liquidación contraentrega directa.
+                  </p>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px', fontSize: '0.8rem', color: '#0f766e', fontWeight: 700 }}>
+                    <span>✓ Recogidas programadas gratis</span>
+                    <span>✓ Tarifas corporativas desde $8.500 COP</span>
+                    <span>✓ Rastreo en vivo de cada paquete</span>
+                    <span>✓ Pago contraentrega en todo el país</span>
+                  </div>
+                </div>
+
+                <div>
+                  <a
+                    href="https://api.whatsapp.com/send?phone=573000000000&text=Hola,%20soy%20cliente%20de%20Zeply%20y%20quiero%20activar%20las%20tarifas%20corporativas%20de%20la%20Alianza%20con%20Env%C3%ADa%20para%20mi%20tienda"
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      padding: '13px 22px',
+                      borderRadius: '12px',
+                      backgroundColor: '#10b981',
+                      color: '#ffffff',
+                      fontWeight: 800,
+                      fontSize: '0.88rem',
+                      textDecoration: 'none',
+                      boxShadow: '0 4px 14px rgba(16, 185, 129, 0.3)',
+                    }}
+                  >
+                    <MessageCircle size={17} />
+                    <span>Activar Alianza con Asesor Envía</span>
+                  </a>
                 </div>
               </div>
             </div>
@@ -5071,6 +5153,32 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                           </button>
                         </div>
                       </div>
+
+                      {/* Botón para Abrir Modal de la Landing Completa Tipo Embudo */}
+                      <button
+                        type="button"
+                        onClick={() => setShowLandingPreviewModal(true)}
+                        style={{
+                          width: '100%',
+                          marginTop: '6px',
+                          padding: '12px 16px',
+                          borderRadius: '12px',
+                          backgroundColor: '#ea580c',
+                          color: '#ffffff',
+                          border: 'none',
+                          fontWeight: 900,
+                          fontSize: '0.88rem',
+                          cursor: 'pointer',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: '8px',
+                          boxShadow: '0 4px 14px rgba(234, 88, 12, 0.3)',
+                        }}
+                      >
+                        <ExternalLink size={16} />
+                        <span>👁️ Previsualizar Landing Completa Tipo Embudo (Modal)</span>
+                      </button>
                     </div>
                   ) : (
                     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '40px 20px', color: '#94a3b8', textAlign: 'center' }}>
@@ -5556,7 +5664,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                     </tr>
                   </thead>
                   <tbody>
-                    {(selectedOrderForModal.items || []).map((it, idx) => (
+                    {safeGetOrderItems(selectedOrderForModal.items).map((it, idx) => (
                       <tr key={idx} style={{ borderBottom: '1px solid #f1f5f9' }}>
                         <td style={{ padding: '10px 14px' }}>
                           <div style={{ fontWeight: 800, color: '#0b1528' }}>{it.product_name}</div>
@@ -5788,136 +5896,343 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
       )}
 
       {/* ============================================================== */}
-      {/* MODAL 3: NOTIFICACIÓN DE WHATSAPP (ESTRICTAMENTE SIN EMOJIS)   */}
+      {/* MODAL 4: PREVISUALIZACIÓN DE EMBUDO COMPLETO DE VENTAS         */}
       {/* ============================================================== */}
-      {notificationModalOrder && (
+      {showLandingPreviewModal && generatedLanding && (
         <div
           style={{
             position: 'fixed',
             inset: 0,
-            zIndex: 120,
+            zIndex: 130,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: 'rgba(15, 23, 42, 0.75)',
-            backdropFilter: 'blur(4px)',
-            padding: '20px',
+            backgroundColor: 'rgba(15, 23, 42, 0.82)',
+            backdropFilter: 'blur(6px)',
+            padding: '16px',
           }}
-          onClick={() => setNotificationModalOrder(null)}
+          onClick={() => setShowLandingPreviewModal(false)}
         >
           <div
             style={{
               width: '100%',
-              maxWidth: '560px',
+              maxWidth: '680px',
+              maxHeight: '92vh',
               backgroundColor: '#ffffff',
               borderRadius: '24px',
-              padding: '28px',
-              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
-              maxHeight: '90vh',
               overflowY: 'auto',
+              boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.35)',
+              position: 'relative',
+              border: '1px solid #e2e8f0',
             }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px', borderBottom: '1px solid #f1f5f9', paddingBottom: '12px' }}>
-              <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-                  <MessageCircle size={20} color="#16a34a" />
-                  <h3 style={{ fontSize: '1.2rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
-                    Notificación para WhatsApp
-                  </h3>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ fontSize: '0.75rem', color: '#16a34a', backgroundColor: '#f0fdf4', padding: '3px 8px', borderRadius: '6px', fontWeight: 800 }}>
-                    ✓ 0 Emojis • Formato Profesional
-                  </span>
-                  <span style={{ fontSize: '0.75rem', color: '#64748b' }}>
-                    Cliente: {notificationModalOrder.customer_name}
-                  </span>
-                </div>
-              </div>
-              <button onClick={() => setNotificationModalOrder(null)} style={{ border: 'none', background: 'none', color: '#64748b', cursor: 'pointer' }}>
-                <X size={20} />
-              </button>
+            {/* Botón flotante para cerrar */}
+            <button
+              onClick={() => setShowLandingPreviewModal(false)}
+              style={{
+                position: 'absolute',
+                top: '12px',
+                right: '12px',
+                zIndex: 20,
+                width: '36px',
+                height: '36px',
+                borderRadius: '50%',
+                backgroundColor: 'rgba(15, 23, 42, 0.75)',
+                color: '#ffffff',
+                border: 'none',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+              }}
+            >
+              <X size={18} />
+            </button>
+
+            {/* Barra Superior de Urgencia */}
+            <div
+              style={{
+                backgroundColor: '#dc2626',
+                color: '#ffffff',
+                padding: '10px 16px',
+                textAlign: 'center',
+                fontSize: '0.82rem',
+                fontWeight: 900,
+                letterSpacing: '0.5px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '8px',
+              }}
+            >
+              <span>⏰ OFERTA FLASH • Termina en 14:59</span>
+              <span style={{ opacity: 0.7 }}>|</span>
+              <span>🔥 ¡ÚLTIMAS 4 UNIDADES EN BODEGA!</span>
             </div>
 
-            <p style={{ fontSize: '0.82rem', color: '#64748b', margin: '0 0 12px' }}>
-              Puedes editar o personalizar el texto antes de enviarlo. El mensaje tiene formato limpio, organizado con saltos de línea y sin emojis:
-            </p>
+            {/* Contenido Principal del Embudo */}
+            <div style={{ padding: '24px 24px 32px' }}>
+              {/* Reseñas y Estrellas */}
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', marginBottom: '10px' }}>
+                <div style={{ display: 'flex', color: '#f59e0b' }}>
+                  {[...Array(5)].map((_, i) => (
+                    <Star key={i} size={16} fill="#f59e0b" color="#f59e0b" />
+                  ))}
+                </div>
+                <span style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b' }}>
+                  4.9/5 (Más de 380 compradores verificados en Colombia)
+                </span>
+              </div>
 
-            <textarea
-              rows={11}
-              value={notificationMessage}
-              onChange={(e) => setNotificationMessage(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '12px 14px',
-                borderRadius: '12px',
-                border: '1px solid #cbd5e1',
-                fontSize: '0.82rem',
-                lineHeight: 1.5,
-                fontFamily: 'monospace',
-                backgroundColor: '#f8fafc',
-                color: '#0b1528',
-                resize: 'vertical',
-                marginBottom: '16px',
-              }}
-            />
-
-            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-              <button
-                type="button"
-                onClick={() => {
-                  navigator.clipboard.writeText(notificationMessage);
-                  setCopiedToast(true);
-                  setTimeout(() => setCopiedToast(false), 2500);
-                }}
+              {/* Titular Gancho */}
+              <h2
                 style={{
-                  flex: 1,
-                  padding: '12px 16px',
-                  borderRadius: '10px',
-                  border: '1px solid #cbd5e1',
-                  backgroundColor: copiedToast ? '#f0fdf4' : '#ffffff',
-                  color: copiedToast ? '#16a34a' : '#0b1528',
-                  fontWeight: 800,
-                  fontSize: '0.85rem',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '6px',
+                  fontSize: '1.6rem',
+                  fontWeight: 900,
+                  color: '#0b1528',
+                  textAlign: 'center',
+                  margin: '0 0 10px',
+                  lineHeight: 1.25,
                 }}
               >
-                {copiedToast ? <Check size={16} /> : <Copy size={16} />}
-                <span>{copiedToast ? '¡Mensaje Copiado!' : 'Copiar Mensaje'}</span>
-              </button>
+                {generatedLanding.hook}
+              </h2>
 
-              <button
-                type="button"
-                onClick={() => {
-                  const clientPhone = (notificationModalOrder.customer_phone || '').replace(/\D/g, '');
-                  const url = `https://api.whatsapp.com/send?phone=${clientPhone}&text=${encodeURIComponent(notificationMessage)}`;
-                  window.open(url, '_blank');
-                }}
+              {/* Subtítulo / Problema */}
+              <p
                 style={{
-                  flex: 1.5,
-                  padding: '12px 16px',
-                  borderRadius: '10px',
-                  border: 'none',
+                  fontSize: '0.92rem',
+                  color: '#475569',
+                  textAlign: 'center',
+                  margin: '0 auto 20px',
+                  maxWidth: '520px',
+                  lineHeight: 1.5,
+                }}
+              >
+                {generatedLanding.pain}
+              </p>
+
+              {/* Foto Principal de Producto con Badge */}
+              <div style={{ position: 'relative', borderRadius: '18px', overflow: 'hidden', marginBottom: '20px', boxShadow: '0 10px 25px -5px rgba(0,0,0,0.1)' }}>
+                <img
+                  src={generatedLanding.product?.images?.[0] || 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800'}
+                  alt={generatedLanding.product?.name}
+                  style={{ width: '100%', height: '340px', objectFit: 'cover', display: 'block' }}
+                />
+                <div
+                  style={{
+                    position: 'absolute',
+                    top: '14px',
+                    left: '14px',
+                    backgroundColor: '#16a34a',
+                    color: '#ffffff',
+                    padding: '6px 12px',
+                    borderRadius: '8px',
+                    fontSize: '0.78rem',
+                    fontWeight: 900,
+                    boxShadow: '0 4px 10px rgba(0,0,0,0.2)',
+                  }}
+                >
+                  ✓ PAGO CONTRAENTREGA DISPONIBLE
+                </div>
+              </div>
+
+              {/* Beneficios Clave con Checks */}
+              <div style={{ backgroundColor: '#f8fafc', padding: '16px', borderRadius: '14px', border: '1px solid #e2e8f0', marginBottom: '24px' }}>
+                <div style={{ fontSize: '0.82rem', fontWeight: 900, color: '#0b1528', marginBottom: '10px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                  ¿Por qué más de 1.200 colombianos eligen este producto?
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  {generatedLanding.benefits.filter(Boolean).map((b, i) => (
+                    <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.88rem', color: '#1e293b' }}>
+                      <CheckCircle size={18} color="#16a34a" style={{ flexShrink: 0 }} />
+                      <span style={{ fontWeight: 600 }}>{b}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Combos de Compra (Packs con Descuento) */}
+              <div style={{ marginBottom: '24px' }}>
+                <div style={{ fontSize: '0.92rem', fontWeight: 900, color: '#0b1528', marginBottom: '12px', textAlign: 'center' }}>
+                  📦 Elige tu Oferta con Envío Rápido y Pago en Casa:
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
+                  {/* Opción 1: 1 Unidad */}
+                  <div
+                    onClick={() => setSelectedFunnelCombo(1)}
+                    style={{
+                      border: selectedFunnelCombo === 1 ? '2px solid #16a34a' : '1px solid #cbd5e1',
+                      borderRadius: '14px',
+                      padding: '14px',
+                      cursor: 'pointer',
+                      backgroundColor: selectedFunnelCombo === 1 ? '#f0fdf4' : '#ffffff',
+                      position: 'relative',
+                    }}
+                  >
+                    <div style={{ fontWeight: 800, fontSize: '0.88rem', color: '#0b1528' }}>1 Unidad</div>
+                    <div style={{ fontSize: '1.1rem', fontWeight: 900, color: '#16a34a', margin: '4px 0' }}>
+                      ${Number(generatedLanding.product?.price || 0).toLocaleString('es-CO')}
+                    </div>
+                    <div style={{ fontSize: '0.72rem', color: '#64748b' }}>Precio regular de catálogo</div>
+                  </div>
+
+                  {/* Opción 2: 2 Unidades (35% OFF) */}
+                  <div
+                    onClick={() => setSelectedFunnelCombo(2)}
+                    style={{
+                      border: selectedFunnelCombo === 2 ? '2px solid #ea580c' : '1px solid #cbd5e1',
+                      borderRadius: '14px',
+                      padding: '14px',
+                      cursor: 'pointer',
+                      backgroundColor: selectedFunnelCombo === 2 ? '#fff7ed' : '#ffffff',
+                      position: 'relative',
+                    }}
+                  >
+                    <span
+                      style={{
+                        position: 'absolute',
+                        top: '-10px',
+                        right: '10px',
+                        backgroundColor: '#ea580c',
+                        color: '#ffffff',
+                        fontSize: '0.65rem',
+                        fontWeight: 900,
+                        padding: '2px 8px',
+                        borderRadius: '999px',
+                      }}
+                    >
+                      MÁS POPULAR
+                    </span>
+                    <div style={{ fontWeight: 800, fontSize: '0.88rem', color: '#0b1528' }}>Lleva 2 Unidades</div>
+                    <div style={{ fontSize: '1.1rem', fontWeight: 900, color: '#ea580c', margin: '4px 0' }}>
+                      ${Math.round(Number(generatedLanding.product?.price || 0) * 1.3).toLocaleString('es-CO')}
+                    </div>
+                    <div style={{ fontSize: '0.72rem', color: '#16a34a', fontWeight: 800 }}>¡Ahorras 35% + Envío Gratis!</div>
+                  </div>
+
+                  {/* Opción 3: 3 Unidades (50% OFF) */}
+                  <div
+                    onClick={() => setSelectedFunnelCombo(3)}
+                    style={{
+                      border: selectedFunnelCombo === 3 ? '2px solid #7c3aed' : '1px solid #cbd5e1',
+                      borderRadius: '14px',
+                      padding: '14px',
+                      cursor: 'pointer',
+                      backgroundColor: selectedFunnelCombo === 3 ? '#faf5ff' : '#ffffff',
+                      position: 'relative',
+                    }}
+                  >
+                    <span
+                      style={{
+                        position: 'absolute',
+                        top: '-10px',
+                        right: '10px',
+                        backgroundColor: '#7c3aed',
+                        color: '#ffffff',
+                        fontSize: '0.65rem',
+                        fontWeight: 900,
+                        padding: '2px 8px',
+                        borderRadius: '999px',
+                      }}
+                    >
+                      MÁXIMO AHORRO
+                    </span>
+                    <div style={{ fontWeight: 800, fontSize: '0.88rem', color: '#0b1528' }}>Lleva 3 Unidades</div>
+                    <div style={{ fontSize: '1.1rem', fontWeight: 900, color: '#7c3aed', margin: '4px 0' }}>
+                      ${Math.round(Number(generatedLanding.product?.price || 0) * 1.5).toLocaleString('es-CO')}
+                    </div>
+                    <div style={{ fontSize: '0.72rem', color: '#7c3aed', fontWeight: 800 }}>¡50% OFF + Regalo Sorpresa!</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Botón CTA Gigante de WhatsApp */}
+              <a
+                href={`https://api.whatsapp.com/send?phone=${(store?.whatsapp || '573124567890').replace(/\D/g, '')}&text=${encodeURIComponent(
+                  `¡Hola ${store?.name || ''}! Quiero pedir el combo de ${selectedFunnelCombo} unidades de ${generatedLanding.product?.name} con pago contraentrega en mi casa.`
+                )}`}
+                target="_blank"
+                rel="noreferrer"
+                style={{
+                  width: '100%',
+                  padding: '16px 20px',
+                  borderRadius: '16px',
                   backgroundColor: '#16a34a',
                   color: '#ffffff',
                   fontWeight: 900,
-                  fontSize: '0.88rem',
-                  cursor: 'pointer',
+                  fontSize: '1.05rem',
+                  textAlign: 'center',
+                  textDecoration: 'none',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  gap: '8px',
-                  boxShadow: '0 4px 14px rgba(22, 163, 74, 0.4)',
+                  gap: '10px',
+                  boxShadow: '0 8px 24px rgba(22, 163, 74, 0.45)',
+                  marginBottom: '20px',
                 }}
               >
-                <MessageCircle size={18} />
-                <span>Abrir Chat de WhatsApp</span>
-              </button>
+                <MessageCircle size={24} />
+                <span>👉 PEDIR AHORA Y PAGAR AL RECIBIR EN CASA</span>
+              </a>
+
+              {/* Badges de Confianza */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px', textAlign: 'center', borderTop: '1px solid #e2e8f0', paddingTop: '18px', marginBottom: '24px' }}>
+                <div>
+                  <div style={{ fontSize: '1.3rem' }}>🇨🇴</div>
+                  <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#0b1528' }}>Pago Contraentrega</div>
+                  <div style={{ fontSize: '0.68rem', color: '#64748b' }}>Pagas al recibir</div>
+                </div>
+                <div>
+                  <div style={{ fontSize: '1.3rem' }}>🚚</div>
+                  <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#0b1528' }}>Envío Exprés</div>
+                  <div style={{ fontSize: '0.68rem', color: '#64748b' }}>2 a 4 días hábiles</div>
+                </div>
+                <div>
+                  <div style={{ fontSize: '1.3rem' }}>🛡️</div>
+                  <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#0b1528' }}>Garantía 100%</div>
+                  <div style={{ fontSize: '0.68rem', color: '#64748b' }}>Cambio sin costo</div>
+                </div>
+              </div>
+
+              {/* Reseñas de Clientes Reales */}
+              <div style={{ backgroundColor: '#f1f5f9', padding: '18px', borderRadius: '16px' }}>
+                <div style={{ fontSize: '0.85rem', fontWeight: 900, color: '#0b1528', marginBottom: '12px' }}>
+                  Opiniones de Compradores Verificados
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  <div style={{ backgroundColor: '#ffffff', padding: '12px', borderRadius: '10px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                      <span style={{ fontWeight: 800, fontSize: '0.82rem', color: '#0b1528' }}>Camila Restrepo • Bogotá D.C.</span>
+                      <span style={{ fontSize: '0.75rem', color: '#16a34a', fontWeight: 800 }}>✓ Compra Verificada</span>
+                    </div>
+                    <div style={{ display: 'flex', color: '#f59e0b', marginBottom: '4px' }}>
+                      {[...Array(5)].map((_, i) => (
+                        <Star key={i} size={13} fill="#f59e0b" color="#f59e0b" />
+                      ))}
+                    </div>
+                    <p style={{ fontSize: '0.78rem', color: '#475569', margin: 0 }}>
+                      "¡Me llegó en 2 días a Bogotá! La calidad de la tela es espectacular y pagué al repartidor de Inter Rapidísimo en la puerta de mi casa."
+                    </p>
+                  </div>
+
+                  <div style={{ backgroundColor: '#ffffff', padding: '12px', borderRadius: '10px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                      <span style={{ fontWeight: 800, fontSize: '0.82rem', color: '#0b1528' }}>Santiago Morales • Medellín</span>
+                      <span style={{ fontSize: '0.75rem', color: '#16a34a', fontWeight: 800 }}>✓ Compra Verificada</span>
+                    </div>
+                    <div style={{ display: 'flex', color: '#f59e0b', marginBottom: '4px' }}>
+                      {[...Array(5)].map((_, i) => (
+                        <Star key={i} size={13} fill="#f59e0b" color="#f59e0b" />
+                      ))}
+                    </div>
+                    <p style={{ fontSize: '0.78rem', color: '#475569', margin: 0 }}>
+                      "Aproveché la oferta de 2 unidades y la atención por WhatsApp fue inmediata. 100% recomendados."
+                    </p>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
