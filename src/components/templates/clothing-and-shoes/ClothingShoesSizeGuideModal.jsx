@@ -1,10 +1,13 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { X, Ruler } from 'lucide-react';
 
-export default function ClothingShoesSizeGuideModal({ isOpen, onClose }) {
-  const [activeTab, setActiveTab] = useState('shoes');
-
+export default function ClothingShoesSizeGuideModal({ isOpen, onClose, product = null }) {
   if (!isOpen) return null;
+
+  // Determinar si el producto es calzado o ropa
+  const isShoe = product?.category === 'calzado' || 
+                 product?.subCategory === 'sneakers' || 
+                 (product?.sizes && product.sizes.some(s => !isNaN(Number(s)) && Number(s) >= 30));
 
   return (
     <div 
@@ -26,14 +29,15 @@ export default function ClothingShoesSizeGuideModal({ isOpen, onClose }) {
           borderRadius: '24px',
           maxWidth: '520px',
           width: '100%',
-          padding: '28px',
+          padding: '24px',
           boxShadow: '0 25px 60px rgba(0,0,0,0.3)',
           border: '1px solid #e2e8f0',
           display: 'flex',
           flexDirection: 'column',
-          gap: '18px',
+          gap: '16px',
           maxHeight: '90vh',
-          overflowY: 'auto'
+          overflowY: 'auto',
+          boxSizing: 'border-box'
         }}
       >
         
@@ -43,9 +47,14 @@ export default function ClothingShoesSizeGuideModal({ isOpen, onClose }) {
             <div style={{ width: '36px', height: '36px', borderRadius: '10px', backgroundColor: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#0f172a' }}>
               <Ruler size={18} />
             </div>
-            <h3 style={{ fontSize: '1.05rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
-              Guía Oficial de Tallas y Medidas
-            </h3>
+            <div>
+              <h3 style={{ fontSize: '1.02rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
+                {isShoe ? 'Guía de Tallas • Sneakers & Calzado' : 'Guía de Tallas • Ropa Streetwear'}
+              </h3>
+              <span style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 700 }}>
+                {product?.title ? product.title : (isShoe ? 'Calzado Oficial' : 'Prendas de Ropa')}
+              </span>
+            </div>
           </div>
           <button
             type="button"
@@ -67,59 +76,21 @@ export default function ClothingShoesSizeGuideModal({ isOpen, onClose }) {
           </button>
         </div>
 
-        {/* Selector de Pestaña: Calzado vs Ropa */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', backgroundColor: '#f1f5f9', padding: '4px', borderRadius: '12px' }}>
-          <button
-            type="button"
-            onClick={() => setActiveTab('shoes')}
-            style={{
-              padding: '8px 12px',
-              borderRadius: '8px',
-              fontSize: '0.8rem',
-              fontWeight: activeTab === 'shoes' ? 800 : 600,
-              backgroundColor: activeTab === 'shoes' ? '#ffffff' : 'transparent',
-              color: activeTab === 'shoes' ? '#0b1528' : '#64748b',
-              boxShadow: activeTab === 'shoes' ? '0 2px 6px rgba(0,0,0,0.06)' : 'none',
-              border: 'none',
-              cursor: 'pointer'
-            }}
-          >
-            👟 Calzado (Sneakers)
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('clothes')}
-            style={{
-              padding: '8px 12px',
-              borderRadius: '8px',
-              fontSize: '0.8rem',
-              fontWeight: activeTab === 'clothes' ? 800 : 600,
-              backgroundColor: activeTab === 'clothes' ? '#ffffff' : 'transparent',
-              color: activeTab === 'clothes' ? '#0b1528' : '#64748b',
-              boxShadow: activeTab === 'clothes' ? '0 2px 6px rgba(0,0,0,0.06)' : 'none',
-              border: 'none',
-              cursor: 'pointer'
-            }}
-          >
-            👕 Ropa (Streetwear)
-          </button>
-        </div>
-
-        {/* Tabla según pestaña */}
-        {activeTab === 'shoes' ? (
+        {/* Solo la tabla correspondiente según el tipo de producto */}
+        {isShoe ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '0.8rem' }}>
-            <p style={{ color: '#64748b', lineHeight: 1.5, margin: 0 }}>
-              <strong>Cómo medir tu pie:</strong> Apoya el talón contra una pared y mide con una regla hasta la punta del dedo más largo.
+            <p style={{ color: '#64748b', lineHeight: 1.5, margin: 0, fontSize: '0.78rem' }}>
+              <strong>👟 Cómo medir tu pie:</strong> Apoya el talón contra la pared sobre una hoja blanca, marca la punta del dedo más largo y mide los centímetros con una regla.
             </p>
 
             <div style={{ border: '1px solid #e2e8f0', borderRadius: '14px', overflow: 'hidden' }}>
-              <table style={{ width: '100%', textAlign: 'center', borderCollapse: 'collapse', fontSize: '0.8rem' }}>
+              <table style={{ width: '100%', textAlign: 'center', borderCollapse: 'collapse', fontSize: '0.78rem' }}>
                 <thead style={{ backgroundColor: '#f8fafc', fontWeight: 900, color: '#0f172a' }}>
                   <tr>
-                    <th style={{ padding: '10px 8px', borderBottom: '1px solid #e2e8f0', borderRight: '1px solid #e2e8f0' }}>EUR</th>
-                    <th style={{ padding: '10px 8px', borderBottom: '1px solid #e2e8f0', borderRight: '1px solid #e2e8f0' }}>US Hombre</th>
-                    <th style={{ padding: '10px 8px', borderBottom: '1px solid #e2e8f0', borderRight: '1px solid #e2e8f0' }}>US Mujer</th>
-                    <th style={{ padding: '10px 8px', borderBottom: '1px solid #e2e8f0' }}>Largo (cm)</th>
+                    <th style={{ padding: '9px 6px', borderBottom: '1px solid #e2e8f0', borderRight: '1px solid #e2e8f0' }}>EUR</th>
+                    <th style={{ padding: '9px 6px', borderBottom: '1px solid #e2e8f0', borderRight: '1px solid #e2e8f0' }}>US Hombre</th>
+                    <th style={{ padding: '9px 6px', borderBottom: '1px solid #e2e8f0', borderRight: '1px solid #e2e8f0' }}>US Mujer</th>
+                    <th style={{ padding: '9px 6px', borderBottom: '1px solid #e2e8f0' }}>Largo (cm)</th>
                   </tr>
                 </thead>
                 <tbody style={{ color: '#334155' }}>
@@ -133,17 +104,24 @@ export default function ClothingShoesSizeGuideModal({ isOpen, onClose }) {
                 </tbody>
               </table>
             </div>
+            <p style={{ color: '#059669', fontSize: '0.74rem', fontWeight: 800, margin: '2px 0 0', backgroundColor: '#ecfdf5', padding: '6px 10px', borderRadius: '8px' }}>
+              ✓ Cambio de talla garantizado y sin complicaciones al recibir tu pedido.
+            </p>
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '0.8rem' }}>
+            <p style={{ color: '#64748b', lineHeight: 1.5, margin: 0, fontSize: '0.78rem' }}>
+              <strong>👕 Medidas corporales:</strong> Mide el contorno de tu pecho pasando la cinta métrica horizontalmente por debajo de las axilas.
+            </p>
+
             <div style={{ border: '1px solid #e2e8f0', borderRadius: '14px', overflow: 'hidden' }}>
-              <table style={{ width: '100%', textAlign: 'center', borderCollapse: 'collapse', fontSize: '0.8rem' }}>
+              <table style={{ width: '100%', textAlign: 'center', borderCollapse: 'collapse', fontSize: '0.78rem' }}>
                 <thead style={{ backgroundColor: '#f8fafc', fontWeight: 900, color: '#0f172a' }}>
                   <tr>
-                    <th style={{ padding: '10px 8px', borderBottom: '1px solid #e2e8f0', borderRight: '1px solid #e2e8f0' }}>Talla</th>
-                    <th style={{ padding: '10px 8px', borderBottom: '1px solid #e2e8f0', borderRight: '1px solid #e2e8f0' }}>Pecho (cm)</th>
-                    <th style={{ padding: '10px 8px', borderBottom: '1px solid #e2e8f0', borderRight: '1px solid #e2e8f0' }}>Largo (cm)</th>
-                    <th style={{ padding: '10px 8px', borderBottom: '1px solid #e2e8f0' }}>Hombro (cm)</th>
+                    <th style={{ padding: '9px 6px', borderBottom: '1px solid #e2e8f0', borderRight: '1px solid #e2e8f0' }}>Talla</th>
+                    <th style={{ padding: '9px 6px', borderBottom: '1px solid #e2e8f0', borderRight: '1px solid #e2e8f0' }}>Pecho (cm)</th>
+                    <th style={{ padding: '9px 6px', borderBottom: '1px solid #e2e8f0', borderRight: '1px solid #e2e8f0' }}>Largo (cm)</th>
+                    <th style={{ padding: '9px 6px', borderBottom: '1px solid #e2e8f0' }}>Hombro (cm)</th>
                   </tr>
                 </thead>
                 <tbody style={{ color: '#334155' }}>
@@ -154,6 +132,9 @@ export default function ClothingShoesSizeGuideModal({ isOpen, onClose }) {
                 </tbody>
               </table>
             </div>
+            <p style={{ color: '#059669', fontSize: '0.74rem', fontWeight: 800, margin: '2px 0 0', backgroundColor: '#ecfdf5', padding: '6px 10px', borderRadius: '8px' }}>
+              ✓ Prendas confeccionadas con corte estándar y telas con encogimiento controlado (&lt; 2%).
+            </p>
           </div>
         )}
 

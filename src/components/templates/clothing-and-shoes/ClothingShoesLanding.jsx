@@ -633,6 +633,7 @@ export default function ClothingShoesLanding({
       <ClothingShoesSizeGuideModal
         isOpen={isSizeGuideOpen}
         onClose={() => setIsSizeGuideOpen(false)}
+        product={selectedProduct}
       />
 
       {/* Drawer Carrito de Compras */}
