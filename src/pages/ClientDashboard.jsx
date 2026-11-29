@@ -50,7 +50,13 @@ import {
   Globe,
   FileText,
   Star,
-  Activity
+  Activity,
+  Home,
+  ShoppingCart,
+  Users,
+  Rocket,
+  Bell,
+  Heart
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { downloadStorePdfCatalog } from '../lib/pdfGenerator';
@@ -58,6 +64,7 @@ import { processImageToWebP } from '../lib/imageProcessor';
 import confetti from 'canvas-confetti';
 import EmyLandingFunnel, { LANDING_PALETTES, SALES_ANGLES } from '../components/EmyLandingFunnel';
 import EmyLandingProgressModal from '../components/EmyLandingProgressModal';
+import DashboardOverview from '../components/dashboard/DashboardOverview';
 
 // Iconos oficiales de Redes Sociales en SVG de alta resolución
 const InstagramLogo = ({ size = 20 }) => (
@@ -1561,12 +1568,13 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           fontSize: '0.88rem',
           fontWeight: 700,
           cursor: 'pointer',
-          backgroundColor: activeTab === 'overview' ? `${primaryColor}15` : 'transparent',
-          color: activeTab === 'overview' ? primaryColor : '#475569',
+          background: activeTab === 'overview' ? 'linear-gradient(90deg, #0050f0 0%, #008be5 100%)' : 'transparent',
+          color: activeTab === 'overview' ? '#ffffff' : '#475569',
+          boxShadow: activeTab === 'overview' ? '0 4px 14px rgba(0, 80, 240, 0.28)' : 'none',
         }}
       >
-        <TrendingUp size={18} />
-        <span>Resumen (Dashboard)</span>
+        <Home size={18} />
+        <span>Dashboard</span>
       </button>
 
       {/* MÓDULO NUEVO ESTILO TIENDANUBE: TIEMPO REAL & VISITAS */}
@@ -1749,8 +1757,8 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           color: activeTab === 'orders' ? primaryColor : '#475569',
         }}
       >
-        <ShoppingBag size={18} />
-        <span>Pedidos WhatsApp ({orders.length})</span>
+        <ShoppingCart size={18} />
+        <span>Pedidos ({orders.length})</span>
       </button>
 
       {/* MÓDULO NUEVO ESTILO TIENDANUBE: CUPONES Y DESCUENTOS */}
@@ -2049,8 +2057,44 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           <NavLinks />
         </div>
 
-        {/* PIE DE PÁGINA DEL SIDEBAR: BOTÓN CERRAR SESIÓN Y BRANDING */}
-        <div style={{ padding: '16px 18px', borderTop: '1px solid #f1f5f9', backgroundColor: '#fcfdfe', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        {/* PIE DE PÁGINA DEL SIDEBAR: TARJETA PROMO ZEPLY + CERRAR SESIÓN */}
+        <div style={{ padding: '14px 16px', borderTop: '1px solid #f1f5f9', backgroundColor: '#fcfdfe', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          {/* Tarjeta Promocional Estilo Cohete */}
+          <div
+            style={{
+              background: 'linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%)',
+              borderRadius: '16px',
+              padding: '16px 14px',
+              textAlign: 'center',
+              border: '1px solid #bfdbfe',
+            }}
+          >
+            <div style={{ width: '40px', height: '40px', borderRadius: '12px', backgroundColor: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 8px', boxShadow: '0 4px 10px rgba(0, 80, 240, 0.12)' }}>
+              <Rocket size={20} color="#0050f0" />
+            </div>
+            <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#0b1528', lineHeight: 1.3, marginBottom: '10px' }}>
+              Haz crecer tu tienda con Zeply
+            </div>
+            <button
+              type="button"
+              onClick={() => setActiveTab('plan')}
+              style={{
+                width: '100%',
+                padding: '8px 12px',
+                borderRadius: '10px',
+                border: 'none',
+                background: 'linear-gradient(90deg, #0050f0 0%, #008be5 100%)',
+                color: '#ffffff',
+                fontWeight: 800,
+                fontSize: '0.78rem',
+                cursor: 'pointer',
+                boxShadow: '0 4px 12px rgba(0, 80, 240, 0.25)',
+              }}
+            >
+              Ver planes →
+            </button>
+          </div>
+
           <button
             type="button"
             onClick={() => {
@@ -2223,399 +2267,17 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           {/* MÓDULO 1: RESUMEN GENERAL (DASHBOARD ANALÍTICO FULL-WIDTH)     */}
           {/* ============================================================== */}
           {activeTab === 'overview' && (
-            <div style={{ width: '100%' }}>
-              {/* BARRA SUPERIOR DE FILTROS: MES Y PERÍODO */}
-              <div
-                style={{
-                  backgroundColor: '#ffffff',
-                  borderRadius: '18px',
-                  padding: '16px 22px',
-                  border: '1px solid #e2e8f0',
-                  marginBottom: '24px',
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '14px',
-                }}
-              >
-                <div>
-                  <h2 style={{ fontSize: '1.25rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
-                    Panel de Rendimiento Comercial
-                  </h2>
-                  <p style={{ fontSize: '0.82rem', color: '#64748b', margin: '3px 0 0' }}>
-                    Visualizando resultados para: <strong>{dashboardMonth}</strong>
-                  </p>
-                </div>
-
-                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px' }}>
-                  {/* Selector de Mes */}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: '#f8fafc', padding: '6px 12px', borderRadius: '10px', border: '1px solid #cbd5e1' }}>
-                    <Calendar size={16} color={primaryColor} />
-                    <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#475569' }}>Mes:</span>
-                    <select
-                      value={dashboardMonth}
-                      onChange={(e) => {
-                        setDashboardMonth(e.target.value);
-                        showToast(`Filtrando datos de ${e.target.value}`);
-                      }}
-                      style={{ border: 'none', backgroundColor: 'transparent', fontSize: '0.84rem', fontWeight: 800, color: '#0b1528', outline: 'none', cursor: 'pointer' }}
-                    >
-                      {MONTH_NAMES.map((m) => (
-                        <option key={m} value={m}>{m}</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {/* Filtro de Pedidos y Tiempos */}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px', backgroundColor: '#f1f5f9', padding: '4px', borderRadius: '10px' }}>
-                    {[
-                      { key: 'ALL', label: 'Todo' },
-                      { key: 'TODAY', label: 'Hoy' },
-                      { key: 'YESTERDAY', label: 'Ayer' },
-                      { key: '7DAYS', label: '7 Días' },
-                      { key: 'MONTH', label: 'Mes' },
-                    ].map((f) => (
-                      <button
-                        key={f.key}
-                        onClick={() => setDashboardOrderTimeFilter(f.key)}
-                        style={{
-                          padding: '5px 11px',
-                          borderRadius: '8px',
-                          border: 'none',
-                          fontSize: '0.75rem',
-                          fontWeight: 700,
-                          cursor: 'pointer',
-                          backgroundColor: dashboardOrderTimeFilter === f.key ? '#ffffff' : 'transparent',
-                          color: dashboardOrderTimeFilter === f.key ? primaryColor : '#64748b',
-                          boxShadow: dashboardOrderTimeFilter === f.key ? '0 2px 6px rgba(0,0,0,0.06)' : 'none',
-                        }}
-                      >
-                        {f.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              {/* 5 TARJETAS DE KPIS PRINCIPALES */}
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
-                  gap: '18px',
-                  marginBottom: '26px',
-                }}
-              >
-                {/* 1. Ventas del Mes */}
-                <div style={{ backgroundColor: '#ffffff', padding: '22px', borderRadius: '18px', border: '1px solid #e2e8f0', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#64748b' }}>Ventas del Período</span>
-                    <div style={{ width: '36px', height: '36px', borderRadius: '10px', backgroundColor: `${primaryColor}15`, color: primaryColor, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <DollarSign size={20} />
-                    </div>
-                  </div>
-                  <div style={{ fontSize: '1.8rem', fontWeight: 900, color: '#0b1528', fontFamily: 'var(--font-display)', margin: '10px 0 4px' }}>
-                    ${analyticsData.totalRevenue.toLocaleString('es-CO')}
-                  </div>
-                  <div style={{ fontSize: '0.75rem', color: '#16a34a', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
-                    <span>↑ {analyticsData.growth} vs mes anterior</span>
-                  </div>
-                </div>
-
-                {/* 2. Ganancia Neta Real */}
-                <div style={{ backgroundColor: '#ffffff', padding: '22px', borderRadius: '18px', border: '1px solid #e2e8f0', boxShadow: '0 2px 8px rgba(0,0,0,0.02)', background: 'linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%)' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#166534' }}>Ganancia Neta Real</span>
-                    <div style={{ width: '36px', height: '36px', borderRadius: '10px', backgroundColor: '#dcfce7', color: '#16a34a', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <Percent size={20} />
-                    </div>
-                  </div>
-                  <div style={{ fontSize: '1.8rem', fontWeight: 900, color: '#15803d', fontFamily: 'var(--font-display)', margin: '10px 0 4px' }}>
-                    ${analyticsData.netProfit.toLocaleString('es-CO')}
-                  </div>
-                  <div style={{ fontSize: '0.75rem', color: '#15803d', fontWeight: 700 }}>
-                    {analyticsData.profitMarginPct}% margen comercial libre
-                  </div>
-                </div>
-
-                {/* 3. Pedidos WhatsApp */}
-                <div style={{ backgroundColor: '#ffffff', padding: '22px', borderRadius: '18px', border: '1px solid #e2e8f0', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#64748b' }}>Pedidos WhatsApp</span>
-                    <div style={{ width: '36px', height: '36px', borderRadius: '10px', backgroundColor: '#dcfce7', color: '#16a34a', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <MessageCircle size={20} />
-                    </div>
-                  </div>
-                  <div style={{ fontSize: '1.8rem', fontWeight: 900, color: '#0b1528', fontFamily: 'var(--font-display)', margin: '10px 0 4px' }}>
-                    {analyticsData.orderCount} órdenes
-                  </div>
-                  <div style={{ fontSize: '0.75rem', color: primaryColor, fontWeight: 700 }}>
-                    Sin comisiones por venta (0%)
-                  </div>
-                </div>
-
-                {/* 4. Catálogo Activo */}
-                <div style={{ backgroundColor: '#ffffff', padding: '22px', borderRadius: '18px', border: '1px solid #e2e8f0', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#64748b' }}>Catálogo Activo</span>
-                    <div style={{ width: '36px', height: '36px', borderRadius: '10px', backgroundColor: '#fef3c7', color: '#d97706', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <Package size={20} />
-                    </div>
-                  </div>
-                  <div style={{ fontSize: '1.8rem', fontWeight: 900, color: '#0b1528', fontFamily: 'var(--font-display)', margin: '10px 0 4px' }}>
-                    {products.length} / {planInfo.maxProducts}
-                  </div>
-                  <div style={{ fontSize: '0.75rem', color: '#64748b', fontWeight: 600 }}>
-                    {planInfo.name} ({Math.round((products.length / planInfo.maxProducts) * 100)}% usado)
-                  </div>
-                </div>
-
-                {/* 5. Visitas en Vivo */}
-                <div style={{ backgroundColor: '#ffffff', padding: '22px', borderRadius: '18px', border: '1px solid #e2e8f0', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#64748b' }}>Visitas en Vivo</span>
-                    <div style={{ width: '36px', height: '36px', borderRadius: '10px', backgroundColor: '#ede9fe', color: '#7c3aed', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <Eye size={20} />
-                    </div>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', margin: '10px 0 4px' }}>
-                    <span style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: '#10b981', boxShadow: '0 0 10px #10b981' }} />
-                    <span style={{ fontSize: '1.8rem', fontWeight: 900, color: '#0b1528', fontFamily: 'var(--font-display)' }}>
-                      {analyticsData.liveVisitors}
-                    </span>
-                    <span style={{ fontSize: '0.75rem', color: '#16a34a', fontWeight: 700 }}>activos ahora</span>
-                  </div>
-                  <div style={{ fontSize: '0.75rem', color: '#7c3aed', fontWeight: 700 }}>
-                    {analyticsData.monthVisits.toLocaleString('es-CO')} en {dashboardMonth}
-                  </div>
-                </div>
-              </div>
-
-              {/* GRÁFICAS VISUALES: TENDENCIA Y DISTRIBUCIÓN */}
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))',
-                  gap: '20px',
-                  marginBottom: '26px',
-                }}
-              >
-                {/* Gráfica de Tendencia de Ingresos */}
-                <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-                    <div>
-                      <h3 style={{ fontSize: '1.05rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
-                        Evolución y Curva de Ingresos
-                      </h3>
-                      <p style={{ fontSize: '0.78rem', color: '#64748b', margin: '2px 0 0' }}>
-                        Comportamiento de ventas en {dashboardMonth}
-                      </p>
-                    </div>
-                    <span style={{ fontSize: '0.75rem', fontWeight: 800, color: primaryColor, backgroundColor: `${primaryColor}15`, padding: '4px 10px', borderRadius: '999px' }}>
-                      {analyticsData.growth} Crecimiento
-                    </span>
-                  </div>
-
-                  <div style={{ width: '100%', height: '180px', position: 'relative' }}>
-                    <svg viewBox="0 0 500 180" style={{ width: '100%', height: '100%', overflow: 'visible' }}>
-                      <defs>
-                        <linearGradient id="salesGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor={primaryColor} stopOpacity="0.3" />
-                          <stop offset="100%" stopColor={primaryColor} stopOpacity="0.0" />
-                        </linearGradient>
-                      </defs>
-                      <line x1="0" y1="40" x2="500" y2="40" stroke="#f1f5f9" strokeWidth="1" />
-                      <line x1="0" y1="90" x2="500" y2="90" stroke="#f1f5f9" strokeWidth="1" />
-                      <line x1="0" y1="140" x2="500" y2="140" stroke="#f1f5f9" strokeWidth="1" />
-
-                      <path d="M 10,140 Q 90,120 160,85 T 320,50 T 490,20 L 490,160 L 10,160 Z" fill="url(#salesGrad)" />
-                      <path d="M 10,140 Q 90,120 160,85 T 320,50 T 490,20" fill="none" stroke={primaryColor} strokeWidth="3.5" strokeLinecap="round" />
-                      <circle cx="10" cy="140" r="4" fill="#ffffff" stroke={primaryColor} strokeWidth="2.5" />
-                      <circle cx="160" cy="85" r="4" fill="#ffffff" stroke={primaryColor} strokeWidth="2.5" />
-                      <circle cx="320" cy="50" r="4" fill="#ffffff" stroke={primaryColor} strokeWidth="2.5" />
-                      <circle cx="490" cy="20" r="6" fill={primaryColor} stroke="#ffffff" strokeWidth="2.5" />
-                    </svg>
-                  </div>
-
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.72rem', color: '#94a3b8', marginTop: '10px' }}>
-                    <span>Semana 1</span>
-                    <span>Semana 2</span>
-                    <span>Semana 3</span>
-                    <span>Semana 4 (Cierre)</span>
-                  </div>
-                </div>
-
-                {/* Donut Chart: Categorías */}
-                <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0' }}>
-                  <h3 style={{ fontSize: '1.05rem', fontWeight: 900, color: '#0b1528', margin: '0 0 4px' }}>
-                    Ventas por Categoría de Producto
-                  </h3>
-                  <p style={{ fontSize: '0.78rem', color: '#64748b', margin: '0 0 16px' }}>
-                    Distribución de demanda en {dashboardMonth}
-                  </p>
-
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-around', gap: '20px' }}>
-                    <div style={{ width: '130px', height: '130px', position: 'relative', flexShrink: 0 }}>
-                      <svg viewBox="0 0 36 36" style={{ width: '100%', height: '100%', transform: 'rotate(-90deg)' }}>
-                        <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#f1f5f9" strokeWidth="4.5" />
-                        <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke={primaryColor} strokeWidth="4.5" strokeDasharray="45, 100" />
-                        <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#10b981" strokeWidth="4.5" strokeDasharray="30, 100" strokeDashoffset="-45" />
-                        <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#f59e0b" strokeWidth="4.5" strokeDasharray="25, 100" strokeDashoffset="-75" />
-                      </svg>
-                      <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-                        <span style={{ fontSize: '1.1rem', fontWeight: 900, color: '#0b1528' }}>100%</span>
-                        <span style={{ fontSize: '0.62rem', color: '#64748b' }}>Inventario</span>
-                      </div>
-                    </div>
-
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flex: 1 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.78rem' }}>
-                        <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#334155', fontWeight: 600 }}>
-                          <span style={{ width: '10px', height: '10px', borderRadius: '3px', backgroundColor: primaryColor }} />
-                          {customCategories[0] || 'Chaquetas & Abrigos'}
-                        </span>
-                        <strong style={{ color: primaryColor }}>45%</strong>
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.78rem' }}>
-                        <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#334155', fontWeight: 600 }}>
-                          <span style={{ width: '10px', height: '10px', borderRadius: '3px', backgroundColor: '#10b981' }} />
-                          {customCategories[1] || 'Vestidos'}
-                        </span>
-                        <strong style={{ color: '#10b981' }}>30%</strong>
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.78rem' }}>
-                        <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#334155', fontWeight: 600 }}>
-                          <span style={{ width: '10px', height: '10px', borderRadius: '3px', backgroundColor: '#f59e0b' }} />
-                          Otras Líneas
-                        </span>
-                        <strong style={{ color: '#f59e0b' }}>25%</strong>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* TABLA DE 5 PEDIDOS RECIENTES EN ESPAÑOL Y ACCESO A VER TODOS */}
-              <div
-                style={{
-                  backgroundColor: '#ffffff',
-                  borderRadius: '20px',
-                  padding: '24px',
-                  border: '1px solid #e2e8f0',
-                }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-                  <h3 style={{ fontSize: '1.05rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
-                    Pedidos Recientes de WhatsApp ({Math.min(5, orders.length)} más recientes)
-                  </h3>
-                  <button
-                    onClick={() => setActiveTab('orders')}
-                    style={{
-                      border: 'none',
-                      background: 'none',
-                      color: primaryColor,
-                      fontSize: '0.84rem',
-                      fontWeight: 800,
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                    }}
-                  >
-                    <span>Ver todos los pedidos ({orders.length})</span>
-                    <ArrowRight size={14} />
-                  </button>
-                </div>
-
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  {orders.slice(0, 5).map((o) => {
-                    const statusObj = getStatusLabel(o.status);
-                    return (
-                      <div
-                        key={o.id}
-                        style={{
-                          padding: '14px 18px',
-                          borderRadius: '12px',
-                          border: '1px solid #e2e8f0',
-                          display: 'flex',
-                          flexWrap: 'wrap',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          gap: '12px',
-                          backgroundColor: '#ffffff',
-                        }}
-                      >
-                        <div>
-                          <div style={{ fontWeight: 800, fontSize: '0.92rem', color: '#0b1528' }}>
-                            • {o?.customer_name || 'Cliente'}
-                          </div>
-                          <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: '2px' }}>
-                            Total: ${Number(o?.total || 0).toLocaleString('es-CO')} COP • {o?.items?.[0]?.product_name || 'Artículos'}
-                          </div>
-                        </div>
-
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <span
-                            style={{
-                              fontSize: '0.75rem',
-                              fontWeight: 800,
-                              padding: '4px 10px',
-                              borderRadius: '999px',
-                              backgroundColor: statusObj?.bg || '#dcfce7',
-                              color: statusObj?.color || '#15803d',
-                            }}
-                          >
-                            {statusObj?.text || 'Confirmado'}
-                          </span>
-
-                          <button
-                            type="button"
-                            onClick={() => setSelectedOrderForModal(o)}
-                            style={{
-                              padding: '8px 12px',
-                              borderRadius: '8px',
-                              backgroundColor: '#ffffff',
-                              border: '1px solid #cbd5e1',
-                              color: '#0b1528',
-                              fontWeight: 800,
-                              fontSize: '0.78rem',
-                              cursor: 'pointer',
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: '4px',
-                            }}
-                          >
-                            <Eye size={14} color={primaryColor} />
-                            <span>Ver</span>
-                          </button>
-
-                          <button
-                            onClick={() => openWhatsAppWithOrder(o)}
-                            style={{
-                              padding: '8px 14px',
-                              borderRadius: '8px',
-                              backgroundColor: '#10b981',
-                              color: '#ffffff',
-                              fontWeight: 800,
-                              fontSize: '0.78rem',
-                              border: 'none',
-                              cursor: 'pointer',
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: '6px',
-                            }}
-                          >
-                            <MessageCircle size={15} />
-                            <span>WhatsApp</span>
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
+            <DashboardOverview
+              store={store}
+              analyticsData={analyticsData}
+              products={products}
+              orders={orders}
+              dashboardMonth={dashboardMonth}
+              setDashboardMonth={setDashboardMonth}
+              MONTH_NAMES={MONTH_NAMES}
+              setActiveTab={setActiveTab}
+              showToast={showToast}
+            />
           )}
 
           {/* ============================================================== */}
