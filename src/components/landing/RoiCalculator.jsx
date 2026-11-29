@@ -7,7 +7,9 @@ import {
   Sparkles, 
   CheckCircle,
   HelpCircle,
-  Zap
+  Zap,
+  ArrowRight,
+  Percent
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -27,8 +29,7 @@ export default function RoiCalculator() {
   const zeplyRevenue = zeplyOrders * averageTicket;
 
   const extraRevenue = zeplyRevenue - manualRevenue;
-  const zeplyPlanCost = 49900; // Plan Starter
-  const roiMultiplier = Math.round((extraRevenue / zeplyPlanCost) * 10);
+  const commissionSaved = Math.round(zeplyRevenue * 0.035); // Ahorro de 3.5% que cobran otros
 
   return (
     <section
@@ -61,7 +62,7 @@ export default function RoiCalculator() {
             }}
           >
             <Calculator size={15} />
-            <span>SIMULADOR DE RENTABILIDAD & CRECIMIENTO</span>
+            <span>SIMULADOR DE VENTAS & RENTABILIDAD</span>
           </div>
 
           <h2
@@ -74,7 +75,7 @@ export default function RoiCalculator() {
               marginBottom: '14px',
             }}
           >
-            Calcula Cuánto Dinero Dejas de Ganar al Mes Sin una Tienda Online
+            Simula Cuánto Más Puedes Vender al Mes con Zeply
           </h2>
 
           <p
@@ -83,9 +84,10 @@ export default function RoiCalculator() {
               color: '#64748b',
               maxWidth: '680px',
               margin: '0 auto',
+              lineHeight: 1.6,
             }}
           >
-            Ajusta los deslizadores según tu volumen actual de WhatsApp y mira la diferencia real en ventas con la automatización de Zeply.
+            Ajusta los controles deslizadores según tu volumen actual de WhatsApp y visualiza el impacto inmediato de tener una tienda moderna y catálogo con checkout directo.
           </p>
         </div>
 
@@ -105,7 +107,7 @@ export default function RoiCalculator() {
           {/* Lado Izquierdo: Controles de Deslizador */}
           <div>
             <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0b1528', marginBottom: '24px' }}>
-              Tus Números Actuales
+              Tus Números de Venta Actuales
             </h3>
 
             {/* Slider 1: Chats Diarios */}
@@ -152,7 +154,7 @@ export default function RoiCalculator() {
             <div style={{ marginBottom: '28px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
                 <span style={{ fontSize: '0.92rem', fontWeight: 700, color: '#334155' }}>
-                  Precio promedio por venta (Ticket):
+                  Precio promedio por venta (Ticket en COP):
                 </span>
                 <span
                   style={{
@@ -193,20 +195,35 @@ export default function RoiCalculator() {
               style={{
                 backgroundColor: '#f8fafc',
                 borderRadius: '16px',
-                padding: '18px',
+                padding: '20px',
                 border: '1px solid #e2e8f0',
               }}
             >
-              <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#475569', marginBottom: '10px' }}>
-                Comparativa de Conversión Estimada Mensual:
+              <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#475569', marginBottom: '12px' }}>
+                Comparativa Mensual de Pedidos Cerrados:
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                <span style={{ fontSize: '0.86rem', color: '#64748b' }}>Ventas sin tienda online (~2%):</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
+                <span style={{ fontSize: '0.88rem', color: '#64748b' }}>Ventas sin tienda online (~2% conv.):</span>
                 <strong style={{ color: '#ef4444' }}>{manualOrders} pedidos/mes</strong>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ fontSize: '0.86rem', color: '#0d9488', fontWeight: 700 }}>Con Zeply (~7.2%):</span>
-                <strong style={{ color: '#10b981', fontSize: '1rem' }}>{zeplyOrders} pedidos/mes (+{zeplyOrders - manualOrders})</strong>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
+                <span style={{ fontSize: '0.88rem', color: '#0d9488', fontWeight: 700 }}>Con Zeply (~7.2% conv.):</span>
+                <strong style={{ color: '#10b981', fontSize: '1.05rem' }}>{zeplyOrders} pedidos/mes (+{zeplyOrders - manualOrders})</strong>
+              </div>
+              <div
+                style={{
+                  paddingTop: '10px',
+                  borderTop: '1px solid #e2e8f0',
+                  fontSize: '0.78rem',
+                  color: '#0369a1',
+                  fontWeight: 600,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                }}
+              >
+                <Percent size={14} color="#0284c7" />
+                <span>Ahorras ${commissionSaved.toLocaleString('es-CO')} COP al mes en comisiones que otras plataformas cobran.</span>
               </div>
             </div>
           </div>
@@ -259,8 +276,8 @@ export default function RoiCalculator() {
                   >
                     <div
                       style={{
+                        width: `${Math.max(10, Math.round((manualRevenue / zeplyRevenue) * 100))}%`,
                         height: '100%',
-                        width: `${Math.max((manualRevenue / zeplyRevenue) * 100, 15)}%`,
                         backgroundColor: '#ef4444',
                         borderRadius: '999px',
                         transition: 'width 0.4s ease',
@@ -272,8 +289,8 @@ export default function RoiCalculator() {
                 {/* Barra 2: Con Zeply */}
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', marginBottom: '6px' }}>
-                    <span style={{ color: '#5eead4', fontWeight: 700 }}>Con Zeply (Tienda + Revista):</span>
-                    <span style={{ fontWeight: 800, color: '#38bdf8' }}>
+                    <span style={{ color: '#2dd4bf', fontWeight: 700 }}>Con Tienda Zeply (Automatizada):</span>
+                    <span style={{ fontWeight: 800, color: '#2dd4bf', fontSize: '1.05rem' }}>
                       ${zeplyRevenue.toLocaleString('es-CO')} COP
                     </span>
                   </div>
@@ -283,15 +300,15 @@ export default function RoiCalculator() {
                       backgroundColor: 'rgba(255, 255, 255, 0.1)',
                       borderRadius: '999px',
                       overflow: 'hidden',
-                      boxShadow: '0 0 12px rgba(45, 212, 191, 0.4)',
                     }}
                   >
                     <div
                       style={{
-                        height: '100%',
                         width: '100%',
+                        height: '100%',
                         background: 'linear-gradient(90deg, #0ea5e9 0%, #14b8a6 100%)',
                         borderRadius: '999px',
+                        boxShadow: '0 0 16px rgba(20, 184, 166, 0.5)',
                         transition: 'width 0.4s ease',
                       }}
                     />
@@ -299,33 +316,32 @@ export default function RoiCalculator() {
                 </div>
               </div>
 
-              {/* Tarjeta de Ganancia Extra Neta */}
+              {/* Caja de Ingreso Extra Destacado */}
               <div
                 style={{
-                  backgroundColor: 'rgba(255, 255, 255, 0.08)',
-                  backdropFilter: 'blur(10px)',
+                  backgroundColor: 'rgba(20, 184, 166, 0.15)',
+                  border: '1px solid rgba(45, 212, 191, 0.4)',
                   borderRadius: '16px',
-                  padding: '18px',
-                  border: '1px solid rgba(45, 212, 191, 0.25)',
+                  padding: '20px',
                   marginBottom: '20px',
                 }}
               >
-                <div style={{ fontSize: '0.8rem', color: '#94a3b8' }}>
-                  Ventas adicionales que recuperarías cada mes:
+                <div style={{ fontSize: '0.82rem', color: '#99f6e4', fontWeight: 700 }}>
+                  Ventas Adicionales Netas Estimadas:
                 </div>
                 <div
                   style={{
-                    fontSize: '1.85rem',
-                    fontWeight: 800,
-                    color: '#2dd4bf',
                     fontFamily: 'var(--font-display)',
-                    margin: '4px 0',
+                    fontSize: '2.1rem',
+                    fontWeight: 800,
+                    color: '#ffffff',
+                    marginTop: '4px',
                   }}
                 >
-                  +${extraRevenue.toLocaleString('es-CO')} COP
+                  +${extraRevenue.toLocaleString('es-CO')} COP/mes
                 </div>
-                <div style={{ fontSize: '0.74rem', color: '#cbd5e1' }}>
-                  Inversión en Zeply: solo $49.900 COP/mes (Plan Starter)
+                <div style={{ fontSize: '0.78rem', color: '#cbd5e1', marginTop: '6px' }}>
+                  Con 0% de comisiones por venta. El 100% ingresa a tu cuenta bancaria.
                 </div>
               </div>
             </div>
@@ -333,6 +349,7 @@ export default function RoiCalculator() {
             <Link
               to="/registro"
               style={{
+                width: '100%',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -342,13 +359,15 @@ export default function RoiCalculator() {
                 background: 'linear-gradient(135deg, #0ea5e9 0%, #14b8a6 100%)',
                 color: '#ffffff',
                 fontWeight: 800,
-                fontSize: '0.95rem',
+                fontSize: '0.96rem',
                 textDecoration: 'none',
-                boxShadow: '0 8px 20px rgba(20, 184, 166, 0.4)',
+                boxShadow: '0 6px 20px rgba(14, 165, 233, 0.4)',
+                textAlign: 'center',
               }}
+              className="btn-hover-scale"
             >
-              <Sparkles size={16} />
-              <span>Empezar a Facturar con Zeply (Prueba Gratis)</span>
+              <span>Empezar Gratis por 7 Días</span>
+              <ArrowRight size={16} />
             </Link>
           </div>
         </div>

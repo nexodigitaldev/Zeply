@@ -11,172 +11,94 @@ import {
   Zap, 
   ArrowRight,
   Eye,
-  CheckCircle2
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Smartphone,
+  Monitor
 } from 'lucide-react';
 
-const STORES_DATA = {
-  joyeria: {
-    name: 'Aura & Co. Joyería Fina',
+const TEMPLATES = [
+  {
+    id: 'moda',
+    name: 'Aura Urban Moda',
+    niche: 'Ropa & Streetwear',
+    deviceType: 'mobile',
+    frameColor: '#f97316',
+    bgColor: '#fff7ed',
+    banner: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?w=600&auto=format&fit=crop&q=80',
+    title: 'Drop Streetwear 2026',
+    price: '$189.000 COP',
+    productName: 'Chaqueta Bomber Aviator Cuero',
+    tag: 'NUEVA COLECCIÓN',
+  },
+  {
+    id: 'calzado',
+    name: 'Sneaker Palace CO',
+    niche: 'Calzado & Sneakers',
+    deviceType: 'mobile',
+    frameColor: '#059669',
+    bgColor: '#ecfdf5',
+    banner: 'https://images.unsplash.com/photo-1552346154-21d32810aba3?w=600&auto=format&fit=crop&q=80',
+    title: 'Retro High OG Sneaker',
+    price: '$349.000 COP',
+    productName: 'Sneakers Urbanos Edición Limitada',
+    tag: 'MÁS VENDIDO',
+  },
+  {
+    id: 'hogar',
+    name: 'Casa Cali Botánica',
+    niche: 'Plantas & Decoración',
+    deviceType: 'desktop',
+    frameColor: '#1e3a2b',
+    bgColor: '#14281d',
+    banner: 'https://images.unsplash.com/photo-1485955900006-10f4d324d411?w=800&auto=format&fit=crop&q=80',
+    title: 'Plantas de Interior & Macetas',
+    price: '$95.000 COP',
+    productName: 'Monstera Deliciosa + Maceta Cerámica',
+    tag: 'TENDENCIA HOGAR',
+  },
+  {
+    id: 'joyeria',
+    name: 'Kronos Joyería Fina',
     niche: 'Joyería & Relojes',
-    tagline: 'Piezas exclusivas en Oro 18K y Plata Ley 925',
-    color: '#d97706',
-    bgColor: '#fef3c7',
-    coverImage: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=800&auto=format&fit=crop&q=80',
-    products: [
-      {
-        id: 1,
-        name: 'Anillo Solitario Oro 18K & Circonia Suiza',
-        price: '$289.000 COP',
-        oldPrice: '$350.000 COP',
-        tag: 'MÁS VENDIDO',
-        image: 'https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=500&auto=format&fit=crop&q=80',
-        variations: ['Talla 6', 'Talla 7', 'Talla 8'],
-      },
-      {
-        id: 2,
-        name: 'Reloj Cronógrafo Cuarzo Signature Black',
-        price: '$420.000 COP',
-        oldPrice: '$490.000 COP',
-        tag: 'EDICIÓN LIMITADA',
-        image: 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=500&auto=format&fit=crop&q=80',
-        variations: ['Correa Cuero', 'Correa Acero'],
-      },
-      {
-        id: 3,
-        name: 'Cadena Eslabón Cubano Plata Ley 925',
-        price: '$185.000 COP',
-        oldPrice: '$220.000 COP',
-        tag: 'TENDENCIA',
-        image: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=500&auto=format&fit=crop&q=80',
-        variations: ['50 cm', '55 cm', '60 cm'],
-      },
-    ],
+    deviceType: 'desktop',
+    frameColor: '#1e293b',
+    bgColor: '#0f172a',
+    banner: 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=800&auto=format&fit=crop&q=80',
+    title: 'Relojes & Oro 18 Kilates',
+    price: '$420.000 COP',
+    productName: 'Reloj Cronógrafo Signature Black',
+    tag: 'EDICIÓN EXCLUSIVA',
   },
-  ropa: {
-    name: 'Urban Luxe Streetwear',
-    niche: 'Ropa & Moda',
-    tagline: 'Tendencias urbanas, drops exclusivos y básicos premium',
-    color: '#0284c7',
-    bgColor: '#e0f2fe',
-    coverImage: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?w=800&auto=format&fit=crop&q=80',
-    products: [
-      {
-        id: 1,
-        name: 'Chaqueta Bomber Cuero Genuino Premium',
-        price: '$295.000 COP',
-        oldPrice: '$380.000 COP',
-        tag: 'NUEVA COLECCIÓN',
-        image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?w=500&auto=format&fit=crop&q=80',
-        variations: ['S', 'M', 'L', 'XL'],
-      },
-      {
-        id: 2,
-        name: 'Vestido Midi Seda Estampado Floral',
-        price: '$189.000 COP',
-        oldPrice: '$240.000 COP',
-        tag: 'FAVORITO',
-        image: 'https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=500&auto=format&fit=crop&q=80',
-        variations: ['XS', 'S', 'M'],
-      },
-      {
-        id: 3,
-        name: 'Camisa Oversize Algodón Pima Blanco',
-        price: '$119.000 COP',
-        oldPrice: '$150.000 COP',
-        tag: 'BÁSICO',
-        image: 'https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=500&auto=format&fit=crop&q=80',
-        variations: ['S', 'M', 'L'],
-      },
-    ],
+  {
+    id: 'belleza',
+    name: 'Glow Skincare Lab',
+    niche: 'Belleza & Cosmética',
+    deviceType: 'mobile',
+    frameColor: '#ec4899',
+    bgColor: '#fdf2f8',
+    banner: 'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=600&auto=format&fit=crop&q=80',
+    title: 'Rutina Facial Coreana',
+    price: '$129.000 COP',
+    productName: 'Serum Niacinamida + Ácido Hialurónico',
+    tag: 'TOP DERMATOLÓGICO',
   },
-  celulares: {
-    name: 'TechZone Colombia',
-    niche: 'Celulares & Gadgets',
-    tagline: 'Smartphones libres de fábrica con garantía certificada',
-    color: '#0d9488',
-    bgColor: '#ccfbf1',
-    coverImage: 'https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=800&auto=format&fit=crop&q=80',
-    products: [
-      {
-        id: 1,
-        name: 'iPhone 15 Pro Max 256GB Titanio Natural',
-        price: '$4.890.000 COP',
-        oldPrice: '$5.200.000 COP',
-        tag: 'PREMIUM',
-        image: 'https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=500&auto=format&fit=crop&q=80',
-        variations: ['Titanio Natural', 'Titanio Negro', 'Titanio Azul'],
-      },
-      {
-        id: 2,
-        name: 'Samsung Galaxy S24 Ultra 512GB',
-        price: '$4.590.000 COP',
-        oldPrice: '$4.950.000 COP',
-        tag: 'TOP VENTAS',
-        image: 'https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=500&auto=format&fit=crop&q=80',
-        variations: ['Titanium Gray', 'Titanium Black'],
-      },
-      {
-        id: 3,
-        name: 'AirPods Pro 2da Generación USB-C',
-        price: '$950.000 COP',
-        oldPrice: '$1.150.000 COP',
-        tag: 'OFERTA FLASH',
-        image: 'https://images.unsplash.com/photo-1600294037681-c80b4cb5b434?w=500&auto=format&fit=crop&q=80',
-        variations: ['Estuche MagSafe USB-C'],
-      },
-    ],
-  },
-  perfumeria: {
-    name: 'Essence Parfum Privé',
-    niche: 'Perfumería & Fragancias',
-    tagline: 'Perfumería nicho y diseñador 100% original con sello de garantía',
-    color: '#8b5cf6',
-    bgColor: '#ede9fe',
-    coverImage: 'https://images.unsplash.com/photo-1541643600914-78b084683601?w=800&auto=format&fit=crop&q=80',
-    products: [
-      {
-        id: 1,
-        name: 'Baccarat Rouge 540 Eau de Parfum 70ml',
-        price: '$1.450.000 COP',
-        oldPrice: '$1.680.000 COP',
-        tag: 'LUJO EXCLUSIVO',
-        image: 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=500&auto=format&fit=crop&q=80',
-        variations: ['70 ml', '200 ml'],
-      },
-      {
-        id: 2,
-        name: 'Sauvage Elixir Parfum Concentré 60ml',
-        price: '$680.000 COP',
-        oldPrice: '$750.000 COP',
-        tag: 'TOP MASCULINO',
-        image: 'https://images.unsplash.com/photo-1523293182086-7651a899d37f?w=500&auto=format&fit=crop&q=80',
-        variations: ['60 ml', '100 ml'],
-      },
-      {
-        id: 3,
-        name: 'Good Girl Carolina Herrera Eau de Parfum',
-        price: '$490.000 COP',
-        oldPrice: '$560.000 COP',
-        tag: 'MÁS PEDIDO',
-        image: 'https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?w=500&auto=format&fit=crop&q=80',
-        variations: ['80 ml'],
-      },
-    ],
-  },
-};
+];
 
 export default function StoreShowcase() {
-  const [activeTab, setActiveTab] = useState('joyeria');
+  const [selectedIdx, setSelectedIdx] = useState(0);
 
-  const currentStore = STORES_DATA[activeTab];
+  const active = TEMPLATES[selectedIdx];
 
   return (
     <section
       id="tiendas"
       style={{
-        padding: '90px 24px',
-        backgroundColor: '#ffffff',
+        padding: '100px 24px',
+        backgroundColor: '#fafcfd',
         position: 'relative',
+        overflow: 'hidden',
       }}
     >
       <div
@@ -185,53 +107,59 @@ export default function StoreShowcase() {
           margin: '0 auto',
         }}
       >
-        {/* Cabecera */}
-        <div style={{ textAlign: 'center', marginBottom: '45px' }}>
-          <div
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '6px 14px',
-              borderRadius: '9999px',
-              backgroundColor: '#f0fdfa',
-              border: '1px solid #ccfbf1',
-              color: '#0d9488',
-              fontSize: '0.82rem',
-              fontWeight: 800,
-              marginBottom: '12px',
-            }}
-          >
-            <Sparkles size={15} />
-            <span>VITRINA EN VIVO</span>
-          </div>
-
+        {/* Cabecera Estilo Tiendanube Screenshot 10 */}
+        <div style={{ textAlign: 'center', maxWidth: '780px', margin: '0 auto 40px' }}>
           <h2
             style={{
               fontFamily: 'var(--font-display)',
-              fontSize: 'clamp(2rem, 4vw, 2.8rem)',
+              fontSize: 'clamp(2.2rem, 4vw, 3.2rem)',
               fontWeight: 800,
               color: '#0b1528',
-              letterSpacing: '-0.02em',
+              letterSpacing: '-0.025em',
+              lineHeight: 1.15,
               marginBottom: '14px',
             }}
           >
-            Así de Elegante y Rápida se Verá tu Tienda Zeply
+            Diseña la tienda online de tus sueños
           </h2>
 
           <p
             style={{
-              fontSize: '1.05rem',
-              color: '#64748b',
-              maxWidth: '640px',
-              margin: '0 auto',
+              fontSize: '1.15rem',
+              color: '#475569',
+              fontWeight: 500,
+              marginBottom: '26px',
             }}
           >
-            Navega entre diferentes nichos de negocio y prueba la experiencia de compra con checkout directo a WhatsApp y catálogo revista.
+            +50 plantillas y estilos personalizables, adaptados al nicho de tu negocio sin necesidad de un desarrollador.
           </p>
+
+          <div style={{ display: 'flex', justifyContent: 'center', gap: '14px', flexWrap: 'wrap' }}>
+            <Link
+              to="/registro"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '14px 32px',
+                borderRadius: '9999px',
+                backgroundColor: '#0284c7',
+                color: '#ffffff',
+                fontSize: '0.96rem',
+                fontWeight: 700,
+                textDecoration: 'none',
+                boxShadow: '0 6px 20px rgba(2, 132, 199, 0.3)',
+                transition: 'all 0.2s ease',
+              }}
+              className="btn-hover-scale"
+            >
+              <span>Ver plantillas</span>
+              <ArrowRight size={16} />
+            </Link>
+          </div>
         </div>
 
-        {/* Selector de Nichos / Pestañas */}
+        {/* Selector de Nichos / Plantillas */}
         <div
           style={{
             display: 'flex',
@@ -241,218 +169,269 @@ export default function StoreShowcase() {
             marginBottom: '40px',
           }}
         >
-          {Object.entries(STORES_DATA).map(([key, store]) => {
-            const isActive = activeTab === key;
+          {TEMPLATES.map((tmpl, idx) => {
+            const isSelected = selectedIdx === idx;
             return (
               <button
-                key={key}
-                onClick={() => setActiveTab(key)}
+                key={tmpl.id}
+                onClick={() => setSelectedIdx(idx)}
                 style={{
-                  padding: '10px 20px',
+                  padding: '9px 18px',
                   borderRadius: '9999px',
-                  fontSize: '0.9rem',
+                  fontSize: '0.86rem',
                   fontWeight: 700,
-                  backgroundColor: isActive ? '#0b1528' : '#f1f5f9',
-                  color: isActive ? '#ffffff' : '#475569',
-                  border: isActive ? '1px solid #0b1528' : '1px solid #e2e8f0',
-                  boxShadow: isActive ? '0 4px 14px rgba(11, 21, 40, 0.25)' : 'none',
+                  backgroundColor: isSelected ? '#0b1528' : '#ffffff',
+                  color: isSelected ? '#ffffff' : '#475569',
+                  border: isSelected ? '1px solid #0b1528' : '1px solid #e2e8f0',
+                  boxShadow: isSelected ? '0 4px 14px rgba(11, 21, 40, 0.2)' : '0 1px 3px rgba(0,0,0,0.03)',
+                  cursor: 'pointer',
                   transition: 'all 0.2s ease',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
                 }}
               >
-                {store.niche}
+                {tmpl.deviceType === 'mobile' ? <Smartphone size={14} /> : <Monitor size={14} />}
+                <span>{tmpl.niche}</span>
               </button>
             );
           })}
         </div>
 
-        {/* Tarjeta de Tienda Activa */}
+        {/* Carrusel Horizontal de Dispositivos (Screenshot 10 Inspiration) */}
         <div
           style={{
-            backgroundColor: '#ffffff',
-            borderRadius: '28px',
-            border: '1px solid #e2e8f0',
-            boxShadow: '0 20px 45px -10px rgba(15, 23, 42, 0.08)',
-            overflow: 'hidden',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '24px',
+            overflowX: 'auto',
+            paddingBottom: '30px',
+            paddingTop: '10px',
+            scrollbarWidth: 'thin',
           }}
+          className="store-templates-scroll"
         >
-          {/* Header de la Tienda de Muestra */}
-          <div
-            style={{
-              padding: '24px 32px',
-              backgroundColor: '#f8fafc',
-              borderBottom: '1px solid #e2e8f0',
-              display: 'flex',
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '16px',
-            }}
-          >
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span
-                  style={{
-                    width: '10px',
-                    height: '10px',
-                    borderRadius: '50%',
-                    backgroundColor: '#10b981',
-                  }}
-                />
-                <h3 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#0b1528' }}>
-                  {currentStore.name}
-                </h3>
-              </div>
-              <p style={{ fontSize: '0.86rem', color: '#64748b', marginTop: '2px' }}>
-                {currentStore.tagline}
-              </p>
-            </div>
+          {TEMPLATES.map((tmpl, idx) => {
+            const isSelected = selectedIdx === idx;
+            const isMobile = tmpl.deviceType === 'mobile';
 
-            <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-              <Link
-                to={`/revista/${activeTab}`}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  fontSize: '0.85rem',
-                  fontWeight: 700,
-                  color: '#0d9488',
-                  backgroundColor: '#f0fdfa',
-                  border: '1px solid #ccfbf1',
-                  padding: '9px 16px',
-                  borderRadius: '9999px',
-                }}
-              >
-                <BookOpen size={15} />
-                <span>Ver Revista Digital PDF</span>
-              </Link>
-            </div>
-          </div>
-
-          {/* Grid de Productos */}
-          <div
-            style={{
-              padding: '32px',
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-              gap: '24px',
-            }}
-          >
-            {currentStore.products.map((product) => (
+            return (
               <div
-                key={product.id}
+                key={tmpl.id}
+                onClick={() => setSelectedIdx(idx)}
                 style={{
+                  flexShrink: 0,
+                  width: isMobile ? '280px' : '480px',
+                  borderRadius: isMobile ? '38px' : '24px',
+                  border: `10px solid ${tmpl.frameColor}`,
                   backgroundColor: '#ffffff',
-                  borderRadius: '20px',
-                  border: '1px solid #f1f5f9',
-                  boxShadow: '0 4px 16px rgba(15, 23, 42, 0.04)',
+                  boxShadow: isSelected
+                    ? `0 25px 50px -12px ${tmpl.frameColor}55, 0 0 0 3px #0284c7`
+                    : '0 15px 35px rgba(0, 0, 0, 0.08)',
+                  transform: isSelected ? 'scale(1.02)' : 'scale(0.97)',
+                  transition: 'all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)',
+                  cursor: 'pointer',
                   overflow: 'hidden',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  transition: 'all 0.3s ease',
+                  position: 'relative',
                 }}
-                className="card-hover-lift"
               >
-                {/* Imagen con Tag */}
-                <div style={{ position: 'relative', height: '230px', backgroundColor: '#f1f5f9' }}>
+                {/* Header interno simulado */}
+                <div
+                  style={{
+                    padding: '12px 16px',
+                    backgroundColor: isMobile ? '#ffffff' : tmpl.bgColor,
+                    color: isMobile ? '#0b1528' : '#ffffff',
+                    borderBottom: '1px solid #f1f5f9',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <div
+                      style={{
+                        width: '8px',
+                        height: '8px',
+                        borderRadius: '50%',
+                        backgroundColor: '#10b981',
+                      }}
+                    />
+                    <span style={{ fontWeight: 800, fontSize: '0.85rem' }}>
+                      {tmpl.name}
+                    </span>
+                  </div>
+
+                  <span
+                    style={{
+                      fontSize: '0.68rem',
+                      fontWeight: 800,
+                      backgroundColor: 'rgba(0,0,0,0.06)',
+                      padding: '3px 8px',
+                      borderRadius: '6px',
+                    }}
+                  >
+                    {tmpl.niche}
+                  </span>
+                </div>
+
+                {/* Banner / Foto Principal */}
+                <div style={{ position: 'relative', height: isMobile ? '190px' : '230px' }}>
                   <img
-                    src={product.image}
-                    alt={product.name}
+                    src={tmpl.banner}
+                    alt={tmpl.title}
                     style={{
                       width: '100%',
                       height: '100%',
                       objectFit: 'cover',
+                      display: 'block',
                     }}
                   />
                   <div
                     style={{
                       position: 'absolute',
-                      top: '12px',
-                      left: '12px',
+                      top: '10px',
+                      left: '10px',
                       backgroundColor: 'rgba(15, 23, 42, 0.85)',
                       color: '#ffffff',
-                      fontSize: '0.68rem',
+                      fontSize: '0.66rem',
                       fontWeight: 800,
-                      padding: '4px 10px',
-                      borderRadius: '999px',
-                      backdropFilter: 'blur(4px)',
-                      letterSpacing: '0.04em',
+                      padding: '4px 8px',
+                      borderRadius: '6px',
                     }}
                   >
-                    {product.tag}
+                    {tmpl.tag}
                   </div>
                 </div>
 
-                {/* Info del Producto */}
-                <div style={{ padding: '20px', flex: 1, display: 'flex', flexDirection: 'column' }}>
-                  <h4
-                    style={{
-                      fontSize: '1rem',
-                      fontWeight: 700,
-                      color: '#0f172a',
-                      marginBottom: '8px',
-                      lineHeight: 1.35,
-                    }}
-                  >
-                    {product.name}
-                  </h4>
-
-                  {/* Variaciones Disponibles */}
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '16px' }}>
-                    {product.variations.map((v, i) => (
-                      <span
-                        key={i}
-                        style={{
-                          fontSize: '0.72rem',
-                          padding: '3px 8px',
-                          backgroundColor: '#f8fafc',
-                          border: '1px solid #e2e8f0',
-                          borderRadius: '6px',
-                          color: '#475569',
-                          fontWeight: 600,
-                        }}
-                      >
-                        {v}
-                      </span>
-                    ))}
+                {/* Info de Producto & Botón WhatsApp */}
+                <div style={{ padding: '16px' }}>
+                  <div style={{ fontSize: '0.92rem', fontWeight: 800, color: '#0f172a', marginBottom: '4px' }}>
+                    {tmpl.productName}
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginBottom: '14px' }}>
+                    <span style={{ fontSize: '1.18rem', fontWeight: 800, color: '#0b1528' }}>
+                      {tmpl.price}
+                    </span>
+                    <span style={{ fontSize: '0.78rem', color: '#10b981', fontWeight: 700 }}>
+                      ✓ Envío Nacional
+                    </span>
                   </div>
 
-                  <div style={{ marginTop: 'auto', paddingTop: '12px', borderTop: '1px solid #f1f5f9' }}>
-                    <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginBottom: '12px' }}>
-                      <span style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0b1528' }}>
-                        {product.price}
-                      </span>
-                      <span style={{ fontSize: '0.85rem', color: '#94a3b8', textDecoration: 'line-through' }}>
-                        {product.oldPrice}
-                      </span>
-                    </div>
-
-                    {/* Botón Estático Pedir por WhatsApp */}
-                    <div
-                      style={{
-                        width: '100%',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: '8px',
-                        padding: '12px',
-                        borderRadius: '12px',
-                        backgroundColor: '#10b981',
-                        color: '#ffffff',
-                        fontWeight: 700,
-                        fontSize: '0.88rem',
-                        boxShadow: '0 4px 12px rgba(16, 185, 129, 0.25)',
-                        cursor: 'default',
-                        userSelect: 'none',
-                      }}
-                    >
-                      <MessageCircle size={16} />
-                      <span>Pedir por WhatsApp</span>
-                    </div>
+                  {/* Botón WhatsApp */}
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '6px',
+                      backgroundColor: '#25D366',
+                      color: '#ffffff',
+                      padding: '10px',
+                      borderRadius: '10px',
+                      fontSize: '0.82rem',
+                      fontWeight: 800,
+                      boxShadow: '0 4px 12px rgba(37, 211, 102, 0.25)',
+                    }}
+                  >
+                    <MessageCircle size={15} />
+                    <span>Pedir por WhatsApp</span>
                   </div>
                 </div>
               </div>
-            ))}
+            );
+          })}
+        </div>
+
+        {/* Feature Highlights debajo de la vitrina */}
+        <div
+          style={{
+            marginTop: '40px',
+            backgroundColor: '#ffffff',
+            borderRadius: '24px',
+            border: '1px solid #e2e8f0',
+            padding: '28px 36px',
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+            gap: '24px',
+            boxShadow: '0 8px 25px rgba(15, 23, 42, 0.04)',
+          }}
+        >
+          <div style={{ display: 'flex', gap: '14px', alignItems: 'flex-start' }}>
+            <div
+              style={{
+                width: '40px',
+                height: '40px',
+                borderRadius: '12px',
+                backgroundColor: '#e0f2fe',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#0284c7',
+                flexShrink: 0,
+              }}
+            >
+              <CheckCircle2 size={22} />
+            </div>
+            <div>
+              <h4 style={{ fontSize: '0.96rem', fontWeight: 800, color: '#0b1528', marginBottom: '2px' }}>
+                Colores & Logotipo Propios
+              </h4>
+              <p style={{ fontSize: '0.82rem', color: '#64748b', margin: 0, lineHeight: 1.5 }}>
+                Personaliza la barra superior, botones de carrito, descuentos y banners con la identidad de tu marca.
+              </p>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', gap: '14px', alignItems: 'flex-start' }}>
+            <div
+              style={{
+                width: '40px',
+                height: '40px',
+                borderRadius: '12px',
+                backgroundColor: '#f0fdfa',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#0d9488',
+                flexShrink: 0,
+              }}
+            >
+              <BookOpen size={22} />
+            </div>
+            <div>
+              <h4 style={{ fontSize: '0.96rem', fontWeight: 800, color: '#0b1528', marginBottom: '2px' }}>
+                Revista Digital PDF Incluida
+              </h4>
+              <p style={{ fontSize: '0.82rem', color: '#64748b', margin: 0, lineHeight: 1.5 }}>
+                Genera con un clic un catálogo interactivo con hojas hojeables que tus clientes leen y compran desde el móvil.
+              </p>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', gap: '14px', alignItems: 'flex-start' }}>
+            <div
+              style={{
+                width: '40px',
+                height: '40px',
+                borderRadius: '12px',
+                backgroundColor: '#fef3c7',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#d97706',
+                flexShrink: 0,
+              }}
+            >
+              <Zap size={22} />
+            </div>
+            <div>
+              <h4 style={{ fontSize: '0.96rem', fontWeight: 800, color: '#0b1528', marginBottom: '2px' }}>
+                Carga en Menos de 1 Segundo
+              </h4>
+              <p style={{ fontSize: '0.82rem', color: '#64748b', margin: 0, lineHeight: 1.5 }}>
+                Optimizado para redes móviles 4G/5G en Colombia para que ningún comprador abandone por lentitud.
+              </p>
+            </div>
           </div>
         </div>
       </div>

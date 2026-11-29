@@ -340,3 +340,43 @@ a {
   animation: cartBounce 0.45s ease-in-out;
 }
 
+/* Bento Grid Responsive Tiendanube Style */
+@media (max-width: 992px) {
+  .bento-card-large {
+    grid-column: span 12 !important;
+  }
+  .bento-photo-card {
+    grid-column: span 12 !important;
+    min-height: 220px !important;
+  }
+  .bento-card-small {
+    grid-column: span 6 !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .bento-card-small {
+    grid-column: span 12 !important;
+  }
+}
+
+/* FAQ 2-Column Responsive Layout */
+@media (max-width: 860px) {
+  .faq-two-columns {
+    grid-template-columns: 1fr !important;
+    gap: 32px !important;
+  }
+  .faq-two-columns > div:first-child {
+    position: static !important;
+  }
+}
+
+.social-footer-btn:hover {
+  background-color: #0284c7 !important;
+  color: #ffffff !important;
+  transform: translateY(-2px);
+}
+
+
+
+
