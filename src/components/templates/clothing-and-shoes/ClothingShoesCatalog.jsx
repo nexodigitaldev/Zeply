@@ -1,18 +1,30 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Filter, SlidersHorizontal, Star, ShoppingBag, RotateCcw, Flame } from 'lucide-react';
+import { formatCurrency } from './defaultClothingShoesData';
 
 export default function ClothingShoesCatalog({
-  products,
+  products = [],
   initialCategory = 'all',
   activeCampaign = null,
+  currency = 'COP',
   onResetCampaign,
   onOpenProductDetail,
   onQuickAddToCart
 }) {
+  const highestPrice = useMemo(() => {
+    if (!products || products.length === 0) return 600000;
+    const max = Math.max(...products.map((p) => p.price || 0));
+    return max > 0 ? max : 600000;
+  }, [products]);
+
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [selectedSizes, setSelectedSizes] = useState([]);
-  const [maxPrice, setMaxPrice] = useState(150);
+  const [maxPrice, setMaxPrice] = useState(highestPrice);
   const [sortBy, setSortBy] = useState('featured');
+
+  useEffect(() => {
+    setMaxPrice(highestPrice);
+  }, [highestPrice]);
 
   const filteredProducts = useMemo(() => {
     let result = [...products];
@@ -172,7 +184,7 @@ export default function ClothingShoesCatalog({
             {filteredProducts.length} {filteredProducts.length === 1 ? 'producto' : 'productos'}
           </span>
 
-          {(selectedCategory !== 'all' || selectedSizes.length > 0 || maxPrice < 150 || activeCampaign) && (
+          {(selectedCategory !== 'all' || selectedSizes.length > 0 || maxPrice < highestPrice || activeCampaign) && (
             <button
               type="button"
               onClick={handleResetFilters}
@@ -361,22 +373,21 @@ export default function ClothingShoesCatalog({
                 Precio Máximo
               </label>
               <span style={{ fontSize: '0.85rem', fontWeight: 900, color: '#0f172a' }}>
-                ${maxPrice}.00
+                {formatCurrency(maxPrice, currency)}
               </span>
             </div>
             <input
               type="range"
-              min="30"
-              max="150"
-              step="5"
+              min="0"
+              max={highestPrice}
+              step={highestPrice > 1000 ? 10000 : 5}
               value={maxPrice}
               onChange={(e) => setMaxPrice(Number(e.target.value))}
               style={{ width: '100%', accentColor: '#0f172a', cursor: 'pointer' }}
             />
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', color: '#94a3b8', marginTop: '4px' }}>
-              <span>$30</span>
-              <span>$90</span>
-              <span>$150</span>
+              <span>{formatCurrency(0, currency)}</span>
+              <span>{formatCurrency(highestPrice, currency)}</span>
             </div>
           </div>
         </aside>
@@ -578,12 +589,12 @@ export default function ClothingShoesCatalog({
 
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '16px', paddingTop: '12px', borderTop: '1px solid #f1f5f9' }}>
                       <div>
-                        <span style={{ fontSize: '1.2rem', fontWeight: 900, color: '#0b1528' }}>
-                          ${p.price.toFixed(2)}
+                        <span style={{ fontSize: '1.15rem', fontWeight: 900, color: '#0b1528' }}>
+                          {formatCurrency(p.price, currency)}
                         </span>
                         {p.comparePrice && (
                           <span style={{ fontSize: '0.78rem', color: '#94a3b8', textDecoration: 'line-through', marginLeft: '6px' }}>
-                            ${p.comparePrice.toFixed(2)}
+                            {formatCurrency(p.comparePrice, currency)}
                           </span>
                         )}
                       </div>

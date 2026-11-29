@@ -1135,6 +1135,7 @@ export default function StoreFront() {
   // Plantilla independiente de alto rendimiento para el nicho de Ropa y Calzado (React + Tailwind)
   const isClothingAndShoesTheme =
     activeThemeId === 'clothing-and-shoes' ||
+    store?.selected_theme === 'clothing-and-shoes' ||
     searchParams.get('theme') === 'clothing-and-shoes' ||
     searchParams.get('plantilla') === 'ropa-calzado' ||
     (typeof window !== 'undefined' && (
@@ -1143,9 +1144,33 @@ export default function StoreFront() {
     ));
 
   if (isClothingAndShoesTheme) {
+    let customBanners = store?.promotional_banners;
+    let customCurrency = store?.currency || 'COP';
+    let announcementText = null;
+
+    if (store?.slug && typeof window !== 'undefined') {
+      try {
+        const storedBanners = localStorage.getItem(`zeply_clothing_banners_${store.slug}`);
+        if (storedBanners) customBanners = JSON.parse(storedBanners);
+        const storedConfig = localStorage.getItem(`zeply_clothing_config_${store.slug}`);
+        if (storedConfig) {
+          const parsed = JSON.parse(storedConfig);
+          if (parsed.currency) customCurrency = parsed.currency;
+          if (parsed.announcementText) announcementText = parsed.announcementText;
+        }
+      } catch (e) {}
+    }
+
+    const mergedStore = {
+      ...store,
+      promotional_banners: customBanners,
+      currency: customCurrency,
+      announcement_text: announcementText || store?.announcement_text
+    };
+
     return (
       <ClothingShoesLanding
-        store={store}
+        store={mergedStore}
         products={products}
       />
     );

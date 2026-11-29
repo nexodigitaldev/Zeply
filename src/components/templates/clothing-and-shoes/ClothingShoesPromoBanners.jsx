@@ -51,10 +51,10 @@ export default function ClothingShoesPromoBanners({
     <section 
       style={{
         maxWidth: '1280px',
-        margin: '-36px auto 0',
+        margin: '36px auto 16px',
         padding: '0 20px',
         position: 'relative',
-        zIndex: 20
+        zIndex: 10
       }}
     >
       <div 

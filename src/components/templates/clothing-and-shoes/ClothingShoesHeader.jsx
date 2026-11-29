@@ -12,7 +12,7 @@ export default function ClothingShoesHeader({
   const logoInitial = storeConfig?.logoInitial || storeName.charAt(0).toUpperCase();
   const tagline = storeConfig?.tagline || 'Calzado & Moda Urbana';
   const logoUrl = storeConfig?.logoUrl;
-  const announcementText = storeConfig?.announcementText || '⚡ OFERTAS DE TEMPORADA: Hasta 40% OFF en Calzado y 2x1 en Prendas • Envíos Gratis > $60';
+  const announcementText = storeConfig?.announcementText || '⚡ OFERTAS DE TEMPORADA: Hasta 40% OFF en Calzado y 2x1 en Ropa Seleccionada • Envío Gratis en compras > $150.000 COP';
   const primaryColor = storeConfig?.primaryColor || '#0f172a';
 
   return (
@@ -124,21 +124,21 @@ export default function ClothingShoesHeader({
               </div>
             </button>
 
-            {/* Enlaces de Navegación de Escritorio */}
-            <nav style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+            {/* Enlaces de Navegación de Escritorio con mayor espaciado */}
+            <nav style={{ display: 'flex', alignItems: 'center', gap: '32px', marginLeft: '12px' }}>
               <button
                 type="button"
                 onClick={() => onSwitchTab('home')}
                 style={{
                   background: 'none',
                   border: 'none',
-                  padding: '6px 0',
-                  fontSize: '0.88rem',
+                  padding: '8px 4px',
+                  fontSize: '0.92rem',
                   fontWeight: currentTab === 'home' ? 800 : 600,
                   color: currentTab === 'home' ? '#0b1528' : '#475569',
                   borderBottom: currentTab === 'home' ? `2px solid ${primaryColor}` : '2px solid transparent',
                   cursor: 'pointer',
-                  transition: 'color 0.2s'
+                  transition: 'all 0.2s'
                 }}
               >
                 Inicio
@@ -150,13 +150,13 @@ export default function ClothingShoesHeader({
                 style={{
                   background: 'none',
                   border: 'none',
-                  padding: '6px 0',
-                  fontSize: '0.88rem',
+                  padding: '8px 4px',
+                  fontSize: '0.92rem',
                   fontWeight: currentTab === 'catalog' ? 800 : 600,
                   color: currentTab === 'catalog' ? '#0b1528' : '#475569',
                   borderBottom: currentTab === 'catalog' ? `2px solid ${primaryColor}` : '2px solid transparent',
                   cursor: 'pointer',
-                  transition: 'color 0.2s'
+                  transition: 'all 0.2s'
                 }}
               >
                 Catálogo Completo
@@ -168,18 +168,19 @@ export default function ClothingShoesHeader({
                 style={{
                   background: 'none',
                   border: 'none',
-                  padding: '6px 0',
-                  fontSize: '0.88rem',
+                  padding: '8px 4px',
+                  fontSize: '0.92rem',
                   fontWeight: 800,
                   color: '#e11d48',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '5px',
-                  cursor: 'pointer'
+                  gap: '6px',
+                  cursor: 'pointer',
+                  transition: 'transform 0.2s'
                 }}
               >
                 <span>👟 Zona 2x1</span>
-                <span style={{ fontSize: '0.62rem', backgroundColor: '#ffe4e6', color: '#e11d48', padding: '2px 6px', borderRadius: '4px', fontWeight: 900 }}>
+                <span style={{ fontSize: '0.62rem', backgroundColor: '#ffe4e6', color: '#e11d48', padding: '2px 7px', borderRadius: '4px', fontWeight: 900 }}>
                   HOT
                 </span>
               </button>
@@ -190,90 +191,25 @@ export default function ClothingShoesHeader({
                 style={{
                   background: 'none',
                   border: 'none',
-                  padding: '6px 0',
-                  fontSize: '0.88rem',
+                  padding: '8px 4px',
+                  fontSize: '0.92rem',
                   fontWeight: 800,
                   color: '#d97706',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '4px',
-                  cursor: 'pointer'
+                  gap: '5px',
+                  cursor: 'pointer',
+                  transition: 'transform 0.2s'
                 }}
               >
-                <Flame size={14} className="text-amber-500" />
+                <Flame size={15} color="#d97706" />
                 <span>Liquidación -40%</span>
               </button>
             </nav>
           </div>
 
-          {/* Pastillas de Selector de Vistas + Botón Carrito */}
+          {/* Botón Carrito de Compras */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-            <div 
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                backgroundColor: '#f1f5f9',
-                padding: '4px',
-                borderRadius: '12px',
-                border: '1px solid #e2e8f0'
-              }}
-            >
-              <button
-                type="button"
-                onClick={() => onSwitchTab('home')}
-                style={{
-                  padding: '6px 14px',
-                  borderRadius: '8px',
-                  fontSize: '0.8rem',
-                  fontWeight: currentTab === 'home' ? 800 : 600,
-                  backgroundColor: currentTab === 'home' ? '#ffffff' : 'transparent',
-                  color: currentTab === 'home' ? '#0b1528' : '#64748b',
-                  boxShadow: currentTab === 'home' ? '0 2px 6px rgba(0,0,0,0.06)' : 'none',
-                  border: 'none',
-                  cursor: 'pointer'
-                }}
-              >
-                Home
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onSwitchTab('catalog')}
-                style={{
-                  padding: '6px 14px',
-                  borderRadius: '8px',
-                  fontSize: '0.8rem',
-                  fontWeight: currentTab === 'catalog' ? 800 : 600,
-                  backgroundColor: currentTab === 'catalog' ? '#ffffff' : 'transparent',
-                  color: currentTab === 'catalog' ? '#0b1528' : '#64748b',
-                  boxShadow: currentTab === 'catalog' ? '0 2px 6px rgba(0,0,0,0.06)' : 'none',
-                  border: 'none',
-                  cursor: 'pointer'
-                }}
-              >
-                Catálogo
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onSwitchTab('product')}
-                style={{
-                  padding: '6px 14px',
-                  borderRadius: '8px',
-                  fontSize: '0.8rem',
-                  fontWeight: currentTab === 'product' ? 800 : 600,
-                  backgroundColor: currentTab === 'product' ? '#ffffff' : 'transparent',
-                  color: currentTab === 'product' ? '#0b1528' : '#64748b',
-                  boxShadow: currentTab === 'product' ? '0 2px 6px rgba(0,0,0,0.06)' : 'none',
-                  border: 'none',
-                  cursor: 'pointer'
-                }}
-              >
-                Producto
-              </button>
-            </div>
-
-            {/* Botón Carrito de Compras */}
             <button
               type="button"
               onClick={onOpenCart}

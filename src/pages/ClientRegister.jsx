@@ -59,6 +59,22 @@ const ENTREPRENEUR_PHOTOS = [
   },
 ];
 
+const COUNTRY_OPTIONS = [
+  { code: 'CO', name: 'Colombia 🇨🇴', country: 'Colombia', currency: 'COP', symbol: '$', prefix: '+57' },
+  { code: 'MX', name: 'México 🇲🇽', country: 'México', currency: 'MXN', symbol: '$', prefix: '+52' },
+  { code: 'CL', name: 'Chile 🇨🇱', country: 'Chile', currency: 'CLP', symbol: '$', prefix: '+56' },
+  { code: 'PE', name: 'Perú 🇵🇪', country: 'Perú', currency: 'PEN', symbol: 'S/', prefix: '+51' },
+  { code: 'AR', name: 'Argentina 🇦🇷', country: 'Argentina', currency: 'ARS', symbol: '$', prefix: '+54' },
+  { code: 'ES', name: 'España 🇪🇸', country: 'España', currency: 'EUR', symbol: '€', prefix: '+34' },
+  { code: 'US', name: 'Estados Unidos 🇺🇸', country: 'Estados Unidos', currency: 'USD', symbol: '$', prefix: '+1' },
+  { code: 'EC', name: 'Ecuador 🇪🇨', country: 'Ecuador', currency: 'USD', symbol: '$', prefix: '+593' },
+  { code: 'PA', name: 'Panamá 🇵🇦', country: 'Panamá', currency: 'USD', symbol: '$', prefix: '+507' },
+  { code: 'CR', name: 'Costa Rica 🇨🇷', country: 'Costa Rica', currency: 'CRC', symbol: '₡', prefix: '+506' },
+  { code: 'DO', name: 'República Dominicana 🇩🇴', country: 'República Dominicana', currency: 'DOP', symbol: 'RD$', prefix: '+1' },
+  { code: 'UY', name: 'Uruguay 🇺🇾', country: 'Uruguay', currency: 'UYU', symbol: '$', prefix: '+598' },
+  { code: 'GT', name: 'Guatemala 🇬🇹', country: 'Guatemala', currency: 'GTQ', symbol: 'Q', prefix: '+502' }
+];
+
 export default function ClientRegister() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -76,16 +92,33 @@ export default function ClientRegister() {
     return () => clearInterval(photoTimer);
   }, []);
 
-  // Form State Inicial
+  // Form State Inicial con País y Moneda Automática
   const [formData, setFormData] = useState({
     storeName: '',
     niche: 'ropa',
+    countryCode: 'CO',
+    country: 'Colombia',
+    currency: 'COP',
+    currencySymbol: '$',
+    country_code: '+57',
     ownerName: '',
     email: '',
     password: '',
     whatsapp: '',
     plan: planParam,
   });
+
+  const handleCountryChange = (cCode) => {
+    const found = COUNTRY_OPTIONS.find((c) => c.code === cCode) || COUNTRY_OPTIONS[0];
+    setFormData((prev) => ({
+      ...prev,
+      countryCode: found.code,
+      country: found.country,
+      currency: found.currency,
+      currencySymbol: found.symbol,
+      country_code: found.prefix
+    }));
+  };
 
   // Estado del Onboarding Modal tipo Tiendanube
   const [showOnboarding, setShowOnboarding] = useState(false);
@@ -133,11 +166,11 @@ export default function ClientRegister() {
       name: formData.storeName,
       slug: slug,
       niche: selectedNiche,
-      country: 'Colombia',
-      country_code: '+57',
+      country: formData.country || 'Colombia',
+      country_code: formData.country_code || '+57',
       whatsapp: formData.whatsapp || '573124567890',
-      currency: 'COP',
-      currency_symbol: '$',
+      currency: formData.currency || 'COP',
+      currency_symbol: formData.currencySymbol || '$',
       primary_color: '#0050f0',
       status: 'ACTIVE',
       plan: formData.plan,
@@ -554,6 +587,65 @@ export default function ClientRegister() {
                 <option value="hogar">🏠 Hogar, Decoración & Muebles</option>
                 <option value="default">🛍️ Tienda General Multicategoría</option>
               </select>
+            </div>
+
+            {/* Selector de País con Autodetección de Moneda */}
+            <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr', gap: '8px' }}>
+              <div>
+                <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#1e293b', display: 'block', marginBottom: '2px' }}>
+                  País de la tienda *
+                </label>
+                <select
+                  required
+                  value={formData.countryCode}
+                  onChange={(e) => handleCountryChange(e.target.value)}
+                  style={{
+                    width: '100%',
+                    padding: '8px 10px',
+                    borderRadius: '8px',
+                    border: '1.5px solid #cbd5e1',
+                    fontSize: '0.8rem',
+                    outline: 'none',
+                    backgroundColor: '#ffffff',
+                    fontWeight: 700,
+                    color: '#0b1528',
+                    boxSizing: 'border-box',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {COUNTRY_OPTIONS.map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#1e293b', display: 'block', marginBottom: '2px' }}>
+                  Moneda automática
+                </label>
+                <div
+                  style={{
+                    width: '100%',
+                    padding: '8px 10px',
+                    borderRadius: '8px',
+                    border: '1.5px solid #dbeafe',
+                    backgroundColor: '#eff6ff',
+                    fontSize: '0.8rem',
+                    fontWeight: 800,
+                    color: '#0050f0',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    boxSizing: 'border-box'
+                  }}
+                  title="Detectada automáticamente según tu país. Puedes cambiarla cuando desees desde tu panel admin."
+                >
+                  <span>💵</span>
+                  <span>{formData.currency} ({formData.currencySymbol})</span>
+                </div>
+              </div>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px' }}>

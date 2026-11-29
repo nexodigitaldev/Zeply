@@ -7,7 +7,8 @@ import ClothingShoesCatalog from './ClothingShoesCatalog';
 import ClothingShoesPDP from './ClothingShoesPDP';
 import ClothingShoesCartDrawer from './ClothingShoesCartDrawer';
 import ClothingShoesSizeGuideModal from './ClothingShoesSizeGuideModal';
-import { defaultClothingShoesConfig, defaultClothingShoesProducts } from './defaultClothingShoesData';
+import ClothingShoesFooter from './ClothingShoesFooter';
+import { defaultClothingShoesConfig, defaultClothingShoesProducts, formatCurrency } from './defaultClothingShoesData';
 import { Star } from 'lucide-react';
 
 export default function ClothingShoesLanding({
@@ -25,11 +26,30 @@ export default function ClothingShoesLanding({
       primaryColor: store?.primary_color || defaultClothingShoesConfig.primaryColor,
       accentColor: store?.accent_color || defaultClothingShoesConfig.accentColor,
       promoColor: defaultClothingShoesConfig.promoColor,
-      announcementText: defaultClothingShoesConfig.announcementText,
+      announcementText: store?.announcement_text || defaultClothingShoesConfig.announcementText,
+      currency: store?.currency || defaultClothingShoesConfig.currency || 'COP',
       banners: store?.promotional_banners || defaultClothingShoesConfig.banners,
       shopifyDomain: store?.shopify_domain || defaultClothingShoesConfig.shopifyDomain
     };
   });
+
+  // Sincronizar si cambian las props de store
+  useEffect(() => {
+    if (store) {
+      setStoreConfig((prev) => ({
+        ...prev,
+        storeName: store.name || prev.storeName,
+        logoInitial: store.name ? store.name.charAt(0).toUpperCase() : prev.logoInitial,
+        tagline: store.description || prev.tagline,
+        logoUrl: store.logo_url !== undefined ? store.logo_url : prev.logoUrl,
+        primaryColor: store.primary_color || prev.primaryColor,
+        announcementText: store.announcement_text || prev.announcementText,
+        currency: store.currency || prev.currency || 'COP',
+        banners: store.promotional_banners || prev.banners,
+        shopifyDomain: store.shopify_domain || prev.shopifyDomain
+      }));
+    }
+  }, [store]);
 
   // Lista de productos del nicho
   const catalogProducts = useMemo(() => {
@@ -39,8 +59,8 @@ export default function ClothingShoesLanding({
         title: p.name || p.title || 'Producto Moda & Calzado',
         category: p.category?.toLowerCase() || (idx % 2 === 0 ? 'calzado' : 'ropa'),
         subCategory: p.sub_category?.toLowerCase() || (idx % 2 === 0 ? 'sneakers' : 'chaquetas'),
-        price: Number(p.price) || 59.99,
-        comparePrice: p.compare_price ? Number(p.compare_price) : Number(p.price) * 1.35,
+        price: Number(p.price) || 249000,
+        comparePrice: p.compare_price ? Number(p.compare_price) : (Number(p.price) || 249000) * 1.35,
         discount: p.discount || '-30%',
         campaign: idx % 3 === 0 ? '2x1' : idx % 3 === 1 ? '40off' : 'envio-gratis',
         image: p.image_url || p.image || defaultClothingShoesProducts[idx % defaultClothingShoesProducts.length].image,
@@ -170,7 +190,7 @@ export default function ClothingShoesLanding({
       `⚡ Conexión con Shopify Checkout:\n\n` +
       `Se ha generado la sesión de compra cifrada en Shopify para:\n` +
       `• Productos: ${summary}\n` +
-      `• Total: $${total.toFixed(2)} USD\n\n` +
+      `• Total: ${formatCurrency(total, storeConfig.currency || 'COP')}\n\n` +
       `En producción, esto redirige inmediatamente al dominio de Shopify de la tienda.`
     );
   };
@@ -203,6 +223,7 @@ export default function ClothingShoesLanding({
             onOpenPromoCampaign={handleSelectCampaign}
             onOpenProductDetail={handleOpenProductDetail}
             featuredProduct={catalogProducts[0]}
+            currency={storeConfig.currency || 'COP'}
           />
 
           {/* Banners de Ofertas Clave (2x1, -40%, Envío gratis) */}
@@ -366,12 +387,12 @@ export default function ClothingShoesLanding({
 
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '16px', paddingTop: '12px', borderTop: '1px solid #f1f5f9' }}>
                         <div>
-                          <span style={{ fontSize: '1.2rem', fontWeight: 900, color: '#0b1528' }}>
-                            ${p.price.toFixed(2)}
+                          <span style={{ fontSize: '1.15rem', fontWeight: 900, color: '#0b1528' }}>
+                            {formatCurrency(p.price, storeConfig.currency || 'COP')}
                           </span>
                           {p.comparePrice && (
                             <span style={{ fontSize: '0.78rem', color: '#94a3b8', textDecoration: 'line-through', marginLeft: '6px' }}>
-                              ${p.comparePrice.toFixed(2)}
+                              {formatCurrency(p.comparePrice, storeConfig.currency || 'COP')}
                             </span>
                           )}
                         </div>
@@ -412,6 +433,7 @@ export default function ClothingShoesLanding({
           onResetCampaign={() => setActiveCampaign(null)}
           onOpenProductDetail={handleOpenProductDetail}
           onQuickAddToCart={(prod) => handleAddToCart(prod, prod.sizes[0], prod.colors?.[0]?.name, 1)}
+          currency={storeConfig.currency || 'COP'}
         />
       )}
 
@@ -420,6 +442,7 @@ export default function ClothingShoesLanding({
           product={selectedProduct}
           onBackToCatalog={() => setCurrentTab('catalog')}
           onAddToCart={handleAddToCart}
+          currency={storeConfig.currency || 'COP'}
           onBuyNowShopify={(prod, size, color, qty) => {
             handleAddToCart(prod, size, color, qty);
             handleShopifyCheckout([
@@ -437,6 +460,13 @@ export default function ClothingShoesLanding({
         />
       )}
 
+      {/* Footer Completo e Interactivo */}
+      <ClothingShoesFooter
+        storeConfig={storeConfig}
+        onSwitchTab={handleSwitchTab}
+        onOpenSizeGuide={() => setIsSizeGuideOpen(true)}
+      />
+
       {/* Modal Guía de Tallas */}
       <ClothingShoesSizeGuideModal
         isOpen={isSizeGuideOpen}
@@ -448,6 +478,7 @@ export default function ClothingShoesLanding({
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
         items={cartItems}
+        currency={storeConfig.currency || 'COP'}
         onUpdateQty={handleUpdateCartQty}
         onRemoveItem={handleRemoveCartItem}
         onCheckoutShopify={handleShopifyCheckout}

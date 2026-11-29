@@ -1,17 +1,19 @@
 import React from 'react';
 import { ArrowRight, Flame, ShieldCheck, Truck, RefreshCw, Check } from 'lucide-react';
+import { formatCurrency } from './defaultClothingShoesData';
 
 export default function ClothingShoesHero({
   onExploreCatalog,
   onOpenPromoCampaign,
   onOpenProductDetail,
-  featuredProduct
+  featuredProduct,
+  currency = 'COP'
 }) {
   const displayProduct = featuredProduct || {
     id: "runner-pro-street",
-    title: "Runner Pro Street V2",
-    price: 79.99,
-    comparePrice: 120.00,
+    title: "Runner Pro Street V2 (Sneakers)",
+    price: 249000,
+    comparePrice: 350000,
     image: "https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&w=800&q=80"
   };
 
@@ -22,7 +24,7 @@ export default function ClothingShoesHero({
         background: 'linear-gradient(135deg, #090d16 0%, #111827 50%, #030712 100%)',
         color: '#ffffff',
         overflow: 'hidden',
-        padding: '64px 20px 84px'
+        padding: '56px 20px 60px'
       }}
     >
       {/* Luces sutiles de fondo */}
@@ -276,12 +278,12 @@ export default function ClothingShoesHero({
                     {displayProduct.title}
                   </h3>
                   <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginTop: '4px' }}>
-                    <span style={{ fontSize: '1.35rem', fontWeight: 900, color: '#ffffff' }}>
-                      ${displayProduct.price.toFixed(2)}
+                    <span style={{ fontSize: '1.25rem', fontWeight: 900, color: '#ffffff' }}>
+                      {formatCurrency(displayProduct.price, currency)}
                     </span>
                     {displayProduct.comparePrice && (
-                      <span style={{ fontSize: '0.82rem', color: '#94a3b8', textDecoration: 'line-through' }}>
-                        ${displayProduct.comparePrice.toFixed(2)}
+                      <span style={{ fontSize: '0.8rem', color: '#94a3b8', textDecoration: 'line-through' }}>
+                        {formatCurrency(displayProduct.comparePrice, currency)}
                       </span>
                     )}
                   </div>

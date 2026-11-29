@@ -10,9 +10,11 @@ import {
   Flame,
   ArrowLeft
 } from 'lucide-react';
+import { formatCurrency } from './defaultClothingShoesData';
 
 export default function ClothingShoesPDP({
   product,
+  currency = 'COP',
   onBackToCatalog,
   onAddToCart,
   onBuyNowShopify,
@@ -270,15 +272,15 @@ export default function ClothingShoesPDP({
           >
             <div style={{ display: 'flex', alignItems: 'baseline', gap: '12px' }}>
               <span style={{ fontSize: '2.2rem', fontWeight: 900, color: '#e11d48' }}>
-                ${product?.price?.toFixed(2)}
+                {formatCurrency(product?.price, currency)}
               </span>
               {product?.comparePrice && (
                 <>
                   <span style={{ fontSize: '1.05rem', color: '#94a3b8', textDecoration: 'line-through', fontWeight: 600 }}>
-                    ${product.comparePrice.toFixed(2)}
+                    {formatCurrency(product.comparePrice, currency)}
                   </span>
                   <span style={{ fontSize: '0.72rem', fontWeight: 900, color: '#ffffff', backgroundColor: '#e11d48', padding: '3px 8px', borderRadius: '6px' }}>
-                    Ahorras ${(product.comparePrice - product.price).toFixed(2)}
+                    Ahorras {formatCurrency(product.comparePrice - product.price, currency)}
                   </span>
                 </>
               )}

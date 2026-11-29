@@ -1,10 +1,12 @@
 import React from 'react';
 import { X, Trash2, Plus, Minus, Zap, Truck, ShoppingBag } from 'lucide-react';
+import { formatCurrency } from './defaultClothingShoesData';
 
 export default function ClothingShoesCartDrawer({
   isOpen,
   onClose,
   items,
+  currency = 'COP',
   onUpdateQty,
   onRemoveItem,
   onCheckoutShopify
@@ -12,7 +14,8 @@ export default function ClothingShoesCartDrawer({
   if (!isOpen) return null;
 
   const subtotal = items.reduce((acc, item) => acc + item.price * item.quantity, 0);
-  const freeShippingThreshold = 60;
+  const freeShippingThreshold = currency === 'COP' ? 150000 : currency === 'MXN' ? 999 : 60;
+  const shippingCost = currency === 'COP' ? 12000 : currency === 'MXN' ? 120 : 5;
   const isFreeShipping = subtotal >= freeShippingThreshold;
   const remainingForFreeShipping = Math.max(0, freeShippingThreshold - subtotal);
   const freeShippingProgress = Math.min(100, (subtotal / freeShippingThreshold) * 100);
@@ -98,7 +101,7 @@ export default function ClothingShoesCartDrawer({
                 <span>
                   {isFreeShipping 
                     ? '¡Felicidades! Tienes Envío Gratis asegurado' 
-                    : `Agrega $${remainingForFreeShipping.toFixed(2)} más para Envío Gratis`}
+                    : `Agrega ${formatCurrency(remainingForFreeShipping, currency)} más para Envío Gratis`}
                 </span>
               </div>
               <span>{Math.round(freeShippingProgress)}%</span>
@@ -149,7 +152,7 @@ export default function ClothingShoesCartDrawer({
 
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '4px' }}>
                       <span style={{ fontWeight: 900, fontSize: '0.92rem', color: '#0f172a' }}>
-                        ${(item.price * item.quantity).toFixed(2)}
+                        {formatCurrency(item.price * item.quantity, currency)}
                       </span>
 
                       {/* Control de Cantidad */}
@@ -198,15 +201,15 @@ export default function ClothingShoesCartDrawer({
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.82rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', color: '#475569' }}>
               <span>Subtotal:</span>
-              <span style={{ fontWeight: 800, color: '#0f172a' }}>${subtotal.toFixed(2)}</span>
+              <span style={{ fontWeight: 800, color: '#0f172a' }}>{formatCurrency(subtotal, currency)}</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', color: '#059669', fontWeight: 800 }}>
               <span>Envío Nacional:</span>
-              <span>{isFreeShipping ? 'GRATIS ($0.00)' : '$5.00'}</span>
+              <span>{isFreeShipping ? 'GRATIS' : formatCurrency(shippingCost, currency)}</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '1.1rem', fontWeight: 900, color: '#0f172a', paddingTop: '8px', borderTop: '1px solid #e2e8f0' }}>
               <span>Total Estimado:</span>
-              <span>${(subtotal + (isFreeShipping ? 0 : 5)).toFixed(2)} USD</span>
+              <span>{formatCurrency(subtotal + (isFreeShipping ? 0 : shippingCost), currency)}</span>
             </div>
           </div>
 

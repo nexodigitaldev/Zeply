@@ -1,42 +1,67 @@
-// Datos por defecto y estructura base para la plantilla de Ropa y Calzado
+// Configuración base y catálogo con moneda colombiana (COP) por defecto
+export const formatCurrency = (amount, currency = 'COP') => {
+  const num = Number(amount) || 0;
+  if (currency === 'USD') {
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(num);
+  }
+  if (currency === 'MXN') {
+    return new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(num);
+  }
+  // Formato estándar para Pesos Colombianos (COP) y similares sin decimales
+  return `$${new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 }).format(num)}`;
+};
+
 export const defaultClothingShoesConfig = {
   storeName: "Urban Kicks & Wear",
   logoInitial: "U",
   tagline: "Tienda Oficial de Calzado y Streetwear",
   logoUrl: null,
+  currency: "COP",
+  currencySymbol: "$",
   primaryColor: "#0f172a", // Slate 900
-  accentColor: "#10b981",  // Emerald 500 para checkout
+  accentColor: "#059669",  // Emerald 600 para checkout
   promoColor: "#e11d48",   // Rose 600
-  announcementText: "⚡ OFERTA DE TEMPORADA: Hasta 40% OFF en Calzado y 2x1 en Ropa Seleccionada • Envío Gratis en compras > $60",
+  announcementText: "⚡ OFERTA DE TEMPORADA: Hasta 40% OFF en Calzado y 2x1 en Ropa Seleccionada • Envío Gratis en compras mayores a $150.000",
+  freeShippingThreshold: 150000,
   shopifyDomain: "",
   shopifyToken: "",
   banners: [
     {
       id: "b1",
       campaign: "2x1",
-      tag: "Oferta Flash Calzado",
+      tag: "OFERTA FLASH CALZADO",
       title: "2x1 en Sneakers Urbanos",
       desc: "Lleva 2 pares y el de menor valor te sale gratis. ¡Aplica automáticamente en el checkout!",
-      cta: "Ir a Colección 2x1",
-      bgGradient: "from-red-600 to-rose-700"
+      cta: "Aprovechar 2x1 →",
+      btnBg: "#ffffff",
+      btnText: "#be123c",
+      bgGradient: "linear-gradient(135deg, #dc2626 0%, #be123c 100%)",
+      tagBg: "rgba(0, 0, 0, 0.3)"
     },
     {
       id: "b2",
       campaign: "40off",
-      tag: "Cupón -40% OFF",
-      title: "Hoodies y Chaquetas",
-      desc: "Prendas urbanas de colección con más del 30% al 40% de descuento directo.",
-      cta: "Ver Ropa con -40%",
-      bgGradient: "from-slate-900 to-zinc-800"
+      tag: "CUPÓN -40% OFF",
+      title: "Hoodies & Chaquetas",
+      desc: "Prendas urbanas de colección con hasta 40% de descuento directo en referencias seleccionadas.",
+      cta: "Comprar Ropa →",
+      btnBg: "#fbbf24",
+      btnText: "#0f172a",
+      bgGradient: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)",
+      tagBg: "#fbbf24",
+      tagText: "#0f172a"
     },
     {
       id: "b3",
       campaign: "envio-gratis",
-      tag: "Outfit Completo",
-      title: "Envío Gratis en Packs",
-      desc: "Arma tu outfit con 1 calzado + 1 prenda y recibe flete prioritario gratis a todo el país.",
-      cta: "Ver Packs & Outfits",
-      bgGradient: "from-emerald-700 to-teal-800"
+      tag: "OUTFIT COMPLETO",
+      title: "Arma tu Look & Ahorra",
+      desc: "Arma tu combo con 1 calzado + 1 prenda y recibe flete prioritario gratis a toda Colombia.",
+      cta: "Crear mi Outfit →",
+      btnBg: "#ffffff",
+      btnText: "#065f46",
+      bgGradient: "linear-gradient(135deg, #047857 0%, #0f766e 100%)",
+      tagBg: "rgba(0, 0, 0, 0.3)"
     }
   ]
 };
@@ -47,8 +72,8 @@ export const defaultClothingShoesProducts = [
     title: "Runner Pro Street V2 (Sneakers)",
     category: "calzado",
     subCategory: "sneakers",
-    price: 79.99,
-    comparePrice: 120.00,
+    price: 249000,
+    comparePrice: 350000,
     discount: "-35%",
     campaign: "2x1",
     image: "https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&w=800&q=80",
@@ -80,11 +105,11 @@ export const defaultClothingShoesProducts = [
   },
   {
     id: "bomber-jacket-street",
-    title: "Chaqueta Bomber Street 'Black'",
+    title: "Chaqueta Bomber Aviator Cuero Genuino",
     category: "ropa",
     subCategory: "chaquetas",
-    price: 64.99,
-    comparePrice: 108.00,
+    price: 189000,
+    comparePrice: 280000,
     discount: "-40%",
     campaign: "40off",
     image: "https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=800&q=80",
@@ -115,8 +140,8 @@ export const defaultClothingShoesProducts = [
     title: "Calzado Retro Leather Oxford",
     category: "calzado",
     subCategory: "calzado",
-    price: 89.99,
-    comparePrice: 130.00,
+    price: 289000,
+    comparePrice: 390000,
     discount: "-30%",
     campaign: "2x1",
     image: "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=800&q=80",
@@ -146,9 +171,9 @@ export const defaultClothingShoesProducts = [
     title: "Camiseta Boxy Oversize 240g",
     category: "ropa",
     subCategory: "camisetas",
-    price: 34.99,
-    comparePrice: 45.00,
-    discount: "-22%",
+    price: 79000,
+    comparePrice: 110000,
+    discount: "-28%",
     campaign: "envio-gratis",
     image: "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=800&q=80",
     images: [
@@ -167,9 +192,8 @@ export const defaultClothingShoesProducts = [
     sku: "TEE-004",
     description: "Camiseta de gramaje pesado (240g) con caída estructurada y cuello cerrado que no se deforma con las lavadas.",
     materials: [
-      "100% Algodón peinado peinado de tacto sedoso",
-      "Costuras reforzadas a doble aguja en hombros y dobladillo",
-      "Tratamiento pre-encogido para conservar su corte original"
+      "100% Algodón peinado de tacto sedoso",
+      "Costuras reforzadas a doble aguja en hombros y dobladillo"
     ]
   },
   {
@@ -177,9 +201,9 @@ export const defaultClothingShoesProducts = [
     title: "Sneaker Urban Skate High-Top",
     category: "calzado",
     subCategory: "sneakers",
-    price: 74.99,
-    comparePrice: 110.00,
-    discount: "-31%",
+    price: 219000,
+    comparePrice: 290000,
+    discount: "-25%",
     campaign: "2x1",
     image: "https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?auto=format&fit=crop&w=800&q=80",
     images: [
@@ -207,8 +231,8 @@ export const defaultClothingShoesProducts = [
     title: "Pantalón Cargo Táctico Street",
     category: "ropa",
     subCategory: "pantalones",
-    price: 52.99,
-    comparePrice: 88.00,
+    price: 149000,
+    comparePrice: 210000,
     discount: "-40%",
     campaign: "40off",
     image: "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=800&q=80",
@@ -237,9 +261,9 @@ export const defaultClothingShoesProducts = [
     title: "Sneaker Aero Speed Cushion",
     category: "calzado",
     subCategory: "sneakers",
-    price: 84.99,
-    comparePrice: 125.00,
-    discount: "-32%",
+    price: 269000,
+    comparePrice: 360000,
+    discount: "-25%",
     campaign: "envio-gratis",
     image: "https://images.unsplash.com/photo-1579338559194-a162d19bf842?auto=format&fit=crop&w=800&q=80",
     images: [
@@ -267,9 +291,9 @@ export const defaultClothingShoesProducts = [
     title: "Hoodie Felpa Pesada Minimalist",
     category: "ropa",
     subCategory: "chaquetas",
-    price: 48.00,
-    comparePrice: 80.00,
-    discount: "-40%",
+    price: 159000,
+    comparePrice: 230000,
+    discount: "-31%",
     campaign: "40off",
     image: "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=800&q=80",
     images: [

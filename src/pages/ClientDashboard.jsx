@@ -485,6 +485,22 @@ export default function ClientDashboard() {
     terms_policy: '',
   });
 
+  // Configuración de Secciones y Banners de la Landing de Ropa y Calzado
+  const [clothingCustomConfig, setClothingCustomConfig] = useState({
+    currency: 'COP',
+    announcementText: '⚡ OFERTA DE TEMPORADA: Hasta 40% OFF en Calzado y 2x1 en Ropa Seleccionada • Envío Gratis en compras > $150.000 COP',
+    freeShippingThreshold: 150000,
+    banner2x1_title: '2x1 en Sneakers Urbanos',
+    banner2x1_desc: 'Lleva 2 pares y el de menor valor te sale gratis. ¡Aplica automáticamente en el checkout!',
+    banner2x1_cta: 'Aprovechar 2x1 →',
+    banner40_title: 'Hoodies & Chaquetas',
+    banner40_desc: 'Prendas urbanas de colección con hasta 40% de descuento directo en referencias seleccionadas.',
+    banner40_cta: 'Comprar Ropa →',
+    bannerFree_title: 'Arma tu Look & Ahorra',
+    bannerFree_desc: 'Arma tu combo con 1 calzado + 1 prenda y recibe flete prioritario gratis a toda Colombia.',
+    bannerFree_cta: 'Crear mi Outfit →',
+  });
+
   useEffect(() => {
     loadSessionAndData();
   }, []);
@@ -492,6 +508,80 @@ export default function ClientDashboard() {
   const showToast = (msg) => {
     setToastMsg(msg);
     setTimeout(() => setToastMsg(''), 3500);
+  };
+
+  const handleSaveClothingConfig = async () => {
+    const slug = store?.slug || 'tienda-demo';
+    localStorage.setItem(`zeply_clothing_config_${slug}`, JSON.stringify(clothingCustomConfig));
+    localStorage.setItem(`zeply_theme_${slug}`, 'clothing-and-shoes');
+    localStorage.setItem(`zeply_store_currency_${slug}`, clothingCustomConfig.currency);
+
+    const updatedBanners = [
+      {
+        id: 'b1',
+        campaign: '2x1',
+        tag: 'OFERTA FLASH CALZADO',
+        title: clothingCustomConfig.banner2x1_title,
+        desc: clothingCustomConfig.banner2x1_desc,
+        cta: clothingCustomConfig.banner2x1_cta,
+        btnBg: '#ffffff',
+        btnText: '#be123c',
+        bgGradient: 'linear-gradient(135deg, #dc2626 0%, #be123c 100%)',
+        tagBg: 'rgba(0, 0, 0, 0.3)'
+      },
+      {
+        id: 'b2',
+        campaign: '40off',
+        tag: 'CUPÓN -40% OFF',
+        title: clothingCustomConfig.banner40_title,
+        desc: clothingCustomConfig.banner40_desc,
+        cta: clothingCustomConfig.banner40_cta,
+        btnBg: '#fbbf24',
+        btnText: '#0f172a',
+        bgGradient: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
+        tagBg: '#fbbf24',
+        tagText: '#0f172a'
+      },
+      {
+        id: 'b3',
+        campaign: 'envio-gratis',
+        tag: 'OUTFIT COMPLETO',
+        title: clothingCustomConfig.bannerFree_title,
+        desc: clothingCustomConfig.bannerFree_desc,
+        cta: clothingCustomConfig.bannerFree_cta,
+        btnBg: '#ffffff',
+        btnText: '#065f46',
+        bgGradient: 'linear-gradient(135deg, #047857 0%, #0f766e 100%)',
+        tagBg: 'rgba(0, 0, 0, 0.3)'
+      }
+    ];
+
+    localStorage.setItem(`zeply_clothing_banners_${slug}`, JSON.stringify(updatedBanners));
+
+    if (store?.id) {
+      try {
+        await supabase
+          .from('tenants')
+          .update({
+            currency: clothingCustomConfig.currency,
+            promotional_banners: updatedBanners,
+            selected_theme: 'clothing-and-shoes'
+          })
+          .eq('id', store.id);
+      } catch (err) {
+        console.warn('Fallback local para tenants');
+      }
+    }
+
+    setStore((prev) => ({
+      ...prev,
+      currency: clothingCustomConfig.currency,
+      promotional_banners: updatedBanners,
+      selected_theme: 'clothing-and-shoes'
+    }));
+
+    confetti({ particleCount: 70, spread: 70 });
+    showToast('✓ Ajustes de la landing, banners y moneda guardados correctamente.');
   };
 
   const loadSessionAndData = async () => {
@@ -614,6 +704,18 @@ export default function ClientDashboard() {
     const storedTheme = localStorage.getItem(`zeply_theme_${currentStore.slug}`);
     if (storedTheme) {
       setSelectedTheme(storedTheme);
+    }
+
+    // Cargar personalización de plantilla de Ropa & Calzado
+    const storedClothingConfig = localStorage.getItem(`zeply_clothing_config_${currentStore.slug}`);
+    if (storedClothingConfig) {
+      try {
+        setClothingCustomConfig((prev) => ({ ...prev, ...JSON.parse(storedClothingConfig) }));
+      } catch (e) {
+        console.warn(e);
+      }
+    } else if (currentStore.currency) {
+      setClothingCustomConfig((prev) => ({ ...prev, currency: currentStore.currency }));
     }
 
     // Cargar banner intermedio guardado
@@ -6096,36 +6198,67 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                           </p>
                         </div>
 
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedTheme(thm.id);
-                            localStorage.setItem(`zeply_theme_${store?.slug}`, thm.id);
-                            // También actualizar primary color para armonizar
-                            setPrimaryColor(thm.color);
-                            setBrandColors({ ...brandColors, primary: thm.color, cartButton: thm.color, addToCart: thm.color });
-                            localStorage.setItem(`zeply_store_colors_${store?.slug}`, JSON.stringify({ ...brandColors, primary: thm.color }));
-                            confetti({ particleCount: 60, spread: 60 });
-                            showToast(`✓ Tema ${thm.name} aplicado a tu tienda con éxito.`);
-                          }}
-                          style={{
-                            width: '100%',
-                            padding: '11px',
-                            borderRadius: '12px',
-                            backgroundColor: isCurrent ? '#f1f5f9' : thm.color,
-                            color: isCurrent ? '#475569' : '#ffffff',
-                            fontWeight: 800,
-                            fontSize: '0.86rem',
-                            border: 'none',
-                            cursor: 'pointer',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            gap: '6px',
-                          }}
-                        >
-                          {isCurrent ? '✓ Tema Seleccionado' : '⚡ Aplicar este Tema a mi Tienda'}
-                        </button>
+                        {/* Botones de Acción: Ver Demo en Vivo + Aplicar Tema */}
+                        <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '8px' }}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (thm.id === 'clothing-and-shoes') {
+                                window.open('/plantillas/ropa-calzado', '_blank');
+                              } else {
+                                window.open(`/tienda/${store?.slug}?theme=${thm.id}&demo=true`, '_blank');
+                              }
+                            }}
+                            style={{
+                              padding: '10px 8px',
+                              borderRadius: '12px',
+                              backgroundColor: '#ffffff',
+                              color: '#0f172a',
+                              border: '1.5px solid #cbd5e1',
+                              fontWeight: 800,
+                              fontSize: '0.8rem',
+                              cursor: 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              gap: '4px',
+                              transition: 'all 0.2s',
+                            }}
+                            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f1f5f9'}
+                            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#ffffff'}
+                          >
+                            <span>👁️ Ver Demo</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedTheme(thm.id);
+                              localStorage.setItem(`zeply_theme_${store?.slug}`, thm.id);
+                              setPrimaryColor(thm.color);
+                              setBrandColors({ ...brandColors, primary: thm.color, cartButton: thm.color, addToCart: thm.color });
+                              localStorage.setItem(`zeply_store_colors_${store?.slug}`, JSON.stringify({ ...brandColors, primary: thm.color }));
+                              confetti({ particleCount: 60, spread: 60 });
+                              showToast(`✓ Tema ${thm.name} aplicado a tu tienda con éxito.`);
+                            }}
+                            style={{
+                              padding: '10px 8px',
+                              borderRadius: '12px',
+                              backgroundColor: isCurrent ? '#16a34a' : thm.color,
+                              color: '#ffffff',
+                              fontWeight: 800,
+                              fontSize: '0.8rem',
+                              border: 'none',
+                              cursor: 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              gap: '4px',
+                            }}
+                          >
+                            {isCurrent ? '✓ Activo' : '⚡ Usar Tema'}
+                          </button>
+                        </div>
                       </div>
                     </div>
                   );
@@ -6134,48 +6267,95 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
 
               {/* Panel de Personalización Exclusivo de la Plantilla de Ropa y Zapatos */}
               {selectedTheme === 'clothing-and-shoes' && (
-                <div style={{ marginTop: '32px', padding: '28px', backgroundColor: '#ffffff', borderRadius: '24px', border: '1px solid #e2e8f0', boxShadow: '0 8px 30px rgba(0,0,0,0.04)' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
+                <div style={{ marginTop: '32px', padding: '28px', backgroundColor: '#ffffff', borderRadius: '24px', border: '1.5px solid #0f172a', boxShadow: '0 12px 40px rgba(15, 23, 42, 0.08)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '16px', borderBottom: '1px solid #e2e8f0', paddingBottom: '20px' }}>
                     <div>
-                      <span style={{ fontSize: '0.72rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#0050f0', display: 'block', marginBottom: '4px' }}>
-                        Configuración Activa de Plantilla
+                      <span style={{ fontSize: '0.72rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#e11d48', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
+                        <span>⚡</span>
+                        <span>Plantilla Seleccionada • Ropa, Sneakers & Streetwear</span>
                       </span>
-                      <h3 style={{ fontSize: '1.25rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
-                        Personalizar Landing de Ropa, Calzado & Shopify
+                      <h3 style={{ fontSize: '1.4rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
+                        Administrador de Secciones, Ofertas & Moneda
                       </h3>
                       <p style={{ fontSize: '0.84rem', color: '#64748b', margin: '4px 0 0' }}>
-                        Ajusta tu paleta de colores corporativos, edita los 3 banners de ofertas y conecta tu checkout de Shopify.
+                        Modifica los títulos, textos de las zonas promocionales (2x1, -40%, Envíos) y la moneda de tu tienda en tiempo real.
                       </p>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => window.open(`/tienda/${store?.slug}?theme=clothing-and-shoes`, '_blank')}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '8px',
-                        padding: '10px 18px',
-                        borderRadius: '999px',
-                        backgroundColor: '#0f172a',
-                        color: '#ffffff',
-                        fontWeight: 800,
-                        fontSize: '0.84rem',
-                        border: 'none',
-                        cursor: 'pointer',
-                        boxShadow: '0 4px 14px rgba(15, 23, 42, 0.25)',
-                      }}
-                    >
-                      <Eye size={15} />
-                      <span>Previsualizar Mi Landing</span>
-                    </button>
+                    <div style={{ display: 'flex', gap: '10px' }}>
+                      <button
+                        type="button"
+                        onClick={() => window.open(`/tienda/${store?.slug}?theme=clothing-and-shoes`, '_blank')}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                          padding: '10px 16px',
+                          borderRadius: '12px',
+                          backgroundColor: '#ffffff',
+                          color: '#0f172a',
+                          fontWeight: 800,
+                          fontSize: '0.82rem',
+                          border: '1.5px solid #cbd5e1',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <Eye size={15} />
+                        <span>Ver Mi Tienda</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleSaveClothingConfig}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '8px',
+                          padding: '10px 22px',
+                          borderRadius: '12px',
+                          backgroundColor: '#16a34a',
+                          color: '#ffffff',
+                          fontWeight: 800,
+                          fontSize: '0.84rem',
+                          border: 'none',
+                          cursor: 'pointer',
+                          boxShadow: '0 4px 14px rgba(22, 163, 74, 0.3)',
+                        }}
+                      >
+                        <span>💾 Guardar Cambios</span>
+                      </button>
+                    </div>
                   </div>
 
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px', marginBottom: '24px' }}>
+                  {/* Fila 1: Moneda, Colores y Shopify */}
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '18px', marginBottom: '28px' }}>
+                    {/* Selector de Moneda */}
+                    <div style={{ padding: '16px', borderRadius: '16px', backgroundColor: '#f8fafc', border: '1px solid #e2e8f0' }}>
+                      <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 800, color: '#334155', marginBottom: '6px' }}>
+                        💰 Moneda de la Tienda:
+                      </label>
+                      <select
+                        value={clothingCustomConfig.currency}
+                        onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, currency: e.target.value })}
+                        style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1.5px solid #cbd5e1', fontSize: '0.85rem', fontWeight: 800, color: '#0f172a', backgroundColor: '#ffffff', cursor: 'pointer' }}
+                      >
+                        <option value="COP">COP ($ Pesos Colombianos)</option>
+                        <option value="MXN">MXN ($ Pesos Mexicanos)</option>
+                        <option value="USD">USD ($ Dólares Americanos)</option>
+                        <option value="EUR">EUR (€ Euros)</option>
+                        <option value="CLP">CLP ($ Pesos Chilenos)</option>
+                        <option value="PEN">PEN (S/ Soles Peruanos)</option>
+                        <option value="ARS">ARS ($ Pesos Argentinos)</option>
+                      </select>
+                      <span style={{ fontSize: '0.72rem', color: '#64748b', display: 'block', marginTop: '4px' }}>
+                        Detectada al registrarte. Puedes cambiarla en cualquier momento.
+                      </span>
+                    </div>
+
                     {/* Color Primario */}
                     <div style={{ padding: '16px', borderRadius: '16px', backgroundColor: '#f8fafc', border: '1px solid #e2e8f0' }}>
-                      <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 800, color: '#334155', marginBottom: '8px' }}>
-                        Color Primario (Header, Títulos & Botones):
+                      <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 800, color: '#334155', marginBottom: '6px' }}>
+                        🎨 Color de Marca (Header & Títulos):
                       </label>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                         <input
@@ -6194,32 +6374,10 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                       </div>
                     </div>
 
-                    {/* Color de Acento / Checkout */}
-                    <div style={{ padding: '16px', borderRadius: '16px', backgroundColor: '#f8fafc', border: '1px solid #e2e8f0' }}>
-                      <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 800, color: '#334155', marginBottom: '8px' }}>
-                        Color de Acento (Botón Comprar Shopify):
-                      </label>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <input
-                          type="color"
-                          value={brandColors.accent || '#10b981'}
-                          onChange={(e) => {
-                            const newCols = { ...brandColors, accent: e.target.value };
-                            setBrandColors(newCols);
-                            localStorage.setItem(`zeply_store_colors_${store?.slug}`, JSON.stringify(newCols));
-                          }}
-                          style={{ width: '42px', height: '42px', borderRadius: '12px', border: '1px solid #cbd5e1', cursor: 'pointer', padding: '2px' }}
-                        />
-                        <span style={{ fontFamily: 'monospace', fontWeight: 800, color: '#0f172a', fontSize: '0.9rem' }}>
-                          {brandColors.accent || '#10b981'}
-                        </span>
-                      </div>
-                    </div>
-
                     {/* Conexión Dominio Shopify */}
                     <div style={{ padding: '16px', borderRadius: '16px', backgroundColor: '#f8fafc', border: '1px solid #e2e8f0' }}>
-                      <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 800, color: '#334155', marginBottom: '8px' }}>
-                        Dominio Shopify (Checkout 1-Clic):
+                      <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 800, color: '#334155', marginBottom: '6px' }}>
+                        🛍️ Dominio Shopify (Checkout):
                       </label>
                       <input
                         type="text"
@@ -6230,32 +6388,193 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                           setStore({ ...store, shopify_domain: val });
                           localStorage.setItem(`zeply_shopify_domain_${store?.slug}`, val);
                         }}
-                        style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.85rem', fontWeight: 600, color: '#0f172a' }}
+                        style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.85rem', fontWeight: 600, color: '#0f172a', boxSizing: 'border-box' }}
                       />
                     </div>
                   </div>
 
-                  {/* Resumen de Banners de Ofertas Administrables */}
-                  <div style={{ padding: '18px', borderRadius: '16px', backgroundColor: '#f1f5f9', border: '1px solid #e2e8f0' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-                      <span style={{ fontSize: '0.82rem', fontWeight: 800, color: '#0f172a' }}>
-                        ⚡ Banners de Ofertas en la Home (Funcionales):
-                      </span>
-                      <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#10b981', backgroundColor: '#ecfdf5', padding: '3px 8px', borderRadius: '6px' }}>
-                        ● 3 Campañas Activas (2x1, -40%, Envío Gratis)
-                      </span>
+                  {/* Fila 2: Barra de Anuncio Superior */}
+                  <div style={{ padding: '18px', borderRadius: '16px', backgroundColor: '#f1f5f9', border: '1px solid #e2e8f0', marginBottom: '28px' }}>
+                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 800, color: '#0f172a', marginBottom: '6px' }}>
+                      📢 Texto de la Barra Superior de Anuncios:
+                    </label>
+                    <input
+                      type="text"
+                      value={clothingCustomConfig.announcementText}
+                      onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, announcementText: e.target.value })}
+                      style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', border: '1.5px solid #cbd5e1', fontSize: '0.85rem', fontWeight: 600, color: '#0f172a', boxSizing: 'border-box' }}
+                      placeholder="Ej: ⚡ OFERTA DE TEMPORADA: Hasta 40% OFF en Calzado y 2x1 en Ropa Seleccionada • Envío Gratis > $150.000 COP"
+                    />
+                  </div>
+
+                  {/* Fila 3: Editor de las 3 Secciones de Oferta Clave */}
+                  <h4 style={{ fontSize: '1rem', fontWeight: 900, color: '#0b1528', margin: '0 0 16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span>🔥</span>
+                    <span>Editor de Secciones Promocionales (Banners Home & Filtros):</span>
+                  </h4>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: '20px', marginBottom: '28px' }}>
+                    {/* Sección 1: Zona 2x1 */}
+                    <div style={{ padding: '20px', borderRadius: '18px', backgroundColor: '#fff1f2', border: '1.5px solid #fecdd3', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <span style={{ fontSize: '0.68rem', fontWeight: 900, backgroundColor: '#e11d48', color: '#ffffff', padding: '3px 8px', borderRadius: '6px' }}>
+                          SECCIÓN 1
+                        </span>
+                        <strong style={{ fontSize: '0.9rem', color: '#9f1239' }}>Zona 2x1 Flash</strong>
+                      </div>
+
+                      <div>
+                        <label style={{ fontSize: '0.74rem', fontWeight: 800, color: '#9f1239', display: 'block', marginBottom: '3px' }}>
+                          Título del Banner:
+                        </label>
+                        <input
+                          type="text"
+                          value={clothingCustomConfig.banner2x1_title}
+                          onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, banner2x1_title: e.target.value })}
+                          style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #f43f5e', fontSize: '0.82rem', fontWeight: 700, boxSizing: 'border-box' }}
+                        />
+                      </div>
+
+                      <div>
+                        <label style={{ fontSize: '0.74rem', fontWeight: 800, color: '#9f1239', display: 'block', marginBottom: '3px' }}>
+                          Descripción / Promoción:
+                        </label>
+                        <textarea
+                          rows={2}
+                          value={clothingCustomConfig.banner2x1_desc}
+                          onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, banner2x1_desc: e.target.value })}
+                          style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #f43f5e', fontSize: '0.8rem', resize: 'none', boxSizing: 'border-box' }}
+                        />
+                      </div>
+
+                      <div>
+                        <label style={{ fontSize: '0.74rem', fontWeight: 800, color: '#9f1239', display: 'block', marginBottom: '3px' }}>
+                          Texto del Botón CTA:
+                        </label>
+                        <input
+                          type="text"
+                          value={clothingCustomConfig.banner2x1_cta}
+                          onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, banner2x1_cta: e.target.value })}
+                          style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #f43f5e', fontSize: '0.82rem', fontWeight: 700, boxSizing: 'border-box' }}
+                        />
+                      </div>
                     </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px', fontSize: '0.78rem', color: '#475569' }}>
-                      <div style={{ padding: '10px', backgroundColor: '#ffffff', borderRadius: '10px', border: '1px solid #e2e8f0' }}>
-                        <strong style={{ color: '#e11d48' }}>Banner 1:</strong> 2x1 en Sneakers Urbanos (Filtra calzado automáticamente)
+
+                    {/* Sección 2: Zona Liquidación -40% */}
+                    <div style={{ padding: '20px', borderRadius: '18px', backgroundColor: '#f8fafc', border: '1.5px solid #cbd5e1', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <span style={{ fontSize: '0.68rem', fontWeight: 900, backgroundColor: '#0f172a', color: '#fbbf24', padding: '3px 8px', borderRadius: '6px' }}>
+                          SECCIÓN 2
+                        </span>
+                        <strong style={{ fontSize: '0.9rem', color: '#0f172a' }}>Zona Liquidación -40%</strong>
                       </div>
-                      <div style={{ padding: '10px', backgroundColor: '#ffffff', borderRadius: '10px', border: '1px solid #e2e8f0' }}>
-                        <strong style={{ color: '#d97706' }}>Banner 2:</strong> -40% Liquidación en Hoodies y Chaquetas
+
+                      <div>
+                        <label style={{ fontSize: '0.74rem', fontWeight: 800, color: '#334155', display: 'block', marginBottom: '3px' }}>
+                          Título del Banner:
+                        </label>
+                        <input
+                          type="text"
+                          value={clothingCustomConfig.banner40_title}
+                          onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, banner40_title: e.target.value })}
+                          style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #94a3b8', fontSize: '0.82rem', fontWeight: 700, boxSizing: 'border-box' }}
+                        />
                       </div>
-                      <div style={{ padding: '10px', backgroundColor: '#ffffff', borderRadius: '10px', border: '1px solid #e2e8f0' }}>
-                        <strong style={{ color: '#059669' }}>Banner 3:</strong> Envío Gratis en Outfit Completo (Calzado + Prenda)
+
+                      <div>
+                        <label style={{ fontSize: '0.74rem', fontWeight: 800, color: '#334155', display: 'block', marginBottom: '3px' }}>
+                          Descripción / Promoción:
+                        </label>
+                        <textarea
+                          rows={2}
+                          value={clothingCustomConfig.banner40_desc}
+                          onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, banner40_desc: e.target.value })}
+                          style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #94a3b8', fontSize: '0.8rem', resize: 'none', boxSizing: 'border-box' }}
+                        />
+                      </div>
+
+                      <div>
+                        <label style={{ fontSize: '0.74rem', fontWeight: 800, color: '#334155', display: 'block', marginBottom: '3px' }}>
+                          Texto del Botón CTA:
+                        </label>
+                        <input
+                          type="text"
+                          value={clothingCustomConfig.banner40_cta}
+                          onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, banner40_cta: e.target.value })}
+                          style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #94a3b8', fontSize: '0.82rem', fontWeight: 700, boxSizing: 'border-box' }}
+                        />
                       </div>
                     </div>
+
+                    {/* Sección 3: Zona Envío Gratis */}
+                    <div style={{ padding: '20px', borderRadius: '18px', backgroundColor: '#ecfdf5', border: '1.5px solid #a7f3d0', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <span style={{ fontSize: '0.68rem', fontWeight: 900, backgroundColor: '#059669', color: '#ffffff', padding: '3px 8px', borderRadius: '6px' }}>
+                          SECCIÓN 3
+                        </span>
+                        <strong style={{ fontSize: '0.9rem', color: '#065f46' }}>Zona Envío Gratis</strong>
+                      </div>
+
+                      <div>
+                        <label style={{ fontSize: '0.74rem', fontWeight: 800, color: '#065f46', display: 'block', marginBottom: '3px' }}>
+                          Título del Banner:
+                        </label>
+                        <input
+                          type="text"
+                          value={clothingCustomConfig.bannerFree_title}
+                          onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, bannerFree_title: e.target.value })}
+                          style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #10b981', fontSize: '0.82rem', fontWeight: 700, boxSizing: 'border-box' }}
+                        />
+                      </div>
+
+                      <div>
+                        <label style={{ fontSize: '0.74rem', fontWeight: 800, color: '#065f46', display: 'block', marginBottom: '3px' }}>
+                          Descripción / Promoción:
+                        </label>
+                        <textarea
+                          rows={2}
+                          value={clothingCustomConfig.bannerFree_desc}
+                          onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, bannerFree_desc: e.target.value })}
+                          style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #10b981', fontSize: '0.8rem', resize: 'none', boxSizing: 'border-box' }}
+                        />
+                      </div>
+
+                      <div>
+                        <label style={{ fontSize: '0.74rem', fontWeight: 800, color: '#065f46', display: 'block', marginBottom: '3px' }}>
+                          Texto del Botón CTA:
+                        </label>
+                        <input
+                          type="text"
+                          value={clothingCustomConfig.bannerFree_cta}
+                          onChange={(e) => setClothingCustomConfig({ ...clothingCustomConfig, bannerFree_cta: e.target.value })}
+                          style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #10b981', fontSize: '0.82rem', fontWeight: 700, boxSizing: 'border-box' }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Botón de Guardado Final */}
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', paddingTop: '16px', borderTop: '1px solid #e2e8f0' }}>
+                    <button
+                      type="button"
+                      onClick={handleSaveClothingConfig}
+                      style={{
+                        padding: '14px 32px',
+                        borderRadius: '14px',
+                        backgroundColor: '#0f172a',
+                        color: '#ffffff',
+                        fontWeight: 900,
+                        fontSize: '0.92rem',
+                        border: 'none',
+                        cursor: 'pointer',
+                        boxShadow: '0 6px 20px rgba(15, 23, 42, 0.25)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px',
+                      }}
+                    >
+                      <span>💾 Guardar Todos los Ajustes de la Landing</span>
+                    </button>
                   </div>
                 </div>
               )}
