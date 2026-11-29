@@ -31,6 +31,41 @@ import {
 import { supabase } from '../lib/supabase';
 import confetti from 'canvas-confetti';
 
+// Iconos oficiales de Redes Sociales en SVG de alta resolución
+const InstagramLogo = ({ size = 20 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <rect x="2" y="2" width="20" height="20" rx="5" fill="url(#ig-grad-store)" />
+    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
+    <defs>
+      <linearGradient id="ig-grad-store" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+        <stop stopColor="#f58529" />
+        <stop offset="0.5" stopColor="#dd2a7b" />
+        <stop offset="1" stopColor="#8134af" />
+      </linearGradient>
+    </defs>
+  </svg>
+);
+
+const TikTokLogo = ({ size = 20 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <path d="M19.589 6.686a4.793 4.793 0 0 1-3.77-4.245V2h-3.445v13.672a2.896 2.896 0 0 1-2.891 2.891 2.897 2.897 0 0 1-2.892-2.891 2.897 2.897 0 0 1 2.892-2.891c.338 0 .66.059.958.167V9.452a6.333 6.333 0 0 0-.958-.073A6.344 6.344 0 0 0 3.09 15.723a6.344 6.344 0 0 0 6.344 6.344 6.344 6.344 0 0 0 6.344-6.344V8.411a8.214 8.214 0 0 0 3.811 1.488V6.686z" fill="#000000" />
+  </svg>
+);
+
+const FacebookLogo = ({ size = 20 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="#1877F2">
+    <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+  </svg>
+);
+
+const WhatsAppOfficialLogo = ({ size = 20 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="#25D366">
+    <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
+  </svg>
+);
+
+
 export default function StoreFront() {
   const { slug } = useParams();
 
@@ -49,13 +84,17 @@ export default function StoreFront() {
   // Menú Hamburguesa Móvil
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  // Filtros de Catálogo Completo
+  // Filtros de Catálogo Completo y Paginación
   const [filterCategory, setFilterCategory] = useState('ALL');
+  const [filterBrand, setFilterBrand] = useState('ALL');
   const [filterSize, setFilterSize] = useState('ALL');
   const [filterColor, setFilterColor] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState('featured'); // 'featured', 'price-asc', 'price-desc', 'name'
   const [categories, setCategories] = useState([]);
+  const [brands, setBrands] = useState([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const ITEMS_PER_PAGE = 12;
 
   // Configuración de Envíos
   const [shippingRates, setShippingRates] = useState([
@@ -150,6 +189,26 @@ export default function StoreFront() {
         currency_symbol: '$',
         plan: 'STARTER',
       };
+    }
+
+    // Cargar colores personalizados si existen
+    const storedColors = localStorage.getItem(`zeply_store_colors_${foundStore.slug}`);
+    if (storedColors) {
+      try {
+        foundStore.colors = JSON.parse(storedColors);
+      } catch (e) {
+        console.warn(e);
+      }
+    }
+
+    // Cargar redes sociales si existen
+    const storedSocial = localStorage.getItem(`zeply_store_social_${foundStore.slug}`);
+    if (storedSocial) {
+      try {
+        foundStore.social = JSON.parse(storedSocial);
+      } catch (e) {
+        console.warn(e);
+      }
     }
 
     setStore(foundStore);
@@ -309,6 +368,8 @@ export default function StoreFront() {
     setProducts(loadedProds);
     const cats = Array.from(new Set(loadedProds.map((p) => p.category).filter(Boolean)));
     setCategories(cats);
+    const brs = Array.from(new Set(loadedProds.map((p) => p.brand).filter(Boolean)));
+    setBrands(brs);
 
     // 3. Cargar Banners
     const localBanners = localStorage.getItem(`zeply_store_banners_${foundStore.slug}`);
@@ -493,11 +554,12 @@ export default function StoreFront() {
     }, 400);
   };
 
-  // Filtrado de productos para el Catálogo Completo
+  // Filtrado de productos para el Catálogo Completo (con aislamiento estricto de categoría y marca)
   const filteredProducts = useMemo(() => {
     let result = products.filter((p) => {
       if (!p.is_active) return false;
-      const matchesCat = filterCategory === 'ALL' || p.category === filterCategory;
+      const matchesCat = filterCategory === 'ALL' || (p.category && p.category.trim().toLowerCase() === filterCategory.trim().toLowerCase());
+      const matchesBrand = filterBrand === 'ALL' || (p.brand && p.brand.trim().toLowerCase() === filterBrand.trim().toLowerCase());
       const matchesSize = filterSize === 'ALL' || p.variations?.sizes?.includes(filterSize);
       const matchesColor = filterColor === 'ALL' || p.variations?.colors?.includes(filterColor);
       const matchesSearch =
@@ -505,7 +567,7 @@ export default function StoreFront() {
         p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         p.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
         p.sku?.toLowerCase().includes(searchQuery.toLowerCase());
-      return matchesCat && matchesSize && matchesColor && matchesSearch;
+      return matchesCat && matchesBrand && matchesSize && matchesColor && matchesSearch;
     });
 
     if (sortBy === 'price-asc') result.sort((a, b) => a.price - b.price);
@@ -513,7 +575,18 @@ export default function StoreFront() {
     if (sortBy === 'name') result.sort((a, b) => a.name.localeCompare(b.name));
 
     return result;
-  }, [products, filterCategory, filterSize, filterColor, searchQuery, sortBy]);
+  }, [products, filterCategory, filterBrand, filterSize, filterColor, searchQuery, sortBy]);
+
+  // Reset de página al cambiar cualquier filtro
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [filterCategory, filterBrand, filterSize, filterColor, searchQuery, sortBy]);
+
+  const totalPages = Math.ceil(filteredProducts.length / ITEMS_PER_PAGE) || 1;
+  const paginatedProducts = useMemo(() => {
+    const start = (currentPage - 1) * ITEMS_PER_PAGE;
+    return filteredProducts.slice(start, start + ITEMS_PER_PAGE);
+  }, [filteredProducts, currentPage]);
 
   // División para el Home: 8 destacados y 5 novedades
   const featuredProducts = products.slice(0, 8);
@@ -530,7 +603,11 @@ export default function StoreFront() {
     );
   }
 
-  const primaryColor = store.primary_color || '#0284c7';
+  const primaryColor = store.colors?.primary || store.primary_color || '#0284c7';
+  const cartButtonColor = store.colors?.cartButton || primaryColor;
+  const addToCartColor = store.colors?.addToCart || primaryColor;
+  const discountBadgeColor = store.colors?.discountBadge || '#ef4444';
+  const titlesColor = store.colors?.titles || '#0b1528';
 
   // Componente de Tarjeta de Producto Reutilizable con Badge Cuadrado Rojo y Categoría abajo
   const ProductCard = ({ p }) => {
@@ -580,7 +657,7 @@ export default function StoreFront() {
                 position: 'absolute',
                 top: '10px',
                 left: '10px',
-                backgroundColor: '#ef4444',
+                backgroundColor: discountBadgeColor,
                 color: '#ffffff',
                 fontSize: '0.78rem',
                 fontWeight: 900,
@@ -635,7 +712,7 @@ export default function StoreFront() {
               </span>
             </div>
 
-            <h3 style={{ fontSize: '0.98rem', fontWeight: 800, color: '#0b1528', margin: '0 0 4px', lineHeight: 1.3 }}>
+            <h3 style={{ fontSize: '0.98rem', fontWeight: 800, color: titlesColor, margin: '0 0 4px', lineHeight: 1.3 }}>
               {p.name}
             </h3>
 
@@ -693,13 +770,13 @@ export default function StoreFront() {
                 gap: '8px',
                 padding: '10px',
                 borderRadius: '10px',
-                backgroundColor: primaryColor,
+                backgroundColor: addToCartColor,
                 color: '#ffffff',
                 border: 'none',
                 fontWeight: 800,
                 fontSize: '0.85rem',
                 cursor: 'pointer',
-                boxShadow: `0 4px 12px ${primaryColor}30`,
+                boxShadow: `0 4px 12px ${addToCartColor}30`,
               }}
             >
               <ShoppingBag size={16} />
@@ -847,13 +924,13 @@ export default function StoreFront() {
                 gap: '8px',
                 padding: '8px 16px',
                 borderRadius: '999px',
-                backgroundColor: primaryColor,
+                backgroundColor: cartButtonColor,
                 color: '#ffffff',
                 border: 'none',
                 fontWeight: 800,
                 fontSize: '0.88rem',
                 cursor: 'pointer',
-                boxShadow: `0 4px 14px ${primaryColor}40`,
+                boxShadow: `0 4px 14px ${cartButtonColor}40`,
               }}
             >
               <ShoppingBag size={18} />
@@ -1182,13 +1259,12 @@ export default function StoreFront() {
       )}
 
       {/* ============================================================== */}
-      {/* 4. VISTA DE CATÁLOGO COMPLETO CON SIDEBAR DE FILTROS A LA IZQ  */}
-      {/* ============================================================== */}
+      {/* 4. VISTA DE CATÁLOGO COMPLETO CON SIDEBAR DE FILTROS A LA IZQ Y GRID DE 4 COLUMNAS */}
       {viewMode === 'catalog' && (
         <main style={{ maxWidth: '1360px', margin: '30px auto', padding: '0 20px' }}>
           <div style={{ marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <button
-              onClick={() => setViewMode('home')}
+              onClick={() => { setViewMode('home'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
               style={{ border: 'none', background: 'none', color: primaryColor, fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
             >
               <ChevronLeft size={16} />
@@ -1198,9 +1274,9 @@ export default function StoreFront() {
             <span style={{ fontSize: '0.85rem', color: '#64748b' }}>Catálogo Completo</span>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '28px' }}>
-            {/* SIDEBAR DE FILTROS EN LADO IZQUIERDO */}
-            <aside style={{ gridColumn: 'span 3' }} className="hidden md:block">
+          <div style={{ display: 'flex', gap: '32px', alignItems: 'flex-start' }} className="flex-col md:flex-row">
+            {/* SIDEBAR DE FILTROS A LA IZQUIERDA */}
+            <aside style={{ width: '270px', flexShrink: 0 }} className="w-full md:w-64 lg:w-72">
               <div
                 style={{
                   backgroundColor: '#ffffff',
@@ -1212,6 +1288,7 @@ export default function StoreFront() {
                   display: 'flex',
                   flexDirection: 'column',
                   gap: '20px',
+                  boxShadow: '0 2px 10px rgba(0,0,0,0.02)',
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -1219,9 +1296,9 @@ export default function StoreFront() {
                     <Sliders size={18} color={primaryColor} />
                     <span>Filtros</span>
                   </h3>
-                  {(filterCategory !== 'ALL' || filterSize !== 'ALL' || filterColor !== 'ALL') && (
+                  {(filterCategory !== 'ALL' || filterBrand !== 'ALL' || filterSize !== 'ALL' || filterColor !== 'ALL') && (
                     <button
-                      onClick={() => { setFilterCategory('ALL'); setFilterSize('ALL'); setFilterColor('ALL'); }}
+                      onClick={() => { setFilterCategory('ALL'); setFilterBrand('ALL'); setFilterSize('ALL'); setFilterColor('ALL'); }}
                       style={{ border: 'none', background: 'none', color: '#ef4444', fontSize: '0.75rem', fontWeight: 800, cursor: 'pointer' }}
                     >
                       Limpiar
@@ -1234,7 +1311,7 @@ export default function StoreFront() {
                   <label style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '8px' }}>
                     Categorías:
                   </label>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
                     <button
                       onClick={() => setFilterCategory('ALL')}
                       style={{
@@ -1247,12 +1324,16 @@ export default function StoreFront() {
                         fontWeight: filterCategory === 'ALL' ? 800 : 500,
                         fontSize: '0.82rem',
                         cursor: 'pointer',
+                        display: 'flex',
+                        justifyContent: 'space-between',
                       }}
                     >
-                      Todas ({products.length})
+                      <span>Todas</span>
+                      <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>({products.length})</span>
                     </button>
                     {categories.map((c) => {
-                      const count = products.filter((p) => p.category === c).length;
+                      const count = products.filter((p) => p.category && p.category.trim().toLowerCase() === c.trim().toLowerCase()).length;
+                      const isSelected = filterCategory.toLowerCase() === c.toLowerCase();
                       return (
                         <button
                           key={c}
@@ -1262,9 +1343,9 @@ export default function StoreFront() {
                             padding: '6px 10px',
                             borderRadius: '8px',
                             border: 'none',
-                            backgroundColor: filterCategory === c ? `${primaryColor}15` : 'transparent',
-                            color: filterCategory === c ? primaryColor : '#475569',
-                            fontWeight: filterCategory === c ? 800 : 500,
+                            backgroundColor: isSelected ? `${primaryColor}15` : 'transparent',
+                            color: isSelected ? primaryColor : '#475569',
+                            fontWeight: isSelected ? 800 : 500,
                             fontSize: '0.82rem',
                             cursor: 'pointer',
                             display: 'flex',
@@ -1272,12 +1353,61 @@ export default function StoreFront() {
                           }}
                         >
                           <span>{c}</span>
-                          <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>({count})</span>
+                          <span style={{ fontSize: '0.72rem', color: isSelected ? primaryColor : '#94a3b8' }}>({count})</span>
                         </button>
                       );
                     })}
                   </div>
                 </div>
+
+                {/* Filtro por Marca */}
+                {brands && brands.length > 0 && (
+                  <div>
+                    <label style={{ fontSize: '0.82rem', fontWeight: 800, color: '#1e293b', display: 'block', marginBottom: '8px' }}>
+                      Marca:
+                    </label>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                      <button
+                        onClick={() => setFilterBrand('ALL')}
+                        style={{
+                          textAlign: 'left',
+                          padding: '5px 8px',
+                          borderRadius: '6px',
+                          border: 'none',
+                          backgroundColor: filterBrand === 'ALL' ? `${primaryColor}15` : 'transparent',
+                          color: filterBrand === 'ALL' ? primaryColor : '#475569',
+                          fontWeight: filterBrand === 'ALL' ? 800 : 500,
+                          fontSize: '0.78rem',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Todas las marcas
+                      </button>
+                      {brands.map((b) => {
+                        const isBSelected = filterBrand.toLowerCase() === b.toLowerCase();
+                        return (
+                          <button
+                            key={b}
+                            onClick={() => setFilterBrand(b)}
+                            style={{
+                              textAlign: 'left',
+                              padding: '5px 8px',
+                              borderRadius: '6px',
+                              border: 'none',
+                              backgroundColor: isBSelected ? `${primaryColor}15` : 'transparent',
+                              color: isBSelected ? primaryColor : '#475569',
+                              fontWeight: isBSelected ? 800 : 500,
+                              fontSize: '0.78rem',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            {b}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
 
                 {/* Filtro por Talla */}
                 <div>
@@ -1314,7 +1444,7 @@ export default function StoreFront() {
                   <select
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value)}
-                    style={{ width: '100%', padding: '8px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.82rem', backgroundColor: '#ffffff' }}
+                    style={{ width: '100%', padding: '8px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.82rem', backgroundColor: '#ffffff', cursor: 'pointer' }}
                   >
                     <option value="featured">Destacados</option>
                     <option value="price-asc">Menor Precio</option>
@@ -1325,12 +1455,17 @@ export default function StoreFront() {
               </div>
             </aside>
 
-            {/* GRID DE PRODUCTOS FILTRADOS */}
-            <div style={{ gridColumn: 'span 12' }} className="md:col-span-9">
-              <div style={{ marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            {/* PRODUCTOS: GRID EN 4 COLUMNAS EN DESKTOP */}
+            <div style={{ flex: 1, minWidth: 0, width: '100%' }}>
+              <div style={{ marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
                 <span style={{ fontSize: '0.9rem', color: '#64748b' }}>
-                  Mostrando <strong>{filteredProducts.length}</strong> productos
+                  Mostrando <strong>{filteredProducts.length}</strong> productos {totalPages > 1 ? `(Pág. ${currentPage} de ${totalPages})` : ''}
                 </span>
+                {filterCategory !== 'ALL' && (
+                  <span style={{ fontSize: '0.82rem', fontWeight: 800, color: primaryColor, backgroundColor: `${primaryColor}15`, padding: '4px 10px', borderRadius: '6px' }}>
+                    Filtro activo: {filterCategory}
+                  </span>
+                )}
               </div>
 
               {filteredProducts.length === 0 ? (
@@ -1339,25 +1474,100 @@ export default function StoreFront() {
                   <h4 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#1e293b' }}>No hay productos con estos filtros</h4>
                   <p style={{ fontSize: '0.82rem', color: '#64748b', margin: '6px 0 16px' }}>Intenta cambiando la categoría o talla seleccionada.</p>
                   <button
-                    onClick={() => { setFilterCategory('ALL'); setFilterSize('ALL'); setSearchQuery(''); }}
+                    onClick={() => { setFilterCategory('ALL'); setFilterBrand('ALL'); setFilterSize('ALL'); setSearchQuery(''); }}
                     style={{ padding: '8px 16px', borderRadius: '8px', backgroundColor: primaryColor, color: '#ffffff', border: 'none', fontWeight: 800, cursor: 'pointer' }}
                   >
                     Restablecer Filtros
                   </button>
                 </div>
               ) : (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '20px' }}>
-                  {filteredProducts.map((p) => (
-                    <ProductCard key={p.id} p={p} />
-                  ))}
-                </div>
+                <>
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
+                      gap: '20px',
+                    }}
+                  >
+                    {paginatedProducts.map((p) => (
+                      <ProductCard key={p.id} p={p} />
+                    ))}
+                  </div>
+
+                  {/* PAGINACIÓN DE 12 PRODUCTOS POR PÁGINA */}
+                  {totalPages > 1 && (
+                    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', marginTop: '40px' }}>
+                      <button
+                        disabled={currentPage === 1}
+                        onClick={() => {
+                          setCurrentPage((prev) => Math.max(1, prev - 1));
+                          window.scrollTo({ top: 300, behavior: 'smooth' });
+                        }}
+                        style={{
+                          padding: '8px 16px',
+                          borderRadius: '8px',
+                          border: '1px solid #cbd5e1',
+                          backgroundColor: '#ffffff',
+                          color: currentPage === 1 ? '#cbd5e1' : '#0b1528',
+                          fontWeight: 800,
+                          fontSize: '0.82rem',
+                          cursor: currentPage === 1 ? 'not-allowed' : 'pointer',
+                        }}
+                      >
+                        Anterior
+                      </button>
+
+                      {Array.from({ length: totalPages }, (_, i) => i + 1).map((pg) => (
+                        <button
+                          key={pg}
+                          onClick={() => {
+                            setCurrentPage(pg);
+                            window.scrollTo({ top: 300, behavior: 'smooth' });
+                          }}
+                          style={{
+                            width: '38px',
+                            height: '38px',
+                            borderRadius: '8px',
+                            border: currentPage === pg ? `2px solid ${primaryColor}` : '1px solid #cbd5e1',
+                            backgroundColor: currentPage === pg ? primaryColor : '#ffffff',
+                            color: currentPage === pg ? '#ffffff' : '#0b1528',
+                            fontWeight: 800,
+                            fontSize: '0.85rem',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {pg}
+                        </button>
+                      ))}
+
+                      <button
+                        disabled={currentPage === totalPages}
+                        onClick={() => {
+                          setCurrentPage((prev) => Math.min(totalPages, prev + 1));
+                          window.scrollTo({ top: 300, behavior: 'smooth' });
+                        }}
+                        style={{
+                          padding: '8px 16px',
+                          borderRadius: '8px',
+                          border: '1px solid #cbd5e1',
+                          backgroundColor: '#ffffff',
+                          color: currentPage === totalPages ? '#cbd5e1' : '#0b1528',
+                          fontWeight: 800,
+                          fontSize: '0.82rem',
+                          cursor: currentPage === totalPages ? 'not-allowed' : 'pointer',
+                        }}
+                      >
+                        Siguiente
+                      </button>
+                    </div>
+                  )}
+                </>
               )}
             </div>
           </div>
         </main>
       )}
 
-      {/* ============================================================== */}
       {/* 5. VISTA INDIVIDUAL DE PRODUCTO CON DETALLES & ENVÍO           */}
       {/* ============================================================== */}
       {viewMode === 'product' && selectedProductDetail && (
@@ -1863,6 +2073,56 @@ export default function StoreFront() {
               Tienda Oficial Online • Envíos a toda Colombia
             </p>
           </div>
+
+          {/* Redes Sociales Oficiales */}
+          {store.social && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+              {store.social.whatsapp && (
+                <a
+                  href={`https://api.whatsapp.com/send?phone=${store.social.whatsapp.replace(/\D/g, '')}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  title="WhatsApp Oficial"
+                  style={{ display: 'flex', alignItems: 'center' }}
+                >
+                  <WhatsAppOfficialLogo size={20} />
+                </a>
+              )}
+              {store.social.instagram && (
+                <a
+                  href={store.social.instagram.startsWith('http') ? store.social.instagram : `https://instagram.com/${store.social.instagram.replace('@', '')}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  title="Instagram"
+                  style={{ display: 'flex', alignItems: 'center' }}
+                >
+                  <InstagramLogo size={20} />
+                </a>
+              )}
+              {store.social.tiktok && (
+                <a
+                  href={store.social.tiktok.startsWith('http') ? store.social.tiktok : `https://tiktok.com/@${store.social.tiktok.replace('@', '')}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  title="TikTok"
+                  style={{ display: 'flex', alignItems: 'center' }}
+                >
+                  <TikTokLogo size={20} />
+                </a>
+              )}
+              {store.social.facebook && (
+                <a
+                  href={store.social.facebook.startsWith('http') ? store.social.facebook : `https://facebook.com/${store.social.facebook}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  title="Facebook"
+                  style={{ display: 'flex', alignItems: 'center' }}
+                >
+                  <FacebookLogo size={20} />
+                </a>
+              )}
+            </div>
+          )}
 
           <a href="https://tienda-zeply.vercel.app/" target="_blank" rel="noreferrer" style={{ fontSize: '0.78rem', color: '#64748b', textDecoration: 'none' }}>
             <span>⚡ Impulsado por </span><strong style={{ color: primaryColor }}>Zeply</strong>
