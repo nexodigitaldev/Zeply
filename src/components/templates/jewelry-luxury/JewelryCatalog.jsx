@@ -18,6 +18,14 @@ export default function JewelryCatalog({
   const [selectedMaterial, setSelectedMaterial] = useState('all');
   const [priceRange, setPriceRange] = useState('all');
   const [sortBy, setSortBy] = useState('featured');
+  const [isMobile, setIsMobile] = useState(false);
+
+  React.useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 850);
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   // Si cambia initialCategory desde fuera (por navegación en navbar)
   React.useEffect(() => {
@@ -302,28 +310,30 @@ export default function JewelryCatalog({
           </div>
         </div>
 
-        {/* Layout de 2 Columnas: Sidebar a la izquierda + Productos a la derecha */}
+        {/* Layout: Sidebar a la izquierda en PC / Arriba en Móvil */}
         <div 
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-            gap: '32px',
+            gridTemplateColumns: isMobile ? '1fr' : '260px 1fr',
+            gap: isMobile ? '24px' : '32px',
             alignItems: 'start'
           }}
         >
-          {/* SIDEBAR DE FILTROS IZQUIERDO */}
+          {/* SIDEBAR DE FILTROS IZQUIERDO (En móvil position: static para evitar superposiciones) */}
           <aside
             style={{
               backgroundColor: '#070a10',
               border: '1px solid rgba(212, 175, 55, 0.35)',
               borderRadius: '16px',
-              padding: '24px',
+              padding: isMobile ? '16px 18px' : '24px',
               boxShadow: '0 8px 30px rgba(0, 0, 0, 0.7)',
               display: 'flex',
               flexDirection: 'column',
-              gap: '24px',
-              position: 'sticky',
-              top: '90px'
+              gap: isMobile ? '18px' : '24px',
+              position: isMobile ? 'static' : 'sticky',
+              top: '90px',
+              width: '100%',
+              boxSizing: 'border-box'
             }}
           >
             {/* Cabecera del Sidebar */}
@@ -475,8 +485,8 @@ export default function JewelryCatalog({
             </div>
           </aside>
 
-          {/* ÁREA DERECHA: GRILLA DE PRODUCTOS */}
-          <main style={{ gridColumn: 'span 2' }}>
+          {/* ÁREA DERECHA: GRILLA DE PRODUCTOS (De dos en dos en móvil) */}
+          <main style={{ width: '100%', boxSizing: 'border-box' }}>
             {filteredProducts.length === 0 ? (
               <div 
                 style={{
@@ -515,8 +525,8 @@ export default function JewelryCatalog({
               <div 
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
-                  gap: '22px'
+                  gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(auto-fill, minmax(240px, 1fr))',
+                  gap: isMobile ? '12px' : '22px'
                 }}
               >
                 {filteredProducts.map((prod) => (
@@ -526,7 +536,7 @@ export default function JewelryCatalog({
                       backgroundColor: '#070a10',
                       border: '1px solid rgba(212, 175, 55, 0.45)',
                       borderRadius: '12px',
-                      padding: '16px',
+                      padding: isMobile ? '12px 10px' : '16px',
                       display: 'flex',
                       flexDirection: 'column',
                       justifyContent: 'space-between',
@@ -541,9 +551,9 @@ export default function JewelryCatalog({
                         style={{
                           border: '1px solid #d4af37',
                           color: '#d4af37',
-                          fontSize: '0.64rem',
+                          fontSize: isMobile ? '0.58rem' : '0.64rem',
                           fontWeight: 800,
-                          padding: '3px 7px',
+                          padding: '2px 5px',
                           borderRadius: '4px'
                         }}
                       >
@@ -556,9 +566,9 @@ export default function JewelryCatalog({
                             backgroundColor: 'rgba(239, 68, 68, 0.2)',
                             border: '1px solid #ef4444',
                             color: '#f87171',
-                            fontSize: '0.64rem',
+                            fontSize: isMobile ? '0.58rem' : '0.64rem',
                             fontWeight: 900,
-                            padding: '2px 6px',
+                            padding: '2px 5px',
                             borderRadius: '4px'
                           }}
                         >
@@ -572,14 +582,15 @@ export default function JewelryCatalog({
                       onClick={() => onOpenProductDetail && onOpenProductDetail(prod)}
                       style={{
                         width: '100%',
-                        height: '200px',
-                        margin: '8px 0',
+                        height: isMobile ? '140px' : '200px',
+                        margin: '6px 0',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         cursor: 'pointer',
                         borderRadius: '8px',
-                        overflow: 'hidden'
+                        overflow: 'hidden',
+                        backgroundColor: '#05070c'
                       }}
                     >
                       <img 
@@ -590,25 +601,29 @@ export default function JewelryCatalog({
                     </div>
 
                     {/* Título y Precios */}
-                    <div style={{ textAlign: 'center', marginBottom: '14px' }}>
+                    <div style={{ textAlign: 'center', marginBottom: '12px' }}>
                       <h3 
                         onClick={() => onOpenProductDetail && onOpenProductDetail(prod)}
                         style={{
-                          fontSize: '0.96rem',
+                          fontSize: isMobile ? '0.82rem' : '0.96rem',
                           fontWeight: 700,
                           color: '#ffffff',
-                          margin: '0 0 6px',
-                          cursor: 'pointer'
+                          margin: '0 0 4px',
+                          cursor: 'pointer',
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis'
                         }}
+                        title={prod.title}
                       >
                         {prod.title}
                       </h3>
                       
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
-                        <span style={{ fontSize: '1.2rem', fontWeight: 900, color: '#f3e5ab' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
+                        <span style={{ fontSize: isMobile ? '0.98rem' : '1.2rem', fontWeight: 900, color: '#f3e5ab' }}>
                           {formatCurrency(prod.price, currency)}
                         </span>
-                        {prod.comparePrice && (
+                        {prod.comparePrice && !isMobile && (
                           <span style={{ fontSize: '0.85rem', color: '#64748b', textDecoration: 'line-through' }}>
                             {formatCurrency(prod.comparePrice, currency)}
                           </span>
@@ -617,43 +632,45 @@ export default function JewelryCatalog({
                     </div>
 
                     {/* Acciones */}
-                    <div style={{ display: 'flex', gap: '8px' }}>
+                    <div style={{ display: 'flex', gap: '6px' }}>
                       <button
                         type="button"
                         onClick={() => onOpenProductDetail && onOpenProductDetail(prod)}
                         style={{
                           flex: 1,
-                          padding: '11px',
+                          padding: isMobile ? '9px 4px' : '11px',
                           backgroundColor: '#d4af37',
                           border: 'none',
                           borderRadius: '6px',
                           color: '#090d16',
                           fontWeight: 900,
-                          fontSize: '0.84rem',
+                          fontSize: isMobile ? '0.74rem' : '0.84rem',
                           cursor: 'pointer'
                         }}
                       >
                         Ver Pieza
                       </button>
 
-                      <button
-                        type="button"
-                        onClick={() => onAddToCart && onAddToCart(prod, prod.sizes?.[0] || '7', prod.materials?.[0] || 'Oro Amarillo 18K', 1)}
-                        style={{
-                          padding: '11px',
-                          backgroundColor: 'rgba(255, 255, 255, 0.06)',
-                          border: '1px solid rgba(212, 175, 55, 0.5)',
-                          borderRadius: '6px',
-                          color: '#d4af37',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center'
-                        }}
-                        title="Añadir directo al joyero"
-                      >
-                        <ShoppingBag size={16} />
-                      </button>
+                      {!isMobile && (
+                        <button
+                          type="button"
+                          onClick={() => onAddToCart && onAddToCart(prod, prod.sizes?.[0] || '7', prod.materials?.[0] || 'Oro Amarillo 18K', 1)}
+                          style={{
+                            padding: '11px',
+                            backgroundColor: 'rgba(255, 255, 255, 0.06)',
+                            border: '1px solid rgba(212, 175, 55, 0.5)',
+                            borderRadius: '6px',
+                            color: '#d4af37',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center'
+                          }}
+                          title="Añadir directo al joyero"
+                        >
+                          <ShoppingBag size={16} />
+                        </button>
+                      )}
                     </div>
 
                   </div>

@@ -297,7 +297,7 @@ export default function JewelryLanding({
         onOrderSuccess={() => setCartItems([])}
       />
 
-      {/* 8. Botón Flotante de WhatsApp */}
+      {/* 8. Botón Flotante Oficial Original de WhatsApp */}
       <a
         href={`https://api.whatsapp.com/send?phone=${whatsappPhone}&text=${encodeURIComponent(`Hola, me gustaría recibir asesoría sobre las piezas en oro 18K de ${storeConfig.storeName}`)}`}
         target="_blank"
@@ -311,17 +311,20 @@ export default function JewelryLanding({
           width: '56px',
           height: '56px',
           borderRadius: '50%',
-          backgroundColor: '#25d366',
-          color: '#ffffff',
+          backgroundColor: '#25D366',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          boxShadow: '0 6px 20px rgba(37, 211, 102, 0.45)',
+          boxShadow: '0 8px 24px rgba(37, 211, 102, 0.5)',
           transition: 'transform 0.2s ease',
           textDecoration: 'none'
         }}
+        onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.08)'}
+        onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
       >
-        <MessageCircle size={28} />
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+          <path fillRule="evenodd" clipRule="evenodd" d="M16 3C8.82 3 3 8.82 3 16c0 2.4.65 4.65 1.78 6.58L3 29l6.63-1.74A12.93 12.93 0 0016 29c7.18 0 13-5.82 13-13S23.18 3 16 3zm6.54 18.35c-.27.76-1.56 1.4-2.16 1.49-.57.08-1.3.12-2.1-.14-.5-.16-1.15-.38-1.98-.75-3.5-1.52-5.78-5.06-5.96-5.3-.17-.23-1.43-1.9-1.43-3.63 0-1.72.9-2.57 1.22-2.92.32-.35.7-.44.93-.44.24 0 .47 0 .68.01.22.01.52-.08.81.62.3.72 1.02 2.5 1.11 2.68.09.18.15.4.03.63-.12.24-.18.38-.36.6-.18.21-.38.47-.54.63-.18.18-.37.38-.16.74.21.36.94 1.55 2.01 2.51 1.39 1.23 2.56 1.62 2.92 1.8.36.18.57.15.78-.09.21-.24.9-1.05 1.14-1.41.24-.36.48-.3.81-.18.33.12 2.1 1 2.46 1.17.36.18.6.27.69.42.09.15.09.87-.18 1.63z" fill="#ffffff" />
+        </svg>
       </a>
     </div>
   );

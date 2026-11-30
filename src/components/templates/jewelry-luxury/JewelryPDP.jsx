@@ -573,21 +573,22 @@ export default function JewelryPDP({
               </button>
             </div>
 
-            {/* Botón Comprar Ahora Principal */}
+            {/* Botón Comprar Ahora Principal (En una sola línea) */}
             <button
               type="button"
               onClick={() => onBuyNow(product, selectedSize, selectedMaterial, quantity)}
               style={{
                 width: '100%',
-                padding: '16px',
+                padding: isMobile ? '12px 10px' : '15px 20px',
                 background: 'linear-gradient(135deg, #d4af37 0%, #f3e5ab 50%, #aa7c11 100%)',
                 color: '#090d16',
                 borderRadius: '10px',
                 border: 'none',
                 fontWeight: 900,
-                fontSize: '0.92rem',
-                letterSpacing: '0.04em',
+                fontSize: isMobile ? '0.78rem' : '0.86rem',
+                letterSpacing: '0.03em',
                 textTransform: 'uppercase',
+                whiteSpace: 'nowrap',
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
@@ -596,8 +597,8 @@ export default function JewelryPDP({
                 boxShadow: '0 6px 20px rgba(212, 175, 55, 0.4)'
               }}
             >
-              <Zap size={18} />
-              <span>COMPRAR AHORA (Pago Seguro 1-Clic)</span>
+              <Zap size={16} />
+              <span>COMPRAR AHORA (PAGO SEGURO 1-CLIC)</span>
             </button>
 
             {/* Franja de Medios de Pago Nítida (Con fondo blanco para resaltar logos como en el footer) */}

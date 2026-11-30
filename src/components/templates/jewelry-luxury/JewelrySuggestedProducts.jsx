@@ -19,12 +19,24 @@ export default function JewelrySuggestedProducts({
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // Filtrar productos excluyendo el actual y mezclar de forma aleatoria/dinámica
+  // Filtrar productos excluyendo el actual y garantizar variedad aleatoria
   const suggestedList = useMemo(() => {
     const rawList = (products && products.length > 0) ? products : defaultJewelryProducts;
-    const filtered = rawList.filter(p => p.id !== currentProductId);
-    // Mezcla aleatoria determinista por carga
-    return [...filtered].sort(() => 0.5 - Math.random());
+    let filtered = rawList.filter(p => String(p.id) !== String(currentProductId));
+    if (filtered.length < 4) {
+      const fallbacks = defaultJewelryProducts.filter(p => String(p.id) !== String(currentProductId));
+      filtered = [...filtered, ...fallbacks];
+    }
+    // Eliminar duplicados
+    const unique = [];
+    const seen = new Set();
+    for (const p of filtered) {
+      if (!seen.has(p.id)) {
+        seen.add(p.id);
+        unique.push(p);
+      }
+    }
+    return unique.sort(() => 0.5 - Math.random());
   }, [products, currentProductId]);
 
   const cardsPerPage = isMobile ? 2 : 4;
