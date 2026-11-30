@@ -2654,41 +2654,18 @@ export default function StoreFront() {
                   </span>
                 </div>
 
-                {/* Medios de Pago Centrados y Contra Entrega Debajo */}
-                <div style={{ paddingTop: '16px', borderTop: '1px solid #e2e8f0', textAlign: 'center', width: '100%' }}>
-                  <p style={{ fontSize: isMobileScreen ? '0.72rem' : '0.76rem', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 900, color: '#64748b', margin: '0 0 10px' }}>
+                {/* Medios de Pago Centrados y Proporcionados */}
+                <div style={{ paddingTop: '18px', borderTop: '1px solid #e2e8f0', textAlign: 'center', width: '100%' }}>
+                  <p style={{ fontSize: isMobileScreen ? '0.72rem' : '0.76rem', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 900, color: '#64748b', margin: '0 0 18px' }}>
                     Pago 100% Protegido
                   </p>
                   
-                  {/* Fila 1: Logos de Pago Centrados y Más Grandes */}
-                  <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: isMobileScreen ? '16px' : '22px', marginBottom: '12px', flexWrap: 'wrap' }}>
-                    <img src="/assets/payments/nequi.png" alt="Nequi" style={{ height: isMobileScreen ? '32px' : '38px', width: 'auto', maxWidth: isMobileScreen ? '90px' : '110px', objectFit: 'contain' }} />
-                    <img src="/assets/payments/bre-b.png" alt="Bre-B" style={{ height: isMobileScreen ? '32px' : '38px', width: 'auto', maxWidth: isMobileScreen ? '90px' : '110px', objectFit: 'contain' }} />
-                    <img src="/assets/payments/mastercard.png" alt="Mastercard" style={{ height: isMobileScreen ? '32px' : '38px', width: 'auto', maxWidth: isMobileScreen ? '75px' : '90px', objectFit: 'contain' }} />
-                    <img src="/assets/payments/visa.png" alt="Visa" style={{ height: isMobileScreen ? '30px' : '36px', width: 'auto', maxWidth: isMobileScreen ? '75px' : '90px', objectFit: 'contain' }} />
-                  </div>
-
-                  {/* Fila 2: Palabra Contra Entrega Debajo de los Logos */}
-                  <div style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
-                    <div 
-                      style={{ 
-                        height: isMobileScreen ? '32px' : '36px', 
-                        padding: isMobileScreen ? '0 18px' : '0 24px', 
-                        backgroundColor: '#059669', 
-                        color: '#ffffff', 
-                        borderRadius: '8px', 
-                        display: 'inline-flex', 
-                        alignItems: 'center', 
-                        justifyContent: 'center', 
-                        fontWeight: 900, 
-                        fontSize: isMobileScreen ? '0.78rem' : '0.85rem', 
-                        letterSpacing: '0.06em', 
-                        textTransform: 'uppercase', 
-                        boxShadow: '0 3px 10px rgba(5, 150, 105, 0.28)' 
-                      }}
-                    >
-                      CONTRA ENTREGA
-                    </div>
+                  {/* Logos de Pago Centrados y Proporcionados */}
+                  <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: isMobileScreen ? '14px' : '20px', flexWrap: 'wrap' }}>
+                    <img src="/assets/payments/nequi.png" alt="Nequi" style={{ height: isMobileScreen ? '22px' : '26px', width: 'auto', maxWidth: isMobileScreen ? '90px' : '110px', objectFit: 'contain' }} />
+                    <img src="/assets/payments/bre-b.png" alt="Bre-B" style={{ height: isMobileScreen ? '19px' : '22px', width: 'auto', maxWidth: isMobileScreen ? '70px' : '85px', objectFit: 'contain' }} />
+                    <img src="/assets/payments/mastercard.png" alt="Mastercard" style={{ height: isMobileScreen ? '23px' : '27px', width: 'auto', maxWidth: isMobileScreen ? '105px' : '125px', objectFit: 'contain' }} />
+                    <img src="/assets/payments/visa.png" alt="Visa" style={{ height: isMobileScreen ? '18px' : '21px', width: 'auto', maxWidth: isMobileScreen ? '65px' : '80px', objectFit: 'contain' }} />
                   </div>
                 </div>
               </div>
