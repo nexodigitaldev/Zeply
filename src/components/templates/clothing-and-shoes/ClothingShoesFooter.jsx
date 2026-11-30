@@ -2,18 +2,18 @@ import React from 'react';
 import { Truck, RefreshCw, ShieldCheck, MessageCircle, ArrowRight } from 'lucide-react';
 
 // Logos oficiales de métodos de pago con dimensiones nítidas y agrandadas
-const PaymentBadge = ({ src, alt, maxWidth = '75px', imgHeight = '24px' }) => (
+const PaymentBadge = ({ src, alt, maxWidth = '95px', imgHeight = '30px' }) => (
   <div
     style={{
-      height: '38px',
-      padding: '4px 12px',
+      height: '46px',
+      padding: '4px 14px',
       backgroundColor: '#ffffff',
       borderRadius: '10px',
-      border: '1px solid rgba(255, 255, 255, 0.25)',
+      border: 'none',
       display: 'inline-flex',
       alignItems: 'center',
       justifyContent: 'center',
-      boxShadow: '0 2px 6px rgba(0, 0, 0, 0.25)',
+      boxShadow: '0 3px 8px rgba(0, 0, 0, 0.3)',
       boxSizing: 'border-box'
     }}
     title={alt}
@@ -35,14 +35,14 @@ const PaymentBadge = ({ src, alt, maxWidth = '75px', imgHeight = '24px' }) => (
 const ContraEntregaFooterBadge = () => (
   <div
     style={{
-      height: '38px',
+      height: '46px',
       display: 'inline-flex',
       alignItems: 'center',
-      padding: '0 14px',
+      padding: '0 18px',
       borderRadius: '10px',
-      backgroundColor: '#1e293b',
-      border: '1.5px solid rgba(255, 255, 255, 0.4)',
-      boxShadow: '0 2px 8px rgba(0, 0, 0, 0.35)',
+      backgroundColor: '#059669',
+      border: 'none',
+      boxShadow: '0 3px 10px rgba(5, 150, 105, 0.35)',
       boxSizing: 'border-box'
     }}
     title="Pago Contra Entrega en Efectivo al Recibir"
@@ -50,8 +50,8 @@ const ContraEntregaFooterBadge = () => (
     <span
       style={{
         fontWeight: 900,
-        fontSize: '0.82rem',
-        letterSpacing: '0.04em',
+        fontSize: '0.86rem',
+        letterSpacing: '0.05em',
         textTransform: 'uppercase',
         color: '#ffffff',
         whiteSpace: 'nowrap'
@@ -199,14 +199,14 @@ export default function ClothingShoesFooter({
 
         {/* Columna 3: Medios de Pago con Logos Originales */}
         <div>
-          <span style={{ fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#94a3b8', display: 'block', marginBottom: '8px' }}>
+          <span style={{ fontSize: '0.76rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#cbd5e1', display: 'block', marginBottom: '10px' }}>
             Medios de Pago Seguros:
           </span>
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px' }}>
-            <PaymentBadge src="/assets/payments/nequi.png" alt="Nequi" maxWidth="70px" imgHeight="24px" />
-            <PaymentBadge src="/assets/payments/bre-b.png" alt="Bre-B" maxWidth="70px" imgHeight="24px" />
-            <PaymentBadge src="/assets/payments/mastercard.png" alt="Mastercard" maxWidth="62px" imgHeight="24px" />
-            <PaymentBadge src="/assets/payments/visa.png" alt="Visa" maxWidth="62px" imgHeight="20px" />
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px' }}>
+            <PaymentBadge src="/assets/payments/nequi.png" alt="Nequi" maxWidth="85px" imgHeight="30px" />
+            <PaymentBadge src="/assets/payments/bre-b.png" alt="Bre-B" maxWidth="85px" imgHeight="30px" />
+            <PaymentBadge src="/assets/payments/mastercard.png" alt="Mastercard" maxWidth="80px" imgHeight="28px" />
+            <PaymentBadge src="/assets/payments/visa.png" alt="Visa" maxWidth="75px" imgHeight="26px" />
             <ContraEntregaFooterBadge />
           </div>
         </div>
