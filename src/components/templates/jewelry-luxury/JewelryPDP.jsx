@@ -14,12 +14,15 @@ import {
   Check
 } from 'lucide-react';
 import { formatCurrency } from './defaultJewelryData';
+import JewelrySuggestedProducts from './JewelrySuggestedProducts';
 
 export default function JewelryPDP({
   product,
+  allProducts = [],
   currency = 'COP',
   storeMaterials = [],
   onBack,
+  onOpenProductDetail,
   onAddToCart,
   onBuyNow,
   onOpenSizeGuide
@@ -653,6 +656,16 @@ export default function JewelryPDP({
 
           </div>
         </div>
+
+        {/* Carrusel de Productos Sugeridos & Recomendados (4 en PC, 2 en Móvil) */}
+        <JewelrySuggestedProducts 
+          products={allProducts}
+          currentProductId={product.id}
+          currency={currency}
+          onOpenProductDetail={onOpenProductDetail}
+          onAddToCart={onAddToCart}
+        />
+
       </div>
     </div>
   );

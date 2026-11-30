@@ -245,9 +245,11 @@ export default function JewelryLanding({
         <main>
           <JewelryPDP 
             product={selectedProduct}
+            allProducts={products}
             currency={storeConfig.currency}
             storeMaterials={storeConfig.materials}
             onBack={() => handleSwitchTab('catalog', 'all')}
+            onOpenProductDetail={handleOpenProduct}
             onAddToCart={handleAddToCart}
             onBuyNow={handleBuyNow}
             onOpenSizeGuide={() => setShowSizeGuide(true)}
