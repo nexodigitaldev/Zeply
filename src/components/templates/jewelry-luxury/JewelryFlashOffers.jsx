@@ -8,6 +8,14 @@ export default function JewelryFlashOffers({
 }) {
   const [timeLeft, setTimeLeft] = useState({ hours: promoTimerHours, minutes: 45, seconds: 20 });
   const [scrollIdx, setScrollIdx] = useState(0);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 850);
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -70,37 +78,48 @@ export default function JewelryFlashOffers({
     ? products.filter(p => p.isFlashOffer || p.discount).concat(fallbackItems).slice(0, 6)
     : fallbackItems;
 
+  const pageSize = isMobile ? 2 : 6;
+  const total = flashItems.length;
+
   const handleNext = () => {
-    setScrollIdx(prev => (prev + 1) % flashItems.length);
+    setScrollIdx(prev => (prev + pageSize >= total ? 0 : prev + pageSize));
   };
 
   const handlePrev = () => {
-    setScrollIdx(prev => (prev - 1 + flashItems.length) % flashItems.length);
+    setScrollIdx(prev => (prev - pageSize < 0 ? Math.max(0, total - pageSize) : prev - pageSize));
   };
+
+  // En móvil: muestra exactamente 2 de dos en dos rotando con las flechas
+  const displayedItems = isMobile
+    ? flashItems.slice(scrollIdx, scrollIdx + 2)
+    : flashItems;
 
   return (
     <section 
       style={{
         backgroundColor: '#05070c',
-        padding: '24px 16px 44px'
+        padding: isMobile ? '20px 12px 36px' : '28px 16px 44px',
+        width: '100%',
+        boxSizing: 'border-box',
+        overflowX: 'hidden'
       }}
     >
-      <div style={{ maxWidth: '1280px', margin: '0 auto' }}>
+      <div style={{ maxWidth: '1280px', margin: '0 auto', width: '100%', boxSizing: 'border-box' }}>
         {/* Cabecera con Título y Badge de Cuenta Regresiva */}
         <div 
           style={{
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: '16px',
-            marginBottom: '26px',
+            gap: isMobile ? '10px' : '16px',
+            marginBottom: isMobile ? '18px' : '26px',
             flexWrap: 'wrap'
           }}
         >
           <h2 
             style={{
               fontFamily: 'serif',
-              fontSize: '1.75rem',
+              fontSize: isMobile ? '1.45rem' : '1.75rem',
               fontWeight: 900,
               color: '#ffffff',
               margin: 0,
@@ -114,9 +133,9 @@ export default function JewelryFlashOffers({
             style={{
               backgroundColor: '#D4AF37',
               color: '#090d16',
-              padding: '6px 16px',
+              padding: isMobile ? '4px 12px' : '6px 16px',
               borderRadius: '999px',
-              fontSize: '0.76rem',
+              fontSize: isMobile ? '0.7rem' : '0.76rem',
               fontWeight: 900,
               display: 'flex',
               alignItems: 'center',
@@ -124,19 +143,19 @@ export default function JewelryFlashOffers({
               boxShadow: '0 4px 14px rgba(212, 175, 55, 0.3)'
             }}
           >
-            <Clock size={14} color="#090d16" />
+            <Clock size={13} color="#090d16" />
             <span>Oferta Flash: Termina en {String(timeLeft.hours).padStart(2, '0')}h {String(timeLeft.minutes).padStart(2, '0')}m {String(timeLeft.seconds).padStart(2, '0')}s</span>
           </div>
         </div>
 
-        {/* Carrusel Horizontal de 6 Tarjetas con Flechas */}
-        <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: '14px' }}>
+        {/* Carrusel: 2 de dos en dos en móvil con flechas */}
+        <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: isMobile ? '8px' : '14px', width: '100%', boxSizing: 'border-box' }}>
           <button
             type="button"
             onClick={handlePrev}
             style={{
-              width: '36px',
-              height: '36px',
+              width: isMobile ? '32px' : '36px',
+              height: isMobile ? '32px' : '36px',
               borderRadius: '50%',
               backgroundColor: '#070a10',
               border: '1px solid rgba(212, 175, 55, 0.45)',
@@ -150,46 +169,50 @@ export default function JewelryFlashOffers({
             }}
             aria-label="Anterior"
           >
-            <ChevronLeft size={20} />
+            <ChevronLeft size={isMobile ? 18 : 20} />
           </button>
 
+          {/* Grilla de dos en dos en móvil */}
           <div 
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
-              gap: '14px',
+              gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(6, 1fr)',
+              gap: isMobile ? '10px' : '14px',
               width: '100%',
-              overflow: 'hidden'
+              boxSizing: 'border-box'
             }}
           >
-            {flashItems.map((item) => (
+            {displayedItems.map((item) => (
               <div
                 key={item.id}
                 onClick={() => onOpenProductDetail && onOpenProductDetail(item)}
                 style={{
                   backgroundColor: '#070a10',
-                  border: '1px solid rgba(212, 175, 55, 0.35)',
+                  border: '1px solid rgba(212, 175, 55, 0.4)',
                   borderRadius: '10px',
-                  padding: '12px 10px',
+                  padding: isMobile ? '10px 8px' : '12px 10px',
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'center',
                   position: 'relative',
                   cursor: 'pointer',
                   overflow: 'hidden',
+                  minWidth: 0,
+                  width: '100%',
+                  boxSizing: 'border-box',
                   boxShadow: '0 6px 18px rgba(0, 0, 0, 0.6)',
                   transition: 'border-color 0.2s, transform 0.2s'
                 }}
               >
                 {/* Badges Superiores */}
-                <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                   <span 
                     style={{
                       border: '1px solid #d4af37',
                       color: '#d4af37',
-                      fontSize: '0.62rem',
+                      fontSize: isMobile ? '0.58rem' : '0.62rem',
                       fontWeight: 800,
-                      padding: '2px 5px',
+                      padding: '2px 4px',
                       borderRadius: '4px'
                     }}
                   >
@@ -201,9 +224,9 @@ export default function JewelryFlashOffers({
                       backgroundColor: 'rgba(239, 68, 68, 0.2)',
                       border: '1px solid #ef4444',
                       color: '#f87171',
-                      fontSize: '0.62rem',
+                      fontSize: isMobile ? '0.58rem' : '0.62rem',
                       fontWeight: 900,
-                      padding: '2px 6px',
+                      padding: '2px 5px',
                       borderRadius: '4px'
                     }}
                   >
@@ -212,7 +235,7 @@ export default function JewelryFlashOffers({
                 </div>
 
                 {/* Imagen del Producto Nítida */}
-                <div style={{ width: '80px', height: '80px', margin: '4px 0', overflow: 'hidden', borderRadius: '6px' }}>
+                <div style={{ width: isMobile ? '74px' : '82px', height: isMobile ? '74px' : '82px', margin: '4px 0', overflow: 'hidden', borderRadius: '6px' }}>
                   <img 
                     src={item.image} 
                     alt={item.title} 
@@ -223,7 +246,7 @@ export default function JewelryFlashOffers({
                 {/* Título pequeño */}
                 <span 
                   style={{ 
-                    fontSize: '0.72rem', 
+                    fontSize: isMobile ? '0.7rem' : '0.74rem', 
                     color: '#cbd5e1', 
                     textAlign: 'center', 
                     fontWeight: 600,
@@ -231,8 +254,10 @@ export default function JewelryFlashOffers({
                     whiteSpace: 'nowrap',
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
-                    maxWidth: '100%'
+                    width: '100%',
+                    display: 'block'
                   }}
+                  title={item.title}
                 >
                   {item.title}
                 </span>
@@ -244,8 +269,8 @@ export default function JewelryFlashOffers({
             type="button"
             onClick={handleNext}
             style={{
-              width: '36px',
-              height: '36px',
+              width: isMobile ? '32px' : '36px',
+              height: isMobile ? '32px' : '36px',
               borderRadius: '50%',
               backgroundColor: '#070a10',
               border: '1px solid rgba(212, 175, 55, 0.45)',
@@ -259,7 +284,7 @@ export default function JewelryFlashOffers({
             }}
             aria-label="Siguiente"
           >
-            <ChevronRight size={20} />
+            <ChevronRight size={isMobile ? 18 : 20} />
           </button>
         </div>
       </div>

@@ -141,7 +141,7 @@ export default function JewelryLanding({
   const whatsappPhone = (storeConfig.whatsapp || '573000000000').replace(/\D/g, '');
 
   return (
-    <div style={{ backgroundColor: '#090d16', color: '#ffffff', minHeight: '100vh', position: 'relative' }}>
+    <div style={{ backgroundColor: '#090d16', color: '#ffffff', minHeight: '100vh', position: 'relative', width: '100%', maxWidth: '100%', overflowX: 'hidden', boxSizing: 'border-box' }}>
       {/* 1. Cintillo Marquee Animado Superior */}
       <JewelryMarquee customAnnouncements={storeConfig.marqueeAnnouncements} />
 

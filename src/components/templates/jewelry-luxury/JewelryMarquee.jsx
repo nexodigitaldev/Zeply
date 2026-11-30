@@ -35,7 +35,9 @@ export default function JewelryMarquee({ customAnnouncements = null }) {
         position: 'relative',
         zIndex: 50,
         boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
-        width: '100%'
+        width: '100%',
+        maxWidth: '100%',
+        boxSizing: 'border-box'
       }}
     >
       <style>{`
