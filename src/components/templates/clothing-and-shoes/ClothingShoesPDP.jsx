@@ -434,11 +434,12 @@ export default function ClothingShoesPDP({
                     alignItems: 'center',
                     gap: '4px',
                     cursor: 'pointer',
-                    padding: 0
+                    padding: 0,
+                    whiteSpace: 'nowrap'
                   }}
                 >
                   <Ruler size={13} />
-                  <span>Guía de Tallas (cm)</span>
+                  <span>Guía de Tallas</span>
                 </button>
               </div>
 
@@ -608,17 +609,39 @@ export default function ClothingShoesPDP({
           </div>
 
           {/* Garantías de Pago Seguro y Logos Oficiales */}
-          <div style={{ paddingTop: '14px', borderTop: '1px solid #e2e8f0', textAlign: 'center', width: '100%' }}>
-            <p style={{ fontSize: isMobile ? '0.7rem' : '0.74rem', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 900, color: '#64748b', margin: '0 0 8px' }}>
+          <div style={{ paddingTop: '16px', borderTop: '1px solid #e2e8f0', textAlign: 'center', width: '100%' }}>
+            <p style={{ fontSize: isMobile ? '0.72rem' : '0.76rem', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 900, color: '#64748b', margin: '0 0 10px' }}>
               Pago 100% Protegido
             </p>
-            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap', gap: isMobile ? '10px' : '16px' }}>
-              <img src="/assets/payments/nequi.png" alt="Nequi" style={{ height: isMobile ? '22px' : '28px', width: 'auto', maxWidth: isMobile ? '65px' : '85px', objectFit: 'contain' }} />
-              <img src="/assets/payments/bre-b.png" alt="Bre-B" style={{ height: isMobile ? '22px' : '28px', width: 'auto', maxWidth: isMobile ? '65px' : '85px', objectFit: 'contain' }} />
-              <img src="/assets/payments/mastercard.png" alt="Mastercard" style={{ height: isMobile ? '22px' : '28px', width: 'auto', maxWidth: isMobile ? '60px' : '75px', objectFit: 'contain' }} />
-              <img src="/assets/payments/visa.png" alt="Visa" style={{ height: isMobile ? '20px' : '26px', width: 'auto', maxWidth: isMobile ? '60px' : '75px', objectFit: 'contain' }} />
-              <div style={{ height: isMobile ? '28px' : '34px', padding: isMobile ? '0 10px' : '0 14px', backgroundColor: '#059669', color: '#ffffff', borderRadius: '8px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontWeight: 900, fontSize: isMobile ? '0.68rem' : '0.8rem', letterSpacing: '0.04em', textTransform: 'uppercase', boxShadow: '0 3px 8px rgba(5, 150, 105, 0.3)' }}>
-                Contra Entrega
+            
+            {/* Fila 1: Logos de Pago Centrados y Más Grandes */}
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: isMobile ? '16px' : '22px', marginBottom: '12px', flexWrap: 'wrap' }}>
+              <img src="/assets/payments/nequi.png" alt="Nequi" style={{ height: isMobile ? '32px' : '38px', width: 'auto', maxWidth: isMobile ? '90px' : '110px', objectFit: 'contain' }} />
+              <img src="/assets/payments/bre-b.png" alt="Bre-B" style={{ height: isMobile ? '32px' : '38px', width: 'auto', maxWidth: isMobile ? '90px' : '110px', objectFit: 'contain' }} />
+              <img src="/assets/payments/mastercard.png" alt="Mastercard" style={{ height: isMobile ? '32px' : '38px', width: 'auto', maxWidth: isMobile ? '75px' : '90px', objectFit: 'contain' }} />
+              <img src="/assets/payments/visa.png" alt="Visa" style={{ height: isMobile ? '30px' : '36px', width: 'auto', maxWidth: isMobile ? '75px' : '90px', objectFit: 'contain' }} />
+            </div>
+
+            {/* Fila 2: Palabra Contra Entrega Debajo de los Logos */}
+            <div style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
+              <div 
+                style={{ 
+                  height: isMobile ? '32px' : '36px', 
+                  padding: isMobile ? '0 18px' : '0 24px', 
+                  backgroundColor: '#059669', 
+                  color: '#ffffff', 
+                  borderRadius: '8px', 
+                  display: 'inline-flex', 
+                  alignItems: 'center', 
+                  justifyContent: 'center', 
+                  fontWeight: 900, 
+                  fontSize: isMobile ? '0.78rem' : '0.85rem', 
+                  letterSpacing: '0.06em', 
+                  textTransform: 'uppercase', 
+                  boxShadow: '0 3px 10px rgba(5, 150, 105, 0.28)' 
+                }}
+              >
+                CONTRA ENTREGA
               </div>
             </div>
           </div>

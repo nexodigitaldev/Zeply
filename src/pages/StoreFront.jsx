@@ -2644,7 +2644,7 @@ export default function StoreFront() {
                 </div>
 
                 {/* Cobertura de Envíos Exacta Solicitada */}
-                <div style={{ backgroundColor: '#f8fafc', padding: '14px 16px', borderRadius: '14px', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                <div style={{ backgroundColor: '#f8fafc', padding: '14px 16px', borderRadius: '14px', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: '3px', marginBottom: '16px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.88rem', fontWeight: 800, color: '#0b1528' }}>
                     <Truck size={16} color={primaryColor} />
                     <span>Envío rápido a todo el país</span>
@@ -2652,6 +2652,44 @@ export default function StoreFront() {
                   <span style={{ fontSize: '0.8rem', color: '#64748b' }}>
                     De 2 a 5 días hábiles
                   </span>
+                </div>
+
+                {/* Medios de Pago Centrados y Contra Entrega Debajo */}
+                <div style={{ paddingTop: '16px', borderTop: '1px solid #e2e8f0', textAlign: 'center', width: '100%' }}>
+                  <p style={{ fontSize: isMobileScreen ? '0.72rem' : '0.76rem', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 900, color: '#64748b', margin: '0 0 10px' }}>
+                    Pago 100% Protegido
+                  </p>
+                  
+                  {/* Fila 1: Logos de Pago Centrados y Más Grandes */}
+                  <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: isMobileScreen ? '16px' : '22px', marginBottom: '12px', flexWrap: 'wrap' }}>
+                    <img src="/assets/payments/nequi.png" alt="Nequi" style={{ height: isMobileScreen ? '32px' : '38px', width: 'auto', maxWidth: isMobileScreen ? '90px' : '110px', objectFit: 'contain' }} />
+                    <img src="/assets/payments/bre-b.png" alt="Bre-B" style={{ height: isMobileScreen ? '32px' : '38px', width: 'auto', maxWidth: isMobileScreen ? '90px' : '110px', objectFit: 'contain' }} />
+                    <img src="/assets/payments/mastercard.png" alt="Mastercard" style={{ height: isMobileScreen ? '32px' : '38px', width: 'auto', maxWidth: isMobileScreen ? '75px' : '90px', objectFit: 'contain' }} />
+                    <img src="/assets/payments/visa.png" alt="Visa" style={{ height: isMobileScreen ? '30px' : '36px', width: 'auto', maxWidth: isMobileScreen ? '75px' : '90px', objectFit: 'contain' }} />
+                  </div>
+
+                  {/* Fila 2: Palabra Contra Entrega Debajo de los Logos */}
+                  <div style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
+                    <div 
+                      style={{ 
+                        height: isMobileScreen ? '32px' : '36px', 
+                        padding: isMobileScreen ? '0 18px' : '0 24px', 
+                        backgroundColor: '#059669', 
+                        color: '#ffffff', 
+                        borderRadius: '8px', 
+                        display: 'inline-flex', 
+                        alignItems: 'center', 
+                        justifyContent: 'center', 
+                        fontWeight: 900, 
+                        fontSize: isMobileScreen ? '0.78rem' : '0.85rem', 
+                        letterSpacing: '0.06em', 
+                        textTransform: 'uppercase', 
+                        boxShadow: '0 3px 10px rgba(5, 150, 105, 0.28)' 
+                      }}
+                    >
+                      CONTRA ENTREGA
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>

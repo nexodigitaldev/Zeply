@@ -233,7 +233,6 @@ export default function ClothingShoesFooter({
           }}
         >
           <span>© {currentYear} {storeName}. Todos los derechos reservados.</span>
-          <span>Tecnología e-commerce impulsada por <strong>Zeply</strong></span>
         </div>
       </div>
     </footer>
