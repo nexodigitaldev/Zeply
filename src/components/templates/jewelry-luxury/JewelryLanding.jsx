@@ -41,10 +41,19 @@ export default function JewelryLanding({
 
   // Configuración de la tienda combinada
   const [storeConfig, setStoreConfig] = useState(() => {
-    const slug = store?.slug || 'tienda-demo';
+    const rawName = store?.jewelry_config?.storeName || store?.name || '';
+    const cleanName = (rawName && rawName !== 'Aura Moda & Joyería' && rawName !== 'tienda-demo') 
+      ? rawName 
+      : defaultJewelryConfig.storeName;
+
+    const rawTag = store?.jewelry_config?.tagline || store?.tagline || '';
+    const cleanTag = (rawTag && !rawTag.toLowerCase().includes('alta joyería'))
+      ? rawTag
+      : defaultJewelryConfig.tagline;
+
     return {
-      storeName: store?.name || defaultJewelryConfig.storeName,
-      tagline: store?.tagline || defaultJewelryConfig.tagline,
+      storeName: cleanName,
+      tagline: cleanTag,
       currency: store?.currency || defaultJewelryConfig.currency,
       freeShippingThreshold: defaultJewelryConfig.freeShippingThreshold,
       promoTimerHours: defaultJewelryConfig.promoTimerHours,
@@ -141,6 +150,7 @@ export default function JewelryLanding({
         storeConfig={storeConfig}
         cartItemCount={cartItems.reduce((acc, i) => acc + (i.quantity || 1), 0)}
         activeTab={activeTab}
+        activeCategory={selectedCategory}
         onSwitchTab={handleSwitchTab}
         onOpenCart={() => setIsCartOpen(true)}
         searchQuery={searchQuery}
@@ -204,11 +214,12 @@ export default function JewelryLanding({
             promoTimerHours={storeConfig.promoTimerHours}
           />
 
-          {/* Catálogo en Portada (Colección Destacada) */}
+          {/* Catálogo en Portada (Colección Destacada - Los Más Vendidos) */}
           <JewelryCatalog 
             products={products}
             currency={storeConfig.currency}
             initialCategory="all"
+            isHomeFeatured={true}
             onOpenProductDetail={handleOpenProduct}
             onAddToCart={handleAddToCart}
             searchQuery={searchQuery}
@@ -222,6 +233,7 @@ export default function JewelryLanding({
             products={products}
             currency={storeConfig.currency}
             initialCategory={selectedCategory}
+            isHomeFeatured={false}
             onOpenProductDetail={handleOpenProduct}
             onAddToCart={handleAddToCart}
             searchQuery={searchQuery}

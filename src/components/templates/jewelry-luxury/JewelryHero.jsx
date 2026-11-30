@@ -5,28 +5,43 @@ export default function JewelryHero({
   subtitle = "Oro laminado 18K certificado con envío asegurado a todo el país.",
   ctaExplore = "EXPLORAR COLECCIÓN",
   ctaWatch = "VER RELOJERÍA",
-  customHeroImage = null,
   onExploreCatalog,
   onOpenWatches
 }) {
   const [isMobile, setIsMobile] = useState(false);
-  const [activeDot, setActiveDot] = useState(0);
+  const [activeSlide, setActiveSlide] = useState(0);
 
   useEffect(() => {
-    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    const handleResize = () => setIsMobile(window.innerWidth < 850);
     handleResize();
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  const heroImg = customHeroImage || "/assets/jewelry/hero-macro-jewelry.jpg";
+  const slides = [
+    {
+      watchImg: "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=800&q=85",
+      ringImg: "https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=800&q=85",
+      tag: "COLECCIÓN IMPERIAL 2026"
+    },
+    {
+      watchImg: "https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=800&q=85",
+      ringImg: "https://images.unsplash.com/photo-1603561591411-07134e71a2a9?auto=format&fit=crop&w=800&q=85",
+      tag: "EDICIÓN ESPECIAL NUPCIAL"
+    }
+  ];
+
+  const current = slides[activeSlide % slides.length];
 
   return (
     <section 
       style={{
         backgroundColor: '#05070c',
-        padding: isMobile ? '32px 16px 40px' : '54px 24px 60px',
-        borderBottom: '1px solid rgba(255, 255, 255, 0.06)'
+        backgroundImage: 'radial-gradient(ellipse at 80% 40%, rgba(212, 175, 55, 0.08) 0%, transparent 60%)',
+        padding: isMobile ? '36px 16px 44px' : '56px 24px 64px',
+        borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
+        position: 'relative',
+        overflow: 'hidden'
       }}
     >
       <div 
@@ -35,21 +50,22 @@ export default function JewelryHero({
           margin: '0 auto',
           display: 'grid',
           gridTemplateColumns: isMobile ? '1fr' : '1.15fr 1fr',
-          gap: isMobile ? '28px' : '48px',
+          gap: isMobile ? '32px' : '48px',
           alignItems: 'center'
         }}
       >
-        {/* Columna Izquierda: Textos y Botones como en el Mockup */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+        {/* Columna Izquierda: Textos y Botones */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', zIndex: 2 }}>
           <h1 
             style={{
               fontFamily: 'serif',
-              fontSize: isMobile ? '2.1rem' : '3.2rem',
+              fontSize: isMobile ? '2.1rem' : '3.3rem',
               fontWeight: 900,
               lineHeight: 1.15,
               color: '#ffffff',
               margin: 0,
-              whiteSpace: 'pre-line'
+              whiteSpace: 'pre-line',
+              letterSpacing: '-0.01em'
             }}
           >
             {title}
@@ -57,9 +73,9 @@ export default function JewelryHero({
 
           <p 
             style={{
-              fontSize: isMobile ? '0.92rem' : '1.02rem',
+              fontSize: isMobile ? '0.94rem' : '1.05rem',
               color: '#94a3b8',
-              lineHeight: 1.5,
+              lineHeight: 1.55,
               margin: 0,
               maxWidth: '480px'
             }}
@@ -73,7 +89,7 @@ export default function JewelryHero({
               display: 'flex',
               alignItems: 'center',
               gap: '14px',
-              paddingTop: '6px',
+              paddingTop: '8px',
               flexWrap: 'wrap'
             }}
           >
@@ -81,17 +97,18 @@ export default function JewelryHero({
               type="button"
               onClick={onExploreCatalog}
               style={{
-                padding: '14px 28px',
+                padding: isMobile ? '13px 24px' : '15px 30px',
                 backgroundColor: '#D4AF37',
                 color: '#090d16',
                 borderRadius: '6px',
                 fontWeight: 900,
                 fontSize: '0.84rem',
-                letterSpacing: '0.06em',
+                letterSpacing: '0.08em',
                 textTransform: 'uppercase',
                 border: 'none',
                 cursor: 'pointer',
-                boxShadow: '0 4px 14px rgba(212, 175, 55, 0.35)'
+                boxShadow: '0 6px 18px rgba(212, 175, 55, 0.35)',
+                transition: 'transform 0.15s ease'
               }}
             >
               {ctaExplore}
@@ -101,16 +118,17 @@ export default function JewelryHero({
               type="button"
               onClick={onOpenWatches}
               style={{
-                padding: '14px 28px',
+                padding: isMobile ? '13px 24px' : '15px 30px',
                 backgroundColor: 'transparent',
-                border: '1.5px solid rgba(212, 175, 55, 0.55)',
+                border: '1.5px solid rgba(212, 175, 55, 0.65)',
                 color: '#ffffff',
                 borderRadius: '6px',
                 fontWeight: 800,
                 fontSize: '0.84rem',
-                letterSpacing: '0.06em',
+                letterSpacing: '0.08em',
                 textTransform: 'uppercase',
-                cursor: 'pointer'
+                cursor: 'pointer',
+                transition: 'background-color 0.2s'
               }}
             >
               {ctaWatch}
@@ -122,45 +140,128 @@ export default function JewelryHero({
             {[0, 1, 2, 3, 4, 5].map((idx) => (
               <span
                 key={idx}
-                onClick={() => setActiveDot(idx)}
+                onClick={() => setActiveSlide(idx)}
                 style={{
-                  width: idx === activeDot ? '18px' : '6px',
-                  height: '6px',
+                  width: idx === activeSlide ? '22px' : '7px',
+                  height: '7px',
                   borderRadius: '999px',
-                  backgroundColor: idx === activeDot ? '#D4AF37' : 'rgba(255, 255, 255, 0.25)',
+                  backgroundColor: idx === activeSlide ? '#D4AF37' : 'rgba(255, 255, 255, 0.2)',
                   cursor: 'pointer',
-                  transition: 'all 0.2s ease'
+                  transition: 'all 0.25s ease'
                 }}
               />
             ))}
           </div>
         </div>
 
-        {/* Columna Derecha: Imagen Macro Exacta del Mockup */}
-        <div style={{ position: 'relative', width: '100%', display: 'flex', justifyContent: 'center' }}>
+        {/* Columna Derecha: Composición de Lujo Macro Nítida */}
+        <div 
+          style={{ 
+            position: 'relative', 
+            width: '100%', 
+            display: 'flex', 
+            justifyContent: 'center',
+            alignItems: 'center'
+          }}
+        >
           <div 
             style={{
               width: '100%',
               maxWidth: '520px',
               height: isMobile ? '280px' : '380px',
-              borderRadius: '16px',
+              borderRadius: '20px',
+              position: 'relative',
+              backgroundColor: '#070a10',
+              border: '1px solid rgba(212, 175, 55, 0.3)',
+              boxShadow: '0 20px 50px rgba(0, 0, 0, 0.8)',
               overflow: 'hidden',
-              backgroundColor: '#000000',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
+              display: 'flex'
             }}
           >
-            <img 
-              src={heroImg} 
-              alt="Joyas y Relojes en Oro 18K"
+            {/* Mitad izquierda: Anillos Solitarios en Macro */}
+            <div 
               style={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'contain',
-                display: 'block'
+                flex: 1,
+                position: 'relative',
+                overflow: 'hidden',
+                borderRight: '1px solid rgba(212, 175, 55, 0.2)'
               }}
-            />
+            >
+              <img 
+                src={current.ringImg} 
+                alt="Joyas en Oro 18K"
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  display: 'block',
+                  filter: 'contrast(1.05)'
+                }}
+              />
+              <div 
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  background: 'linear-gradient(to top, rgba(7, 10, 16, 0.7) 0%, transparent 60%)'
+                }}
+              />
+              <span 
+                style={{
+                  position: 'absolute',
+                  bottom: '14px',
+                  left: '14px',
+                  fontSize: '0.68rem',
+                  fontWeight: 900,
+                  letterSpacing: '0.12em',
+                  textTransform: 'uppercase',
+                  color: '#f3e5ab'
+                }}
+              >
+                Oro 18K Certificado
+              </span>
+            </div>
+
+            {/* Mitad derecha: Reloj Suizo en Macro */}
+            <div 
+              style={{
+                flex: 1,
+                position: 'relative',
+                overflow: 'hidden'
+              }}
+            >
+              <img 
+                src={current.watchImg} 
+                alt="Relojería de Alta Gama"
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  display: 'block',
+                  filter: 'contrast(1.05)'
+                }}
+              />
+              <div 
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  background: 'linear-gradient(to top, rgba(7, 10, 16, 0.7) 0%, transparent 60%)'
+                }}
+              />
+              <span 
+                style={{
+                  position: 'absolute',
+                  bottom: '14px',
+                  right: '14px',
+                  fontSize: '0.68rem',
+                  fontWeight: 900,
+                  letterSpacing: '0.12em',
+                  textTransform: 'uppercase',
+                  color: '#d4af37'
+                }}
+              >
+                Relojería Suiza
+              </span>
+            </div>
           </div>
         </div>
       </div>
