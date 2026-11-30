@@ -1,38 +1,49 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 
 export default function JewelryPromoBanners({ onOpenPromoCampaign }) {
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 850);
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
   const promos = [
     {
       id: "rings",
       badge: "2x1",
       title: "Anillos y\nSolitarios",
       category: "compromiso",
-      imgLeft: "https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=300&q=80",
-      imgRight: "https://images.unsplash.com/photo-1603561591411-07134e71a2a9?auto=format&fit=crop&w=300&q=80"
+      imgLeft: "https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=400&q=85",
+      imgRight: "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=400&q=85"
     },
     {
       id: "watches",
       badge: "-40%",
       title: "Liquidación\nRelojería",
       category: "relojes",
-      imgLeft: "https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=300&q=80",
-      imgRight: "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=300&q=80"
+      imgLeft: "https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=400&q=85",
+      imgRight: "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=400&q=85"
     },
     {
       id: "chains",
       badge: "Combos",
       title: "Dúo Cadena\n+ Pulsera",
       category: "oro18k",
-      imgLeft: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=300&q=80",
-      imgRight: "https://images.unsplash.com/photo-1611591475879-da60a37392c0?auto=format&fit=crop&w=300&q=80"
+      imgLeft: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=400&q=85",
+      imgRight: "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=400&q=85"
     }
   ];
+
+  const imgSize = isMobile ? '76px' : '94px';
 
   return (
     <section 
       style={{
         backgroundColor: '#05070c',
-        padding: '28px 16px 36px'
+        padding: isMobile ? '20px 14px 28px' : '28px 16px 36px'
       }}
     >
       <div 
@@ -41,7 +52,7 @@ export default function JewelryPromoBanners({ onOpenPromoCampaign }) {
           margin: '0 auto',
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))',
-          gap: '20px'
+          gap: isMobile ? '16px' : '20px'
         }}
       >
         {promos.map((promo) => (
@@ -50,47 +61,57 @@ export default function JewelryPromoBanners({ onOpenPromoCampaign }) {
             onClick={() => onOpenPromoCampaign(promo.category)}
             style={{
               backgroundColor: '#070a10',
-              border: '1px solid rgba(212, 175, 55, 0.45)',
-              borderRadius: '12px',
-              padding: '16px 20px',
+              border: '1px solid rgba(212, 175, 55, 0.5)',
+              borderRadius: '14px',
+              padding: isMobile ? '14px 16px' : '18px 22px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              minHeight: '120px',
+              minHeight: isMobile ? '110px' : '135px',
               cursor: 'pointer',
               overflow: 'hidden',
-              boxShadow: '0 8px 24px rgba(0, 0, 0, 0.6)',
-              transition: 'border-color 0.2s, transform 0.2s'
+              boxShadow: '0 10px 28px rgba(0, 0, 0, 0.75)',
+              transition: 'all 0.2s ease',
+              position: 'relative'
             }}
           >
-            {/* Imagen Izquierda */}
+            {/* Imagen Izquierda (Más grande y con fondo oscuro elegante) */}
             <div 
               style={{ 
-                width: '68px', 
-                height: '68px', 
-                borderRadius: '8px', 
+                width: imgSize, 
+                height: imgSize, 
+                borderRadius: '10px', 
                 overflow: 'hidden',
                 flexShrink: 0,
-                border: '1px solid rgba(255, 255, 255, 0.08)'
+                border: '1.5px solid rgba(212, 175, 55, 0.45)',
+                backgroundColor: '#0a0e17',
+                boxShadow: '0 4px 14px rgba(0, 0, 0, 0.6)'
               }}
             >
               <img 
                 src={promo.imgLeft} 
-                alt="" 
-                style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
+                alt={promo.title} 
+                style={{ 
+                  width: '100%', 
+                  height: '100%', 
+                  objectFit: 'cover', 
+                  display: 'block',
+                  filter: 'contrast(1.05)'
+                }} 
               />
             </div>
 
             {/* Texto Central */}
-            <div style={{ textAlign: 'center', padding: '0 12px' }}>
+            <div style={{ textAlign: 'center', padding: '0 10px', flex: 1 }}>
               <span 
                 style={{ 
                   display: 'block',
                   color: '#d4af37', 
-                  fontSize: '1.25rem', 
+                  fontSize: isMobile ? '1.25rem' : '1.45rem', 
                   fontWeight: 900,
                   letterSpacing: '0.04em',
-                  lineHeight: 1.1
+                  lineHeight: 1.1,
+                  textShadow: '0 2px 10px rgba(212, 175, 55, 0.25)'
                 }}
               >
                 {promo.badge}
@@ -99,10 +120,10 @@ export default function JewelryPromoBanners({ onOpenPromoCampaign }) {
                 style={{ 
                   fontFamily: 'serif',
                   color: '#ffffff', 
-                  fontSize: '0.96rem', 
+                  fontSize: isMobile ? '0.94rem' : '1.05rem', 
                   fontWeight: 700,
                   lineHeight: 1.25,
-                  margin: '4px 0 0',
+                  margin: '6px 0 0',
                   whiteSpace: 'pre-line'
                 }}
               >
@@ -110,21 +131,29 @@ export default function JewelryPromoBanners({ onOpenPromoCampaign }) {
               </h3>
             </div>
 
-            {/* Imagen Derecha */}
+            {/* Imagen Derecha (Más grande y con fondo oscuro elegante) */}
             <div 
               style={{ 
-                width: '68px', 
-                height: '68px', 
-                borderRadius: '8px', 
+                width: imgSize, 
+                height: imgSize, 
+                borderRadius: '10px', 
                 overflow: 'hidden',
                 flexShrink: 0,
-                border: '1px solid rgba(255, 255, 255, 0.08)'
+                border: '1.5px solid rgba(212, 175, 55, 0.45)',
+                backgroundColor: '#0a0e17',
+                boxShadow: '0 4px 14px rgba(0, 0, 0, 0.6)'
               }}
             >
               <img 
                 src={promo.imgRight} 
-                alt="" 
-                style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
+                alt={promo.title} 
+                style={{ 
+                  width: '100%', 
+                  height: '100%', 
+                  objectFit: 'cover', 
+                  display: 'block',
+                  filter: 'contrast(1.05)'
+                }} 
               />
             </div>
           </div>

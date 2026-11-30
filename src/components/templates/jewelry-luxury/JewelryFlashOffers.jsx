@@ -32,7 +32,7 @@ export default function JewelryFlashOffers({
     {
       id: "anillo-halo-diamante",
       discount: "-20%",
-      image: "https://images.unsplash.com/photo-1603561591411-07134e71a2a9?auto=format&fit=crop&w=400&q=80",
+      image: "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=400&q=80",
       title: "Anillo Halo Diamante",
       purity: "Oro 18K"
     },
@@ -46,7 +46,7 @@ export default function JewelryFlashOffers({
     {
       id: "reloj-cronografo-imperial-esmeralda",
       discount: "-35%",
-      image: "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=400&q=80",
+      image: "https://images.unsplash.com/photo-1542496658-e33a6d0d50f6?auto=format&fit=crop&w=400&q=80",
       title: "Reloj Esmeralda",
       purity: "Acero & Oro"
     },

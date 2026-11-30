@@ -41,7 +41,7 @@ export default function JewelryShowcaseBanners({ onSelectCategory }) {
           }}
         >
           <img 
-            src="https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=800&q=85" 
+            src="https://images.unsplash.com/photo-1542496658-e33a6d0d50f6?auto=format&fit=crop&w=800&q=85" 
             alt="Relojería de Precisión Suiza"
             style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
           />

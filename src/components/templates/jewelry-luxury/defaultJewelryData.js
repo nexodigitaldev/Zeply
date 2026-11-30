@@ -48,24 +48,24 @@ export const defaultJewelryBanners = [
     promoBadge: "2x1",
     title: "Anillos y Solitarios",
     category: "compromiso",
-    imageLeft: "https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=400&q=80",
-    imageRight: "https://images.unsplash.com/photo-1603561591411-07134e71a2a9?auto=format&fit=crop&w=400&q=80"
+    imageLeft: "https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=400&q=85",
+    imageRight: "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=400&q=85"
   },
   {
     id: "promo-watches",
     promoBadge: "-40%",
     title: "Liquidación Relojería",
     category: "relojes",
-    imageLeft: "https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=400&q=80",
-    imageRight: "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=400&q=80"
+    imageLeft: "https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=400&q=85",
+    imageRight: "https://images.unsplash.com/photo-1542496658-e33a6d0d50f6?auto=format&fit=crop&w=400&q=85"
   },
   {
     id: "promo-chains",
     promoBadge: "Combos",
     title: "Dúo Cadena + Pulsera",
     category: "oro18k",
-    imageLeft: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=400&q=80",
-    imageRight: "https://images.unsplash.com/photo-1611591475879-da60a37392c0?auto=format&fit=crop&w=400&q=80"
+    imageLeft: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=400&q=85",
+    imageRight: "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=400&q=85"
   }
 ];
 
@@ -74,7 +74,7 @@ export const defaultJewelryShowcase = {
     title: "Relojería de Precisión Suiza",
     subtitle: "Movimiento automático y bisel en oro",
     category: "relojes",
-    image: "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=900&q=85"
+    image: "https://images.unsplash.com/photo-1542496658-e33a6d0d50f6?auto=format&fit=crop&w=900&q=85"
   },
   chainBanner: {
     title: "Oro Laminado Italiano 18K",
@@ -126,9 +126,9 @@ export const defaultJewelryProducts = [
     comparePrice: 350000,
     purity: "Oro 18K",
     badge: "POPULAR",
-    image: "https://images.unsplash.com/photo-1603561591411-07134e71a2a9?auto=format&fit=crop&w=900&q=85",
+    image: "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=900&q=85",
     images: [
-      "https://images.unsplash.com/photo-1603561591411-07134e71a2a9?auto=format&fit=crop&w=900&q=85",
+      "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=900&q=85",
       "https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=900&q=85"
     ],
     sizes: ["5", "6", "7", "8", "9", "10"],
@@ -188,9 +188,9 @@ export const defaultJewelryProducts = [
     comparePrice: 650000,
     purity: "Acero Quirúrgico & Bisel Oro",
     badge: "ALTA GAMA",
-    image: "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=900&q=85",
+    image: "https://images.unsplash.com/photo-1542496658-e33a6d0d50f6?auto=format&fit=crop&w=900&q=85",
     images: [
-      "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=900&q=85",
+      "https://images.unsplash.com/photo-1542496658-e33a6d0d50f6?auto=format&fit=crop&w=900&q=85",
       "https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=900&q=85"
     ],
     sizes: ["42mm"],
