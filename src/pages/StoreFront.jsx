@@ -4,6 +4,7 @@ import EmyLandingFunnel from '../components/EmyLandingFunnel';
 import ClothingShoesLanding from '../components/templates/clothing-and-shoes/ClothingShoesLanding';
 import JewelryLanding from '../components/templates/jewelry-luxury/JewelryLanding';
 import FragranceLanding from '../components/templates/fragrance-luxury/FragranceLanding';
+import FragranceNoirLanding from '../components/templates/fragrance-noir/FragranceNoirLanding';
 import {
   ShoppingBag,
   Search,
@@ -1237,6 +1238,30 @@ export default function StoreFront() {
       <JewelryLanding
         store={mergedStore}
         products={products}
+      />
+    );
+  }
+
+  // Plantilla especializada independiente para Alta Perfumería Cinematográfica (Fragrance Lux Noir)
+  const isFragranceNoirTheme = explicitThemeParam
+    ? (explicitThemeParam === 'fragrance-noir' || explicitThemeParam === 'perfumes-noir' || explicitThemeParam === 'perfumes-dark')
+    : (
+        activeThemeId === 'fragrance-noir' ||
+        activeThemeId === 'perfumes-noir' ||
+        store?.selected_theme === 'fragrance-noir' ||
+        store?.selected_theme === 'perfumes-noir' ||
+        searchParams.get('plantilla') === 'perfumes-noir' ||
+        searchParams.get('theme') === 'fragrance-noir' ||
+        (typeof window !== 'undefined' && (
+          window.location.pathname.includes('perfumes-noir') ||
+          window.location.pathname.includes('fragrance-noir')
+        ))
+      );
+
+  if (isFragranceNoirTheme) {
+    return (
+      <FragranceNoirLanding
+        store={store}
       />
     );
   }

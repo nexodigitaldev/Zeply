@@ -12,6 +12,7 @@ const StoreFront = lazy(() => import('./pages/StoreFront'));
 const ClothingShoesLanding = lazy(() => import('./components/templates/clothing-and-shoes/ClothingShoesLanding'));
 const JewelryLanding = lazy(() => import('./components/templates/jewelry-luxury/JewelryLanding'));
 const FragranceLanding = lazy(() => import('./components/templates/fragrance-luxury/FragranceLanding'));
+const FragranceNoirLanding = lazy(() => import('./components/templates/fragrance-noir/FragranceNoirLanding'));
 
 // Componente de carga suave con estética Zeply
 function PageLoadingFallback() {
@@ -108,11 +109,18 @@ export default function App() {
           <Route path="/plantillas/jewelry-luxury" element={<JewelryLanding />} />
           <Route path="/landing-joyeria" element={<JewelryLanding />} />
 
-          {/* Plantilla Especializada Independiente: Alta Perfumería (Fragrance Lux) */}
+          {/* Plantilla Especializada Independiente: Alta Perfumería (Fragrance Lux - Edición Clara) */}
           <Route path="/plantillas/perfumes" element={<FragranceLanding />} />
           <Route path="/plantilla/perfumes" element={<FragranceLanding />} />
           <Route path="/plantillas/fragrance-luxury" element={<FragranceLanding />} />
           <Route path="/landing-perfumes" element={<FragranceLanding />} />
+
+          {/* Plantilla Especializada Independiente: Alta Perfumería Cinematográfica (Fragrance Lux Noir - Humo Real & Hero Oscuro) */}
+          <Route path="/plantillas/perfumes-noir" element={<FragranceNoirLanding />} />
+          <Route path="/plantilla/perfumes-noir" element={<FragranceNoirLanding />} />
+          <Route path="/plantillas/fragrance-noir" element={<FragranceNoirLanding />} />
+          <Route path="/plantillas/perfumes-dark" element={<FragranceNoirLanding />} />
+          <Route path="/landing-perfumes-noir" element={<FragranceNoirLanding />} />
 
           {/* Rutas Protegidas y Ocultas del Panel Central de Zeply */}
           <Route path="/zeply-core-v9x" element={<MasterLogin />} />
