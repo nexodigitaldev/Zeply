@@ -10,6 +10,7 @@ const MasterLogin = lazy(() => import('./pages/MasterLogin'));
 const MasterDashboard = lazy(() => import('./pages/MasterDashboard'));
 const StoreFront = lazy(() => import('./pages/StoreFront'));
 const ClothingShoesLanding = lazy(() => import('./components/templates/clothing-and-shoes/ClothingShoesLanding'));
+const JewelryLanding = lazy(() => import('./components/templates/jewelry-luxury/JewelryLanding'));
 
 // Componente de carga suave con estética Zeply
 function PageLoadingFallback() {
@@ -99,6 +100,12 @@ export default function App() {
           <Route path="/plantillas/ropa-calzado" element={<ClothingShoesLanding />} />
           <Route path="/plantilla/ropa-calzado" element={<ClothingShoesLanding />} />
           <Route path="/landing-ropa-zapatos" element={<ClothingShoesLanding />} />
+
+          {/* Plantilla Especializada Independiente: Joyería Fina & Relojería (Aura Luxe) */}
+          <Route path="/plantillas/joyeria" element={<JewelryLanding />} />
+          <Route path="/plantilla/joyeria" element={<JewelryLanding />} />
+          <Route path="/plantillas/jewelry-luxury" element={<JewelryLanding />} />
+          <Route path="/landing-joyeria" element={<JewelryLanding />} />
 
           {/* Rutas Protegidas y Ocultas del Panel Central de Zeply */}
           <Route path="/zeply-core-v9x" element={<MasterLogin />} />

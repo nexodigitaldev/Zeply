@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
 import EmyLandingFunnel from '../components/EmyLandingFunnel';
 import ClothingShoesLanding from '../components/templates/clothing-and-shoes/ClothingShoesLanding';
+import JewelryLanding from '../components/templates/jewelry-luxury/JewelryLanding';
 import {
   ShoppingBag,
   Search,
@@ -1190,6 +1191,49 @@ export default function StoreFront() {
 
     return (
       <ClothingShoesLanding
+        store={mergedStore}
+        products={products}
+      />
+    );
+  }
+
+  // Plantilla especializada independiente para Joyería Fina & Relojería (Aura Luxe)
+  const isJewelryTheme = explicitThemeParam
+    ? (explicitThemeParam === 'jewelry-luxury' || explicitThemeParam === 'joyeria' || explicitThemeParam === 'baires-jewelry')
+    : (
+        activeThemeId === 'jewelry-luxury' ||
+        activeThemeId === 'baires-jewelry' ||
+        store?.selected_theme === 'jewelry-luxury' ||
+        store?.selected_theme === 'baires-jewelry' ||
+        searchParams.get('plantilla') === 'joyeria' ||
+        (typeof window !== 'undefined' && (
+          window.location.pathname.includes('joyeria') ||
+          window.location.pathname.includes('jewelry-luxury')
+        ))
+      );
+
+  if (isJewelryTheme) {
+    let customCurrency = store?.currency || 'COP';
+    let jewelryConfig = null;
+
+    if (store?.slug && typeof window !== 'undefined') {
+      try {
+        const storedConfig = localStorage.getItem(`zeply_jewelry_config_${store.slug}`);
+        if (storedConfig) {
+          jewelryConfig = JSON.parse(storedConfig);
+          if (jewelryConfig.currency) customCurrency = jewelryConfig.currency;
+        }
+      } catch (e) {}
+    }
+
+    const mergedStore = {
+      ...store,
+      currency: customCurrency,
+      jewelry_config: jewelryConfig || store?.jewelry_config || null
+    };
+
+    return (
+      <JewelryLanding
         store={mergedStore}
         products={products}
       />

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import JewelryThemeCustomizer from '../components/dashboard/JewelryThemeCustomizer';
 import { 
   Store, 
   Package, 
@@ -6118,6 +6119,16 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                     desc: 'Landing independiente en React + Tailwind con banners de ofertas (2x1, -40%, envío gratis), catálogo con filtros de tallas (EUR/letras) y checkout optimizado.',
                   },
                   {
+                    id: 'jewelry-luxury',
+                    name: 'Aura Luxe (Joyería Fina, Oro 18K & Relojes)',
+                    niche: 'Alta Joyería, Oro Laminado & Relojería',
+                    tag: '💎 Nueva Landing Especializada',
+                    plan: 'STARTER',
+                    color: '#d4af37',
+                    img: 'https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=700&auto=format&fit=crop&q=80',
+                    desc: 'Landing extendida de lujo en obsidiana y oro champagne con marquee dinámico, carrusel macro, banners asimétricos, selector de material (amarillo/blanco/rosado), ofertas flash y checkout 2 pasos.',
+                  },
+                  {
                     id: 'toluca-electronics',
                     name: 'Toluca (Electrónica & Mega Menú)',
                     niche: 'Tecnología, Audio & Gadgets',
@@ -6260,6 +6271,8 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                               const targetSlug = store?.slug || 'tienda-demo';
                               if (thm.id === 'clothing-and-shoes') {
                                 window.open('/plantillas/ropa-calzado', '_blank');
+                              } else if (thm.id === 'jewelry-luxury' || thm.id === 'baires-jewelry') {
+                                window.open('/plantillas/joyeria', '_blank');
                               } else {
                                 window.open(`/tienda/${targetSlug}?theme=${thm.id}&demo=true`, '_blank');
                               }
@@ -6353,7 +6366,13 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                         type="button"
                         onClick={() => {
                           const targetSlug = store?.slug || 'tienda-demo';
-                          window.open(selectedTheme === 'clothing-and-shoes' ? '/plantillas/ropa-calzado' : `/tienda/${targetSlug}?theme=${selectedTheme}`, '_blank');
+                          if (selectedTheme === 'clothing-and-shoes') {
+                            window.open('/plantillas/ropa-calzado', '_blank');
+                          } else if (selectedTheme === 'jewelry-luxury' || selectedTheme === 'baires-jewelry') {
+                            window.open('/plantillas/joyeria', '_blank');
+                          } else {
+                            window.open(`/tienda/${targetSlug}?theme=${selectedTheme}`, '_blank');
+                          }
                         }}
                         style={{
                           display: 'flex',
@@ -7001,8 +7020,10 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                         </div>
                       </div>
                     </>
+                  ) : (selectedTheme === 'jewelry-luxury' || selectedTheme === 'baires-jewelry') ? (
+                    <JewelryThemeCustomizer store={store} setStore={setStore} />
                   ) : (
-                    /* Editor para otros temas (Toluca, Baires, Élixir, Atlántico, Ipanema, Recife) */
+                    /* Editor para otros temas (Toluca, Élixir, Atlántico, Ipanema, Recife) */
                     <div style={{ marginBottom: '28px', padding: '24px', borderRadius: '20px', backgroundColor: '#f8fafc', border: '1.5px solid #cbd5e1' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
                         <span style={{ fontSize: '0.72rem', fontWeight: 900, backgroundColor: '#0f172a', color: '#ffffff', padding: '4px 10px', borderRadius: '8px' }}>
