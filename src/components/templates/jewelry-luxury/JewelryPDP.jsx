@@ -597,17 +597,29 @@ export default function JewelryPDP({
               <span>COMPRAR AHORA (Pago Seguro 1-Clic)</span>
             </button>
 
-            {/* Franja de Medios de Pago Nítida (Sin botón verde de contra entrega) */}
+            {/* Franja de Medios de Pago Nítida (Con fondo blanco para resaltar logos como en el footer) */}
             <div style={{ paddingTop: '20px', borderTop: '1px solid rgba(255, 255, 255, 0.08)', textAlign: 'center', width: '100%' }}>
-              <p style={{ fontSize: isMobile ? '0.72rem' : '0.76rem', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 900, color: '#94a3b8', margin: '0 0 16px' }}>
+              <p style={{ fontSize: isMobile ? '0.72rem' : '0.76rem', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 900, color: '#94a3b8', margin: '0 0 14px' }}>
                 Pago 100% Protegido
               </p>
               
-              <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: isMobile ? '16px' : '22px', flexWrap: 'wrap' }}>
-                <img src="/assets/payments/nequi.png" alt="Nequi" style={{ height: isMobile ? '20px' : '23px', width: 'auto', maxWidth: isMobile ? '85px' : '95px', objectFit: 'contain' }} />
-                <img src="/assets/payments/bre-b.png" alt="Bre-B" style={{ height: isMobile ? '20px' : '23px', width: 'auto', maxWidth: isMobile ? '85px' : '95px', objectFit: 'contain' }} />
-                <img src="/assets/payments/mastercard.png" alt="Mastercard" style={{ height: isMobile ? '21px' : '24px', width: 'auto', maxWidth: isMobile ? '90px' : '105px', objectFit: 'contain' }} />
-                <img src="/assets/payments/visa.png" alt="Visa" style={{ height: isMobile ? '18px' : '20px', width: 'auto', maxWidth: isMobile ? '70px' : '80px', objectFit: 'contain' }} />
+              <div 
+                style={{ 
+                  display: 'inline-flex', 
+                  alignItems: 'center', 
+                  justifyContent: 'center',
+                  gap: isMobile ? '12px' : '18px', 
+                  backgroundColor: '#ffffff', 
+                  padding: isMobile ? '8px 16px' : '10px 22px', 
+                  borderRadius: '10px',
+                  boxShadow: '0 4px 18px rgba(0, 0, 0, 0.5)',
+                  flexWrap: 'wrap'
+                }}
+              >
+                <img src="/assets/payments/nequi.png" alt="Nequi" style={{ height: isMobile ? '18px' : '21px', width: 'auto', maxWidth: isMobile ? '75px' : '90px', objectFit: 'contain', display: 'block' }} />
+                <img src="/assets/payments/bre-b.png" alt="Bre-B" style={{ height: isMobile ? '18px' : '21px', width: 'auto', maxWidth: isMobile ? '75px' : '90px', objectFit: 'contain', display: 'block' }} />
+                <img src="/assets/payments/mastercard.png" alt="Mastercard" style={{ height: isMobile ? '19px' : '22px', width: 'auto', maxWidth: isMobile ? '80px' : '95px', objectFit: 'contain', display: 'block' }} />
+                <img src="/assets/payments/visa.png" alt="Visa" style={{ height: isMobile ? '16px' : '18px', width: 'auto', maxWidth: isMobile ? '65px' : '75px', objectFit: 'contain', display: 'block' }} />
               </div>
             </div>
 
