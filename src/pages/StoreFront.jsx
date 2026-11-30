@@ -3,6 +3,7 @@ import { useParams, useSearchParams, Link } from 'react-router-dom';
 import EmyLandingFunnel from '../components/EmyLandingFunnel';
 import ClothingShoesLanding from '../components/templates/clothing-and-shoes/ClothingShoesLanding';
 import JewelryLanding from '../components/templates/jewelry-luxury/JewelryLanding';
+import FragranceLanding from '../components/templates/fragrance-luxury/FragranceLanding';
 import {
   ShoppingBag,
   Search,
@@ -1236,6 +1237,31 @@ export default function StoreFront() {
       <JewelryLanding
         store={mergedStore}
         products={products}
+      />
+    );
+  }
+
+  // Plantilla especializada independiente para Alta Perfumería (Fragrance Lux)
+  const isFragranceTheme = explicitThemeParam
+    ? (explicitThemeParam === 'fragrance-luxury' || explicitThemeParam === 'perfumes' || explicitThemeParam === 'perfumeria')
+    : (
+        activeThemeId === 'fragrance-luxury' ||
+        activeThemeId === 'perfumes' ||
+        store?.selected_theme === 'fragrance-luxury' ||
+        store?.selected_theme === 'perfumes' ||
+        store?.niche === 'perfumes' ||
+        searchParams.get('plantilla') === 'perfumes' ||
+        searchParams.get('theme') === 'fragrance-luxury' ||
+        (typeof window !== 'undefined' && (
+          window.location.pathname.includes('perfumes') ||
+          window.location.pathname.includes('fragrance-luxury')
+        ))
+      );
+
+  if (isFragranceTheme) {
+    return (
+      <FragranceLanding
+        store={store}
       />
     );
   }

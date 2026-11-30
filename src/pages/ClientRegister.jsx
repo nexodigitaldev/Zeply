@@ -162,10 +162,16 @@ export default function ClientRegister() {
 
     const selectedNiche = formData.niche || 'ropa';
 
+    let defaultTheme = 'toluca';
+    if (selectedNiche === 'joyeria') defaultTheme = 'jewelry-luxury';
+    if (selectedNiche === 'ropa' || selectedNiche === 'calzado') defaultTheme = 'clothing-and-shoes';
+    if (selectedNiche === 'perfumeria' || selectedNiche === 'perfumes') defaultTheme = 'fragrance-luxury';
+
     const newTenant = {
       name: formData.storeName,
       slug: slug,
       niche: selectedNiche,
+      selected_theme: defaultTheme,
       country: formData.country || 'Colombia',
       country_code: formData.country_code || '+57',
       whatsapp: formData.whatsapp || '573124567890',
