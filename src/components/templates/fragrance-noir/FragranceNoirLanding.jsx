@@ -11,6 +11,7 @@ import FragranceNoirTrustBar from './FragranceNoirTrustBar';
 import FragranceNoirFooter from './FragranceNoirFooter';
 import FragranceNoirPDP from './FragranceNoirPDP';
 import FragranceNoirCartDrawer from './FragranceNoirCartDrawer';
+import FragranceNoirOrderRedirectModal from './FragranceNoirOrderRedirectModal';
 import FragranceNoirCategoryView from './FragranceNoirCategoryView';
 import FragranceNoirInfoPage from './FragranceNoirInfoPage';
 import FragranceNoirCustomerModal from './FragranceNoirCustomerModal';
@@ -48,6 +49,7 @@ export default function FragranceNoirLanding({ store = null, storeProducts = [] 
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isAccountOpen, setIsAccountOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
+  const [orderRedirectModal, setOrderRedirectModal] = useState(null);
   const [toastData, setToastData] = useState(null);
   const toastTimerRef = useRef(null);
 
@@ -103,33 +105,70 @@ export default function FragranceNoirLanding({ store = null, storeProducts = [] 
     setIsCartOpen(true);
   };
 
-  // Guardar pedido en CRM de tienda + abrir WhatsApp
-  const handleCheckout = (items, total) => {
-    recordStoreOrder(slug, { items, total, customer: currentUser });
+  // Guardar pedido en CRM de tienda + generar mensaje formal SIN EMOJIS + abrir modal de redirección (10s)
+  const handleCheckout = (items, total, shipping) => {
+    const createdOrder = recordStoreOrder(slug, {
+      items,
+      total,
+      customer: currentUser,
+      shipping
+    });
 
-    const storePhone = config.whatsappNumber || store?.whatsapp || store?.phone || '573000000000';
-    const storeName = config.storeName || store?.name || 'Fragrance Lux';
+    const storePhoneRaw = config.whatsappNumber || store?.whatsapp || store?.phone || '573000000000';
+    const storePhone = String(storePhoneRaw).replace(/\D/g, '');
+    const storeName = (config.storeName || store?.name || 'Fragrance Lux').toUpperCase();
+    const orderId = createdOrder?.id || `ORD-${Date.now().toString().slice(-6)}`;
 
-    const itemsSummary = items
+    const itemsLines = items
       .map(
         (i) =>
-          `• ${i.title} (${i.selectedSize || '100ml'}) x${i.quantity} = $${(
-            i.price * i.quantity
-          ).toLocaleString('es-CO')}`
+          `- *${i.title}* (${i.selectedSize || '100ml'}) | Cantidad: ${i.quantity} | Valor unitario: $${Number(
+            i.price
+          ).toLocaleString('es-CO')} | Subtotal: $${(Number(i.price) * Number(i.quantity)).toLocaleString('es-CO')}`
       )
       .join('\n');
 
-    const customerLine = currentUser
-      ? `\n\n*Cliente:* ${currentUser.fullName}\n*Tel:* ${currentUser.phone || 'N/A'}\n*Dirección:* ${currentUser.address || ''} ${currentUser.city || ''}`
+    const shippingCostText = shipping?.shippingCost > 0
+      ? `$${Number(shipping.shippingCost).toLocaleString('es-CO')}`
+      : 'GRATIS';
+
+    const discountLine = shipping?.discount > 0
+      ? `\n*Descuento aplicado:* -$${Number(shipping.discount).toLocaleString('es-CO')}`
       : '';
 
-    const message = encodeURIComponent(
-      `¡Hola ${storeName}! ✨ Quiero confirmar mi pedido:\n\n${itemsSummary}${customerLine}\n\n*Total a pagar: $${total.toLocaleString(
-        'es-CO'
-      )}*\n\n¿Me indican los datos para completar el pago y coordinar el envío?`
-    );
+    const noteLine = shipping?.notes?.trim()
+      ? `\n*Nota / Referencia:* ${shipping.notes.trim()}`
+      : '';
 
-    window.open(`https://wa.me/${storePhone}?text=${message}`, '_blank');
+    // Mensaje formal profesional con saltos de línea y negritas (*texto*), estrictamente SIN emojis
+    const plainMessage = [
+      `*NUEVO PEDIDO CONFIRMADO - ${storeName}*`,
+      `*Orden:* #${orderId}`,
+      ``,
+      `*DETALLE DE LOS ARTICULOS:*`,
+      itemsLines,
+      ``,
+      `*Subtotal:* $${Number(shipping?.subtotal ?? total).toLocaleString('es-CO')}${discountLine}`,
+      `*Envio:* ${shippingCostText}`,
+      `*TOTAL A PAGAR:* $${Number(total).toLocaleString('es-CO')}`,
+      ``,
+      `*DATOS DE ENVIO Y CONTACTO:*`,
+      `*Nombre completo:* ${shipping?.fullName || ''}`,
+      `*WhatsApp:* ${shipping?.whatsapp || ''}`,
+      `*Correo electronico:* ${shipping?.email || ''}`,
+      `*Departamento:* ${shipping?.department || ''}`,
+      `*Ciudad / Municipio:* ${shipping?.city || ''}`,
+      `*Barrio:* ${shipping?.neighborhood || ''}`,
+      `*Direccion:* ${shipping?.address || ''}${noteLine}`,
+      ``,
+      `Quedo atento a la confirmacion de pago y guia de despacho. Muchas gracias.`
+    ].join('\n');
+
+    const whatsappUrl = `https://wa.me/${storePhone}?text=${encodeURIComponent(plainMessage)}`;
+
+    setIsCartOpen(false);
+    setCartItems([]);
+    setOrderRedirectModal({ orderId, whatsappUrl });
   };
 
   const handleWhatsAppDirect = () => {
@@ -283,14 +322,21 @@ export default function FragranceNoirLanding({ store = null, storeProducts = [] 
         />
       )}
 
-      {/* CARRITO LATERAL */}
+      {/* CARRITO LATERAL CON FORMULARIO DE ENVÍO */}
       <FragranceNoirCartDrawer
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
         cartItems={cartItems}
+        currentUser={currentUser}
         onUpdateQuantity={handleUpdateQuantity}
         onRemoveItem={handleRemoveItem}
         onCheckout={handleCheckout}
+      />
+
+      {/* MODAL DE CONFIRMACIÓN & REDIRECCIÓN A WHATSAPP (10s) */}
+      <FragranceNoirOrderRedirectModal
+        orderModalData={orderRedirectModal}
+        onClose={() => setOrderRedirectModal(null)}
       />
 
       {/* MODAL ÚNICO DE CUENTA DE CLIENTE (LOGIN / REGISTRO / PEDIDOS / CLAVE) */}

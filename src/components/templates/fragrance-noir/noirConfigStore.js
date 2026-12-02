@@ -280,17 +280,20 @@ export function getCustomerOrders(slug = 'tienda-demo', customer = null) {
   }
 }
 
-export function recordStoreOrder(slug = 'tienda-demo', { items, total, customer }) {
+export function recordStoreOrder(slug = 'tienda-demo', { items, total, customer, shipping = null }) {
   try {
     const existing = JSON.parse(localStorage.getItem(ordersKey(slug)) || '[]');
     const newOrder = {
       id: `ORD-${Date.now().toString().slice(-6)}`,
       customerId: customer?.id || null,
-      customerName: customer?.fullName || 'Cliente Tienda Noir',
-      customerEmail: customer?.email || '',
-      customerPhone: customer?.phone || '',
-      customerAddress: customer?.address || '',
-      customerCity: customer?.city || '',
+      customerName: shipping?.fullName || customer?.fullName || 'Cliente Tienda Noir',
+      customerEmail: shipping?.email || customer?.email || '',
+      customerPhone: shipping?.whatsapp || customer?.phone || '',
+      customerDepartment: shipping?.department || '',
+      customerCity: shipping?.city || customer?.city || '',
+      customerNeighborhood: shipping?.neighborhood || '',
+      customerAddress: shipping?.address || customer?.address || '',
+      customerNotes: shipping?.notes || '',
       items: items.map((i) => ({
         id: i.id,
         title: i.title,
