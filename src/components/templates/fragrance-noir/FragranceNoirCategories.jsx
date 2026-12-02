@@ -1,8 +1,13 @@
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
-import { noirCategories } from './defaultNoirData';
+import { noirCategories as fallbackCategories } from './defaultNoirData';
 
-export default function FragranceNoirCategories({ onSelectCategory }) {
+export default function FragranceNoirCategories({
+  categories = fallbackCategories,
+  onSelectCategory
+}) {
+  const homeCats = categories.filter((c) => c.visibleInHome !== false);
+
   return (
     <section className="py-14 sm:py-20 bg-[#faf7f2]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -21,9 +26,9 @@ export default function FragranceNoirCategories({ onSelectCategory }) {
           </h2>
         </div>
 
-        {/* Grid de 5 tarjetas oscuras horizontales */}
+        {/* Tarjetas administrables desde el panel */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-5">
-          {noirCategories.map((cat) => (
+          {homeCats.map((cat) => (
             <div
               key={cat.id}
               onClick={() => onSelectCategory?.(cat.id)}
@@ -36,10 +41,8 @@ export default function FragranceNoirCategories({ onSelectCategory }) {
                 loading="lazy"
               />
 
-              {/* Gradiente oscuro elegante desde abajo */}
               <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/35 to-black/15 transition-opacity duration-300 group-hover:opacity-85" />
 
-              {/* Tag superior sutil */}
               {cat.tag && (
                 <div className="absolute top-3 left-3 z-10">
                   <span className="text-[10px] uppercase tracking-wider font-semibold px-2.5 py-0.5 rounded-full bg-black/65 text-neutral-200 border border-white/15 backdrop-blur-md">
@@ -48,7 +51,6 @@ export default function FragranceNoirCategories({ onSelectCategory }) {
                 </div>
               )}
 
-              {/* Título inferior y flecha */}
               <div className="absolute bottom-0 inset-x-0 p-4 z-10 flex items-end justify-between gap-2">
                 <span className="font-serif font-medium text-sm sm:text-base text-white group-hover:text-[#e2b467] transition-colors leading-snug">
                   {cat.title}

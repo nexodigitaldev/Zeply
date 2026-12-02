@@ -1262,6 +1262,7 @@ export default function StoreFront() {
     return (
       <FragranceNoirLanding
         store={store}
+        storeProducts={products}
       />
     );
   }

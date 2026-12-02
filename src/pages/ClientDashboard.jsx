@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import JewelryThemeCustomizer from '../components/dashboard/JewelryThemeCustomizer';
+import FragranceNoirCustomizer from '../components/dashboard/FragranceNoirCustomizer';
 import { 
   Store, 
   Package, 
@@ -6119,6 +6120,26 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                     desc: 'Landing independiente en React + Tailwind con banners de ofertas (2x1, -40%, envío gratis), catálogo con filtros de tallas (EUR/letras) y checkout optimizado.',
                   },
                   {
+                    id: 'fragrance-noir',
+                    name: 'Fragrance Lux Noir (Perfumería Cinematográfica)',
+                    niche: 'Alta Perfumería, Árabes & Fragancias de Nicho',
+                    tag: '✨ Humo WebGL 3D & CMS Total',
+                    plan: 'STARTER',
+                    color: '#c69238',
+                    img: '/assets/fragrance-noir/hero-bleu.jpg',
+                    desc: 'Hero oscuro con humo animado WebGL en piedra volcánica, rotación cada 60s, categorías con paginación c/12, login de clientes y páginas legales editables.',
+                  },
+                  {
+                    id: 'fragrance-luxury',
+                    name: 'Fragrance Lux Editorial (Tema Claro)',
+                    niche: 'Alta Perfumería & Fragancias Clásicas',
+                    tag: '✨ Edición Clara Premium',
+                    plan: 'STARTER',
+                    color: '#b45309',
+                    img: 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=700&auto=format&fit=crop&q=80',
+                    desc: 'Estética editorial clara estilo boutique francesa con carruseles, pirámide olfativa y checkout optimizado.',
+                  },
+                  {
                     id: 'jewelry-luxury',
                     name: 'Aura Luxe (Joyería Fina, Oro 18K & Relojes)',
                     niche: 'Alta Joyería, Oro Laminado & Relojería',
@@ -6273,6 +6294,10 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                                 window.open('/plantillas/ropa-calzado', '_blank');
                               } else if (thm.id === 'jewelry-luxury' || thm.id === 'baires-jewelry') {
                                 window.open('/plantillas/joyeria', '_blank');
+                              } else if (thm.id === 'fragrance-noir') {
+                                window.open('/plantillas/perfumes-noir', '_blank');
+                              } else if (thm.id === 'fragrance-luxury') {
+                                window.open('/plantillas/perfumes', '_blank');
                               } else {
                                 window.open(`/tienda/${targetSlug}?theme=${thm.id}&demo=true`, '_blank');
                               }
@@ -6344,6 +6369,8 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                         <span>
                           Tema Seleccionado • {
                             selectedTheme === 'clothing-and-shoes' ? 'Urbano (Ropa, Sneakers & Streetwear)' :
+                            selectedTheme === 'fragrance-noir' ? 'Fragrance Lux Noir (Perfumería Cinematográfica)' :
+                            selectedTheme === 'fragrance-luxury' ? 'Fragrance Lux Editorial (Perfumería Clara)' :
                             selectedTheme === 'toluca-electronics' ? 'Toluca (Electrónica & Mega Menú)' :
                             selectedTheme === 'baires-jewelry' ? 'Baires (Joyería Fina & Relojes)' :
                             selectedTheme === 'elixir-perfume' ? 'Élixir París (Alta Perfumería)' :
@@ -7022,6 +7049,8 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                     </>
                   ) : (selectedTheme === 'jewelry-luxury' || selectedTheme === 'baires-jewelry') ? (
                     <JewelryThemeCustomizer store={store} setStore={setStore} />
+                  ) : (selectedTheme === 'fragrance-noir' || selectedTheme === 'fragrance-luxury' || selectedTheme === 'elixir-perfume') ? (
+                    <FragranceNoirCustomizer store={store} setStore={setStore} />
                   ) : (
                     /* Editor para otros temas (Toluca, Élixir, Atlántico, Ipanema, Recife) */
                     <div style={{ marginBottom: '28px', padding: '24px', borderRadius: '20px', backgroundColor: '#f8fafc', border: '1.5px solid #cbd5e1' }}>

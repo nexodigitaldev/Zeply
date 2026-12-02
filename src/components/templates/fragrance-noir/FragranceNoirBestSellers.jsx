@@ -1,12 +1,10 @@
 import React, { useState } from 'react';
 import { Star, Heart, ShoppingBag, Eye, ArrowRight, Check } from 'lucide-react';
-import { noirBestSellers, formatCurrency } from './defaultNoirData';
+import { formatCurrency } from './defaultNoirData';
 
 export default function FragranceNoirBestSellers({
-  products = noirBestSellers,
-  isExpanded = false,
-  activeFilterLabel = null,
-  onClearFilters,
+  products = [],
+  currency = 'COP',
   onAddToCart,
   onOpenQuickView,
   onViewAll
@@ -21,7 +19,7 @@ export default function FragranceNoirBestSellers({
 
   const handleAdd = (product, e) => {
     e.stopPropagation();
-    onAddToCart?.(product);
+    onAddToCart?.(product, 1, product.sizes?.[0] || '100ml');
     setAddedAnimation((prev) => ({ ...prev, [product.id]: true }));
     setTimeout(() => {
       setAddedAnimation((prev) => ({ ...prev, [product.id]: false }));
@@ -58,42 +56,31 @@ export default function FragranceNoirBestSellers({
             Fragancias que marcan la diferencia
           </h2>
 
-          <div className="md:absolute md:right-0 md:bottom-1 flex items-center gap-3 mt-1 md:mt-0">
-            {activeFilterLabel && (
-              <button
-                onClick={onClearFilters}
-                className="text-xs font-medium px-3 py-1 rounded-full bg-neutral-200/80 hover:bg-neutral-300 text-neutral-800 transition-colors cursor-pointer"
-              >
-                Filtro: {activeFilterLabel} ✕
-              </button>
-            )}
-            <button
-              onClick={onViewAll}
-              className="group inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-neutral-800 hover:text-[#c69238] transition-colors cursor-pointer"
-            >
-              <span>{isExpanded ? 'Ver destacados' : 'Ver todos'}</span>
-              <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
-            </button>
-          </div>
+          <button
+            onClick={onViewAll}
+            className="md:absolute md:right-0 md:bottom-1 group inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-neutral-800 hover:text-[#c69238] transition-colors cursor-pointer mt-1 md:mt-0"
+          >
+            <span>Ver todos</span>
+            <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
+          </button>
         </div>
 
         {/* Grid 2x2 móvil, 4 columnas desktop */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-6">
-          {(products.length > 0 ? products : noirBestSellers).map((item) => (
+          {products.map((item) => (
             <div
               key={item.id}
               onClick={() => onOpenQuickView?.(item)}
               className="group bg-[#f4f2ee] rounded-2xl border border-neutral-200/80 p-3.5 sm:p-5 flex flex-col justify-between hover:shadow-xl hover:bg-white transition-all duration-300 relative cursor-pointer"
             >
               <div>
-                {/* Badge & Wishlist */}
                 <div className="flex items-center justify-between mb-3">
                   <span
                     className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide ${getBadgeStyle(
                       item.badgeType
                     )}`}
                   >
-                    {item.badge}
+                    {item.badge || 'Destacado'}
                   </span>
 
                   <button
@@ -103,15 +90,12 @@ export default function FragranceNoirBestSellers({
                   >
                     <Heart
                       className={`w-4 h-4 ${
-                        wishlist[item.id]
-                          ? 'fill-red-500 text-red-500'
-                          : 'stroke-current'
+                        wishlist[item.id] ? 'fill-red-500 text-red-500' : 'stroke-current'
                       }`}
                     />
                   </button>
                 </div>
 
-                {/* Imagen limpia de estudio */}
                 <div className="relative aspect-square w-full rounded-xl overflow-hidden bg-[#f3f2ef] flex items-center justify-center mb-3.5">
                   <img
                     src={item.image}
@@ -128,21 +112,16 @@ export default function FragranceNoirBestSellers({
                   </div>
                 </div>
 
-                {/* Título */}
                 <div className="text-center space-y-1 mb-2">
                   <h3 className="font-serif font-bold text-sm sm:text-base text-neutral-900 group-hover:text-[#9e7225] transition-colors line-clamp-1">
                     {item.title}
                   </h3>
                 </div>
 
-                {/* Estrellas y Reseñas */}
                 <div className="flex items-center justify-center gap-1 mb-2">
                   <div className="flex items-center text-[#eab308]">
                     {[...Array(5)].map((_, i) => (
-                      <Star
-                        key={i}
-                        className="w-3 h-3 fill-current stroke-none"
-                      />
+                      <Star key={i} className="w-3 h-3 fill-current stroke-none" />
                     ))}
                   </div>
                   <span className="text-[11px] text-neutral-700 font-semibold ml-1">
@@ -150,20 +129,18 @@ export default function FragranceNoirBestSellers({
                   </span>
                 </div>
 
-                {/* Precio */}
                 <div className="flex items-center justify-center gap-2 mb-4">
                   <span className="text-sm sm:text-base font-bold text-neutral-900">
-                    {formatCurrency(item.price)}
+                    {formatCurrency(item.price, currency)}
                   </span>
                   {item.comparePrice && (
                     <span className="text-xs text-neutral-400 line-through">
-                      {formatCurrency(item.comparePrice)}
+                      {formatCurrency(item.comparePrice, currency)}
                     </span>
                   )}
                 </div>
               </div>
 
-              {/* Botón Agregar al Carrito */}
               <button
                 onClick={(e) => handleAdd(item, e)}
                 className={`w-full py-2.5 px-3 rounded-full text-xs font-semibold flex items-center justify-center gap-2 transition-all duration-200 active:scale-95 cursor-pointer ${

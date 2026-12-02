@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
-import { noirPromoBanners } from './defaultNoirData';
+import { defaultNoirPromoBanners as noirPromoBanners } from './defaultNoirData';
 
 export default function FragranceNoirPromoBanners({ onSelectPromo }) {
   const { left, right } = noirPromoBanners;

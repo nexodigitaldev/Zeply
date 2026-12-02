@@ -165,7 +165,7 @@ export default function ClientRegister() {
     let defaultTheme = 'toluca';
     if (selectedNiche === 'joyeria') defaultTheme = 'jewelry-luxury';
     if (selectedNiche === 'ropa' || selectedNiche === 'calzado') defaultTheme = 'clothing-and-shoes';
-    if (selectedNiche === 'perfumeria' || selectedNiche === 'perfumes') defaultTheme = 'fragrance-luxury';
+    if (selectedNiche === 'perfumeria' || selectedNiche === 'perfumes') defaultTheme = 'fragrance-noir';
 
     const newTenant = {
       name: formData.storeName,

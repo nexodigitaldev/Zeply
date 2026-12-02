@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { Check, ShoppingBag, X } from 'lucide-react';
 import FragranceNoirTopBar from './FragranceNoirTopBar';
 import FragranceNoirHeader from './FragranceNoirHeader';
@@ -11,44 +11,64 @@ import FragranceNoirTrustBar from './FragranceNoirTrustBar';
 import FragranceNoirFooter from './FragranceNoirFooter';
 import FragranceNoirPDP from './FragranceNoirPDP';
 import FragranceNoirCartDrawer from './FragranceNoirCartDrawer';
-import { noirBestSellers, noirCatalogProducts } from './defaultNoirData';
+import FragranceNoirCategoryView from './FragranceNoirCategoryView';
+import FragranceNoirInfoPage from './FragranceNoirInfoPage';
+import FragranceNoirCustomerModal from './FragranceNoirCustomerModal';
+import { BrandWhatsAppLogo } from './FragranceNoirSocialIcons';
+import {
+  loadNoirConfig,
+  buildMergedCatalog,
+  getStoreCustomerSession,
+  recordStoreOrder
+} from './noirConfigStore';
 
-// Icono oficial de WhatsApp con diseño y color auténticos
-const OfficialWhatsAppIcon = () => (
-  <svg className="w-8 h-8 fill-current text-white" viewBox="0 0 24 24">
-    <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.664-.698c.993.585 1.767.879 2.796.879 3.182 0 5.768-2.587 5.768-5.766.001-3.181-2.585-5.766-5.768-5.766zm9.969 5.828c0 5.514-4.486 10-10 10-1.748 0-3.385-.45-4.819-1.242l-5.181 1.356 1.381-5.048c-.878-1.488-1.381-3.224-1.381-5.066 0-5.514 4.486-10 10-10s10 4.486 10 10z" />
-  </svg>
-);
+export default function FragranceNoirLanding({ store = null, storeProducts = [] }) {
+  const slug = store?.slug || 'tienda-demo';
+  const [config, setConfig] = useState(() => loadNoirConfig(store));
+  const [currentUser, setCurrentUser] = useState(() => getStoreCustomerSession(slug));
 
-export default function FragranceNoirLanding({ store = null }) {
+  useEffect(() => {
+    setConfig(loadNoirConfig(store));
+    setCurrentUser(getStoreCustomerSession(slug));
+  }, [store, slug]);
+
+  const allProducts = useMemo(
+    () => buildMergedCatalog(slug, storeProducts),
+    [slug, storeProducts]
+  );
+
+  // Estado de vista principal: 'home' | 'category' | 'info'
+  const [viewMode, setViewMode] = useState('home');
+  const [activeCategoryId, setActiveCategoryId] = useState('all');
+  const [activeHelpPageId, setActiveHelpPageId] = useState('faq');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [submittedSearch, setSubmittedSearch] = useState('');
+
   const [cartItems, setCartItems] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isAccountOpen, setIsAccountOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [activeCategoryFilter, setActiveCategoryFilter] = useState(null);
-  const [showAllCatalog, setShowAllCatalog] = useState(false);
   const [toastData, setToastData] = useState(null);
   const toastTimerRef = useRef(null);
 
-  // Notificación flotante en esquina superior derecha (visible dentro y fuera del producto individual)
+  // Productos para la sección Home "Fragancias que marcan la diferencia" elegidos en Admin
+  const featuredProducts = useMemo(() => {
+    const chosenIds = config.featuredProductIds || [];
+    const chosen = chosenIds
+      .map((id) => allProducts.find((p) => p.id === id))
+      .filter(Boolean);
+    return chosen.length > 0 ? chosen.slice(0, 8) : allProducts.slice(0, 4);
+  }, [allProducts, config.featuredProductIds]);
+
   const showToast = (product, size) => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    setToastData({
-      title: product.title,
-      size: size || '100ml',
-      image: product.image
-    });
-    toastTimerRef.current = setTimeout(() => {
-      setToastData(null);
-    }, 4500);
+    setToastData({ title: product.title, size: size || '100ml' });
+    toastTimerRef.current = setTimeout(() => setToastData(null), 4500);
   };
 
-  // Manejo de Carrito
   const handleAddToCart = (product, quantity = 1, size = '100ml') => {
     setCartItems((prev) => {
-      const existing = prev.find(
-        (item) => item.id === product.id && item.selectedSize === size
-      );
+      const existing = prev.find((item) => item.id === product.id && item.selectedSize === size);
       if (existing) {
         return prev.map((item) =>
           item.id === product.id && item.selectedSize === size
@@ -58,7 +78,6 @@ export default function FragranceNoirLanding({ store = null }) {
       }
       return [...prev, { ...product, quantity, selectedSize: size }];
     });
-
     showToast(product, size);
   };
 
@@ -69,146 +88,191 @@ export default function FragranceNoirLanding({ store = null }) {
     }
     setCartItems((prev) =>
       prev.map((item) =>
-        item.id === id && item.selectedSize === size
-          ? { ...item, quantity: newQty }
-          : item
+        item.id === id && item.selectedSize === size ? { ...item, quantity: newQty } : item
       )
     );
   };
 
   const handleRemoveItem = (id, size) => {
-    setCartItems((prev) =>
-      prev.filter((item) => !(item.id === id && item.selectedSize === size))
-    );
+    setCartItems((prev) => prev.filter((item) => !(item.id === id && item.selectedSize === size)));
   };
 
-  // Compra rápida 1-clic
   const handleFastBuy = (product, quantity, size) => {
     handleAddToCart(product, quantity, size);
     setSelectedProduct(null);
     setIsCartOpen(true);
   };
 
-  // Checkout por WhatsApp / Zeply
+  // Guardar pedido en CRM de tienda + abrir WhatsApp
   const handleCheckout = (items, total) => {
-    const storePhone = store?.phone || '573000000000';
-    const storeName = store?.name || 'Fragrance Lux';
+    recordStoreOrder(slug, { items, total, customer: currentUser });
+
+    const storePhone = config.whatsappNumber || store?.whatsapp || store?.phone || '573000000000';
+    const storeName = config.storeName || store?.name || 'Fragrance Lux';
 
     const itemsSummary = items
       .map(
-        (i) => `• ${i.title} (${i.selectedSize || '100ml'}) x${i.quantity} = $${(i.price * i.quantity).toLocaleString('es-CO')}`
+        (i) =>
+          `• ${i.title} (${i.selectedSize || '100ml'}) x${i.quantity} = $${(
+            i.price * i.quantity
+          ).toLocaleString('es-CO')}`
       )
       .join('\n');
 
+    const customerLine = currentUser
+      ? `\n\n*Cliente:* ${currentUser.fullName}\n*Tel:* ${currentUser.phone || 'N/A'}\n*Dirección:* ${currentUser.address || ''} ${currentUser.city || ''}`
+      : '';
+
     const message = encodeURIComponent(
-      `¡Hola ${storeName}! ✨ Quiero confirmar mi pedido:\n\n${itemsSummary}\n\n*Total a pagar: $${total.toLocaleString('es-CO')}*\n\n¿Me indican los datos para completar el pago y coordinar el envío? Muchas gracias.`
+      `¡Hola ${storeName}! ✨ Quiero confirmar mi pedido:\n\n${itemsSummary}${customerLine}\n\n*Total a pagar: $${total.toLocaleString(
+        'es-CO'
+      )}*\n\n¿Me indican los datos para completar el pago y coordinar el envío?`
     );
 
     window.open(`https://wa.me/${storePhone}?text=${message}`, '_blank');
   };
 
   const handleWhatsAppDirect = () => {
-    const storePhone = store?.phone || '573000000000';
-    const msg = encodeURIComponent(
-      '¡Hola! Vengo de la tienda Fragrance Lux y deseo recibir asesoría para elegir mi perfume ideal.'
-    );
+    const storePhone = config.whatsappNumber || store?.whatsapp || store?.phone || '573000000000';
+    const msg = encodeURIComponent(config.whatsappWelcome);
     window.open(`https://wa.me/${storePhone}?text=${msg}`, '_blank');
   };
 
-  const displayedProducts = React.useMemo(() => {
-    const basePool = showAllCatalog || searchTerm || activeCategoryFilter ? noirCatalogProducts : noirBestSellers;
-    return basePool.filter((item) => {
-      const matchesSearch =
-        !searchTerm ||
-        item.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.brand.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesCat =
-        !activeCategoryFilter ||
-        item.category === activeCategoryFilter ||
-        (activeCategoryFilter === 'ofertas' && (item.badgeType === 'red' || item.comparePrice));
-      return matchesSearch && matchesCat;
-    });
-  }, [showAllCatalog, searchTerm, activeCategoryFilter]);
+  // Navegación entre Home, Páginas de Categoría y Páginas de Ayuda
+  const navigateToCategory = (catId = 'all', customSearch = '') => {
+    setActiveCategoryId(catId || 'all');
+    setSubmittedSearch(customSearch);
+    if (!customSearch) setSearchTerm('');
+    setViewMode('category');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const navigateToHome = () => {
+    setViewMode('home');
+    setActiveCategoryId('all');
+    setSubmittedSearch('');
+    setSearchTerm('');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const navigateToHelpPage = (pageId) => {
+    setActiveHelpPageId(pageId);
+    setViewMode('info');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const totalCartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
 
   return (
     <div className="min-h-screen bg-[#faf7f2] text-neutral-900 selection:bg-[#c69238] selection:text-white font-sans">
-      
-      {/* 1. BARRA SUPERIOR EDITORIAL */}
-      <FragranceNoirTopBar />
 
-      {/* 2. HEADER CON NAVEGACIÓN Y CARRITO */}
+      {/* 1. BARRA SUPERIOR CON REDES HABILITADAS */}
+      <FragranceNoirTopBar socialLinks={config.socialLinks} />
+
+      {/* 2. HEADER CON BUSCADOR 100% FUNCIONAL, CATEGORÍAS Y USUARIO */}
       <FragranceNoirHeader
+        storeName={config.storeName}
         cartCount={totalCartCount}
         onOpenCart={() => setIsCartOpen(true)}
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
-        onSelectCategory={(catId) => {
-          setActiveCategoryFilter(catId);
-          document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' });
+        onSearchSubmit={(query) => navigateToCategory('all', query)}
+        products={allProducts}
+        menuCategories={config.categories}
+        currency={config.currency}
+        currentUser={currentUser}
+        onOpenAccount={() => setIsAccountOpen(true)}
+        onGoHome={navigateToHome}
+        onSelectCategory={(catId) => navigateToCategory(catId, '')}
+        onGoBrands={() => {
+          if (viewMode !== 'home') {
+            setViewMode('home');
+            setTimeout(() => document.getElementById('marcas')?.scrollIntoView({ behavior: 'smooth' }), 150);
+          } else {
+            document.getElementById('marcas')?.scrollIntoView({ behavior: 'smooth' });
+          }
         }}
+        onSelectProduct={(prod) => setSelectedProduct(prod)}
       />
 
-      {/* 3. HERO CINEMATOGRÁFICO CON HUMO REAL, PEDESTAL Y PARALLAX */}
-      <FragranceNoirHero
-        onExploreClick={() => {
-          document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' });
-        }}
-      />
+      {/* CONTENIDO PRINCIPAL SEGÚN VISTA */}
+      {viewMode === 'home' && (
+        <>
+          <FragranceNoirHero
+            heroConfig={config.hero}
+            onExploreClick={() => {
+              document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' });
+            }}
+          />
 
-      {/* 4. CATEGORÍAS EN 5 TARJETAS CON EFECTO OSCURO Y HUMO */}
-      <FragranceNoirCategories
-        onSelectCategory={(catId) => {
-          setActiveCategoryFilter(catId);
-          document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' });
-        }}
-      />
+          <FragranceNoirCategories
+            categories={config.categories}
+            onSelectCategory={(catId) => navigateToCategory(catId, '')}
+          />
 
-      {/* 5. LOS MÁS VENDIDOS: 4 TARJETAS CON RATING, BADGES Y BOTÓN CARRITO */}
-      <FragranceNoirBestSellers
-        products={displayedProducts}
-        isExpanded={showAllCatalog || Boolean(searchTerm || activeCategoryFilter)}
-        activeFilterLabel={searchTerm || activeCategoryFilter}
-        onClearFilters={() => {
-          setSearchTerm('');
-          setActiveCategoryFilter(null);
-          setShowAllCatalog(false);
-        }}
-        onAddToCart={(product) => handleAddToCart(product, 1, '100ml')}
-        onOpenQuickView={(product) => setSelectedProduct(product)}
-        onViewAll={() => {
-          setActiveCategoryFilter(null);
-          setSearchTerm('');
-          setShowAllCatalog((prev) => !prev);
-          document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' });
-        }}
-      />
+          <FragranceNoirBestSellers
+            products={featuredProducts}
+            currency={config.currency}
+            onAddToCart={(product) => handleAddToCart(product, 1, product.sizes?.[0] || '100ml')}
+            onOpenQuickView={(product) => setSelectedProduct(product)}
+            onViewAll={() => navigateToCategory('all', '')}
+          />
 
-      {/* 6. BANNERS DÚO: HASTA 50% OFF & PERFUMES DE LUJO */}
-      <FragranceNoirPromoBanners
-        onSelectPromo={(promoType) => {
-          document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' });
-        }}
-      />
+          <FragranceNoirPromoBanners
+            onSelectPromo={(promoType) =>
+              navigateToCategory(promoType === 'oferta-50' ? 'ofertas' : 'lujo', '')
+            }
+          />
 
-      {/* 7. NUESTRAS MARCAS: CHANEL, DIOR, VERSACE, PACO RABANNE, YSL, CK, BOSS */}
-      <FragranceNoirBrandCarousel
-        onSelectBrand={(brandName) => {
-          setSearchTerm(brandName);
-          document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' });
-        }}
-      />
+          <FragranceNoirBrandCarousel
+            onSelectBrand={(brandName) => navigateToCategory('all', brandName)}
+          />
+        </>
+      )}
 
-      {/* 8. BARRA DE CONFIANZA OSCURA: ENVÍOS RÁPIDOS, COMPRA SEGURA, 24/7, PAGOS */}
+      {viewMode === 'category' && (
+        <FragranceNoirCategoryView
+          products={allProducts}
+          categories={config.categories}
+          activeCategoryId={activeCategoryId}
+          searchQuery={submittedSearch}
+          currency={config.currency}
+          heroConfig={config.hero}
+          offerProductIds={config.offerProductIds}
+          onSelectCategory={(catId) => navigateToCategory(catId, '')}
+          onClearSearch={() => {
+            setSubmittedSearch('');
+            setSearchTerm('');
+          }}
+          onBackHome={navigateToHome}
+          onAddToCart={handleAddToCart}
+          onOpenQuickView={(product) => setSelectedProduct(product)}
+          onClearAll={() => navigateToCategory('all', '')}
+        />
+      )}
+
+      {viewMode === 'info' && (
+        <FragranceNoirInfoPage
+          pageId={activeHelpPageId}
+          helpPages={config.helpPages}
+          onSelectPage={(id) => navigateToHelpPage(id)}
+          onBackHome={navigateToHome}
+        />
+      )}
+
+      {/* BARRA DE CONFIANZA Y FOOTER */}
       <FragranceNoirTrustBar />
 
-      {/* 9. FOOTER CON LOGOS DE PAGO CON FONDO BLANCO */}
-      <FragranceNoirFooter />
+      <FragranceNoirFooter
+        storeName={config.storeName}
+        socialLinks={config.socialLinks}
+        helpPages={config.helpPages}
+        onGoHome={navigateToHome}
+        onSelectCategory={(catId) => navigateToCategory(catId, '')}
+        onSelectHelpPage={(pageId) => navigateToHelpPage(pageId)}
+      />
 
-      {/* ============================================================== */}
-      {/* 10. MODAL PDP DE DETALLE INDIVIDUAL CON COMPRA 1-CLIC           */}
-      {/* ============================================================== */}
+      {/* MODAL DETALLE DE PRODUCTO (PDP) */}
       {selectedProduct && (
         <FragranceNoirPDP
           product={selectedProduct}
@@ -219,9 +283,7 @@ export default function FragranceNoirLanding({ store = null }) {
         />
       )}
 
-      {/* ============================================================== */}
-      {/* 11. CARRITO LATERAL DESLIZABLE (CART DRAWER)                   */}
-      {/* ============================================================== */}
+      {/* CARRITO LATERAL */}
       <FragranceNoirCartDrawer
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
@@ -231,33 +293,38 @@ export default function FragranceNoirLanding({ store = null }) {
         onCheckout={handleCheckout}
       />
 
-      {/* ============================================================== */}
-      {/* 12. BOTÓN FLOTANTE ORIGINAL DE WHATSAPP CON PULSO DE ATENCIÓN  */}
-      {/* ============================================================== */}
+      {/* MODAL ÚNICO DE CUENTA DE CLIENTE (LOGIN / REGISTRO / PEDIDOS / CLAVE) */}
+      <FragranceNoirCustomerModal
+        isOpen={isAccountOpen}
+        onClose={() => setIsAccountOpen(false)}
+        storeSlug={slug}
+        currency={config.currency}
+        currentUser={currentUser}
+        onAuthChange={(user) => setCurrentUser(user)}
+      />
+
+      {/* BOTÓN FLOTANTE ORIGINAL DE WHATSAPP */}
       <div className="fixed bottom-6 right-6 z-40 flex items-center group">
-        <span className="hidden sm:inline-block mr-3 px-3.5 py-1.5 rounded-full bg-neutral-900/90 text-white text-xs font-medium border border-neutral-700 shadow-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
+        <span className="hidden sm:inline-block mr-3 px-3.5 py-1.5 rounded-full bg-neutral-900/95 text-white text-xs font-medium border border-neutral-700 shadow-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
           ¿Deseas asesoría en fragancias?
         </span>
 
         <button
           onClick={handleWhatsAppDirect}
-          className="relative w-14 h-14 rounded-full bg-[#25D366] hover:bg-[#20ba5a] shadow-2xl flex items-center justify-center transition-transform duration-300 transform hover:scale-110 active:scale-95 cursor-pointer"
+          className="relative w-14 h-14 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] shadow-2xl flex items-center justify-center transition-transform duration-300 hover:scale-110 active:scale-95 cursor-pointer"
           aria-label="Contactar por WhatsApp"
         >
-          {/* Pulso verde concéntrico animado */}
           <span className="absolute inset-0 rounded-full bg-[#25D366] opacity-40 animate-ping pointer-events-none" />
-          <OfficialWhatsAppIcon />
+          <BrandWhatsAppLogo size={31} />
         </button>
       </div>
 
-      {/* ============================================================== */}
-      {/* 13. NOTIFICACIÓN TOAST SUPERIOR DERECHA (VISIBLE SOBRE TODO)    */}
-      {/* ============================================================== */}
+      {/* NOTIFICACIÓN TOAST SUPERIOR DERECHA */}
       {toastData && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed top-4 right-4 sm:top-6 sm:right-6 z-[9999] max-w-sm w-[calc(100vw-2rem)] sm:w-auto bg-[#0b0c10]/95 backdrop-blur-md text-white px-4 py-3.5 rounded-2xl shadow-[0_18px_45px_rgba(0,0,0,0.45)] border border-[#c69238]/60 flex items-center gap-3.5 animate-in fade-in slide-in-from-top-3 duration-200"
+          className="fixed top-4 right-4 sm:top-6 sm:right-6 z-[9999] max-w-sm w-[calc(100vw-2rem)] sm:w-auto bg-[#0b0c10]/95 backdrop-blur-md text-white px-4 py-3.5 rounded-2xl shadow-[0_18px_45px_rgba(0,0,0,0.45)] border border-[#c69238]/60 flex items-center gap-3.5"
         >
           <div className="w-9 h-9 rounded-full bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center shrink-0">
             <Check className="w-4 h-4 text-emerald-400 stroke-[2.5]" />
