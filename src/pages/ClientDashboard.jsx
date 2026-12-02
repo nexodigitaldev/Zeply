@@ -343,6 +343,7 @@ export default function ClientDashboard() {
     colorImages: {},
     is_active: true,
     free_shipping: false,
+    allow_cod: true,
     tags: '',
     seo_title: '',
     seo_description: '',
@@ -2800,6 +2801,51 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                               height: '20px',
                               width: '20px',
                               left: productForm.free_shipping ? '24px' : '3px',
+                              bottom: '3px',
+                              backgroundColor: 'white',
+                              borderRadius: '50%',
+                              transition: '0.2s',
+                              boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
+                            }}
+                          />
+                        </span>
+                      </label>
+                    </div>
+
+                    {/* MÓDULO: PAGO CONTRAENTREGA POR PRODUCTO */}
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px', backgroundColor: '#fffbeb', borderRadius: '14px', border: '1.5px solid #fde68a' }}>
+                      <div>
+                        <div style={{ fontSize: '0.92rem', fontWeight: 900, color: '#92400e', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <span>💵</span>
+                          <span>Pago Contraentrega Disponible</span>
+                        </div>
+                        <div style={{ fontSize: '0.78rem', color: '#b45309', marginTop: '2px' }}>
+                          Permite al comprador seleccionar pago contraentrega al finalizar su pedido en casa
+                        </div>
+                      </div>
+                      <label style={{ position: 'relative', display: 'inline-block', width: '48px', height: '26px', cursor: 'pointer', flexShrink: 0 }}>
+                        <input
+                          type="checkbox"
+                          checked={productForm.allow_cod !== false}
+                          onChange={(e) => setProductForm({ ...productForm, allow_cod: e.target.checked })}
+                          style={{ opacity: 0, width: 0, height: 0 }}
+                        />
+                        <span
+                          style={{
+                            position: 'absolute',
+                            inset: 0,
+                            backgroundColor: productForm.allow_cod !== false ? '#d97706' : '#cbd5e1',
+                            borderRadius: '999px',
+                            transition: '0.2s',
+                          }}
+                        >
+                          <span
+                            style={{
+                              position: 'absolute',
+                              content: '""',
+                              height: '20px',
+                              width: '20px',
+                              left: productForm.allow_cod !== false ? '24px' : '3px',
                               bottom: '3px',
                               backgroundColor: 'white',
                               borderRadius: '50%',

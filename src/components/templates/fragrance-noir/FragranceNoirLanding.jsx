@@ -129,8 +129,8 @@ export default function FragranceNoirLanding({ store = null, storeProducts = [] 
       .join('\n');
 
     const shippingCostText = shipping?.shippingCost > 0
-      ? `$${Number(shipping.shippingCost).toLocaleString('es-CO')}`
-      : 'GRATIS';
+      ? `$${Number(shipping.shippingCost).toLocaleString('es-CO')} (${shipping.shippingReason || 'Envio nacional'})`
+      : `GRATIS (${shipping?.shippingReason || 'Aplica envio gratis'})`;
 
     const discountLine = shipping?.discount > 0
       ? `\n*Descuento aplicado:* -$${Number(shipping.discount).toLocaleString('es-CO')}`
@@ -149,17 +149,18 @@ export default function FragranceNoirLanding({ store = null, storeProducts = [] 
       itemsLines,
       ``,
       `*Subtotal:* $${Number(shipping?.subtotal ?? total).toLocaleString('es-CO')}${discountLine}`,
-      `*Envio:* ${shippingCostText}`,
+      `*Costo de envio:* ${shippingCostText}`,
+      `*Modalidad de pago:* ${shipping?.paymentMethod || 'Transferencia / Tarjeta'}`,
       `*TOTAL A PAGAR:* $${Number(total).toLocaleString('es-CO')}`,
       ``,
       `*DATOS DE ENVIO Y CONTACTO:*`,
       `*Nombre completo:* ${shipping?.fullName || ''}`,
       `*WhatsApp:* ${shipping?.whatsapp || ''}`,
-      `*Correo electronico:* ${shipping?.email || ''}`,
       `*Departamento:* ${shipping?.department || ''}`,
       `*Ciudad / Municipio:* ${shipping?.city || ''}`,
       `*Barrio:* ${shipping?.neighborhood || ''}`,
-      `*Direccion:* ${shipping?.address || ''}${noteLine}`,
+      `*Direccion:* ${shipping?.address || ''}`,
+      `*Correo electronico:* ${shipping?.email || ''}${noteLine}`,
       ``,
       `Quedo atento a la confirmacion de pago y guia de despacho. Muchas gracias.`
     ].join('\n');
@@ -328,6 +329,9 @@ export default function FragranceNoirLanding({ store = null, storeProducts = [] 
         onClose={() => setIsCartOpen(false)}
         cartItems={cartItems}
         currentUser={currentUser}
+        storeSlug={slug}
+        store={store}
+        config={config}
         onUpdateQuantity={handleUpdateQuantity}
         onRemoveItem={handleRemoveItem}
         onCheckout={handleCheckout}

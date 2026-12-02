@@ -578,6 +578,13 @@ export const defaultNoirAdminConfig = {
   categories: noirCategories,
   featuredProductIds: ['sauvage-dior', 'bleu-chanel', '212-vip-men', 'one-million-pr'],
   offerProductIds: ['bleu-chanel', 'ysl-y-le-parfum', 'ombre-nomade-noir', 'miss-dior-bloom', 'eros-versace-flame', 'cofre-oro-noir', 'baccarat-crystal-unisex', 'khamrah-unisex-arab'],
+  shipping: {
+    defaultShippingCost: 14000,
+    freeShippingThreshold: 250000,
+    enableCOD: true,
+    freeShippingProductIds: [],
+    codProductIds: []
+  },
   socialLinks: defaultNoirSocialLinks,
   helpPages: defaultNoirHelpPages
 };

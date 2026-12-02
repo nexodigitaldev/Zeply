@@ -48,6 +48,26 @@ export function loadNoirConfig(store = null) {
       Array.isArray(mergedSource.offerProductIds) && mergedSource.offerProductIds.length > 0
         ? mergedSource.offerProductIds
         : defaultNoirAdminConfig.offerProductIds,
+    shipping: {
+      ...defaultNoirAdminConfig.shipping,
+      ...(mergedSource.shipping || {}),
+      defaultShippingCost:
+        mergedSource.shipping?.defaultShippingCost !== undefined
+          ? Number(mergedSource.shipping.defaultShippingCost)
+          : defaultNoirAdminConfig.shipping.defaultShippingCost,
+      freeShippingThreshold:
+        mergedSource.shipping?.freeShippingThreshold !== undefined
+          ? Number(mergedSource.shipping.freeShippingThreshold)
+          : (store?.free_shipping_threshold !== undefined
+              ? Number(store.free_shipping_threshold)
+              : defaultNoirAdminConfig.shipping.freeShippingThreshold),
+      freeShippingProductIds: Array.isArray(mergedSource.shipping?.freeShippingProductIds)
+        ? mergedSource.shipping.freeShippingProductIds
+        : defaultNoirAdminConfig.shipping.freeShippingProductIds,
+      codProductIds: Array.isArray(mergedSource.shipping?.codProductIds)
+        ? mergedSource.shipping.codProductIds
+        : defaultNoirAdminConfig.shipping.codProductIds
+    },
     socialLinks: {
       instagram: { ...defaultNoirAdminConfig.socialLinks.instagram, ...(mergedSource.socialLinks?.instagram || {}) },
       tiktok: { ...defaultNoirAdminConfig.socialLinks.tiktok, ...(mergedSource.socialLinks?.tiktok || {}) },
@@ -146,7 +166,9 @@ export function buildMergedCatalog(slug = 'tienda-demo', propProducts = []) {
           heart: 'Acorde aromático central de larga duración',
           base: 'Maderas nobles y fijación profunda'
         },
-        description: p.description || 'Fragancia seleccionada del catálogo oficial.'
+        description: p.description || 'Fragancia seleccionada del catálogo oficial.',
+        free_shipping: Boolean(p.free_shipping),
+        allow_cod: p.allow_cod !== false
       };
     });
 
@@ -154,6 +176,93 @@ export function buildMergedCatalog(slug = 'tienda-demo', propProducts = []) {
   const ownerIds = new Set(mappedOwnerProducts.map((p) => p.id));
   const fallbackItems = noirCatalogProducts.filter((p) => !ownerIds.has(p.id));
   return [...mappedOwnerProducts, ...fallbackItems];
+}
+
+// Cálculo dinámico de costo de envío y elegibilidad de Pago Contraentrega
+export function evaluateCartShippingAndCOD({
+  slug = 'tienda-demo',
+  store = null,
+  config = null,
+  cartItems = [],
+  subtotal = 0,
+  city = '',
+  neighborhood = ''
+}) {
+  const shipCfg = config?.shipping || defaultNoirAdminConfig.shipping;
+  const freeIds = shipCfg.freeShippingProductIds || [];
+  const codIds = shipCfg.codProductIds || [];
+
+  // 1. Verificar elegibilidad de Contraentrega (global o marcada por producto)
+  const codAllowed =
+    shipCfg.enableCOD !== false ||
+    cartItems.some((item) => item.allow_cod === true || codIds.includes(item.id));
+
+  // 2. Envío gratis si todos los productos del carrito tienen envío gratis configurado
+  const allProductsFree =
+    cartItems.length > 0 &&
+    cartItems.every((item) => item.free_shipping === true || freeIds.includes(item.id));
+
+  if (allProductsFree) {
+    return {
+      cost: 0,
+      isFree: true,
+      reason: 'Producto con envío gratis',
+      threshold: Number(shipCfg.freeShippingThreshold) || 0,
+      codAllowed
+    };
+  }
+
+  // 3. Envío gratis si el dueño configuró un mínimo de compra y se cumple
+  const threshold = Number(shipCfg.freeShippingThreshold ?? store?.free_shipping_threshold ?? 0);
+  if (threshold > 0 && subtotal >= threshold) {
+    return {
+      cost: 0,
+      isFree: true,
+      reason: `Supera mínimo de compra ($${threshold.toLocaleString('es-CO')})`,
+      threshold,
+      codAllowed
+    };
+  }
+
+  // 4. Buscar tarifa personalizada por ciudad o barrio en ClientDashboard (zeply_store_shipping_${slug})
+  let matchedRate = null;
+  try {
+    const rawShip = localStorage.getItem(`zeply_store_shipping_${slug}`);
+    if (rawShip) {
+      const parsed = JSON.parse(rawShip);
+      const rates = Array.isArray(parsed?.rates) ? parsed.rates : [];
+      const cityNorm = String(city || '').trim().toLowerCase();
+      const hoodNorm = String(neighborhood || '').trim().toLowerCase();
+      matchedRate = rates.find((r) => {
+        const target = String(r.city || '').trim().toLowerCase();
+        return (
+          (hoodNorm && target.includes(hoodNorm)) ||
+          (cityNorm && (target === cityNorm || target.includes(cityNorm) || cityNorm.includes(target)))
+        );
+      });
+    }
+  } catch {
+    matchedRate = null;
+  }
+
+  if (matchedRate && Number(matchedRate.price) >= 0) {
+    return {
+      cost: Number(matchedRate.price),
+      isFree: Number(matchedRate.price) === 0,
+      reason: `Tarifa ${matchedRate.city}`,
+      threshold,
+      codAllowed
+    };
+  }
+
+  const baseCost = Math.max(0, Number(shipCfg.defaultShippingCost ?? 14000));
+  return {
+    cost: baseCost,
+    isFree: baseCost === 0,
+    reason: baseCost === 0 ? 'Envío Gratis' : 'Tarifa de envío nacional',
+    threshold,
+    codAllowed
+  };
 }
 
 // =========================================================================

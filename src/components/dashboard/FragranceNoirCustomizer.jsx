@@ -12,6 +12,7 @@ import {
   Sliders,
   ExternalLink
 } from 'lucide-react';
+import FragranceNoirShippingPanel from './FragranceNoirShippingPanel';
 import {
   loadNoirConfig,
   saveNoirConfig,
@@ -437,7 +438,8 @@ export default function FragranceNoirCustomizer({ store, setStore }) {
       {/* TAB 3: FRAGANCIAS QUE MARCAN LA DIFERENCIA & OFERTAS EXCLUSIVAS    */}
       {/* ================================================================== */}
       {activeSection === 'featured' && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '18px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '18px' }}>
           <div style={{ backgroundColor: '#ffffff', borderRadius: '18px', border: '1px solid #e2e8f0', padding: '20px' }}>
             <strong style={{ fontSize: '0.96rem', color: '#0f172a', display: 'block', marginBottom: '4px' }}>
               Sección Home: &ldquo;Fragancias que marcan la diferencia&rdquo;
@@ -517,6 +519,12 @@ export default function FragranceNoirCustomizer({ store, setStore }) {
               })}
             </div>
           </div>
+          </div>
+          <FragranceNoirShippingPanel
+            config={config}
+            setConfig={setConfig}
+            catalogProducts={catalogProducts}
+          />
         </div>
       )}
 
