@@ -1,5 +1,5 @@
 // Datos maestros para la plantilla cinematográfica Fragrance Lux Noir
-// Inspirada en la estética publicitaria de alta gama (Dior Sauvage, Bleu de Chanel, YSL)
+// Inspirada en campañas publicitarias de alta perfumería (Dior Sauvage, Bleu de Chanel, YSL)
 
 export const formatCurrency = (amount, currency = 'COP') => {
   return new Intl.NumberFormat('es-CO', {
@@ -9,26 +9,44 @@ export const formatCurrency = (amount, currency = 'COP') => {
   }).format(amount);
 };
 
-export const noirHeroData = {
-  eyebrow: 'PERFUMES DE ALTA GAMA',
-  titlePart1: 'Define tu',
-  titlePart2: 'esencia',
-  subtitle: 'Fragancias que dejan huella',
-  ctaText: 'Comprar Ahora',
-  ctaLink: '#catalogo',
-  bottle: {
+export const noirHeroSlides = [
+  {
+    id: '01',
+    eyebrow: 'PERFUMES DE ALTA GAMA',
+    titlePart1: 'Define tu',
+    titlePart2: 'esencia',
+    subtitle: 'Fragancias que dejan huella',
     name: 'Bleu de Chanel',
     brand: 'CHANEL PARIS',
     concentration: 'Eau de Parfum • 100ml',
-    // Frasco Bleu de Chanel de alta nitidez sobre fondo oscuro
-    image: 'https://images.unsplash.com/photo-1523293182086-7651a899d37f?w=1000&auto=format&fit=crop&q=90'
+    image: '/assets/fragrance-noir/hero-bleu.jpg',
+    glowColor: 'rgba(35, 75, 145, 0.35)'
   },
-  pagination: [
-    { id: '01', active: true, title: 'Bleu de Chanel' },
-    { id: '02', active: false, title: 'Sauvage Dior' },
-    { id: '03', active: false, title: '1 Million Elixir' }
-  ]
-};
+  {
+    id: '02',
+    eyebrow: 'SEDUCCIÓN NOCTURNA',
+    titlePart1: 'El poder de la',
+    titlePart2: 'noche',
+    subtitle: 'La firma olfativa que impone tu presencia',
+    name: 'Sauvage Dior',
+    brand: 'DIOR',
+    concentration: 'Parfum Concentré • 100ml',
+    image: '/assets/fragrance-noir/hero-sauvage.jpg',
+    glowColor: 'rgba(65, 85, 120, 0.35)'
+  },
+  {
+    id: '03',
+    eyebrow: 'LUJO EN ORO PURO',
+    titlePart1: 'Desafía cada',
+    titlePart2: 'límite',
+    subtitle: 'Notas amaderadas y especias magnéticas',
+    name: '1 Million Elixir',
+    brand: 'PACO RABANNE',
+    concentration: 'Parfum Intense • 100ml',
+    image: '/assets/fragrance-noir/hero-gold.jpg',
+    glowColor: 'rgba(198, 146, 56, 0.32)'
+  }
+];
 
 export const noirCategories = [
   {
@@ -41,21 +59,21 @@ export const noirCategories = [
   {
     id: 'unisex',
     title: 'Perfumes Unisex',
-    image: 'https://images.unsplash.com/photo-1594035910387-fea47794261f?w=600&auto=format&fit=crop&q=80',
+    image: '/assets/fragrance-noir/cat-unisex.jpg',
     link: '#catalogo',
     tag: 'Unisex'
   },
   {
     id: 'lujo',
     title: 'Perfumes de Lujo',
-    image: 'https://images.unsplash.com/photo-1547887537-6158d64c35b3?w=600&auto=format&fit=crop&q=80',
+    image: '/assets/fragrance-noir/promo-left.jpg',
     link: '#catalogo',
     tag: 'Colección Privada'
   },
   {
     id: 'regalos',
     title: 'Regalos Especiales',
-    image: 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=600&auto=format&fit=crop&q=80',
+    image: '/assets/fragrance-noir/cat-gift.jpg',
     link: '#catalogo',
     tag: 'Cofres de Lujo'
   },
@@ -81,7 +99,7 @@ export const noirBestSellers = [
     reviewsCount: '2.5k',
     badge: 'Más Vendido',
     badgeType: 'gold',
-    image: 'https://images.unsplash.com/photo-1594035910387-fea47794261f?w=700&auto=format&fit=crop&q=85',
+    image: '/assets/fragrance-noir/prod-sauvage.jpg',
     category: 'hombre',
     sizes: ['60ml', '100ml', '200ml'],
     notes: {
@@ -102,7 +120,7 @@ export const noirBestSellers = [
     reviewsCount: '1.8k',
     badge: 'Oferta',
     badgeType: 'red',
-    image: 'https://images.unsplash.com/photo-1523293182086-7651a899d37f?w=700&auto=format&fit=crop&q=85',
+    image: '/assets/fragrance-noir/prod-bleu.jpg',
     category: 'hombre',
     sizes: ['50ml', '100ml', '150ml'],
     notes: {
@@ -123,7 +141,7 @@ export const noirBestSellers = [
     reviewsCount: '1.2k',
     badge: 'Nuevo',
     badgeType: 'cyan',
-    image: 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=700&auto=format&fit=crop&q=85',
+    image: '/assets/fragrance-noir/prod-212.jpg',
     category: 'hombre',
     sizes: ['50ml', '100ml', '200ml'],
     notes: {
@@ -144,7 +162,7 @@ export const noirBestSellers = [
     reviewsCount: '1.8k',
     badge: 'Más Vendido',
     badgeType: 'gold',
-    image: 'https://images.unsplash.com/photo-1547887537-6158d64c35b3?w=700&auto=format&fit=crop&q=85',
+    image: '/assets/fragrance-noir/prod-1million.jpg',
     category: 'hombre',
     sizes: ['50ml', '100ml', '200ml'],
     notes: {
@@ -156,60 +174,69 @@ export const noirBestSellers = [
   }
 ];
 
+export const noirCatalogProducts = [
+  ...noirBestSellers,
+  {
+    id: 'ysl-y-le-parfum',
+    title: 'Y Le Parfum',
+    brand: 'Yves Saint Laurent',
+    concentration: 'Le Parfum • 100ml',
+    price: 319900,
+    comparePrice: 369900,
+    rating: 4.9,
+    reviewsCount: '940',
+    badge: 'Lujo',
+    badgeType: 'gold',
+    image: '/assets/fragrance-noir/cat-unisex.jpg',
+    category: 'lujo',
+    sizes: ['60ml', '100ml'],
+    notes: {
+      top: 'Manzana verde, Pomelo negro y Jengibre',
+      heart: 'Salvia francesa, Lavanda Diva y Geranio',
+      base: 'Incienso, Cedro oscuro y Haba Tonka'
+    },
+    description: 'Intensidad absoluta en frasco negro lacado. Fougère oscuro de proyección magnética.'
+  },
+  {
+    id: 'dior-priv-oud',
+    title: 'Ambre Nuit Privé',
+    brand: 'Dior Collection',
+    concentration: 'Extrait de Parfum • 125ml',
+    price: 389900,
+    comparePrice: null,
+    rating: 4.9,
+    reviewsCount: '620',
+    badge: 'Edición Limitada',
+    badgeType: 'gold',
+    image: '/assets/fragrance-noir/promo-right.jpg',
+    category: 'unisex',
+    sizes: ['100ml', '125ml', '250ml'],
+    notes: {
+      top: 'Bergamota y Pomelo rosado',
+      heart: 'Rosa damascena turca y Pimienta rosa',
+      base: 'Ámbar gris aterciopelado y Cedro'
+    },
+    description: 'El encuentro nocturno entre la fuerza sensual del ámbar y la delicadeza de la rosa.'
+  }
+];
+
 export const noirPromoBanners = {
   left: {
     tag: 'Hasta',
     title: '50% OFF',
     subtitle: 'en fragancias seleccionadas',
     buttonText: 'Comprar Oferta →',
-    link: '#catalogo',
-    image: 'https://images.unsplash.com/photo-1563178406-4cdc2923acbc?w=800&auto=format&fit=crop&q=85',
+    link: '#ofertas',
+    image: '/assets/fragrance-noir/promo-left.jpg',
     brandName: 'YSL BEAUTY'
   },
   right: {
-    tag: 'COLECCIÓN EXCLUSIVA',
+    tag: 'EDICIÓN DE LUJO',
     title: 'Perfumes de Lujo',
     subtitle: 'Elegancia en cada detalle',
     buttonText: 'Descubrir →',
     link: '#catalogo',
-    image: 'https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?w=800&auto=format&fit=crop&q=85',
+    image: '/assets/fragrance-noir/promo-right.jpg',
     brandName: 'DIOR PRIVÉE'
   }
 };
-
-export const noirBrands = [
-  { id: 'chanel', name: 'CHANEL' },
-  { id: 'dior', name: 'DIOR' },
-  { id: 'versace', name: 'VERSACE' },
-  { id: 'paco-rabanne', name: 'paco rabanne' },
-  { id: 'ysl', name: 'YVES SAINT LAURENT' },
-  { id: 'calvin-klein', name: 'Calvin Klein' },
-  { id: 'boss', name: 'BOSS' }
-];
-
-export const noirTrustItems = [
-  {
-    id: 'envio',
-    title: 'Envíos Rápidos',
-    subtitle: 'a todo el país',
-    icon: 'truck'
-  },
-  {
-    id: 'segura',
-    title: 'Compra Segura',
-    subtitle: 'tus datos protegidos',
-    icon: 'shield'
-  },
-  {
-    id: 'atencion',
-    title: 'Atención 24/7',
-    subtitle: 'Siempre contigo',
-    icon: 'headset'
-  },
-  {
-    id: 'pagos',
-    title: 'Múltiples Métodos',
-    subtitle: 'de Pago protegidos',
-    icon: 'credit-card'
-  }
-];

@@ -3,6 +3,10 @@ import { Star, Heart, ShoppingBag, Eye, ArrowRight, Check } from 'lucide-react';
 import { noirBestSellers, formatCurrency } from './defaultNoirData';
 
 export default function FragranceNoirBestSellers({
+  products = noirBestSellers,
+  isExpanded = false,
+  activeFilterLabel = null,
+  onClearFilters,
   onAddToCart,
   onOpenQuickView,
   onViewAll
@@ -32,50 +36,60 @@ export default function FragranceNoirBestSellers({
         return 'bg-[#0284c7] text-white';
       case 'gold':
       default:
-        return 'bg-neutral-900 text-white border border-neutral-700';
+        return 'bg-neutral-900 text-white';
     }
   };
 
   return (
-    <section id="catalogo" className="py-16 sm:py-20 bg-[#fbfbfd]">
+    <section id="catalogo" className="py-12 sm:py-16 bg-[#faf7f2]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Cabecera de la sección */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 sm:mb-12 gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="h-[1px] w-5 bg-[#c69238]" />
-              <span className="text-xs font-bold tracking-[0.2em] text-[#c69238] uppercase">
-                LOS MÁS VENDIDOS
-              </span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-neutral-900 tracking-tight">
-              Fragancias que marcan la diferencia
-            </h2>
+
+        {/* Cabecera centrada con Ver todos a la derecha */}
+        <div className="relative flex flex-col items-center text-center mb-10 sm:mb-12 gap-2">
+          <div className="flex items-center justify-center gap-3">
+            <span className="h-[1px] w-10 bg-[#c69238]/60" />
+            <span className="text-[11px] font-bold tracking-[0.22em] text-[#9e7225] uppercase">
+              LOS MÁS VENDIDOS
+            </span>
+            <span className="h-[1px] w-10 bg-[#c69238]/60" />
           </div>
 
-          <button
-            onClick={onViewAll}
-            className="group inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-neutral-800 hover:text-[#c69238] transition-colors self-start md:self-auto cursor-pointer"
-          >
-            <span>Ver todos</span>
-            <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
-          </button>
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-neutral-900 tracking-tight">
+            Fragancias que marcan la diferencia
+          </h2>
+
+          <div className="md:absolute md:right-0 md:bottom-1 flex items-center gap-3 mt-1 md:mt-0">
+            {activeFilterLabel && (
+              <button
+                onClick={onClearFilters}
+                className="text-xs font-medium px-3 py-1 rounded-full bg-neutral-200/80 hover:bg-neutral-300 text-neutral-800 transition-colors cursor-pointer"
+              >
+                Filtro: {activeFilterLabel} ✕
+              </button>
+            )}
+            <button
+              onClick={onViewAll}
+              className="group inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-neutral-800 hover:text-[#c69238] transition-colors cursor-pointer"
+            >
+              <span>{isExpanded ? 'Ver destacados' : 'Ver todos'}</span>
+              <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
+            </button>
+          </div>
         </div>
 
-        {/* Grid de productos: 2 columnas en móvil, 4 columnas en desktop */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
-          {noirBestSellers.map((item) => (
+        {/* Grid 2x2 móvil, 4 columnas desktop */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-6">
+          {(products.length > 0 ? products : noirBestSellers).map((item) => (
             <div
               key={item.id}
               onClick={() => onOpenQuickView?.(item)}
-              className="group bg-white rounded-2xl border border-neutral-200/80 p-3 sm:p-4 flex flex-col justify-between hover:shadow-xl transition-all duration-300 hover:border-neutral-300 relative cursor-pointer"
+              className="group bg-[#f4f2ee] rounded-2xl border border-neutral-200/80 p-3.5 sm:p-5 flex flex-col justify-between hover:shadow-xl hover:bg-white transition-all duration-300 relative cursor-pointer"
             >
               <div>
-                {/* Header de la tarjeta: Badge y Wishlist */}
-                <div className="flex items-center justify-between mb-2 sm:mb-3">
+                {/* Badge & Wishlist */}
+                <div className="flex items-center justify-between mb-3">
                   <span
-                    className={`text-[9px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider ${getBadgeStyle(
+                    className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide ${getBadgeStyle(
                       item.badgeType
                     )}`}
                   >
@@ -84,7 +98,7 @@ export default function FragranceNoirBestSellers({
 
                   <button
                     onClick={(e) => toggleWishlist(item.id, e)}
-                    className="p-1.5 rounded-full text-neutral-400 hover:text-red-500 hover:bg-neutral-50 transition-colors"
+                    className="p-1.5 rounded-full text-neutral-400 hover:text-red-500 hover:bg-white transition-colors"
                     aria-label="Guardar en favoritos"
                   >
                     <Heart
@@ -97,36 +111,32 @@ export default function FragranceNoirBestSellers({
                   </button>
                 </div>
 
-                {/* Imagen del perfume con efecto zoom */}
-                <div className="relative aspect-square w-full rounded-xl overflow-hidden bg-gradient-to-b from-neutral-50 to-neutral-100 flex items-center justify-center p-2 mb-3">
+                {/* Imagen limpia de estudio */}
+                <div className="relative aspect-square w-full rounded-xl overflow-hidden bg-[#f3f2ef] flex items-center justify-center mb-3.5">
                   <img
                     src={item.image}
                     alt={item.title}
-                    className="w-full h-full object-contain filter contrast-[1.05] transition-transform duration-500 ease-out group-hover:scale-108"
+                    className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
                     loading="lazy"
                   />
 
-                  {/* Botón flotante para vista rápida */}
-                  <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
+                  <div className="hidden sm:flex absolute inset-0 bg-black/15 opacity-0 group-hover:opacity-100 transition-opacity items-center justify-center pointer-events-none">
                     <span className="inline-flex items-center gap-1.5 bg-white/95 text-neutral-900 text-xs font-semibold px-3 py-1.5 rounded-full shadow-lg">
                       <Eye className="w-3.5 h-3.5" />
-                      Vista Rápida
+                      Ver Producto
                     </span>
                   </div>
                 </div>
 
-                {/* Título y Marca */}
+                {/* Título */}
                 <div className="text-center space-y-1 mb-2">
-                  <p className="text-[11px] text-neutral-600 font-medium tracking-wider uppercase">
-                    {item.brand}
-                  </p>
-                  <h3 className="font-serif font-bold text-sm sm:text-base text-neutral-900 group-hover:text-[#c69238] transition-colors line-clamp-1">
+                  <h3 className="font-serif font-bold text-sm sm:text-base text-neutral-900 group-hover:text-[#9e7225] transition-colors line-clamp-1">
                     {item.title}
                   </h3>
                 </div>
 
-                {/* Calificación por estrellas */}
-                <div className="flex items-center justify-center gap-1 mb-2.5">
+                {/* Estrellas y Reseñas */}
+                <div className="flex items-center justify-center gap-1 mb-2">
                   <div className="flex items-center text-[#eab308]">
                     {[...Array(5)].map((_, i) => (
                       <Star
@@ -135,16 +145,13 @@ export default function FragranceNoirBestSellers({
                       />
                     ))}
                   </div>
-                  <span className="text-[11px] text-neutral-700 font-bold ml-1">
-                    {item.rating}
-                  </span>
-                  <span className="text-[10px] text-neutral-400">
+                  <span className="text-[11px] text-neutral-700 font-semibold ml-1">
                     ({item.reviewsCount})
                   </span>
                 </div>
 
                 {/* Precio */}
-                <div className="flex items-center justify-center gap-2 mb-3">
+                <div className="flex items-center justify-center gap-2 mb-4">
                   <span className="text-sm sm:text-base font-bold text-neutral-900">
                     {formatCurrency(item.price)}
                   </span>
@@ -162,7 +169,7 @@ export default function FragranceNoirBestSellers({
                 className={`w-full py-2.5 px-3 rounded-full text-xs font-semibold flex items-center justify-center gap-2 transition-all duration-200 active:scale-95 cursor-pointer ${
                   addedAnimation[item.id]
                     ? 'bg-emerald-600 text-white'
-                    : 'bg-neutral-900 hover:bg-neutral-800 text-white shadow-sm'
+                    : 'bg-neutral-950 hover:bg-neutral-800 text-white shadow-sm'
                 }`}
               >
                 {addedAnimation[item.id] ? (

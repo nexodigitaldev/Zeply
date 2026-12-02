@@ -10,7 +10,7 @@ import FragranceNoirTrustBar from './FragranceNoirTrustBar';
 import FragranceNoirFooter from './FragranceNoirFooter';
 import FragranceNoirPDP from './FragranceNoirPDP';
 import FragranceNoirCartDrawer from './FragranceNoirCartDrawer';
-import { noirBestSellers } from './defaultNoirData';
+import { noirBestSellers, noirCatalogProducts } from './defaultNoirData';
 
 // Icono oficial de WhatsApp con diseño y color auténticos
 const OfficialWhatsAppIcon = () => (
@@ -25,6 +25,7 @@ export default function FragranceNoirLanding({ store = null }) {
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [activeCategoryFilter, setActiveCategoryFilter] = useState(null);
+  const [showAllCatalog, setShowAllCatalog] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
 
   // Notificación flotante suave
@@ -105,10 +106,25 @@ export default function FragranceNoirLanding({ store = null }) {
     window.open(`https://wa.me/${storePhone}?text=${msg}`, '_blank');
   };
 
+  const displayedProducts = React.useMemo(() => {
+    const basePool = showAllCatalog || searchTerm || activeCategoryFilter ? noirCatalogProducts : noirBestSellers;
+    return basePool.filter((item) => {
+      const matchesSearch =
+        !searchTerm ||
+        item.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        item.brand.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesCat =
+        !activeCategoryFilter ||
+        item.category === activeCategoryFilter ||
+        (activeCategoryFilter === 'ofertas' && (item.badgeType === 'red' || item.comparePrice));
+      return matchesSearch && matchesCat;
+    });
+  }, [showAllCatalog, searchTerm, activeCategoryFilter]);
+
   const totalCartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
 
   return (
-    <div className="min-h-screen bg-white text-neutral-900 selection:bg-[#c69238] selection:text-white font-sans">
+    <div className="min-h-screen bg-[#faf7f2] text-neutral-900 selection:bg-[#c69238] selection:text-white font-sans">
       
       {/* 1. BARRA SUPERIOR EDITORIAL */}
       <FragranceNoirTopBar />
@@ -142,10 +158,20 @@ export default function FragranceNoirLanding({ store = null }) {
 
       {/* 5. LOS MÁS VENDIDOS: 4 TARJETAS CON RATING, BADGES Y BOTÓN CARRITO */}
       <FragranceNoirBestSellers
+        products={displayedProducts}
+        isExpanded={showAllCatalog || Boolean(searchTerm || activeCategoryFilter)}
+        activeFilterLabel={searchTerm || activeCategoryFilter}
+        onClearFilters={() => {
+          setSearchTerm('');
+          setActiveCategoryFilter(null);
+          setShowAllCatalog(false);
+        }}
         onAddToCart={(product) => handleAddToCart(product, 1, '100ml')}
         onOpenQuickView={(product) => setSelectedProduct(product)}
         onViewAll={() => {
           setActiveCategoryFilter(null);
+          setSearchTerm('');
+          setShowAllCatalog((prev) => !prev);
           document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' });
         }}
       />

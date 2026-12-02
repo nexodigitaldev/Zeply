@@ -6,23 +6,32 @@ export default function FragranceNoirPromoBanners({ onSelectPromo }) {
   const { left, right } = noirPromoBanners;
 
   return (
-    <section id="ofertas" className="py-12 sm:py-16 bg-white">
+    <section id="ofertas" className="py-10 sm:py-14 bg-[#faf7f2]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+
           {/* ============================================================== */}
-          {/* BANNER 1: HASTA 50% OFF EN FRAGANCIAS SELECCIONADAS            */}
+          {/* BANNER IZQUIERDO: OSCURO VOLCÁNICO - HASTA 50% OFF              */}
           {/* ============================================================== */}
           <div
             onClick={() => onSelectPromo?.('oferta-50')}
-            className="group relative rounded-2xl overflow-hidden bg-[#0a0a0c] text-white p-6 sm:p-8 flex items-center justify-between min-h-[220px] sm:min-h-[250px] shadow-lg border border-neutral-800 cursor-pointer transition-transform duration-300 hover:scale-[1.01]"
+            className="group relative rounded-2xl overflow-hidden bg-[#050608] text-white min-h-[220px] sm:min-h-[250px] shadow-lg border border-neutral-800 cursor-pointer flex items-center"
           >
-            {/* Contenido Editorial */}
-            <div className="relative z-10 max-w-[55%] space-y-2">
-              <span className="text-xs sm:text-sm font-light tracking-widest uppercase text-neutral-400">
+            {/* Imagen de fondo full bleed */}
+            <img
+              src={left.image}
+              alt={left.brandName}
+              className="absolute inset-0 w-full h-full object-cover object-right transition-transform duration-700 group-hover:scale-105"
+              loading="lazy"
+            />
+            {/* Gradiente de lectura oscuro izquierdo */}
+            <div className="absolute inset-0 bg-gradient-to-r from-[#050608] via-[#050608]/85 to-transparent" />
+
+            <div className="relative z-10 p-6 sm:p-9 max-w-[65%] space-y-2">
+              <span className="block font-serif italic text-lg sm:text-xl text-[#d4a853]">
                 {left.tag}
               </span>
-              <h3 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-bold text-white tracking-tight leading-none">
+              <h3 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-bold text-[#e5be79] tracking-tight leading-none">
                 {left.title}
               </h3>
               <p className="text-xs sm:text-sm text-neutral-300 font-light">
@@ -30,61 +39,43 @@ export default function FragranceNoirPromoBanners({ onSelectPromo }) {
               </p>
 
               <div className="pt-3">
-                <span className="inline-flex items-center gap-2 px-5 py-2 rounded-full border border-white/50 text-xs font-medium text-white group-hover:border-[#c69238] group-hover:text-[#c69238] transition-colors bg-white/5 backdrop-blur-sm">
+                <span className="inline-flex items-center gap-2 px-5 py-2 rounded-full border border-[#c69238]/70 text-xs font-medium text-white group-hover:bg-[#c69238] group-hover:text-neutral-950 transition-all bg-black/40 backdrop-blur-sm">
                   <span>{left.buttonText.replace(' →', '')}</span>
                   <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" />
                 </span>
               </div>
             </div>
-
-            {/* Imagen del frasco de lujo YSL */}
-            <div className="absolute right-0 top-0 bottom-0 w-[45%] overflow-hidden flex items-center justify-center">
-              <img
-                src={left.image}
-                alt={left.brandName}
-                className="w-full h-full object-cover object-center filter contrast-[1.1] transition-transform duration-500 group-hover:scale-108"
-                loading="lazy"
-              />
-              <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0c] via-transparent to-transparent" />
-            </div>
           </div>
 
           {/* ============================================================== */}
-          {/* BANNER 2: PERFUMES DE LUJO - ELEGANCIA EN CADA DETALLE         */}
+          {/* BANNER DERECHO: PIEDRA CLARA EDITORIAL - PERFUMES DE LUJO      */}
           {/* ============================================================== */}
           <div
             onClick={() => onSelectPromo?.('lujo-exclusivo')}
-            className="group relative rounded-2xl overflow-hidden bg-[#121318] text-white p-6 sm:p-8 flex items-center justify-between min-h-[220px] sm:min-h-[250px] shadow-lg border border-neutral-800 cursor-pointer transition-transform duration-300 hover:scale-[1.01]"
-            style={{
-              backgroundImage: 'radial-gradient(circle at 80% 50%, rgba(200, 155, 60, 0.15) 0%, transparent 60%)'
-            }}
+            className="group relative rounded-2xl overflow-hidden bg-[#dcdad5] text-neutral-900 min-h-[220px] sm:min-h-[250px] shadow-md border border-neutral-300/70 cursor-pointer flex items-center"
           >
-            {/* Contenido Editorial */}
-            <div className="relative z-10 max-w-[55%] space-y-2">
-              <h3 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-white tracking-tight leading-tight">
+            <img
+              src={right.image}
+              alt={right.brandName}
+              className="absolute inset-0 w-full h-full object-cover object-right transition-transform duration-700 group-hover:scale-105"
+              loading="lazy"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#dcdad5] via-[#dcdad5]/85 to-transparent" />
+
+            <div className="relative z-10 p-6 sm:p-9 max-w-[65%] space-y-2">
+              <h3 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-neutral-900 tracking-tight leading-tight">
                 {right.title}
               </h3>
-              <p className="text-xs sm:text-sm text-neutral-300 font-light">
+              <p className="text-xs sm:text-sm text-neutral-700 font-normal">
                 {right.subtitle}
               </p>
 
               <div className="pt-3">
-                <span className="inline-flex items-center gap-2 px-5 py-2 rounded-full border border-white/50 text-xs font-medium text-white group-hover:border-[#c69238] group-hover:text-[#c69238] transition-colors bg-white/5 backdrop-blur-sm">
+                <span className="inline-flex items-center gap-2 px-5 py-2 rounded-full border border-neutral-800/70 text-xs font-semibold text-neutral-900 group-hover:bg-neutral-900 group-hover:text-white transition-all bg-white/45 backdrop-blur-sm">
                   <span>{right.buttonText.replace(' →', '')}</span>
                   <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" />
                 </span>
               </div>
-            </div>
-
-            {/* Imagen del frasco de lujo Dior */}
-            <div className="absolute right-0 top-0 bottom-0 w-[45%] overflow-hidden flex items-center justify-center">
-              <img
-                src={right.image}
-                alt={right.brandName}
-                className="w-full h-full object-cover object-center filter contrast-[1.1] transition-transform duration-500 group-hover:scale-108"
-                loading="lazy"
-              />
-              <div className="absolute inset-0 bg-gradient-to-r from-[#121318] via-transparent to-transparent" />
             </div>
           </div>
 

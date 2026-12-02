@@ -1,212 +1,291 @@
 import React, { useEffect, useRef } from 'react';
 
 /**
- * SmokeCanvas - Motor de simulación de humo cinematográfico para Fragrance Lux Noir
- * 
- * Genera humo volumétrico orgánico, continuo, lento y realista con:
- * - Variación procedural de densidad, dispersión y expansión.
- * - Perturbación curl y reacción suave al cursor del usuario.
- * - Rendimiento optimizado mediante sprites off-screen en memoria (60 FPS sostenido).
- * - Detección de 'prefers-reduced-motion' y auto-regulación para dispositivos móviles.
+ * SmokeCanvas - Motor WebGL de Humo Volumétrico Cinematográfico (Domain-Warped fBm Shader)
+ *
+ * Renderiza humo orgánico en tiempo real mediante 2 niveles de Domain Warping sobre
+ * Ruido Fractal Browniano (fBm) de 5 octavas directamente en GPU:
+ * - Filamentos sedosos y volutas turbulentas continuas (cero loops, cero cortes).
+ * - Variación real de densidad, expansión, dispersión e iluminación lateral.
+ * - Concentrado detrás y alrededor del frasco para no opacar la tipografía izquierda.
+ * - Reacción fluida al cursor del usuario (viento y parallax).
+ * - Respeto estricto a `prefers-reduced-motion` y fallback automático a Canvas 2D.
  */
 export default function SmokeCanvas({
   mousePos = { x: 0, y: 0 },
-  density = 65,
-  colorScheme = 'noir', // 'noir' (blanco/gris humo sobre negro) | 'gold' | 'blue'
+  bottleCenterX = 0.68,
   className = ''
 }) {
   const canvasRef = useRef(null);
-  const animFrameRef = useRef(null);
-  const particlesRef = useRef([]);
-  const spritesRef = useRef([]);
-  const mouseWindRef = useRef({ x: 0, y: 0, targetX: 0, targetY: 0 });
-  const isReducedMotionRef = useRef(false);
+  const mouseTargetRef = useRef({ x: 0, y: 0 });
+  const mouseCurrentRef = useRef({ x: 0, y: 0 });
 
-  // Escuchar posición del cursor para generar una suave corriente de viento
   useEffect(() => {
-    mouseWindRef.current.targetX = mousePos.x * 0.45;
-    mouseWindRef.current.targetY = mousePos.y * 0.35;
+    mouseTargetRef.current = { x: mousePos.x, y: mousePos.y };
   }, [mousePos.x, mousePos.y]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d', { alpha: true });
-    if (!ctx) return;
 
-    // Detectar preferencias de accesibilidad
     const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    isReducedMotionRef.current = mediaQuery.matches;
+    const prefersReducedMotion = mediaQuery.matches;
 
-    // Ajustar resolución retina
-    let width = (canvas.width = canvas.parentElement.offsetWidth || window.innerWidth);
-    let height = (canvas.height = canvas.parentElement.offsetHeight || 650);
+    let animFrame = null;
+    let disposed = false;
 
-    const handleResize = () => {
+    const getPixelRatio = () => {
+      const isMobile = window.innerWidth < 768;
+      // Escala optimizada para mantener 60 FPS en GPU móvil y desktop sin sacrificar nitidez de humo
+      return isMobile ? 0.75 : Math.min(window.devicePixelRatio || 1, 1.25);
+    };
+
+    const resizeCanvas = () => {
       if (!canvas || !canvas.parentElement) return;
-      width = canvas.width = canvas.parentElement.offsetWidth;
-      height = canvas.height = canvas.parentElement.offsetHeight;
-    };
-    window.addEventListener('resize', handleResize);
-
-    // =========================================================================
-    // 1. GENERACIÓN DE SPRITES DE HUMO OFF-SCREEN (Cero cálculos de gradiente por frame)
-    // =========================================================================
-    const createSmokeSprite = (radius, opacityPeak = 0.22, tint = '225, 230, 238') => {
-      const offscreen = document.createElement('canvas');
-      offscreen.width = radius * 2;
-      offscreen.height = radius * 2;
-      const offCtx = offscreen.getContext('2d');
-
-      const grad = offCtx.createRadialGradient(radius, radius, 0, radius, radius, radius);
-      grad.addColorStop(0, `rgba(${tint}, ${opacityPeak})`);
-      grad.addColorStop(0.25, `rgba(${tint}, ${opacityPeak * 0.85})`);
-      grad.addColorStop(0.55, `rgba(${tint}, ${opacityPeak * 0.4})`);
-      grad.addColorStop(0.8, `rgba(${tint}, ${opacityPeak * 0.15})`);
-      grad.addColorStop(1, `rgba(${tint}, 0)`);
-
-      offCtx.fillStyle = grad;
-      offCtx.beginPath();
-      offCtx.arc(radius, radius, radius, 0, Math.PI * 2);
-      offCtx.fill();
-
-      return offscreen;
+      const dpr = getPixelRatio();
+      const w = canvas.parentElement.offsetWidth || window.innerWidth;
+      const h = canvas.parentElement.offsetHeight || 680;
+      canvas.width = Math.max(1, Math.floor(w * dpr));
+      canvas.height = Math.max(1, Math.floor(h * dpr));
     };
 
-    // Preparamos 4 variantes de bocanadas con diferentes diámetros y matices
-    spritesRef.current = [
-      createSmokeSprite(160, 0.22, '220, 226, 235'), // Pluma central densa
-      createSmokeSprite(220, 0.18, '205, 215, 228'), // Bocanada ancha de dispersión
-      createSmokeSprite(140, 0.24, '235, 238, 245'), // Filamento fino de alta definición
-      createSmokeSprite(280, 0.12, '180, 190, 205')  // Neblina de fondo ambiental
-    ];
+    resizeCanvas();
 
-    // =========================================================================
-    // 2. POOL DE PARTÍCULAS ORGÁNICAS
-    // =========================================================================
-    const isMobile = window.innerWidth < 768;
-    const maxParticles = isReducedMotionRef.current ? 12 : (isMobile ? Math.min(density, 35) : density);
+    // Intentar inicializar contexto WebGL para el shader procedural de humo
+    const gl = canvas.getContext('webgl', {
+      alpha: true,
+      premultipliedAlpha: false,
+      antialias: false,
+      powerPreference: 'high-performance'
+    });
 
-    const initParticle = (p = {}, isInitialWarmup = false) => {
-      // Emitter ubicado detrás del pedestal del perfume (70% - 85% de la altura, centrado horizontalmente)
-      const emitterCenterX = width * 0.52;
-      const emitterCenterY = height * 0.72;
+    if (gl) {
+      const vertexSrc = `
+        attribute vec2 a_position;
+        void main() {
+          gl_Position = vec4(a_position, 0.0, 1.0);
+        }
+      `;
 
-      p.x = emitterCenterX + (Math.random() - 0.5) * (width * 0.22);
-      p.y = isInitialWarmup
-        ? emitterCenterY - Math.random() * (height * 0.75) // Si es inicio, esparcir para no ver el canvas vacío
-        : emitterCenterY + (Math.random() - 0.5) * 40;
+      const fragmentSrc = `
+        precision highp float;
 
-      // Velocidad lenta y flotabilidad natural
-      p.vx = (Math.random() - 0.5) * 0.45;
-      p.vy = -(0.55 + Math.random() * 0.65); // Flotabilidad hacia arriba lenta
+        uniform vec2 u_resolution;
+        uniform float u_time;
+        uniform vec2 u_mouse;
+        uniform float u_centerX;
 
-      p.angle = Math.random() * Math.PI * 2;
-      p.vAngle = (Math.random() - 0.5) * 0.0035; // Rotación sutil y pausada
+        // Hash y ruido suave 2D
+        float hash(vec2 p) {
+          p = fract(p * vec2(123.34, 456.21));
+          p += dot(p, p + 45.32);
+          return fract(p.x * p.y);
+        }
 
-      p.scale = isInitialWarmup ? 0.6 + Math.random() * 1.2 : 0.25 + Math.random() * 0.25;
-      p.growth = 0.0018 + Math.random() * 0.0022; // Expansión constante conforme asciende
+        float noise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          float a = hash(i);
+          float b = hash(i + vec2(1.0, 0.0));
+          float c = hash(i + vec2(0.0, 1.0));
+          float d = hash(i + vec2(1.0, 1.0));
+          return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+        }
 
-      p.life = isInitialWarmup ? Math.random() : 0;
-      p.maxLife = 400 + Math.random() * 320; // Larga duración de vida para movimiento orgánico
-      p.peakAlpha = 0.45 + Math.random() * 0.4;
-      p.spriteIdx = Math.floor(Math.random() * spritesRef.current.length);
+        const mat2 rotMat = mat2(0.80, 0.60, -0.60, 0.80);
 
-      // Frecuencias para onda de turbulencia procedural
-      p.turbFreq = 0.0025 + Math.random() * 0.002;
-      p.turbPhase = Math.random() * Math.PI * 2;
+        float fbm(vec2 p) {
+          float v = 0.0;
+          float a = 0.5;
+          for (int i = 0; i < 5; i++) {
+            v += a * noise(p);
+            p = rotMat * p * 2.04 + vec2(17.1, 31.7);
+            a *= 0.5;
+          }
+          return v;
+        }
 
-      return p;
-    };
+        void main() {
+          vec2 uv = gl_FragCoord.xy / u_resolution.xy;
+          float aspect = u_resolution.x / max(u_resolution.y, 1.0);
 
-    particlesRef.current = [];
-    for (let i = 0; i < maxParticles; i++) {
-      particlesRef.current.push(initParticle({}, true));
+          // Espacio de coordenadas centrado en el eje del perfume (derecha en PC, centro en móvil)
+          vec2 p = vec2((uv.x - u_centerX) * aspect, uv.y - 0.12);
+
+          // Influencia sutil del cursor sobre el flujo de aire
+          vec2 mouseOffset = u_mouse * 0.012;
+          p -= mouseOffset * (0.4 + uv.y * 0.8);
+
+          // Ascenso lento y continuo con deriva diagonal natural
+          float t = u_time * 0.14;
+          vec2 flow = p * 2.15 + vec2(-t * 0.28, -t * 0.95);
+
+          // Nivel 1 de Domain Warping (corrientes principales)
+          vec2 q = vec2(
+            fbm(flow + vec2(0.0, 0.0)),
+            fbm(flow + vec2(5.2, 1.3))
+          );
+
+          // Nivel 2 de Domain Warping (volutas y filamentos sedosos)
+          vec2 r = vec2(
+            fbm(flow + 2.6 * q + vec2(1.7, 9.2) + 0.18 * t),
+            fbm(flow + 2.6 * q + vec2(8.3, 2.8) - 0.14 * t)
+          );
+
+          float f = fbm(flow + 2.35 * r);
+
+          // Realzar crestas y valles para simular filamentos reales de incienso/niebla
+          float filaments = smoothstep(0.22, 0.84, f);
+          float detail = smoothstep(0.35, 0.92, length(r) * 0.72);
+          float smokeDensity = mix(filaments, filaments * detail * 1.45, 0.55);
+
+          // Envolvente espacial: nace detrás del pedestal y se expande hacia arriba y a los lados
+          float plumeWidth = mix(0.34, 0.92, pow(clamp(uv.y, 0.0, 1.0), 0.75));
+          float horizMask = exp(-pow((uv.x - u_centerX) * aspect / plumeWidth, 2.0));
+          float vertMask = smoothstep(0.0, 0.18, uv.y) * smoothstep(1.05, 0.15, uv.y);
+
+          // Velo ambiental sutil en el centro-derecha para profundidad
+          float ambientMask = exp(-pow((uv.x - (u_centerX - 0.08)) * aspect / 1.15, 2.0)) * 0.38;
+          float spatialMask = clamp(horizMask * vertMask + ambientMask * vertMask, 0.0, 1.0);
+
+          // Proteger legibilidad del texto a la izquierda en pantallas anchas
+          float leftTextGuard = smoothstep(0.08, 0.42, uv.x);
+          if (u_centerX < 0.55) {
+            leftTextGuard = 1.0; // En móvil centrado
+          }
+
+          float alpha = smokeDensity * spatialMask * leftTextGuard;
+          alpha = clamp(pow(alpha, 1.08) * 0.78, 0.0, 0.85);
+
+          // Paleta de iluminación cinematográfica: gris plata frío + halo azul noche + destello dorado sutil
+          vec3 coolSmoke = vec3(0.76, 0.82, 0.90);
+          vec3 brightWisp = vec3(0.93, 0.95, 0.98);
+          vec3 goldRim = vec3(0.84, 0.67, 0.36);
+
+          vec3 col = mix(coolSmoke, brightWisp, smoothstep(0.45, 0.88, f));
+          // Toque cálido sutil cerca de la base / luz de contorno
+          float goldHint = smoothstep(0.55, 0.95, q.x) * (1.0 - uv.y * 0.75) * 0.24;
+          col = mix(col, goldRim, goldHint);
+
+          gl_FragColor = vec4(col * alpha, alpha);
+        }
+      `;
+
+      const compileShader = (type, source) => {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+          gl.deleteShader(shader);
+          return null;
+        }
+        return shader;
+      };
+
+      const vs = compileShader(gl.VERTEX_SHADER, vertexSrc);
+      const fs = compileShader(gl.FRAGMENT_SHADER, fragmentSrc);
+
+      if (vs && fs) {
+        const program = gl.createProgram();
+        gl.attachShader(program, vs);
+        gl.attachShader(program, fs);
+        gl.linkProgram(program);
+
+        if (gl.getProgramParameter(program, gl.LINK_STATUS)) {
+          gl.useProgram(program);
+
+          const buffer = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+          gl.bufferData(
+            gl.ARRAY_BUFFER,
+            new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
+            gl.STATIC_DRAW
+          );
+
+          const posLoc = gl.getAttribLocation(program, 'a_position');
+          gl.enableVertexAttribArray(posLoc);
+          gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+          const resLoc = gl.getUniformLocation(program, 'u_resolution');
+          const timeLoc = gl.getUniformLocation(program, 'u_time');
+          const mouseLoc = gl.getUniformLocation(program, 'u_mouse');
+          const centerXLoc = gl.getUniformLocation(program, 'u_centerX');
+
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+          const startTime = performance.now();
+
+          const handleResize = () => {
+            resizeCanvas();
+            gl.viewport(0, 0, canvas.width, canvas.height);
+          };
+          window.addEventListener('resize', handleResize);
+          gl.viewport(0, 0, canvas.width, canvas.height);
+
+          const renderGL = (now) => {
+            if (disposed) return;
+
+            mouseCurrentRef.current.x += (mouseTargetRef.current.x - mouseCurrentRef.current.x) * 0.06;
+            mouseCurrentRef.current.y += (mouseTargetRef.current.y - mouseCurrentRef.current.y) * 0.06;
+
+            const elapsed = prefersReducedMotion ? 12.0 : (now - startTime) * 0.001 + 10.0;
+            const effectiveCenterX = window.innerWidth < 1024 ? 0.5 : bottleCenterX;
+
+            gl.clearColor(0, 0, 0, 0);
+            gl.clear(gl.COLOR_BUFFER_BIT);
+            gl.uniform2f(resLoc, canvas.width, canvas.height);
+            gl.uniform1f(timeLoc, elapsed);
+            gl.uniform2f(mouseLoc, mouseCurrentRef.current.x, mouseCurrentRef.current.y);
+            gl.uniform1f(centerXLoc, effectiveCenterX);
+            gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+            if (!prefersReducedMotion) {
+              animFrame = requestAnimationFrame(renderGL);
+            }
+          };
+
+          animFrame = requestAnimationFrame(renderGL);
+
+          return () => {
+            disposed = true;
+            window.removeEventListener('resize', handleResize);
+            if (animFrame) cancelAnimationFrame(animFrame);
+            gl.deleteProgram(program);
+            gl.deleteShader(vs);
+            gl.deleteShader(fs);
+            gl.deleteBuffer(buffer);
+          };
+        }
+      }
     }
 
-    // =========================================================================
-    // 3. BUCLE DE RENDERIZADO Y TURBULENCIA CONTINUA
-    // =========================================================================
-    let time = 0;
-    let lastTime = performance.now();
+    // Fallback en Canvas 2D si WebGL no estuviera disponible
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return undefined;
 
-    const render = (now) => {
-      const dt = Math.min((now - lastTime) / 1000, 0.1);
-      lastTime = now;
-      time += dt;
+    const handleResize2D = () => resizeCanvas();
+    window.addEventListener('resize', handleResize2D);
 
-      // Inercia suave en la reacción al cursor (viento simulado)
-      mouseWindRef.current.x += (mouseWindRef.current.targetX - mouseWindRef.current.x) * 0.05;
-      mouseWindRef.current.y += (mouseWindRef.current.targetY - mouseWindRef.current.y) * 0.05;
-
-      ctx.clearRect(0, 0, width, height);
-
-      // Renderizar partículas con modo de fusión screen para emular iluminación cinematográfica
-      ctx.globalCompositeOperation = 'screen';
-
-      const particles = particlesRef.current;
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
-
-        if (!isReducedMotionRef.current) {
-          p.life += 1;
-
-          // Física de turbulencia (vórtice suave tipo curl noise)
-          const curlX = Math.cos(p.y * p.turbFreq + time * 0.7 + p.turbPhase) * 0.35;
-          const curlY = Math.sin(p.x * p.turbFreq + time * 0.5) * 0.15;
-
-          p.x += (p.vx + curlX + mouseWindRef.current.x) * (dt * 60);
-          p.y += (p.vy + curlY + mouseWindRef.current.y * 0.4) * (dt * 60);
-          p.angle += p.vAngle;
-          p.scale += p.growth;
-
-          // Si superó su tiempo de vida o salió del encuadre, renacer en el pedestal
-          if (p.life >= p.maxLife || p.y < -150 || p.x < -150 || p.x > width + 150) {
-            initParticle(p, false);
-          }
-        }
-
-        // Curva de opacidad orgánica: suave entrada (fade-in), expansión sostenida y dispersión final
-        const progress = p.life / p.maxLife;
-        let alpha = 0;
-        if (progress < 0.22) {
-          alpha = (progress / 0.22) * p.peakAlpha;
-        } else if (progress < 0.65) {
-          alpha = p.peakAlpha;
-        } else {
-          alpha = (1 - (progress - 0.65) / 0.35) * p.peakAlpha;
-        }
-
-        const sprite = spritesRef.current[p.spriteIdx];
-        if (sprite && alpha > 0.005) {
-          ctx.save();
-          ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-          ctx.translate(p.x, p.y);
-          ctx.rotate(p.angle);
-          const drawW = sprite.width * p.scale;
-          const drawH = sprite.height * p.scale;
-          ctx.drawImage(sprite, -drawW / 2, -drawH / 2, drawW, drawH);
-          ctx.restore();
-        }
-      }
-
-      ctx.globalCompositeOperation = 'source-over';
-
-      if (!isReducedMotionRef.current) {
-        animFrameRef.current = requestAnimationFrame(render);
-      }
+    const drawStaticFallback = () => {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      const grad = ctx.createRadialGradient(w * 0.68, h * 0.55, 20, w * 0.68, h * 0.55, w * 0.42);
+      grad.addColorStop(0, 'rgba(200, 212, 228, 0.24)');
+      grad.addColorStop(0.5, 'rgba(130, 145, 170, 0.10)');
+      grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
     };
-
-    // Iniciar loop
-    animFrameRef.current = requestAnimationFrame(render);
+    drawStaticFallback();
 
     return () => {
-      window.removeEventListener('resize', handleResize);
-      if (animFrameRef.current) {
-        cancelAnimationFrame(animFrameRef.current);
-      }
+      disposed = true;
+      window.removeEventListener('resize', handleResize2D);
     };
-  }, [density, colorScheme]);
+  }, [bottleCenterX]);
 
   return (
     <canvas

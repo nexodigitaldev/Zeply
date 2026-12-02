@@ -6,8 +6,8 @@ const brands = [
     id: 'chanel',
     name: 'CHANEL',
     logoSvg: (
-      <svg className="h-6 w-auto fill-current" viewBox="0 0 100 24">
-        <text x="50" y="18" textAnchor="middle" fontFamily="Didot, 'Cinzel', serif" fontSize="20" letterSpacing="4" fontWeight="bold">CHANEL</text>
+      <svg className="h-6 w-auto fill-current" viewBox="0 0 120 24">
+        <text x="60" y="18" textAnchor="middle" fontFamily="Didot, 'Cinzel', serif" fontSize="20" letterSpacing="4" fontWeight="bold">CHANEL</text>
       </svg>
     )
   },
@@ -15,8 +15,8 @@ const brands = [
     id: 'dior',
     name: 'DIOR',
     logoSvg: (
-      <svg className="h-6 w-auto fill-current" viewBox="0 0 80 24">
-        <text x="40" y="18" textAnchor="middle" fontFamily="'Bodoni MT', Didot, serif" fontSize="22" letterSpacing="5" fontWeight="bold">DIOR</text>
+      <svg className="h-6 w-auto fill-current" viewBox="0 0 90 24">
+        <text x="45" y="18" textAnchor="middle" fontFamily="'Bodoni MT', Didot, serif" fontSize="22" letterSpacing="5" fontWeight="bold">DIOR</text>
       </svg>
     )
   },
@@ -24,8 +24,8 @@ const brands = [
     id: 'versace',
     name: 'VERSACE',
     logoSvg: (
-      <svg className="h-6 w-auto fill-current" viewBox="0 0 120 24">
-        <text x="60" y="18" textAnchor="middle" fontFamily="Futura, 'Helvetica Neue', sans-serif" fontSize="17" letterSpacing="6" fontWeight="bold">VERSACE</text>
+      <svg className="h-6 w-auto fill-current" viewBox="0 0 140 24">
+        <text x="70" y="18" textAnchor="middle" fontFamily="Futura, 'Helvetica Neue', sans-serif" fontSize="17" letterSpacing="5" fontWeight="bold">VERSACE</text>
       </svg>
     )
   },
@@ -33,8 +33,8 @@ const brands = [
     id: 'paco-rabanne',
     name: 'paco rabanne',
     logoSvg: (
-      <svg className="h-6 w-auto fill-current" viewBox="0 0 130 24">
-        <text x="65" y="18" textAnchor="middle" fontFamily="'Courier New', Courier, monospace" fontSize="16" letterSpacing="2" fontWeight="bold">paco rabanne</text>
+      <svg className="h-6 w-auto fill-current" viewBox="0 0 175 24">
+        <text x="87.5" y="18" textAnchor="middle" fontFamily="'Courier New', Courier, monospace" fontSize="16" letterSpacing="2" fontWeight="bold">paco rabanne</text>
       </svg>
     )
   },
@@ -42,8 +42,8 @@ const brands = [
     id: 'ysl',
     name: 'YVES SAINT LAURENT',
     logoSvg: (
-      <svg className="h-6 w-auto fill-current" viewBox="0 0 70 24">
-        <text x="35" y="18" textAnchor="middle" fontFamily="Didot, serif" fontSize="21" letterSpacing="3" fontWeight="bold">YSL</text>
+      <svg className="h-6 w-auto fill-current" viewBox="0 0 80 24">
+        <text x="40" y="18" textAnchor="middle" fontFamily="Didot, serif" fontSize="21" letterSpacing="3" fontWeight="bold">YSL</text>
       </svg>
     )
   },
@@ -51,8 +51,8 @@ const brands = [
     id: 'calvin-klein',
     name: 'Calvin Klein',
     logoSvg: (
-      <svg className="h-6 w-auto fill-current" viewBox="0 0 120 24">
-        <text x="60" y="18" textAnchor="middle" fontFamily="Futura, sans-serif" fontSize="17" letterSpacing="1" fontWeight="300">Calvin Klein</text>
+      <svg className="h-6 w-auto fill-current" viewBox="0 0 140 24">
+        <text x="70" y="18" textAnchor="middle" fontFamily="Futura, sans-serif" fontSize="17" letterSpacing="1" fontWeight="300">Calvin Klein</text>
       </svg>
     )
   },
@@ -60,8 +60,8 @@ const brands = [
     id: 'boss',
     name: 'BOSS',
     logoSvg: (
-      <svg className="h-6 w-auto fill-current" viewBox="0 0 80 24">
-        <text x="40" y="18" textAnchor="middle" fontFamily="Impact, Arial Black, sans-serif" fontSize="20" letterSpacing="3">BOSS</text>
+      <svg className="h-6 w-auto fill-current" viewBox="0 0 95 24">
+        <text x="47.5" y="18" textAnchor="middle" fontFamily="Impact, Arial Black, sans-serif" fontSize="20" letterSpacing="3">BOSS</text>
       </svg>
     )
   }
@@ -78,7 +78,7 @@ export default function FragranceNoirBrandCarousel({ onSelectBrand }) {
   };
 
   return (
-    <section id="marcas" className="py-12 bg-white border-t border-neutral-100">
+    <section id="marcas" className="py-12 bg-[#faf7f2] border-t border-neutral-200/70">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Cabecera con título tipográfico y líneas finas */}
@@ -102,10 +102,10 @@ export default function FragranceNoirBrandCarousel({ onSelectBrand }) {
             <ChevronLeft className="w-4 h-4" />
           </button>
 
-          {/* Contenedor horizontal scrolleable */}
+          {/* Contenedor horizontal scrolleable con margen lateral para flechas */}
           <div
             ref={scrollContainerRef}
-            className="flex items-center justify-between gap-8 sm:gap-12 overflow-x-auto scrollbar-none py-4 w-full px-2"
+            className="flex items-center justify-between gap-8 sm:gap-12 overflow-x-auto scrollbar-none py-4 w-full px-4 sm:px-10"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
             {brands.map((brand) => (

@@ -1,327 +1,280 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import gsap from 'gsap';
 import SmokeCanvas from './SmokeCanvas';
-import { noirHeroData } from './defaultNoirData';
+import { noirHeroSlides } from './defaultNoirData';
 
 export default function FragranceNoirHero({ onExploreClick }) {
   const heroRef = useRef(null);
-  const textGroupRef = useRef(null);
-  const bottleContainerRef = useRef(null);
-  const bottleImgRef = useRef(null);
-  const pedestalRef = useRef(null);
+  const sceneLayerRef = useRef(null);
+  const stoneGlowRef = useRef(null);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
 
-  const slides = [
-    {
-      id: '01',
-      eyebrow: 'PERFUMES DE ALTA GAMA',
-      titlePart1: 'Define tu',
-      titlePart2: 'esencia',
-      subtitle: 'Fragancias que dejan huella',
-      name: 'Bleu de Chanel',
-      brand: 'CHANEL PARIS',
-      concentration: 'Eau de Parfum • 100ml',
-      image: 'https://images.unsplash.com/photo-1523293182086-7651a899d37f?w=1000&auto=format&fit=crop&q=90',
-      glowColor: 'rgba(30, 60, 110, 0.45)'
-    },
-    {
-      id: '02',
-      eyebrow: 'SEDUCCIÓN NOCTURNA',
-      titlePart1: 'El poder de la',
-      titlePart2: 'noche',
-      subtitle: 'La firma olfativa que impone tu presencia',
-      name: 'Sauvage Dior',
-      brand: 'DIOR',
-      concentration: 'Parfum Concentré • 100ml',
-      image: 'https://images.unsplash.com/photo-1594035910387-fea47794261f?w=1000&auto=format&fit=crop&q=90',
-      glowColor: 'rgba(50, 40, 80, 0.45)'
-    },
-    {
-      id: '03',
-      eyebrow: 'LUJO EN ORO PURO',
-      titlePart1: 'Desafía cada',
-      titlePart2: 'límite',
-      subtitle: 'Notas amaderadas y especias magnéticas',
-      name: '1 Million Elixir',
-      brand: 'PACO RABANNE',
-      concentration: 'Parfum Intense • 100ml',
-      image: 'https://images.unsplash.com/photo-1547887537-6158d64c35b3?w=1000&auto=format&fit=crop&q=90',
-      glowColor: 'rgba(180, 130, 40, 0.4)'
-    }
-  ];
-
-  const activeData = slides[currentSlide];
+  const slides = noirHeroSlides;
+  const activeData = slides[currentSlide] || slides[0];
 
   // =========================================================================
-  // 1. ANIMACIÓN DE ENTRADA CON GSAP TIMELINE
+  // 1. COORDINACIÓN CINEMATOGRÁFICA GSAP (RESPETA prefers-reduced-motion)
   // =========================================================================
   useEffect(() => {
-    const ctx = gsap.context(() => {
+    const mm = gsap.matchMedia();
+
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
       const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
 
-      // Animación de textos
       tl.fromTo(
         '.gsap-noir-eyebrow',
-        { opacity: 0, y: -20, letterSpacing: '4px' },
-        { opacity: 1, y: 0, letterSpacing: '3px', duration: 0.9 }
+        { opacity: 0, y: -14 },
+        { opacity: 1, y: 0, duration: 0.75 }
       )
         .fromTo(
           '.gsap-noir-title',
-          { opacity: 0, y: 35, scale: 0.96 },
-          { opacity: 1, y: 0, scale: 1, duration: 1.1 },
-          '-=0.6'
+          { opacity: 0, y: 28 },
+          { opacity: 1, y: 0, duration: 0.95 },
+          '-=0.5'
         )
         .fromTo(
           '.gsap-noir-sub',
-          { opacity: 0, y: 20 },
-          { opacity: 1, y: 0, duration: 0.8 },
-          '-=0.7'
+          { opacity: 0, y: 18 },
+          { opacity: 1, y: 0, duration: 0.75 },
+          '-=0.65'
         )
         .fromTo(
           '.gsap-noir-cta',
-          { opacity: 0, scale: 0.9, y: 15 },
-          { opacity: 1, scale: 1, y: 0, duration: 0.8 },
-          '-=0.6'
+          { opacity: 0, y: 14, scale: 0.96 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.7 },
+          '-=0.55'
         )
         .fromTo(
           '.gsap-noir-pagination',
           { opacity: 0 },
-          { opacity: 1, duration: 0.7 },
-          '-=0.5'
+          { opacity: 1, duration: 0.6 },
+          '-=0.45'
         );
 
-      // Entrada del frasco de perfume elevándose con iluminación dramática
-      tl.fromTo(
-        bottleContainerRef.current,
-        { opacity: 0, y: 60, scale: 0.92, filter: 'brightness(0.6)' },
-        { opacity: 1, y: 0, scale: 1, filter: 'brightness(1)', duration: 1.4, ease: 'power2.out' },
-        '-=1.2'
-      );
+      if (sceneLayerRef.current) {
+        tl.fromTo(
+          sceneLayerRef.current,
+          { opacity: 0, scale: 1.03, y: 18 },
+          { opacity: 1, scale: 1.0, y: 0, duration: 1.3, ease: 'power2.out' },
+          0.1
+        );
+      }
+    });
 
-      // Respiración sutil continua del frasco (float effect)
-      gsap.to(bottleImgRef.current, {
-        y: -10,
-        rotation: 0.5,
-        duration: 4,
-        repeat: -1,
-        yoyo: true,
-        ease: 'sine.inOut'
-      });
-    }, heroRef);
-
-    return () => ctx.revert();
+    return () => mm.revert();
   }, [currentSlide]);
 
   // =========================================================================
-  // 2. PARALLAX SUAVE AL MOVIMIENTO DEL CURSOR
+  // 2. PARALLAX SUTIL EN ESCENA, LUZ DE PIEDRA Y HUMO AL MOVER EL CURSOR
   // =========================================================================
   const handleMouseMove = (e) => {
     if (!heroRef.current) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
     const rect = heroRef.current.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
 
-    setMousePos({ x: x * 35, y: y * 25 });
+    setMousePos({ x: nx * 24, y: ny * 18 });
 
-    if (bottleContainerRef.current) {
-      gsap.to(bottleContainerRef.current, {
-        x: x * 22,
-        y: y * 16,
-        rotationY: x * 8,
-        rotationX: -y * 6,
-        duration: 0.8,
-        ease: 'power2.out'
+    if (sceneLayerRef.current) {
+      gsap.to(sceneLayerRef.current, {
+        x: nx * -18,
+        y: ny * -12,
+        duration: 0.9,
+        ease: 'power2.out',
+        overwrite: 'auto'
       });
     }
 
-    if (pedestalRef.current) {
-      gsap.to(pedestalRef.current, {
-        x: x * 10,
-        y: y * 8,
-        duration: 1,
+    if (stoneGlowRef.current) {
+      gsap.to(stoneGlowRef.current, {
+        x: nx * 20,
+        y: ny * 14,
+        duration: 1.1,
+        ease: 'power2.out',
+        overwrite: 'auto'
+      });
+    }
+  };
+
+  const handleMouseLeave = () => {
+    setMousePos({ x: 0, y: 0 });
+    if (sceneLayerRef.current) {
+      gsap.to(sceneLayerRef.current, {
+        x: 0,
+        y: 0,
+        duration: 1.0,
         ease: 'power2.out'
       });
     }
   };
 
-  const handleNextSlide = () => {
-    setCurrentSlide((prev) => (prev + 1) % slides.length);
-  };
-
-  const handlePrevSlide = () => {
-    setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
-  };
+  const handleNextSlide = () => setCurrentSlide((prev) => (prev + 1) % slides.length);
+  const handlePrevSlide = () => setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
 
   return (
     <section
       ref={heroRef}
       onMouseMove={handleMouseMove}
-      className="relative min-h-[640px] lg:min-h-[720px] bg-[#07080b] text-white overflow-hidden flex items-center select-none"
-      style={{
-        backgroundImage: `
-          radial-gradient(circle at 72% 52%, ${activeData.glowColor} 0%, rgba(10, 12, 18, 0.85) 45%, #07080b 80%),
-          radial-gradient(circle at 20% 30%, rgba(200, 155, 60, 0.04) 0%, transparent 60%)
-        `
-      }}
+      onMouseLeave={handleMouseLeave}
+      className="relative min-h-[580px] sm:min-h-[630px] lg:min-h-[680px] bg-[#050608] text-white overflow-hidden flex items-center select-none"
     >
-      {/* 1. MOTOR DE HUMO CINEMATOGRÁFICO DE FONDO */}
-      <SmokeCanvas mousePos={mousePos} density={60} />
-
-      {/* Sutil textura de granulado / viñeta cinematográfica */}
+      {/* CAPA 0: RESPLANDOR AMBIENTAL TRAS LA PIEDRA Y EL FRASCO */}
       <div
-        className="absolute inset-0 pointer-events-none opacity-25 z-10"
+        ref={stoneGlowRef}
+        className="absolute inset-0 pointer-events-none z-0"
         style={{
-          background: 'radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.85) 100%)'
+          background: `radial-gradient(circle at 68% 52%, ${activeData.glowColor} 0%, rgba(12, 16, 26, 0.55) 40%, #050608 75%)`
         }}
       />
 
-      <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-12 lg:py-20">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          
-          {/* ================================================================ */}
-          {/* COLUMNA IZQUIERDA: CONTENIDO EDITORIAL DE LUJO                   */}
-          {/* ================================================================ */}
-          <div ref={textGroupRef} className="lg:col-span-6 z-30 space-y-6 text-center lg:text-left">
-            {/* Tagline / Eyebrow */}
-            <div className="gsap-noir-eyebrow flex items-center justify-center lg:justify-start gap-3">
-              <span className="h-[1px] w-8 bg-[#c69238]" />
-              <span className="text-xs sm:text-sm font-semibold tracking-[0.25em] text-[#d4a853] uppercase">
-                {activeData.eyebrow}
-              </span>
-              <span className="h-[1px] w-8 bg-[#c69238]" />
-            </div>
+      {/* CAPA 1: MOTOR WEBGL DE HUMO VOLUMÉTRICO ORGÁNICO (DETRÁS DEL PERFUME) */}
+      <SmokeCanvas mousePos={mousePos} bottleCenterX={0.68} className="z-10 opacity-95" />
 
-            {/* Título Principal Tipográfico: "Define tu esencia" */}
-            <h1 className="gsap-noir-title text-5xl sm:text-6xl lg:text-7xl font-serif tracking-tight leading-[1.08] text-white">
-              {activeData.titlePart1}{' '}
-              <span
-                className="italic font-normal text-[#e2b467]"
-                style={{
-                  fontFamily: 'Playfair Display, Didot, Georgia, serif',
-                  textShadow: '0 0 25px rgba(226, 180, 103, 0.35)'
-                }}
-              >
-                {activeData.titlePart2}
-              </span>
-            </h1>
+      {/* CAPA 2: SUTIL ESCUDO DE CONTRASTE EN LA SILUETA CENTRAL DEL VIDRIO */}
+      <div
+        className="hidden lg:block absolute inset-0 pointer-events-none z-[12]"
+        style={{
+          background: 'radial-gradient(ellipse 14% 28% at 70% 50%, rgba(5, 6, 8, 0.52) 0%, transparent 100%)'
+        }}
+      />
 
-            {/* Subtítulo */}
-            <p className="gsap-noir-sub text-base sm:text-lg text-neutral-300 font-light max-w-lg mx-auto lg:mx-0 leading-relaxed">
-              {activeData.subtitle}
-            </p>
+      {/* CAPA 3: ESCENA COMPLETA INTEGRADA (BOTELLA SOBRE ROCA VOLCÁNICA, SIN CAJA NI BORDES) */}
+      <div
+        ref={sceneLayerRef}
+        className="absolute inset-0 z-20 pointer-events-none overflow-hidden flex justify-end items-end"
+      >
+        <img
+          src={activeData.image}
+          alt={activeData.name}
+          className="w-full h-full object-cover object-[72%_40%] sm:object-[75%_38%] lg:object-[82%_36%] opacity-95"
+          style={{
+            mixBlendMode: 'screen',
+            WebkitMaskImage:
+              'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 36%, rgba(0,0,0,1) 58%, rgba(0,0,0,1) 100%)',
+            maskImage:
+              'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 36%, rgba(0,0,0,1) 58%, rgba(0,0,0,1) 100%)'
+          }}
+          loading="eager"
+        />
+      </div>
 
-            {/* Botón CTA Dorado de Lujo */}
-            <div className="gsap-noir-cta pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
-              <a
-                href="#catalogo"
-                onClick={onExploreClick}
-                className="group relative inline-flex items-center gap-3 px-8 py-3.5 rounded-full text-sm font-semibold text-neutral-950 transition-all duration-300 transform hover:scale-[1.03] active:scale-[0.98] shadow-lg shadow-[#c69238]/20"
-                style={{
-                  background: 'linear-gradient(135deg, #e8be74 0%, #c69238 60%, #9e7225 100%)'
-                }}
-              >
-                <span>Comprar Ahora</span>
-                <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
-                <span className="absolute inset-0 rounded-full bg-white opacity-0 group-hover:opacity-15 transition-opacity" />
-              </a>
-            </div>
+      {/* CAPA 4: VOLUTAS DELANTERAS MUY SUTILES EN LA BASE DE PIEDRA */}
+      <div
+        className="absolute inset-0 pointer-events-none z-[24]"
+        style={{
+          WebkitMaskImage:
+            'linear-gradient(to top, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.22) 24%, transparent 52%)',
+          maskImage:
+            'linear-gradient(to top, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.22) 24%, transparent 52%)'
+        }}
+      >
+        <SmokeCanvas mousePos={mousePos} bottleCenterX={0.68} className="opacity-35" />
+      </div>
 
-            {/* Paginador Estilo Editorial: 01 — 02 03  < > */}
-            <div className="gsap-noir-pagination pt-4 flex items-center justify-center lg:justify-start gap-5 text-sm text-neutral-400">
-              <div className="flex items-center gap-2 tracking-widest font-mono text-xs">
-                {slides.map((s, idx) => (
-                  <button
-                    key={s.id}
-                    onClick={() => setCurrentSlide(idx)}
-                    className={`transition-colors duration-200 cursor-pointer ${
-                      idx === currentSlide
-                        ? 'text-white font-bold text-sm border-b-2 border-[#c69238] pb-0.5'
-                        : 'text-neutral-500 hover:text-neutral-300'
-                    }`}
-                  >
-                    {s.id}
-                  </button>
-                ))}
-              </div>
+      {/* CAPA 5: PROTECCIÓN DE LECTURA IZQUIERDA & VIÑETA DE BORDES */}
+      <div
+        className="absolute inset-0 pointer-events-none z-[25]"
+        style={{
+          background:
+            'linear-gradient(90deg, rgba(5,6,8,0.94) 0%, rgba(5,6,8,0.78) 34%, rgba(5,6,8,0.28) 54%, transparent 72%), linear-gradient(to top, rgba(5,6,8,0.5) 0%, transparent 18%)'
+        }}
+      />
 
-              <span className="text-neutral-600">|</span>
+      {/* CAPA 6: CONTENIDO EDITORIAL ALINEADO AL CONTENEDOR CENTRAL */}
+      <div className="relative z-30 max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 w-full py-16 lg:py-20">
+        <div className="max-w-xl space-y-6 text-center lg:text-left mx-auto lg:mx-0">
 
-              {/* Botones de navegación < > */}
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={handlePrevSlide}
-                  className="w-8 h-8 rounded-full border border-neutral-700/80 hover:border-[#c69238] flex items-center justify-center text-neutral-400 hover:text-white transition-all bg-black/40 hover:bg-[#c69238]/20"
-                  aria-label="Anterior fragancia"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-                <button
-                  onClick={handleNextSlide}
-                  className="w-8 h-8 rounded-full border border-neutral-700/80 hover:border-[#c69238] flex items-center justify-center text-neutral-400 hover:text-white transition-all bg-black/40 hover:bg-[#c69238]/20"
-                  aria-label="Siguiente fragancia"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
+          {/* Eyebrow Editorial */}
+          <div className="gsap-noir-eyebrow flex items-center justify-center lg:justify-start gap-3">
+            <span className="h-[1px] w-8 bg-[#c69238]" />
+            <span className="text-[11px] sm:text-xs font-semibold tracking-[0.26em] text-[#d4a853] uppercase">
+              {activeData.eyebrow}
+            </span>
+            <span className="h-[1px] w-8 bg-[#c69238]" />
           </div>
 
-          {/* ================================================================ */}
-          {/* COLUMNA DERECHA: FRASCO SOBRE PEDESTAL DE ROCA CON HUMO          */}
-          {/* ================================================================ */}
-          <div className="lg:col-span-6 relative flex justify-center items-center py-6 lg:py-0">
-            {/* Contenedor del frasco con perspectiva 3D */}
-            <div
-              ref={bottleContainerRef}
-              className="relative z-30 max-w-[340px] sm:max-w-[420px] lg:max-w-[460px] w-full"
-              style={{ transformStyle: 'preserve-3d' }}
+          {/* Título Principal Tipográfico */}
+          <h1 className="gsap-noir-title text-5xl sm:text-6xl lg:text-[4.6rem] font-serif tracking-tight leading-[1.04] text-white">
+            <span className="block">{activeData.titlePart1}</span>
+            <span
+              className="block italic font-normal text-[#d4a558]"
+              style={{
+                fontFamily: "'Playfair Display', Didot, Georgia, serif",
+                textShadow: '0 4px 28px rgba(212, 165, 88, 0.28)'
+              }}
             >
-              {/* Resplandor focal detrás de la botella */}
-              <div
-                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 h-72 rounded-full pointer-events-none blur-3xl opacity-60"
-                style={{
-                  background: activeData.glowColor
-                }}
-              />
+              {activeData.titlePart2}
+            </span>
+          </h1>
 
-              {/* Imagen del perfume de alta gama */}
-              <div className="relative rounded-2xl overflow-hidden shadow-2xl border border-white/5 bg-gradient-to-b from-white/5 to-transparent backdrop-blur-[2px]">
-                <img
-                  ref={bottleImgRef}
-                  src={activeData.image}
-                  alt={activeData.name}
-                  className="w-full h-[400px] sm:h-[480px] lg:h-[520px] object-cover object-center filter drop-shadow-[0_20px_45px_rgba(0,0,0,0.9)]"
-                  loading="eager"
-                />
+          {/* Subtítulo */}
+          <p className="gsap-noir-sub text-base sm:text-lg text-neutral-300 font-light tracking-wide max-w-md mx-auto lg:mx-0">
+            {activeData.subtitle}
+          </p>
 
-                {/* Pedestal de roca volcánica oscura / base de pizarra */}
-                <div
-                  ref={pedestalRef}
-                  className="absolute bottom-0 inset-x-0 h-28 bg-gradient-to-t from-black via-black/80 to-transparent pointer-events-none flex items-end p-5"
+          {/* CTA Dorado */}
+          <div className="gsap-noir-cta pt-2 flex justify-center lg:justify-start">
+            <a
+              href="#catalogo"
+              onClick={onExploreClick}
+              className="group relative inline-flex items-center gap-3 px-8 py-3.5 rounded-full text-sm font-semibold text-neutral-950 transition-all duration-300 hover:scale-[1.03] active:scale-[0.98] shadow-[0_10px_30px_rgba(198,146,56,0.28)]"
+              style={{
+                background: 'linear-gradient(135deg, #e7bf78 0%, #c69238 65%, #a27426 100%)'
+              }}
+            >
+              <span>Comprar Ahora</span>
+              <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
+            </a>
+          </div>
+
+          {/* Paginación Editorial + Controles < > */}
+          <div className="gsap-noir-pagination pt-5 flex items-center justify-center lg:justify-start gap-5 text-xs text-neutral-400">
+            <div className="flex items-center gap-3 tracking-widest font-mono">
+              {slides.map((s, idx) => (
+                <button
+                  key={s.id}
+                  onClick={() => setCurrentSlide(idx)}
+                  className={`flex items-center gap-2 transition-colors duration-200 cursor-pointer ${
+                    idx === currentSlide
+                      ? 'text-white font-bold'
+                      : 'text-neutral-500 hover:text-neutral-300'
+                  }`}
                 >
-                  <div className="w-full flex items-center justify-between text-xs text-neutral-400">
-                    <div>
-                      <p className="font-semibold text-white tracking-widest uppercase text-[11px]">
-                        {activeData.brand}
-                      </p>
-                      <p className="text-[#d4a853] text-[10px] tracking-wider">
-                        {activeData.concentration}
-                      </p>
-                    </div>
-                    <span className="flex items-center gap-1 text-[10px] bg-white/10 px-2.5 py-1 rounded-full border border-white/10 text-neutral-200 backdrop-blur-sm">
-                      <Sparkles className="w-3 h-3 text-[#d4a853]" />
-                      Edición Seleccionada
-                    </span>
-                  </div>
-                </div>
-              </div>
+                  <span>{s.id}</span>
+                  {idx === currentSlide && (
+                    <span className="inline-block w-6 h-[1.5px] bg-[#d4a853]" />
+                  )}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                onClick={handlePrevSlide}
+                className="w-8 h-8 rounded-full border border-white/20 hover:border-[#d4a853] flex items-center justify-center text-neutral-300 hover:text-white transition-all bg-black/40 hover:bg-[#c69238]/15"
+                aria-label="Anterior fragancia"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                onClick={handleNextSlide}
+                className="w-8 h-8 rounded-full border border-white/20 hover:border-[#d4a853] flex items-center justify-center text-neutral-300 hover:text-white transition-all bg-black/40 hover:bg-[#c69238]/15"
+                aria-label="Siguiente fragancia"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
             </div>
           </div>
 
         </div>
       </div>
+
+      {/* Borde inferior dorado sutil para enmarcar el cambio a fondo claro */}
+      <div className="absolute bottom-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-[#c69238]/40 to-transparent z-30" />
     </section>
   );
 }
