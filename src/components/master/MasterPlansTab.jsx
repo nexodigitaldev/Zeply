@@ -21,6 +21,7 @@ import {
   savePlatformPlan,
   formatCOP,
 } from '../../lib/plansCatalog';
+import SupabaseMigrationBanner from './SupabaseMigrationBanner';
 
 const ICON_BY_PLAN = {
   BASIC: Rocket,
@@ -140,9 +141,11 @@ export default function MasterPlansTab({ tenants, metrics, formatMoney, showToas
       </div>
 
       {dbWarning && (
-        <div style={{ padding: '10px 14px', borderRadius: '12px', backgroundColor: '#fffbeb', border: '1px solid #fde68a', color: '#92400e', fontSize: '0.8rem', fontWeight: 700 }}>
-          {dbWarning}
-        </div>
+        <SupabaseMigrationBanner
+          compact
+          onRetry={loadPlans}
+          showToast={showToast}
+        />
       )}
 
       {/* 4 KPI Cards */}

@@ -273,7 +273,7 @@ export default function MasterStoresTab({
                 <select value={selectedCycle} onChange={(e) => setSelectedCycle(e.target.value)} style={{ padding: '7px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.8rem', fontWeight: 700, backgroundColor: '#ffffff' }}>
                   <option value="MONTHLY">Mensual (1 mes)</option>
                   <option value="BIMONTHLY">2 Meses Anticipados (-10%/-15%)</option>
-                  <option value="ANNUAL">Plan Anual (-$150.000 Pro VIP)</option>
+                  <option value="ANNUAL">Plan Anual (-$90.000 Pro VIP)</option>
                 </select>
               </div>
 

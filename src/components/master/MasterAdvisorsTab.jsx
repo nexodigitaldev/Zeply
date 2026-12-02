@@ -10,10 +10,10 @@ import {
   Eye,
   Users,
   TrendingUp,
-  AlertTriangle,
   Percent,
   Building2,
 } from 'lucide-react';
+import SupabaseMigrationBanner from './SupabaseMigrationBanner';
 import {
   DEFAULT_PLATFORM_PLANS,
   fetchPlatformPlans,
@@ -21,7 +21,6 @@ import {
   savePlatformPlan,
 } from '../../lib/plansCatalog';
 import {
-  fetchAdvisorsWithStats,
   getCurrentPeriodMonth,
   getDaysInPeriodMonth,
 } from '../../lib/advisorService';
@@ -30,8 +29,6 @@ import {
   CreateAdvisorModal,
   PayoutTransferModal,
 } from './MasterAdvisorModals';
-
-const MIGRATION_HINT_PATH = 'supabase/migrations/20261202_advisors_system.sql';
 
 export default function MasterAdvisorsTab({ advisorsState, onReloadAdvisors, showToast }) {
   const [periodMonth, setPeriodMonth] = useState(getCurrentPeriodMonth());
@@ -138,18 +135,10 @@ export default function MasterAdvisorsTab({ advisorsState, onReloadAdvisors, sho
 
       {/* Aviso si falta ejecutar SQL en Supabase */}
       {missingSchema && (
-        <div style={{ backgroundColor: '#fffbeb', border: '1px solid #fcd34d', borderRadius: '16px', padding: '16px 18px', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
-          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', color: '#92400e', fontSize: '0.83rem' }}>
-            <AlertTriangle size={18} style={{ flexShrink: 0, marginTop: '2px' }} />
-            <div>
-              <strong>Falta aplicar la migración en Supabase:</strong> Ejecuta el archivo{' '}
-              <code style={{ backgroundColor: '#fef3c7', padding: '2px 6px', borderRadius: '5px' }}>{MIGRATION_HINT_PATH}</code> en el SQL Editor de tu proyecto Supabase para habilitar tablas de asesoras, comisiones y comprobantes en vivo.
-            </div>
-          </div>
-          <button type="button" onClick={() => onReloadAdvisors?.(periodMonth)} style={{ padding: '8px 14px', borderRadius: '9px', border: '1px solid #f59e0b', backgroundColor: '#ffffff', color: '#92400e', fontWeight: 800, fontSize: '0.78rem', cursor: 'pointer' }}>
-            Reintentar Conexión
-          </button>
-        </div>
+        <SupabaseMigrationBanner
+          onRetry={() => onReloadAdvisors?.(periodMonth)}
+          showToast={showToast}
+        />
       )}
 
       {/* Tarjeta Links de Invitación & Acceso */}

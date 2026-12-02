@@ -91,7 +91,7 @@ export default function ClientSubscriptionTab({ store, setStore, primaryColor = 
           {[
             { id: 'MONTHLY', label: 'Mensual' },
             { id: 'BIMONTHLY', label: '2 Meses (-10% / -15%)' },
-            { id: 'ANNUAL', label: 'Anual (Ahorra $150K Pro VIP)' },
+            { id: 'ANNUAL', label: 'Anual (Ahorra $90K Pro VIP)' },
           ].map((c) => (
             <button
               key={c.id}

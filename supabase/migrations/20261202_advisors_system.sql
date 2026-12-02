@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS public.platform_plans (
     subtitle TEXT,
     price_cop NUMERIC(14, 2) NOT NULL DEFAULT 21900,
     bimonthly_discount_pct NUMERIC(5, 2) NOT NULL DEFAULT 10,
-    annual_discount_pct NUMERIC(5, 2) NOT NULL DEFAULT 15,
+    annual_discount_pct NUMERIC(5, 2) NOT NULL DEFAULT 10,
     annual_fixed_savings_cop NUMERIC(14, 2) NOT NULL DEFAULT 0,
     commission_pct NUMERIC(5, 2) NOT NULL DEFAULT 20, -- % comisión asesora por venta/renovación
     max_products INT NOT NULL DEFAULT 30,
@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS public.platform_plans (
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- Semilla inicial de los 3 planes con las ofertas definidas
+-- Semilla inicial de los 3 planes con descuentos anuales moderados para proteger margen
 INSERT INTO public.platform_plans (
     id, name, subtitle, price_cop, bimonthly_discount_pct, annual_discount_pct,
     annual_fixed_savings_cop, commission_pct, max_products, max_banners, is_popular, sort_order, features
@@ -34,7 +34,7 @@ INSERT INTO public.platform_plans (
     'Ideal para nuevos negocios',
     21900,
     10,
-    15,
+    10,
     0,
     20,
     30,
@@ -49,7 +49,7 @@ INSERT INTO public.platform_plans (
     'Para marcas en crecimiento',
     49900,
     10,
-    15,
+    10,
     0,
     25,
     100,
@@ -65,8 +65,8 @@ INSERT INTO public.platform_plans (
     89900,
     15,
     0,
-    150000,
-    30,
+    90000,
+    25,
     9999,
     6,
     FALSE,
@@ -186,7 +186,7 @@ CREATE POLICY "Commissions ledger access" ON public.advisor_commissions FOR ALL 
 DROP POLICY IF EXISTS "Payouts ledger access" ON public.advisor_payouts;
 CREATE POLICY "Payouts ledger access" ON public.advisor_payouts FOR ALL USING (TRUE) WITH CHECK (TRUE);
 
--- Asegurar políticas en tenants para que registro, renovación y vínculo de asesora funcionen directo con DB
+-- Políticas en tenants para registro, renovación y vínculo de asesora directo con DB
 DROP POLICY IF EXISTS "Public can insert tenants" ON public.tenants;
 CREATE POLICY "Public can insert tenants" ON public.tenants FOR INSERT WITH CHECK (TRUE);
 

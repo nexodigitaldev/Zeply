@@ -75,8 +75,8 @@ export default function PricingTable() {
             }}
           >
             Comienza con <strong>7 días de prueba gratuita</strong> o aprovecha nuestros{' '}
-            <strong>descuentos por pago anticipado</strong> de 2 meses y anual (ahorra{' '}
-            <strong>$150.000</strong> en Pro VIP).
+            <strong>descuentos por pago anticipado</strong> de 2 meses y anual (ahorra hasta{' '}
+            <strong>$90.000</strong> en Pro VIP).
           </p>
 
           {/* Toggle Mensual / 2 Meses / Anual */}
@@ -173,7 +173,7 @@ export default function PricingTable() {
                   fontWeight: 800,
                 }}
               >
-                AHORRA HASTA $150K
+                AHORRA $90K PRO
               </span>
             </button>
           </div>

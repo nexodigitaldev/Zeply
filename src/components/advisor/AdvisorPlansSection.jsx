@@ -44,7 +44,7 @@ export default function AdvisorPlansSection({ advisor, showToast }) {
           {[
             { id: 'MONTHLY', label: 'Mensual' },
             { id: 'BIMONTHLY', label: '2 Meses (-10% / -15%)' },
-            { id: 'ANNUAL', label: 'Anual (-$150K Pro)' },
+            { id: 'ANNUAL', label: 'Anual (-$90K Pro)' },
           ].map((c) => (
             <button
               key={c.id}
