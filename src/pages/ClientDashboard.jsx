@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import JewelryThemeCustomizer from '../components/dashboard/JewelryThemeCustomizer';
 import FragranceNoirCustomizer from '../components/dashboard/FragranceNoirCustomizer';
+import ClientSubscriptionTab from '../components/dashboard/ClientSubscriptionTab';
 import { 
   Store, 
   Package, 
@@ -203,7 +204,8 @@ const NICHE_OPTIONS = {
 
 // Límites según plan
 const PLAN_LIMITS = {
-  BASIC: { maxProducts: 30, maxBanners: 2, name: 'Plan Básico', priceCOP: 29900 },
+  FREE_TRIAL: { maxProducts: 30, maxBanners: 2, name: 'Prueba Gratis (7 días)', priceCOP: 0 },
+  BASIC: { maxProducts: 30, maxBanners: 2, name: 'Plan Básico', priceCOP: 21900 },
   STARTER: { maxProducts: 100, maxBanners: 3, name: 'Plan Starter', priceCOP: 49900 },
   PRO: { maxProducts: 9999, maxBanners: 6, name: 'Plan Pro VIP', priceCOP: 89900 },
 };
@@ -5665,192 +5667,12 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           {/* ============================================================== */}
           {activeTab === 'plan' && (
             <div style={{ width: '100%' }}>
-              <div style={{ marginBottom: '22px' }}>
-                <h2 style={{ fontSize: '1.5rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
-                  Mi Suscripción & Límites de Plan
-                </h2>
-                <p style={{ fontSize: '0.85rem', color: '#64748b', margin: '4px 0 0' }}>
-                  Conoce los beneficios de tu plan activo o sube de nivel para desbloquear dominio propio, revista 3D y pasarelas de pago
-                </p>
-              </div>
-
-              {/* TARJETAS DE PLANES CON DIFERENCIACIÓN PRECISA */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: '24px', marginBottom: '32px' }}>
-                {/* 1. PLAN BÁSICO */}
-                <div
-                  style={{
-                    backgroundColor: '#ffffff',
-                    borderRadius: '20px',
-                    padding: '28px',
-                    border: store?.plan === 'BASIC' ? `2px solid ${primaryColor}` : '1px solid #e2e8f0',
-                    position: 'relative',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                  }}
-                >
-                  {store?.plan === 'BASIC' && (
-                    <span style={{ position: 'absolute', top: '-12px', right: '24px', backgroundColor: primaryColor, color: '#ffffff', fontSize: '0.72rem', fontWeight: 900, padding: '4px 12px', borderRadius: '999px' }}>
-                      Plan Activo
-                    </span>
-                  )}
-                  <div>
-                    <h3 style={{ fontSize: '1.25rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>Plan Básico</h3>
-                    <p style={{ fontSize: '0.8rem', color: '#64748b', margin: '4px 0 14px' }}>Ideal para empezar a vender por WhatsApp</p>
-                    <div style={{ fontSize: '1.8rem', fontWeight: 900, color: '#0b1528', margin: '0 0 16px' }}>
-                      $29.900 <span style={{ fontSize: '0.85rem', color: '#64748b' }}>COP / mes</span>
-                    </div>
-                    <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 20px', display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '0.84rem', color: '#475569' }}>
-                      <li>✓ Hasta <strong>30 productos</strong> en catálogo</li>
-                      <li>✓ Hasta <strong>2 banners</strong> promocionales</li>
-                      <li>✓ Tienda online con carrito deslizante inteligente</li>
-                      <li>✓ Pedidos automáticos directos a WhatsApp</li>
-                      <li>✓ Código QR estándar para empaques</li>
-                      <li>✓ 0% comisiones por venta</li>
-                      <li style={{ color: '#94a3b8' }}>✗ Sin conexión de dominio propio</li>
-                      <li style={{ color: '#94a3b8' }}>✗ Sin Revista Flipbook 3D</li>
-                    </ul>
-                  </div>
-                  <button
-                    onClick={() => {
-                      if (store?.plan === 'BASIC') return;
-                      setStore({ ...store, plan: 'BASIC' });
-                      localStorage.setItem('zeply_client_session', JSON.stringify({ ...store, plan: 'BASIC' }));
-                      showToast('Plan cambiado a Básico');
-                    }}
-                    style={{
-                      width: '100%',
-                      padding: '12px',
-                      borderRadius: '12px',
-                      backgroundColor: store?.plan === 'BASIC' ? '#f1f5f9' : '#0f172a',
-                      color: store?.plan === 'BASIC' ? '#64748b' : '#ffffff',
-                      border: 'none',
-                      fontWeight: 800,
-                      cursor: store?.plan === 'BASIC' ? 'default' : 'pointer',
-                    }}
-                  >
-                    {store?.plan === 'BASIC' ? 'Plan Activo' : 'Elegir Plan Básico'}
-                  </button>
-                </div>
-
-                {/* 2. PLAN STARTER (DESTACADO / RECOMENDADO) */}
-                <div
-                  style={{
-                    backgroundColor: '#ffffff',
-                    borderRadius: '20px',
-                    padding: '28px',
-                    border: `2px solid ${primaryColor}`,
-                    position: 'relative',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                    boxShadow: '0 10px 25px rgba(2, 132, 199, 0.1)',
-                  }}
-                >
-                  <span style={{ position: 'absolute', top: '-12px', right: '24px', backgroundColor: primaryColor, color: '#ffffff', fontSize: '0.72rem', fontWeight: 900, padding: '4px 12px', borderRadius: '999px' }}>
-                    {store?.plan === 'STARTER' ? 'Plan Activo' : '⭐ Más Popular'}
-                  </span>
-                  <div>
-                    <h3 style={{ fontSize: '1.25rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>Plan Starter</h3>
-                    <p style={{ fontSize: '0.8rem', color: '#64748b', margin: '4px 0 14px' }}>Para marcas en crecimiento que quieren su propio dominio</p>
-                    <div style={{ fontSize: '1.8rem', fontWeight: 900, color: primaryColor, margin: '0 0 16px' }}>
-                      $49.900 <span style={{ fontSize: '0.85rem', color: '#64748b' }}>COP / mes</span>
-                    </div>
-                    <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 20px', display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '0.84rem', color: '#1e293b' }}>
-                      <li>✓ Hasta <strong>100 productos</strong> en catálogo</li>
-                      <li>✓ Hasta <strong>3 banners</strong> promocionales</li>
-                      <li>✓ <strong>Conexión de Dominio Propio (.com, .co)</strong></li>
-                      <li>✓ <strong>Revista Digital Flipbook 3D interactiva</strong></li>
-                      <li>✓ Variaciones avanzadas de tallas, colores y fotos</li>
-                      <li>✓ Tarifas personalizadas de envío por barrio/ciudad</li>
-                      <li>✓ Soporte prioritario por WhatsApp 7 días a la semana</li>
-                      <li>✓ 0% comisiones por venta</li>
-                    </ul>
-                  </div>
-                  <button
-                    onClick={() => {
-                      if (store?.plan === 'STARTER') return;
-                      setStore({ ...store, plan: 'STARTER' });
-                      localStorage.setItem('zeply_client_session', JSON.stringify({ ...store, plan: 'STARTER' }));
-                      showToast('Plan cambiado a Starter');
-                    }}
-                    style={{
-                      width: '100%',
-                      padding: '12px',
-                      borderRadius: '12px',
-                      backgroundColor: primaryColor,
-                      color: '#ffffff',
-                      border: 'none',
-                      fontWeight: 900,
-                      cursor: store?.plan === 'STARTER' ? 'default' : 'pointer',
-                    }}
-                  >
-                    {store?.plan === 'STARTER' ? 'Plan Activo' : 'Elegir Plan Starter'}
-                  </button>
-                </div>
-
-                {/* 3. PLAN PRO VIP */}
-                <div
-                  style={{
-                    backgroundColor: '#ffffff',
-                    borderRadius: '20px',
-                    padding: '28px',
-                    border: store?.plan === 'PRO' ? `2px solid ${primaryColor}` : '1px solid #e2e8f0',
-                    position: 'relative',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                  }}
-                >
-                  {store?.plan === 'PRO' && (
-                    <span style={{ position: 'absolute', top: '-12px', right: '24px', backgroundColor: '#7c3aed', color: '#ffffff', fontSize: '0.72rem', fontWeight: 900, padding: '4px 12px', borderRadius: '999px' }}>
-                      Plan Activo
-                    </span>
-                  )}
-                  <div>
-                    <h3 style={{ fontSize: '1.25rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>Plan Pro VIP</h3>
-                    <p style={{ fontSize: '0.8rem', color: '#64748b', margin: '4px 0 14px' }}>Comercio a gran escala con pasarelas de pago y CRM</p>
-                    <div style={{ fontSize: '1.8rem', fontWeight: 900, color: '#7c3aed', margin: '0 0 16px' }}>
-                      $89.900 <span style={{ fontSize: '0.85rem', color: '#64748b' }}>COP / mes</span>
-                    </div>
-                    <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 20px', display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '0.84rem', color: '#475569' }}>
-                      <li>✓ <strong>Productos ilimitados</strong></li>
-                      <li>✓ Hasta <strong>6 banners</strong> promocionales</li>
-                      <li>✓ Dominio propio incluido</li>
-                      <li>✓ <strong>Pasarelas de Pago Online (Wompi, PSE, Tarjetas)</strong></li>
-                      <li>✓ Revista Digital Flipbook 3D interactiva</li>
-                      <li>
-                        ✓ <strong>CRM de WhatsApp Inteligente</strong>{' '}
-                        <span style={{ backgroundColor: '#fef3c7', color: '#b45309', fontSize: '0.68rem', fontWeight: 900, padding: '2px 6px', borderRadius: '4px' }}>
-                          Próximamente
-                        </span>
-                      </li>
-                      <li>✓ Reportes analíticos de rentabilidad y exportación</li>
-                      <li>✓ Soporte VIP 24/7 con asesor dedicado</li>
-                    </ul>
-                  </div>
-                  <button
-                    onClick={() => {
-                      if (store?.plan === 'PRO') return;
-                      setStore({ ...store, plan: 'PRO' });
-                      localStorage.setItem('zeply_client_session', JSON.stringify({ ...store, plan: 'PRO' }));
-                      showToast('Plan cambiado a Pro VIP');
-                    }}
-                    style={{
-                      width: '100%',
-                      padding: '12px',
-                      borderRadius: '12px',
-                      backgroundColor: store?.plan === 'PRO' ? '#f1f5f9' : '#7c3aed',
-                      color: store?.plan === 'PRO' ? '#64748b' : '#ffffff',
-                      border: 'none',
-                      fontWeight: 800,
-                      cursor: store?.plan === 'PRO' ? 'default' : 'pointer',
-                    }}
-                  >
-                    {store?.plan === 'PRO' ? 'Plan Activo' : 'Elegir Plan Pro VIP'}
-                  </button>
-                </div>
-              </div>
+              <ClientSubscriptionTab
+                store={store}
+                setStore={setStore}
+                primaryColor={primaryColor}
+                showToast={showToast}
+              />
 
               {/* CONEXIÓN DE DOMINIO PROPIO (DISPONIBLE PARA PLAN STARTER Y PRO) */}
               <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '28px', border: '1px solid #e2e8f0', marginBottom: '32px' }}>

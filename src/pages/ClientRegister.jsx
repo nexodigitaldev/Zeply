@@ -15,6 +15,12 @@ import {
   EyeOff
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import {
+  captureReferralCode,
+  lookupAdvisorByCode,
+  processTenantSubscriptionEvent,
+} from '../lib/advisorService';
+import { DEFAULT_PLATFORM_PLANS, calculatePlanPricing, fetchPlatformPlans, formatCOP } from '../lib/plansCatalog';
 
 const ENTREPRENEUR_PHOTOS = [
   {
@@ -79,11 +85,30 @@ export default function ClientRegister() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const planParam = searchParams.get('plan') || 'STARTER';
+  const cicloParam = searchParams.get('ciclo') || 'MONTHLY';
+  const refParam = searchParams.get('ref') || searchParams.get('asesora') || '';
 
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [currentPhotoIndex, setCurrentPhotoIndex] = useState(0);
+  const [linkedAdvisor, setLinkedAdvisor] = useState(null);
+  const [startMode, setStartMode] = useState(cicloParam !== 'MONTHLY' ? 'PAID' : 'TRIAL');
+  const [billingCycle, setBillingCycle] = useState(cicloParam);
+  const [plansCatalog, setPlansCatalog] = useState(DEFAULT_PLATFORM_PLANS);
+
+  useEffect(() => {
+    const code = refParam ? refParam.trim().toUpperCase() : captureReferralCode();
+    if (code) {
+      localStorage.setItem('zeply_referral_code', code);
+      lookupAdvisorByCode(code).then(({ advisor }) => {
+        if (advisor) setLinkedAdvisor(advisor);
+      });
+    }
+    fetchPlatformPlans().then(({ plans }) => {
+      if (plans?.length) setPlansCatalog(plans);
+    });
+  }, [refParam]);
 
   useEffect(() => {
     const photoTimer = setInterval(() => {
@@ -167,6 +192,11 @@ export default function ClientRegister() {
     if (selectedNiche === 'ropa' || selectedNiche === 'calzado') defaultTheme = 'clothing-and-shoes';
     if (selectedNiche === 'perfumeria' || selectedNiche === 'perfumes') defaultTheme = 'fragrance-noir';
 
+    const isImmediatePaid = startMode === 'PAID';
+    const effectivePlan = isImmediatePaid ? (formData.plan === 'FREE_TRIAL' ? 'STARTER' : formData.plan) : 'FREE_TRIAL';
+    const selectedPlanObj = plansCatalog.find((p) => p.id === effectivePlan);
+    const pricingSummary = isImmediatePaid && selectedPlanObj ? calculatePlanPricing(selectedPlanObj, billingCycle) : { totalCOP: 0 };
+
     const newTenant = {
       name: formData.storeName,
       slug: slug,
@@ -178,16 +208,24 @@ export default function ClientRegister() {
       currency: formData.currency || 'COP',
       currency_symbol: formData.currencySymbol || '$',
       primary_color: '#0050f0',
-      status: 'ACTIVE',
-      plan: formData.plan,
+      status: isImmediatePaid ? 'ACTIVE' : 'TRIAL',
+      plan: effectivePlan,
+      advisor_id: linkedAdvisor?.id || null,
+      advisor_code: linkedAdvisor?.referral_code || null,
+      owner_name: formData.ownerName || formData.storeName,
+      owner_email: formData.email,
+      billing_cycle: billingCycle,
+      plan_price_paid: pricingSummary.totalCOP || 0,
+      trial_ends_at: new Date(Date.now() + 7 * 86400000).toISOString(),
       catalog_title: `Catálogo Oficial • ${formData.storeName}`,
       catalog_description: 'Haz tu pedido directo con envío nacional y pago contraentrega en WhatsApp.',
     };
 
     let tenantId = `tenant-${Date.now()}`;
+    let createdTenantRow = null;
 
     try {
-      const { data: dbData } = await supabase
+      const { data: dbData, error: insertErr } = await supabase
         .from('tenants')
         .insert([newTenant])
         .select()
@@ -195,9 +233,40 @@ export default function ClientRegister() {
 
       if (dbData) {
         tenantId = dbData.id;
+        createdTenantRow = dbData;
+      } else if (insertErr) {
+        const legacyTenant = {
+          name: newTenant.name,
+          slug: newTenant.slug,
+          niche: newTenant.niche,
+          country: newTenant.country,
+          country_code: newTenant.country_code,
+          whatsapp: newTenant.whatsapp,
+          currency: newTenant.currency,
+          currency_symbol: newTenant.currency_symbol,
+          primary_color: newTenant.primary_color,
+          status: newTenant.status,
+          plan: newTenant.plan,
+          catalog_title: newTenant.catalog_title,
+          catalog_description: newTenant.catalog_description,
+        };
+        const { data: fallbackRow } = await supabase.from('tenants').insert([legacyTenant]).select().single();
+        if (fallbackRow) {
+          tenantId = fallbackRow.id;
+          createdTenantRow = fallbackRow;
+        }
       }
     } catch (err) {
-      console.warn('Registro fallback local');
+      console.warn('Registro fallback local', err);
+    }
+
+    if (isImmediatePaid && createdTenantRow && linkedAdvisor?.id) {
+      await processTenantSubscriptionEvent({
+        tenant: createdTenantRow,
+        newPlanId: effectivePlan,
+        billingCycle,
+        eventTypeOverride: 'NEW_SUBSCRIPTION',
+      });
     }
 
     const clientSession = {
@@ -546,20 +615,59 @@ export default function ClientRegister() {
             </div>
           )}
 
+          {linkedAdvisor && (
+            <div
+              style={{
+                padding: '8px 12px',
+                borderRadius: '10px',
+                backgroundColor: '#eff6ff',
+                border: '1px solid #bfdbfe',
+                color: '#1e40af',
+                fontSize: '0.76rem',
+                fontWeight: 700,
+                marginBottom: '10px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '8px',
+              }}
+            >
+              <span>Asesora asignada: <strong>{linkedAdvisor.full_name}</strong></span>
+              <span style={{ backgroundColor: '#ffffff', padding: '2px 7px', borderRadius: '6px', fontSize: '0.7rem', fontWeight: 800 }}>
+                {linkedAdvisor.referral_code}
+              </span>
+            </div>
+          )}
+
           {/* Formulario Tradicional Manual Compacto Sin Scroll */}
           <form onSubmit={handleRegisterSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '9px' }}>
-            <div>
-              <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#1e293b', display: 'block', marginBottom: '2px' }}>
-                Nombre comercial de tu tienda *
-              </label>
-              <input
-                type="text"
-                required
-                placeholder="Ej: Urban Moda, Aura Store..."
-                value={formData.storeName}
-                onChange={(e) => setFormData({ ...formData, storeName: e.target.value })}
-                style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1.5px solid #cbd5e1', fontSize: '0.82rem', outline: 'none', boxSizing: 'border-box' }}
-              />
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+              <div>
+                <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#1e293b', display: 'block', marginBottom: '2px' }}>
+                  Tu nombre completo *
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="Ej: Laura Méndez"
+                  value={formData.ownerName}
+                  onChange={(e) => setFormData({ ...formData, ownerName: e.target.value })}
+                  style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1.5px solid #cbd5e1', fontSize: '0.82rem', outline: 'none', boxSizing: 'border-box' }}
+                />
+              </div>
+              <div>
+                <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#1e293b', display: 'block', marginBottom: '2px' }}>
+                  Nombre de tu tienda *
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="Ej: Urban Moda, Aura..."
+                  value={formData.storeName}
+                  onChange={(e) => setFormData({ ...formData, storeName: e.target.value })}
+                  style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1.5px solid #cbd5e1', fontSize: '0.82rem', outline: 'none', boxSizing: 'border-box' }}
+                />
+              </div>
             </div>
 
             <div>
@@ -708,6 +816,70 @@ export default function ClientRegister() {
               />
             </div>
 
+            {/* Selector de Inicio: Prueba Gratis 7 días vs Plan Activo */}
+            <div style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '9px 10px' }}>
+              <div style={{ display: 'flex', gap: '6px', marginBottom: startMode === 'PAID' ? '8px' : '0' }}>
+                <button
+                  type="button"
+                  onClick={() => setStartMode('TRIAL')}
+                  style={{
+                    flex: 1,
+                    padding: '6px 8px',
+                    borderRadius: '7px',
+                    border: startMode === 'TRIAL' ? '1.5px solid #059669' : '1px solid #cbd5e1',
+                    backgroundColor: startMode === 'TRIAL' ? '#ecfdf5' : '#ffffff',
+                    color: startMode === 'TRIAL' ? '#065f46' : '#475569',
+                    fontSize: '0.72rem',
+                    fontWeight: 800,
+                    cursor: 'pointer',
+                  }}
+                >
+                  7 días Prueba Gratis
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStartMode('PAID')}
+                  style={{
+                    flex: 1,
+                    padding: '6px 8px',
+                    borderRadius: '7px',
+                    border: startMode === 'PAID' ? '1.5px solid #0050f0' : '1px solid #cbd5e1',
+                    backgroundColor: startMode === 'PAID' ? '#eff6ff' : '#ffffff',
+                    color: startMode === 'PAID' ? '#0050f0' : '#475569',
+                    fontSize: '0.72rem',
+                    fontWeight: 800,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Activar Plan Hoy
+                </button>
+              </div>
+              {startMode === 'PAID' && (
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' }}>
+                  <select
+                    value={formData.plan === 'FREE_TRIAL' ? 'STARTER' : formData.plan}
+                    onChange={(e) => setFormData({ ...formData, plan: e.target.value })}
+                    style={{ width: '100%', padding: '6px 8px', borderRadius: '7px', border: '1px solid #cbd5e1', fontSize: '0.74rem', fontWeight: 700, backgroundColor: '#ffffff' }}
+                  >
+                    {plansCatalog.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name} ({formatCOP(p.priceCOP)}/mes)
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    value={billingCycle}
+                    onChange={(e) => setBillingCycle(e.target.value)}
+                    style={{ width: '100%', padding: '6px 8px', borderRadius: '7px', border: '1px solid #cbd5e1', fontSize: '0.74rem', fontWeight: 700, backgroundColor: '#ffffff' }}
+                  >
+                    <option value="MONTHLY">Mensual</option>
+                    <option value="BIMONTHLY">2 Meses (-10%/-15%)</option>
+                    <option value="ANNUAL">Anual (Ahorro Pro VIP)</option>
+                  </select>
+                </div>
+              )}
+            </div>
+
             <button
               type="submit"
               style={{
@@ -728,7 +900,7 @@ export default function ClientRegister() {
                 boxShadow: '0 4px 14px rgba(0, 80, 240, 0.3)',
               }}
             >
-              <span>Crear mi tienda gratis</span>
+              <span>{startMode === 'PAID' ? 'Crear tienda y activar plan' : 'Crear mi tienda gratis'}</span>
               <ArrowRight size={15} />
             </button>
           </form>

@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { captureReferralCode } from '../lib/advisorService';
 import Navbar from '../components/landing/Navbar';
 import HeroSection from '../components/landing/HeroSection';
 import StatsTicker from '../components/landing/StatsTicker';
@@ -12,6 +13,10 @@ import CtaSection from '../components/landing/CtaSection';
 import Footer from '../components/landing/Footer';
 
 export default function LandingPage() {
+  useEffect(() => {
+    captureReferralCode();
+  }, []);
+
   return (
     <div style={{ minHeight: '100vh', backgroundColor: '#fafcfd' }}>
       {/* Menú Sticky Flotante Limpio y Alineado */}

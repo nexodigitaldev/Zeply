@@ -18,7 +18,16 @@ CREATE TABLE IF NOT EXISTS public.tenants (
     currency TEXT NOT NULL DEFAULT 'COP',
     currency_symbol TEXT NOT NULL DEFAULT '$',
     status TEXT NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE', 'TRIAL', 'SUSPENDED', 'EXPIRED')),
-    plan TEXT NOT NULL DEFAULT 'STARTER' CHECK (plan IN ('FREE_TRIAL', 'STARTER', 'PRO', 'ENTERPRISE')),
+    plan TEXT NOT NULL DEFAULT 'STARTER' CHECK (plan IN ('FREE_TRIAL', 'BASIC', 'STARTER', 'PRO', 'ENTERPRISE')),
+    advisor_id UUID,
+    advisor_code TEXT,
+    owner_name TEXT,
+    owner_email TEXT,
+    billing_cycle TEXT DEFAULT 'MONTHLY',
+    plan_price_paid NUMERIC(14, 2) DEFAULT 0,
+    trial_ends_at TIMESTAMP WITH TIME ZONE,
+    plan_expires_at TIMESTAMP WITH TIME ZONE,
+    last_payment_at TIMESTAMP WITH TIME ZONE,
     
     -- Branding y Personalización Estilo Shopify
     logo_url TEXT,

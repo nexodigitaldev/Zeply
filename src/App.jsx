@@ -8,6 +8,9 @@ const ClientLogin = lazy(() => import('./pages/ClientLogin'));
 const ClientDashboard = lazy(() => import('./pages/ClientDashboard'));
 const MasterLogin = lazy(() => import('./pages/MasterLogin'));
 const MasterDashboard = lazy(() => import('./pages/MasterDashboard'));
+const AdvisorLogin = lazy(() => import('./pages/AdvisorLogin'));
+const AdvisorRegister = lazy(() => import('./pages/AdvisorRegister'));
+const AdvisorPortal = lazy(() => import('./pages/AdvisorPortal'));
 const StoreFront = lazy(() => import('./pages/StoreFront'));
 const ClothingShoesLanding = lazy(() => import('./components/templates/clothing-and-shoes/ClothingShoesLanding'));
 const JewelryLanding = lazy(() => import('./components/templates/jewelry-luxury/JewelryLanding'));
@@ -91,6 +94,12 @@ export default function App() {
           <Route path="/login" element={<Navigate to="/portal/login" replace />} />
           <Route path="/portal" element={<ClientDashboard />} />
           <Route path="/portal/dashboard" element={<ClientDashboard />} />
+
+          {/* Portal Independiente para Asesoras Comerciales */}
+          <Route path="/asesoras/login" element={<AdvisorLogin />} />
+          <Route path="/asesoras/registro" element={<AdvisorRegister />} />
+          <Route path="/asesoras" element={<AdvisorPortal />} />
+          <Route path="/portal-asesoras" element={<Navigate to="/asesoras" replace />} />
 
           {/* Tienda Online Pública con Carrito Lateral y Embudos */}
           <Route path="/tienda/:slug" element={<StoreFront />} />
