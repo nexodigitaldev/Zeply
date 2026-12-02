@@ -1,19 +1,17 @@
 import React, { useEffect, useRef } from 'react';
 
 /**
- * SmokeCanvas - Motor WebGL de Humo Volumétrico Cinematográfico (Domain-Warped fBm Shader)
+ * SmokeCanvas - Motor WebGL de Humo Sedoso Volumétrico (C2 Quintic fBm + Domain Warping)
  *
- * Renderiza humo orgánico en tiempo real mediante 2 niveles de Domain Warping sobre
- * Ruido Fractal Browniano (fBm) de 5 octavas directamente en GPU:
- * - Filamentos sedosos y volutas turbulentas continuas (cero loops, cero cortes).
- * - Variación real de densidad, expansión, dispersión e iluminación lateral.
- * - Concentrado detrás y alrededor del frasco para no opacar la tipografía izquierda.
- * - Reacción fluida al cursor del usuario (viento y parallax).
- * - Respeto estricto a `prefers-reduced-motion` y fallback automático a Canvas 2D.
+ * - Utiliza interpolación quíntica (C2 continua) y funciones suaves sin pliegues `abs()`,
+ *   logrando volutas de humo aterciopeladas, orgánicas y fluidas (cero facetas ni triángulos).
+ * - Se integra alrededor del perfume y la piedra volcánica sin tapar la nitidez del frasco ni los textos.
+ * - Responde suavemente al cursor y respeta `prefers-reduced-motion`.
  */
 export default function SmokeCanvas({
   mousePos = { x: 0, y: 0 },
   bottleCenterX = 0.68,
+  occludeBottle = false,
   className = ''
 }) {
   const canvasRef = useRef(null);
@@ -36,7 +34,6 @@ export default function SmokeCanvas({
 
     const getPixelRatio = () => {
       const isMobile = window.innerWidth < 768;
-      // Escala optimizada para mantener 60 FPS en GPU móvil y desktop sin sacrificar nitidez de humo
       return isMobile ? 0.75 : Math.min(window.devicePixelRatio || 1, 1.25);
     };
 
@@ -44,14 +41,13 @@ export default function SmokeCanvas({
       if (!canvas || !canvas.parentElement) return;
       const dpr = getPixelRatio();
       const w = canvas.parentElement.offsetWidth || window.innerWidth;
-      const h = canvas.parentElement.offsetHeight || 680;
+      const h = canvas.parentElement.offsetHeight || 620;
       canvas.width = Math.max(1, Math.floor(w * dpr));
       canvas.height = Math.max(1, Math.floor(h * dpr));
     };
 
     resizeCanvas();
 
-    // Intentar inicializar contexto WebGL para el shader procedural de humo
     const gl = canvas.getContext('webgl', {
       alpha: true,
       premultipliedAlpha: false,
@@ -74,18 +70,18 @@ export default function SmokeCanvas({
         uniform float u_time;
         uniform vec2 u_mouse;
         uniform float u_centerX;
+        uniform float u_occlude;
 
-        // Hash y ruido suave 2D
+        // Hash clásico sin patrones direccionales ni triángulos
         float hash(vec2 p) {
-          p = fract(p * vec2(123.34, 456.21));
-          p += dot(p, p + 45.32);
-          return fract(p.x * p.y);
+          return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
         }
 
+        // Ruido suave 2D con interpolación quíntica C2 continua
         float noise(vec2 p) {
           vec2 i = floor(p);
           vec2 f = fract(p);
-          vec2 u = f * f * (3.0 - 2.0 * f);
+          vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
           float a = hash(i);
           float b = hash(i + vec2(1.0, 0.0));
           float c = hash(i + vec2(0.0, 1.0));
@@ -95,12 +91,13 @@ export default function SmokeCanvas({
 
         const mat2 rotMat = mat2(0.80, 0.60, -0.60, 0.80);
 
+        // Ruido Fractal Browniano suave de 4 octavas (sin crestas cortantes)
         float fbm(vec2 p) {
           float v = 0.0;
           float a = 0.5;
-          for (int i = 0; i < 5; i++) {
+          for (int i = 0; i < 4; i++) {
             v += a * noise(p);
-            p = rotMat * p * 2.04 + vec2(17.1, 31.7);
+            p = rotMat * p * 2.01 + vec2(13.7, 29.3);
             a *= 0.5;
           }
           return v;
@@ -109,64 +106,66 @@ export default function SmokeCanvas({
         void main() {
           vec2 uv = gl_FragCoord.xy / u_resolution.xy;
           float aspect = u_resolution.x / max(u_resolution.y, 1.0);
+          float clampedAspect = min(aspect, 2.2);
 
-          // Espacio de coordenadas centrado en el eje del perfume (derecha en PC, centro en móvil)
-          vec2 p = vec2((uv.x - u_centerX) * aspect, uv.y - 0.12);
+          vec2 p = vec2((uv.x - u_centerX) * clampedAspect, uv.y - 0.10);
 
-          // Influencia sutil del cursor sobre el flujo de aire
+          // Brisa sutil con el cursor
           vec2 mouseOffset = u_mouse * 0.012;
-          p -= mouseOffset * (0.4 + uv.y * 0.8);
+          p -= mouseOffset * (0.3 + uv.y * 0.7);
 
-          // Ascenso lento y continuo con deriva diagonal natural
-          float t = u_time * 0.14;
-          vec2 flow = p * 2.15 + vec2(-t * 0.28, -t * 0.95);
+          // Flujo ascendente lento y orgánico
+          float t = u_time * 0.13;
+          vec2 flow = p * 2.1 + vec2(-t * 0.22, -t * 0.82);
 
-          // Nivel 1 de Domain Warping (corrientes principales)
+          // Domain Warping sedoso (2 niveles)
           vec2 q = vec2(
             fbm(flow + vec2(0.0, 0.0)),
             fbm(flow + vec2(5.2, 1.3))
           );
 
-          // Nivel 2 de Domain Warping (volutas y filamentos sedosos)
           vec2 r = vec2(
-            fbm(flow + 2.6 * q + vec2(1.7, 9.2) + 0.18 * t),
-            fbm(flow + 2.6 * q + vec2(8.3, 2.8) - 0.14 * t)
+            fbm(flow + 1.9 * q + vec2(1.7, 9.2) + 0.14 * t),
+            fbm(flow + 1.9 * q + vec2(8.3, 2.8) - 0.12 * t)
           );
 
-          float f = fbm(flow + 2.35 * r);
+          float f = fbm(flow + 1.65 * r);
 
-          // Realzar crestas y valles para simular filamentos reales de incienso/niebla
-          float filaments = smoothstep(0.22, 0.84, f);
-          float detail = smoothstep(0.35, 0.92, length(r) * 0.72);
-          float smokeDensity = mix(filaments, filaments * detail * 1.45, 0.55);
+          // Capas suaves de niebla + volutas sedosas luminosas (cero bordes duros)
+          float baseMist = smoothstep(0.18, 0.72, f);
+          float softVeil = smoothstep(0.28, 0.80, q.y * 0.55 + f * 0.55);
+          float smokeDensity = clamp(baseMist * 0.85 + softVeil * 0.45, 0.0, 1.0);
 
-          // Envolvente espacial: nace detrás del pedestal y se expande hacia arriba y a los lados
-          float plumeWidth = mix(0.34, 0.92, pow(clamp(uv.y, 0.0, 1.0), 0.75));
-          float horizMask = exp(-pow((uv.x - u_centerX) * aspect / plumeWidth, 2.0));
-          float vertMask = smoothstep(0.0, 0.18, uv.y) * smoothstep(1.05, 0.15, uv.y);
+          // Envolvente espacial: halo envolvente alrededor del frasco
+          float spreadWidth = mix(0.38, 0.84, pow(clamp(uv.y, 0.0, 1.0), 0.7));
+          float plumeMask = exp(-pow((uv.x - u_centerX) * clampedAspect / spreadWidth, 2.0));
+          float ambientMask = exp(-pow((uv.x - (u_centerX - 0.04)) * clampedAspect / 1.05, 2.0)) * 0.46;
+          float verticalMask = smoothstep(0.0, 0.14, uv.y) * smoothstep(1.0, 0.08, uv.y);
 
-          // Velo ambiental sutil en el centro-derecha para profundidad
-          float ambientMask = exp(-pow((uv.x - (u_centerX - 0.08)) * aspect / 1.15, 2.0)) * 0.38;
-          float spatialMask = clamp(horizMask * vertMask + ambientMask * vertMask, 0.0, 1.0);
+          float spatialMask = clamp((plumeMask + ambientMask) * verticalMask, 0.0, 1.0);
 
-          // Proteger legibilidad del texto a la izquierda en pantallas anchas
-          float leftTextGuard = smoothstep(0.08, 0.42, uv.x);
-          if (u_centerX < 0.55) {
-            leftTextGuard = 1.0; // En móvil centrado
+          // Proteger zona izquierda de texto editorial en PC
+          float leftTextGuard = u_centerX > 0.55 ? smoothstep(0.20, 0.46, uv.x) : 1.0;
+
+          // Si se usa como atmósfera alrededor/encima del frasco, atenuar el centro del vidrio para no tapar el producto
+          float bottleGuard = 1.0;
+          if (u_occlude > 0.5) {
+            float dx = (uv.x - (u_centerX + 0.02)) * clampedAspect / 0.22;
+            float dy = (uv.y - 0.44) / 0.34;
+            float dist2 = dx * dx + dy * dy;
+            bottleGuard = mix(0.10, 1.0, smoothstep(0.30, 1.15, dist2));
           }
 
-          float alpha = smokeDensity * spatialMask * leftTextGuard;
-          alpha = clamp(pow(alpha, 1.08) * 0.78, 0.0, 0.85);
+          float alpha = clamp(smokeDensity * spatialMask * leftTextGuard * bottleGuard * 0.88, 0.0, 0.88);
 
-          // Paleta de iluminación cinematográfica: gris plata frío + halo azul noche + destello dorado sutil
-          vec3 coolSmoke = vec3(0.76, 0.82, 0.90);
-          vec3 brightWisp = vec3(0.93, 0.95, 0.98);
-          vec3 goldRim = vec3(0.84, 0.67, 0.36);
+          // Paleta sutil de estudio: gris plata azulado + bruma cálida dorada en la piedra
+          vec3 mistCool = vec3(0.56, 0.64, 0.76);
+          vec3 mistSilk = vec3(0.86, 0.90, 0.96);
+          vec3 mistGold = vec3(0.80, 0.65, 0.38);
 
-          vec3 col = mix(coolSmoke, brightWisp, smoothstep(0.45, 0.88, f));
-          // Toque cálido sutil cerca de la base / luz de contorno
-          float goldHint = smoothstep(0.55, 0.95, q.x) * (1.0 - uv.y * 0.75) * 0.24;
-          col = mix(col, goldRim, goldHint);
+          vec3 col = mix(mistCool, mistSilk, smoothstep(0.35, 0.85, f));
+          float warmEdge = smoothstep(0.42, 0.88, r.x) * (1.0 - uv.y * 0.7) * 0.18;
+          col = mix(col, mistGold, warmEdge);
 
           gl_FragColor = vec4(col * alpha, alpha);
         }
@@ -211,6 +210,7 @@ export default function SmokeCanvas({
           const timeLoc = gl.getUniformLocation(program, 'u_time');
           const mouseLoc = gl.getUniformLocation(program, 'u_mouse');
           const centerXLoc = gl.getUniformLocation(program, 'u_centerX');
+          const occludeLoc = gl.getUniformLocation(program, 'u_occlude');
 
           gl.enable(gl.BLEND);
           gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -230,7 +230,7 @@ export default function SmokeCanvas({
             mouseCurrentRef.current.x += (mouseTargetRef.current.x - mouseCurrentRef.current.x) * 0.06;
             mouseCurrentRef.current.y += (mouseTargetRef.current.y - mouseCurrentRef.current.y) * 0.06;
 
-            const elapsed = prefersReducedMotion ? 12.0 : (now - startTime) * 0.001 + 10.0;
+            const elapsed = prefersReducedMotion ? 14.0 : (now - startTime) * 0.001 + 12.0;
             const effectiveCenterX = window.innerWidth < 1024 ? 0.5 : bottleCenterX;
 
             gl.clearColor(0, 0, 0, 0);
@@ -239,6 +239,7 @@ export default function SmokeCanvas({
             gl.uniform1f(timeLoc, elapsed);
             gl.uniform2f(mouseLoc, mouseCurrentRef.current.x, mouseCurrentRef.current.y);
             gl.uniform1f(centerXLoc, effectiveCenterX);
+            gl.uniform1f(occludeLoc, occludeBottle ? 1.0 : 0.0);
             gl.drawArrays(gl.TRIANGLES, 0, 6);
 
             if (!prefersReducedMotion) {
@@ -261,7 +262,7 @@ export default function SmokeCanvas({
       }
     }
 
-    // Fallback en Canvas 2D si WebGL no estuviera disponible
+    // Fallback estático suave en Canvas 2D
     const ctx = canvas.getContext('2d');
     if (!ctx) return undefined;
 
@@ -272,9 +273,9 @@ export default function SmokeCanvas({
       const w = canvas.width;
       const h = canvas.height;
       ctx.clearRect(0, 0, w, h);
-      const grad = ctx.createRadialGradient(w * 0.68, h * 0.55, 20, w * 0.68, h * 0.55, w * 0.42);
-      grad.addColorStop(0, 'rgba(200, 212, 228, 0.24)');
-      grad.addColorStop(0.5, 'rgba(130, 145, 170, 0.10)');
+      const grad = ctx.createRadialGradient(w * bottleCenterX, h * 0.5, 20, w * bottleCenterX, h * 0.5, w * 0.36);
+      grad.addColorStop(0, 'rgba(200, 212, 230, 0.32)');
+      grad.addColorStop(0.5, 'rgba(130, 145, 170, 0.12)');
       grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
@@ -285,12 +286,12 @@ export default function SmokeCanvas({
       disposed = true;
       window.removeEventListener('resize', handleResize2D);
     };
-  }, [bottleCenterX]);
+  }, [bottleCenterX, occludeBottle]);
 
   return (
     <canvas
       ref={canvasRef}
-      className={`absolute inset-0 pointer-events-none z-10 w-full h-full ${className}`}
+      className={`absolute inset-0 pointer-events-none w-full h-full ${className}`}
       style={{
         mixBlendMode: 'screen',
         willChange: 'transform'

@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
+import { Check, ShoppingBag, X } from 'lucide-react';
 import FragranceNoirTopBar from './FragranceNoirTopBar';
 import FragranceNoirHeader from './FragranceNoirHeader';
 import FragranceNoirHero from './FragranceNoirHero';
@@ -26,12 +27,20 @@ export default function FragranceNoirLanding({ store = null }) {
   const [searchTerm, setSearchTerm] = useState('');
   const [activeCategoryFilter, setActiveCategoryFilter] = useState(null);
   const [showAllCatalog, setShowAllCatalog] = useState(false);
-  const [toastMessage, setToastMessage] = useState('');
+  const [toastData, setToastData] = useState(null);
+  const toastTimerRef = useRef(null);
 
-  // Notificación flotante suave
-  const showToast = (msg) => {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(''), 3000);
+  // Notificación flotante en esquina superior derecha (visible dentro y fuera del producto individual)
+  const showToast = (product, size) => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    setToastData({
+      title: product.title,
+      size: size || '100ml',
+      image: product.image
+    });
+    toastTimerRef.current = setTimeout(() => {
+      setToastData(null);
+    }, 4500);
   };
 
   // Manejo de Carrito
@@ -50,7 +59,7 @@ export default function FragranceNoirLanding({ store = null }) {
       return [...prev, { ...product, quantity, selectedSize: size }];
     });
 
-    showToast(`"${product.title}" añadido al carrito`);
+    showToast(product, size);
   };
 
   const handleUpdateQuantity = (id, size, newQty) => {
@@ -242,12 +251,46 @@ export default function FragranceNoirLanding({ store = null }) {
       </div>
 
       {/* ============================================================== */}
-      {/* 13. NOTIFICACIÓN TOAST FLOTANTE                                 */}
+      {/* 13. NOTIFICACIÓN TOAST SUPERIOR DERECHA (VISIBLE SOBRE TODO)    */}
       {/* ============================================================== */}
-      {toastMessage && (
-        <div className="fixed bottom-6 left-6 z-50 bg-neutral-950 text-white px-5 py-3 rounded-2xl shadow-2xl border border-neutral-700 flex items-center gap-3 animate-in fade-in slide-in-from-bottom-2 duration-200">
-          <span className="w-2 h-2 rounded-full bg-[#c69238] animate-pulse" />
-          <p className="text-xs sm:text-sm font-medium">{toastMessage}</p>
+      {toastData && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed top-4 right-4 sm:top-6 sm:right-6 z-[9999] max-w-sm w-[calc(100vw-2rem)] sm:w-auto bg-[#0b0c10]/95 backdrop-blur-md text-white px-4 py-3.5 rounded-2xl shadow-[0_18px_45px_rgba(0,0,0,0.45)] border border-[#c69238]/60 flex items-center gap-3.5 animate-in fade-in slide-in-from-top-3 duration-200"
+        >
+          <div className="w-9 h-9 rounded-full bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center shrink-0">
+            <Check className="w-4 h-4 text-emerald-400 stroke-[2.5]" />
+          </div>
+
+          <div className="flex-1 min-w-0">
+            <p className="text-xs sm:text-sm font-bold text-white leading-snug">
+              Ha sido añadido con éxito al carrito
+            </p>
+            <p className="text-[11px] text-[#e2b467] truncate mt-0.5">
+              {toastData.title} • {toastData.size}
+            </p>
+          </div>
+
+          <button
+            onClick={() => {
+              setToastData(null);
+              setSelectedProduct(null);
+              setIsCartOpen(true);
+            }}
+            className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#c69238] hover:bg-[#d8a448] text-neutral-950 text-[11px] font-bold transition-colors cursor-pointer"
+          >
+            <ShoppingBag className="w-3 h-3" />
+            <span>Ver</span>
+          </button>
+
+          <button
+            onClick={() => setToastData(null)}
+            className="text-neutral-400 hover:text-white p-1 shrink-0 cursor-pointer"
+            aria-label="Cerrar notificación"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
         </div>
       )}
 
