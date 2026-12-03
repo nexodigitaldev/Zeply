@@ -91,10 +91,16 @@ CREATE TABLE IF NOT EXISTS public.advisors (
     account_holder_name TEXT,
     account_holder_doc TEXT,
     monthly_goal_cop NUMERIC(14, 2) NOT NULL DEFAULT 500000,
+    reset_token TEXT,
+    reset_token_expires_at TIMESTAMP WITH TIME ZONE,
     created_by TEXT DEFAULT 'MASTER_ADMIN',
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
+
+ALTER TABLE public.advisors
+    ADD COLUMN IF NOT EXISTS reset_token TEXT,
+    ADD COLUMN IF NOT EXISTS reset_token_expires_at TIMESTAMP WITH TIME ZONE;
 
 -- 3. EXTENSIÓN DE TENANTS PARA VÍNCULO PERMANENTE CON ASESORA Y FACTURACIÓN
 ALTER TABLE public.tenants

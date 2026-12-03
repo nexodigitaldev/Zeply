@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Home,
   Crown,
   Users,
   Wallet,
+  ShieldCheck,
   LogOut,
   RefreshCw,
   Calendar,
@@ -21,6 +23,7 @@ import AdvisorOverviewSection from '../components/advisor/AdvisorOverviewSection
 import AdvisorPlansSection from '../components/advisor/AdvisorPlansSection';
 import AdvisorClientsSection from '../components/advisor/AdvisorClientsSection';
 import AdvisorPayoutsSection from '../components/advisor/AdvisorPayoutsSection';
+import AdvisorProfileSection from '../components/advisor/AdvisorProfileSection';
 
 export default function AdvisorPortal() {
   const navigate = useNavigate();
@@ -66,10 +69,11 @@ export default function AdvisorPortal() {
   }, [periodMonth]);
 
   const navItems = [
-    { id: 'overview', label: 'Resumen & Progreso', icon: Home },
-    { id: 'clients', label: 'Mis Clientes', icon: Users, badge: dashboardData?.stats?.totalTenants },
-    { id: 'plans', label: 'Planes & Ofertas', icon: Crown },
-    { id: 'payouts', label: 'Cuenta Bancaria & Pagos', icon: Wallet },
+    { id: 'overview', label: 'Dashboard', icon: Home },
+    { id: 'clients', label: 'Clientes Registrados', icon: Users, badge: dashboardData?.stats?.totalTenants },
+    { id: 'plans', label: 'Planes Más Vendidos', icon: Crown },
+    { id: 'payouts', label: 'Pagos y Cortes', icon: Wallet },
+    { id: 'profile', label: 'Mi Perfil y Seguridad', icon: ShieldCheck },
   ];
 
   const handleLogout = () => {
@@ -81,9 +85,9 @@ export default function AdvisorPortal() {
     <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', height: '100%', backgroundColor: '#ffffff' }}>
       <div>
         <div style={{ padding: '20px', borderBottom: '1px solid #f1f5f9', textAlign: 'center' }}>
-          <img src="/zeply-logo.png" alt="Zeply" style={{ height: '34px', width: 'auto' }} />
-          <div style={{ fontSize: '0.7rem', fontWeight: 800, color: '#0050f0', marginTop: '4px', letterSpacing: '0.04em' }}>
-            PORTAL DE ASESORAS
+          <img src="/zeply-logo.png" alt="Zeply" style={{ height: '34px', width: 'auto', margin: '0 auto' }} />
+          <div style={{ fontSize: '0.68rem', fontWeight: 800, color: '#0050f0', marginTop: '6px', letterSpacing: '0.05em' }}>
+            PORTAL DE ASESORES
           </div>
         </div>
         <div style={{ padding: '14px 12px', display: 'flex', flexDirection: 'column', gap: '5px' }}>
@@ -108,9 +112,11 @@ export default function AdvisorPortal() {
                   border: 'none',
                   background: active ? 'linear-gradient(90deg, #0050f0 0%, #008be5 100%)' : 'transparent',
                   color: active ? '#ffffff' : '#475569',
-                  fontSize: '0.86rem',
+                  fontSize: '0.85rem',
                   fontWeight: active ? 800 : 600,
                   cursor: 'pointer',
+                  boxShadow: active ? '0 4px 14px rgba(0, 80, 240, 0.25)' : 'none',
+                  transition: 'all 0.16s ease',
                 }}
               >
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '9px' }}>
@@ -141,7 +147,7 @@ export default function AdvisorPortal() {
   );
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: '#f8fafc', fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif" }}>
+    <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: '#fafcfd', fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif" }}>
       {toast && (
         <div style={{ position: 'fixed', bottom: '22px', right: '22px', zIndex: 200, backgroundColor: '#0b1528', color: '#ffffff', padding: '11px 17px', borderRadius: '12px', fontSize: '0.84rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px', boxShadow: '0 10px 25px rgba(0,0,0,0.2)' }}>
           <CheckCircle2 size={16} color="#10b981" /> <span>{toast}</span>
@@ -149,7 +155,7 @@ export default function AdvisorPortal() {
       )}
 
       {!isMobile && (
-        <aside style={{ width: '250px', flexShrink: 0, borderRight: '1px solid #e2e8f0', position: 'sticky', top: 0, height: '100vh' }}>
+        <aside style={{ width: '252px', flexShrink: 0, borderRight: '1px solid #e2e8f0', position: 'sticky', top: 0, height: '100vh' }}>
           <Sidebar />
         </aside>
       )}
@@ -163,7 +169,7 @@ export default function AdvisorPortal() {
       )}
 
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-        <header style={{ backgroundColor: '#ffffff', borderBottom: '1px solid #e2e8f0', padding: isMobile ? '12px 16px' : '14px 28px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
+        <header style={{ backgroundColor: '#ffffff', borderBottom: '1px solid #e2e8f0', padding: isMobile ? '12px 16px' : '14px 28px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', position: 'sticky', top: 0, zIndex: 20 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             {isMobile && (
               <button type="button" onClick={() => setMobileMenu(true)} style={{ border: '1px solid #e2e8f0', backgroundColor: '#ffffff', borderRadius: '8px', padding: '7px', cursor: 'pointer' }}>
@@ -200,36 +206,55 @@ export default function AdvisorPortal() {
 
           {!dashboardData && loading ? (
             <div style={{ padding: '48px', textAlign: 'center', color: '#64748b', fontWeight: 700 }}>
-              Cargando tus ventas y comisiones en tiempo real...
+              Cargando tus ventas y gráficas en tiempo real...
             </div>
           ) : (
             dashboardData && (
-              <>
-                {section === 'overview' && (
-                  <AdvisorOverviewSection
-                    dashboardData={dashboardData}
-                    periodMonth={periodMonth}
-                    setActiveSection={setSection}
-                    showToast={showToast}
-                  />
-                )}
-                {section === 'clients' && (
-                  <AdvisorClientsSection
-                    myTenants={dashboardData.myTenants}
-                    myCommissions={dashboardData.myCommissions}
-                  />
-                )}
-                {section === 'plans' && (
-                  <AdvisorPlansSection advisor={dashboardData.advisor} showToast={showToast} />
-                )}
-                {section === 'payouts' && (
-                  <AdvisorPayoutsSection
-                    dashboardData={dashboardData}
-                    onReload={() => loadData(periodMonth)}
-                    showToast={showToast}
-                  />
-                )}
-              </>
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={section}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.22 }}
+                >
+                  {section === 'overview' && (
+                    <AdvisorOverviewSection
+                      dashboardData={dashboardData}
+                      periodMonth={periodMonth}
+                      setActiveSection={setSection}
+                      showToast={showToast}
+                    />
+                  )}
+                  {section === 'clients' && (
+                    <AdvisorClientsSection
+                      myTenants={dashboardData.myTenants}
+                      myCommissions={dashboardData.myCommissions}
+                    />
+                  )}
+                  {section === 'plans' && (
+                    <AdvisorPlansSection
+                      dashboardData={dashboardData}
+                      periodMonth={periodMonth}
+                      showToast={showToast}
+                    />
+                  )}
+                  {section === 'payouts' && (
+                    <AdvisorPayoutsSection
+                      dashboardData={dashboardData}
+                      periodMonth={periodMonth}
+                      setActiveSection={setSection}
+                    />
+                  )}
+                  {section === 'profile' && (
+                    <AdvisorProfileSection
+                      advisor={dashboardData.advisor}
+                      onReload={() => loadData(periodMonth)}
+                      showToast={showToast}
+                    />
+                  )}
+                </motion.div>
+              </AnimatePresence>
             )
           )}
         </main>

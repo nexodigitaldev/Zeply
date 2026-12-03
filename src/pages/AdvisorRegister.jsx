@@ -62,9 +62,9 @@ export default function AdvisorRegister() {
           boxShadow: '0 20px 45px -12px rgba(15, 23, 42, 0.09), 0 0 0 1px #e2e8f0',
         }}
       >
-        <div style={{ textAlign: 'center', marginBottom: '20px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', marginBottom: '20px' }}>
           <Link to="/" style={{ display: 'inline-block', marginBottom: '10px' }}>
-            <img src="/zeply-logo.png" alt="Zeply" style={{ height: '38px', width: 'auto' }} />
+            <img src="/zeply-logo.png" alt="Zeply" style={{ height: '38px', width: 'auto', display: 'block' }} />
           </Link>
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '5px 12px', borderRadius: '999px', backgroundColor: '#ecfdf5', color: '#047857', fontSize: '0.73rem', fontWeight: 800, marginBottom: '8px' }}>
             <Sparkles size={13} /> REGISTRO DE ASESORA COMERCIAL

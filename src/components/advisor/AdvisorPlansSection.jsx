@@ -1,13 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { Crown, CheckCircle2, Flame, Percent, Copy, Check } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Crown, CheckCircle2, Flame, Percent, Copy, Check, Award } from 'lucide-react';
 import {
   DEFAULT_PLATFORM_PLANS,
   calculatePlanPricing,
   fetchPlatformPlans,
   formatCOP,
 } from '../../lib/plansCatalog';
+import { buildAdvisorChartsAndCutoffs } from '../../lib/advisorAnalytics';
 
-export default function AdvisorPlansSection({ advisor, showToast }) {
+export default function AdvisorPlansSection({ dashboardData, periodMonth, showToast }) {
+  const { advisor } = dashboardData;
   const [plans, setPlans] = useState(DEFAULT_PLATFORM_PLANS);
   const [cycle, setCycle] = useState('MONTHLY');
   const [copiedId, setCopiedId] = useState('');
@@ -17,6 +20,16 @@ export default function AdvisorPlansSection({ advisor, showToast }) {
       if (live?.length) setPlans(live);
     });
   }, []);
+
+  const { donutSegments } = buildAdvisorChartsAndCutoffs(dashboardData, periodMonth);
+  const rankMap = {};
+  donutSegments.forEach((seg, idx) => {
+    rankMap[seg.id] = { ...seg, rank: idx + 1 };
+  });
+
+  const sortedPlans = [...plans].sort(
+    (a, b) => (rankMap[b.id]?.count || 0) - (rankMap[a.id]?.count || 0)
+  );
 
   const origin = typeof window !== 'undefined' ? window.location.origin : 'https://tienda-zeply.vercel.app';
 
@@ -33,10 +46,10 @@ export default function AdvisorPlansSection({ advisor, showToast }) {
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
         <div>
           <h2 style={{ fontSize: '1.45rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
-            Planes Vigentes, Ofertas & Tu Comisión
+            Planes Más Vendidos & Ofertas Vigentes
           </h2>
           <p style={{ fontSize: '0.84rem', color: '#64748b', margin: '3px 0 0' }}>
-            Consulta precios, descuentos por pago anticipado y cuánto ganas en dinero real por cada plan
+            Ranking de planes según tus ventas, precios con prepago y comisión exacta por venta o renovación
           </p>
         </div>
 
@@ -68,21 +81,33 @@ export default function AdvisorPlansSection({ advisor, showToast }) {
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '18px' }}>
-        {plans.map((plan) => {
+        {sortedPlans.map((plan, idx) => {
           const pricing = calculatePlanPricing(plan, cycle);
           const commCOP = Math.round((pricing.totalCOP * (plan.commissionPct || 0)) / 100);
+          const salesInfo = rankMap[plan.id] || { count: 0, pct: 0, rank: idx + 1 };
 
           return (
-            <div key={plan.id} style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '24px', border: plan.popular ? '2px solid #0050f0' : '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '14px' }}>
+            <motion.div
+              key={plan.id}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: idx * 0.08 }}
+              whileHover={{ y: -3 }}
+              style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '24px', border: idx === 0 && salesInfo.count > 0 ? '2px solid #0050f0' : '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '14px' }}
+            >
               <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <Crown size={18} color={plan.color || '#0050f0'} />
-                    <h3 style={{ fontSize: '1.18rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>{plan.name}</h3>
-                  </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', gap: '6px' }}>
+                  <span style={{ fontSize: '0.71rem', fontWeight: 800, padding: '3px 9px', borderRadius: '999px', backgroundColor: '#eff6ff', color: '#0050f0', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                    <Award size={12} /> #{idx + 1} • {salesInfo.count} vend. ({salesInfo.pct}%)
+                  </span>
                   <span style={{ fontSize: '0.72rem', fontWeight: 800, padding: '3px 9px', borderRadius: '999px', backgroundColor: '#ecfdf5', color: '#15803d', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
                     <Percent size={12} /> {plan.commissionPct}% comisión
                   </span>
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+                  <Crown size={18} color={plan.color || '#0050f0'} />
+                  <h3 style={{ fontSize: '1.18rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>{plan.name}</h3>
                 </div>
 
                 {pricing.savingsCOP > 0 && (
@@ -99,13 +124,13 @@ export default function AdvisorPlansSection({ advisor, showToast }) {
                 </div>
 
                 <div style={{ marginTop: '10px', backgroundColor: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '12px', padding: '10px 12px', fontSize: '0.82rem' }}>
-                  <div style={{ color: '#166534', fontWeight: 700 }}>Tu ganancia por venta o renovación:</div>
+                  <div style={{ color: '#166534', fontWeight: 700 }}>Tu comisión por venta o renovación:</div>
                   <div style={{ fontSize: '1.2rem', fontWeight: 900, color: '#15803d' }}>+{formatCOP(commCOP)} COP</div>
                 </div>
 
                 <ul style={{ listStyle: 'none', padding: 0, margin: '14px 0 0', display: 'flex', flexDirection: 'column', gap: '7px', fontSize: '0.8rem', color: '#334155' }}>
-                  {(plan.features || []).slice(0, 5).map((f, idx) => (
-                    <li key={idx} style={{ display: 'flex', alignItems: 'flex-start', gap: '6px' }}>
+                  {(plan.features || []).slice(0, 5).map((f, i) => (
+                    <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '6px' }}>
                       <CheckCircle2 size={14} color={plan.color || '#0050f0'} style={{ flexShrink: 0, marginTop: '2px' }} />
                       <span>{f}</span>
                     </li>
@@ -133,9 +158,9 @@ export default function AdvisorPlansSection({ advisor, showToast }) {
                 }}
               >
                 {copiedId === plan.id ? <Check size={14} /> : <Copy size={14} />}
-                <span>Copiar Link de Registro para {plan.name}</span>
+                <span>Copiar Link de {plan.name}</span>
               </button>
-            </div>
+            </motion.div>
           );
         })}
       </div>

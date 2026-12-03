@@ -54,10 +54,16 @@ CREATE TABLE IF NOT EXISTS public.advisors (
     account_holder_name TEXT,
     account_holder_doc TEXT,
     monthly_goal_cop NUMERIC(14, 2) NOT NULL DEFAULT 500000,
+    reset_token TEXT,
+    reset_token_expires_at TIMESTAMP WITH TIME ZONE,
     created_by TEXT DEFAULT 'MASTER_ADMIN',
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
+
+ALTER TABLE public.advisors
+    ADD COLUMN IF NOT EXISTS reset_token TEXT,
+    ADD COLUMN IF NOT EXISTS reset_token_expires_at TIMESTAMP WITH TIME ZONE;
 
 ALTER TABLE public.tenants DROP CONSTRAINT IF EXISTS tenants_plan_check;
 ALTER TABLE public.tenants ADD CONSTRAINT tenants_plan_check CHECK (plan IN ('FREE_TRIAL', 'BASIC', 'STARTER', 'PRO', 'ENTERPRISE'));
