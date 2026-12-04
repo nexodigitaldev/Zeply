@@ -18,7 +18,7 @@ export default function LandingPage() {
   }, []);
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#fafcfd' }}>
+    <div style={{ minHeight: '100vh', backgroundColor: '#fafcfd', width: '100%', overflowX: 'clip' }}>
       {/* Menú Sticky Flotante Limpio y Alineado */}
       <Navbar />
 
@@ -41,17 +41,13 @@ export default function LandingPage() {
         <RoiCalculator />
 
         {/* Grid de Beneficios Tecnológicos */}
-        <div id="beneficios">
-          <FeaturesGrid />
-        </div>
+        <FeaturesGrid />
 
         {/* Planes de Precios: 3 Planes con 7 Días de Prueba Gratis */}
         <PricingTable />
 
         {/* Preguntas Frecuentes (FAQ) */}
-        <div id="faq">
-          <FaqAccordion />
-        </div>
+        <FaqAccordion />
 
         {/* Llamado a la Acción Final */}
         <CtaSection />

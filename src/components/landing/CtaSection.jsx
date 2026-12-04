@@ -15,6 +15,7 @@ export default function CtaSection() {
 
   return (
     <section
+      className="cta-section-wrapper"
       style={{
         padding: '80px 24px',
         backgroundColor: '#fafcfd',
@@ -22,6 +23,7 @@ export default function CtaSection() {
       }}
     >
       <div
+        className="cta-section-card"
         style={{
           maxWidth: '1160px',
           margin: '0 auto',
@@ -173,6 +175,17 @@ export default function CtaSection() {
           </div>
         </div>
       </div>
+      <style>{`
+        @media (max-width: 767px) {
+          .cta-section-wrapper {
+            padding: 52px 16px !important;
+          }
+          .cta-section-card {
+            padding: 40px 20px !important;
+            border-radius: 26px !important;
+          }
+        }
+      `}</style>
     </section>
   );
 }

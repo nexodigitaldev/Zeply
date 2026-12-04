@@ -1,17 +1,10 @@
 import React from 'react';
-import { 
-  XCircle, 
-  CheckCircle2, 
-  AlertTriangle, 
-  Sparkles, 
-  MessageCircle, 
-  Clock, 
+import {
+  XCircle,
+  CheckCircle2,
+  AlertTriangle,
   Zap,
   ArrowRight,
-  ShieldCheck,
-  Percent,
-  Truck,
-  Smartphone
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -58,8 +51,9 @@ export default function ProblemVsSolution() {
   return (
     <section
       id="comparativa"
+      className="comparison-section-wrapper"
       style={{
-        padding: '100px 24px',
+        padding: '90px 24px',
         background: 'linear-gradient(180deg, #fafcfd 0%, #f0fdfa 40%, #fafcfd 100%)',
         position: 'relative',
       }}
@@ -71,37 +65,38 @@ export default function ProblemVsSolution() {
         }}
       >
         {/* Cabecera Centrada y Equilibrada */}
-        <div style={{ textAlign: 'center', maxWidth: '840px', margin: '0 auto 60px' }}>
+        <div style={{ textAlign: 'center', maxWidth: '840px', margin: '0 auto 52px' }}>
           <div
             style={{
               display: 'inline-flex',
               alignItems: 'center',
               gap: '6px',
-              padding: '6px 16px',
+              padding: '6px 14px',
               borderRadius: '9999px',
               backgroundColor: '#e0f2fe',
               border: '1px solid #bae6fd',
               color: '#0284c7',
-              fontSize: '0.82rem',
+              fontSize: '0.78rem',
               fontWeight: 800,
-              letterSpacing: '0.04em',
+              letterSpacing: '0.03em',
               textTransform: 'uppercase',
               marginBottom: '14px',
+              maxWidth: '100%',
             }}
           >
-            <Zap size={14} />
+            <Zap size={14} style={{ flexShrink: 0 }} />
             <span>¿Por Qué Elegir Zeply Frente a Otras Opciones?</span>
           </div>
 
           <h2
             style={{
               fontFamily: 'var(--font-display)',
-              fontSize: 'clamp(2rem, 3.8vw, 2.9rem)',
+              fontSize: 'clamp(1.75rem, 3.8vw, 2.9rem)',
               fontWeight: 800,
               color: '#0b1528',
               letterSpacing: '-0.025em',
               lineHeight: 1.2,
-              marginBottom: '16px',
+              marginBottom: '14px',
             }}
           >
             Vender Solo por Chats Sueltos te Hace Perder hasta el 65% de tus Ventas
@@ -109,7 +104,7 @@ export default function ProblemVsSolution() {
 
           <p
             style={{
-              fontSize: '1.08rem',
+              fontSize: 'clamp(0.96rem, 1.4vw, 1.08rem)',
               color: '#64748b',
               lineHeight: 1.6,
               margin: '0 auto',
@@ -121,25 +116,20 @@ export default function ProblemVsSolution() {
         </div>
 
         {/* 3 Columnas de Embudo Comparativo */}
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-            gap: '28px',
-            marginBottom: '60px',
-          }}
-        >
+        <div className="landing-comparison-grid" style={{ marginBottom: '52px' }}>
           {/* Columna 1: Venta Manual por WhatsApp */}
           <div
+            className="comparison-card"
             style={{
               backgroundColor: '#ffffff',
-              borderRadius: '26px',
-              padding: '34px 28px',
+              borderRadius: '24px',
+              padding: '28px 24px',
               border: '1px solid #fee2e2',
               boxShadow: '0 10px 30px rgba(239, 68, 68, 0.05)',
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
+              minWidth: 0,
             }}
           >
             <div>
@@ -148,8 +138,8 @@ export default function ProblemVsSolution() {
                   display: 'flex',
                   alignItems: 'center',
                   gap: '12px',
-                  marginBottom: '20px',
-                  paddingBottom: '16px',
+                  marginBottom: '18px',
+                  paddingBottom: '14px',
                   borderBottom: '1px solid #fee2e2',
                 }}
               >
@@ -163,12 +153,13 @@ export default function ProblemVsSolution() {
                     alignItems: 'center',
                     justifyContent: 'center',
                     color: '#ef4444',
+                    flexShrink: 0,
                   }}
                 >
-                  <XCircle size={24} />
+                  <XCircle size={22} />
                 </div>
                 <div>
-                  <h3 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#991b1b', margin: 0 }}>
+                  <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#991b1b', margin: 0 }}>
                     1. Chat Manual
                   </h3>
                   <span style={{ fontSize: '0.78rem', color: '#b91c1c', fontWeight: 600 }}>
@@ -177,7 +168,7 @@ export default function ProblemVsSolution() {
                 </div>
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '0.88rem' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '0.88rem' }}>
                 <div style={{ display: 'flex', gap: '10px' }}>
                   <XCircle size={18} color="#ef4444" style={{ flexShrink: 0, marginTop: '2px' }} />
                   <span style={{ color: '#475569' }}>
@@ -207,7 +198,7 @@ export default function ProblemVsSolution() {
 
             <div
               style={{
-                marginTop: '28px',
+                marginTop: '24px',
                 padding: '14px',
                 backgroundColor: '#fff1f2',
                 borderRadius: '14px',
@@ -215,10 +206,10 @@ export default function ProblemVsSolution() {
                 textAlign: 'center',
               }}
             >
-              <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#991b1b', textTransform: 'uppercase' }}>
+              <div style={{ fontSize: '0.74rem', fontWeight: 800, color: '#991b1b', textTransform: 'uppercase' }}>
                 Conversión promedio
               </div>
-              <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#b91c1c' }}>
+              <div style={{ fontSize: '1.35rem', fontWeight: 800, color: '#b91c1c' }}>
                 1.5% - 2.0%
               </div>
               <div style={{ fontSize: '0.72rem', color: '#7f1d1d' }}>
@@ -229,15 +220,17 @@ export default function ProblemVsSolution() {
 
           {/* Columna 2: Tiendas Lentas Tradicionales */}
           <div
+            className="comparison-card"
             style={{
               backgroundColor: '#ffffff',
-              borderRadius: '26px',
-              padding: '34px 28px',
+              borderRadius: '24px',
+              padding: '28px 24px',
               border: '1px solid #fed7aa',
               boxShadow: '0 10px 30px rgba(245, 158, 11, 0.05)',
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
+              minWidth: 0,
             }}
           >
             <div>
@@ -246,8 +239,8 @@ export default function ProblemVsSolution() {
                   display: 'flex',
                   alignItems: 'center',
                   gap: '12px',
-                  marginBottom: '20px',
-                  paddingBottom: '16px',
+                  marginBottom: '18px',
+                  paddingBottom: '14px',
                   borderBottom: '1px solid #ffedd5',
                 }}
               >
@@ -261,12 +254,13 @@ export default function ProblemVsSolution() {
                     alignItems: 'center',
                     justifyContent: 'center',
                     color: '#d97706',
+                    flexShrink: 0,
                   }}
                 >
-                  <AlertTriangle size={24} />
+                  <AlertTriangle size={22} />
                 </div>
                 <div>
-                  <h3 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#92400e', margin: 0 }}>
+                  <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#92400e', margin: 0 }}>
                     2. Tienda Tradicional
                   </h3>
                   <span style={{ fontSize: '0.78rem', color: '#b45309', fontWeight: 600 }}>
@@ -275,7 +269,7 @@ export default function ProblemVsSolution() {
                 </div>
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '0.88rem' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '0.88rem' }}>
                 <div style={{ display: 'flex', gap: '10px' }}>
                   <AlertTriangle size={18} color="#d97706" style={{ flexShrink: 0, marginTop: '2px' }} />
                   <span style={{ color: '#475569' }}>
@@ -305,7 +299,7 @@ export default function ProblemVsSolution() {
 
             <div
               style={{
-                marginTop: '28px',
+                marginTop: '24px',
                 padding: '14px',
                 backgroundColor: '#fffbeb',
                 borderRadius: '14px',
@@ -313,10 +307,10 @@ export default function ProblemVsSolution() {
                 textAlign: 'center',
               }}
             >
-              <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#92400e', textTransform: 'uppercase' }}>
+              <div style={{ fontSize: '0.74rem', fontWeight: 800, color: '#92400e', textTransform: 'uppercase' }}>
                 Abandono de carrito
               </div>
-              <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#b45309' }}>
+              <div style={{ fontSize: '1.35rem', fontWeight: 800, color: '#b45309' }}>
                 Hasta 80%
               </div>
               <div style={{ fontSize: '0.72rem', color: '#78350f' }}>
@@ -327,10 +321,11 @@ export default function ProblemVsSolution() {
 
           {/* Columna 3: Ecosistema Zeply (Ganador Destacado) */}
           <div
+            className="comparison-card"
             style={{
               backgroundColor: '#ffffff',
-              borderRadius: '26px',
-              padding: '34px 28px',
+              borderRadius: '24px',
+              padding: '28px 24px',
               border: '2px solid #14b8a6',
               boxShadow: '0 20px 45px rgba(20, 184, 166, 0.15)',
               display: 'flex',
@@ -338,6 +333,7 @@ export default function ProblemVsSolution() {
               justifyContent: 'space-between',
               position: 'relative',
               overflow: 'hidden',
+              minWidth: 0,
             }}
           >
             {/* Badge superior */}
@@ -348,9 +344,9 @@ export default function ProblemVsSolution() {
                 right: 0,
                 background: 'linear-gradient(135deg, #0284c7 0%, #14b8a6 100%)',
                 color: '#ffffff',
-                padding: '6px 18px',
+                padding: '6px 16px',
                 borderRadius: '0 0 0 16px',
-                fontSize: '0.74rem',
+                fontSize: '0.7rem',
                 fontWeight: 800,
                 letterSpacing: '0.04em',
                 textTransform: 'uppercase',
@@ -365,8 +361,8 @@ export default function ProblemVsSolution() {
                   display: 'flex',
                   alignItems: 'center',
                   gap: '12px',
-                  marginBottom: '20px',
-                  paddingBottom: '16px',
+                  marginBottom: '18px',
+                  paddingBottom: '14px',
                   borderBottom: '1px solid #ccfbf1',
                 }}
               >
@@ -380,12 +376,13 @@ export default function ProblemVsSolution() {
                     alignItems: 'center',
                     justifyContent: 'center',
                     color: '#0d9488',
+                    flexShrink: 0,
                   }}
                 >
-                  <CheckCircle2 size={24} />
+                  <CheckCircle2 size={22} />
                 </div>
                 <div>
-                  <h3 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#0f766e', margin: 0 }}>
+                  <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#0f766e', margin: 0 }}>
                     3. Con Zeply
                   </h3>
                   <span style={{ fontSize: '0.78rem', color: '#0d9488', fontWeight: 700 }}>
@@ -394,7 +391,7 @@ export default function ProblemVsSolution() {
                 </div>
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '0.88rem' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '0.88rem' }}>
                 <div style={{ display: 'flex', gap: '10px' }}>
                   <CheckCircle2 size={18} color="#0d9488" style={{ flexShrink: 0, marginTop: '2px' }} />
                   <span style={{ color: '#1e293b' }}>
@@ -424,7 +421,7 @@ export default function ProblemVsSolution() {
 
             <div
               style={{
-                marginTop: '28px',
+                marginTop: '24px',
                 padding: '14px',
                 backgroundColor: '#f0fdfa',
                 borderRadius: '14px',
@@ -432,10 +429,10 @@ export default function ProblemVsSolution() {
                 textAlign: 'center',
               }}
             >
-              <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#0f766e', textTransform: 'uppercase' }}>
+              <div style={{ fontSize: '0.74rem', fontWeight: 800, color: '#0f766e', textTransform: 'uppercase' }}>
                 Tasa de Conversión Real
               </div>
-              <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#0d9488' }}>
+              <div style={{ fontSize: '1.35rem', fontWeight: 800, color: '#0d9488' }}>
                 +380% Crecimiento
               </div>
               <div style={{ fontSize: '0.72rem', color: '#134e4a', fontWeight: 600 }}>
@@ -445,7 +442,7 @@ export default function ProblemVsSolution() {
           </div>
         </div>
 
-        {/* Tabla Detallada Resumida */}
+        {/* Tabla Detallada Resumida (Desktop) + Tarjetas Limpias (Móvil) */}
         <div
           style={{
             backgroundColor: '#ffffff',
@@ -457,24 +454,26 @@ export default function ProblemVsSolution() {
         >
           <div
             style={{
-              padding: '20px 24px',
+              padding: '18px 20px',
               backgroundColor: '#f8fafc',
               borderBottom: '1px solid #e2e8f0',
-              fontWeight: 800,
-              fontSize: '1.05rem',
-              color: '#0b1528',
               display: 'flex',
+              flexWrap: 'wrap',
               alignItems: 'center',
               justifyContent: 'space-between',
+              gap: '6px 16px',
             }}
           >
-            <span>Comparativa Funcional Rápida</span>
+            <span style={{ fontWeight: 800, fontSize: '1.05rem', color: '#0b1528' }}>
+              Comparativa Funcional Rápida
+            </span>
             <span style={{ fontSize: '0.78rem', color: '#0d9488', fontWeight: 700 }}>
               Optimizado 100% para el mercado colombiano
             </span>
           </div>
 
-          <div style={{ overflowX: 'auto' }}>
+          {/* Vista Desktop: Tabla */}
+          <div className="comparison-table-desktop" style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.88rem' }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid #e2e8f0', backgroundColor: '#f1f5f9' }}>
@@ -519,36 +518,112 @@ export default function ProblemVsSolution() {
               </tbody>
             </table>
           </div>
+
+          {/* Vista Móvil: Tarjetas Apiladas Legibles sin Scroll Horizontal */}
+          <div className="comparison-cards-mobile" style={{ padding: '14px' }}>
+            {comparisonData.map((row, idx) => (
+              <div
+                key={idx}
+                style={{
+                  border: '1px solid #e2e8f0',
+                  borderRadius: '16px',
+                  overflow: 'hidden',
+                  backgroundColor: '#ffffff',
+                }}
+              >
+                <div
+                  style={{
+                    padding: '12px 14px',
+                    backgroundColor: '#f8fafc',
+                    borderBottom: '1px solid #e2e8f0',
+                    fontWeight: 800,
+                    fontSize: '0.92rem',
+                    color: '#0b1528',
+                  }}
+                >
+                  {row.feature}
+                </div>
+
+                {/* Con Zeply primero y destacado */}
+                <div
+                  style={{
+                    padding: '12px 14px',
+                    backgroundColor: '#f0fdfa',
+                    borderBottom: '1px solid #ccfbf1',
+                  }}
+                >
+                  <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#0d9488', textTransform: 'uppercase', marginBottom: '3px' }}>
+                    ✓ Con Zeply
+                  </div>
+                  <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#0f766e', lineHeight: 1.45 }}>
+                    {row.zeply}
+                  </div>
+                </div>
+
+                {/* Alternativas */}
+                <div style={{ padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  <div>
+                    <div style={{ fontSize: '0.7rem', fontWeight: 800, color: '#b91c1c', textTransform: 'uppercase', marginBottom: '2px' }}>
+                      ✕ Chat Manual WhatsApp
+                    </div>
+                    <div style={{ fontSize: '0.82rem', color: '#64748b', lineHeight: 1.4 }}>
+                      {row.manual}
+                    </div>
+                  </div>
+                  <div style={{ borderTop: '1px solid #f1f5f9', paddingTop: '8px' }}>
+                    <div style={{ fontSize: '0.7rem', fontWeight: 800, color: '#b45309', textTransform: 'uppercase', marginBottom: '2px' }}>
+                      ! Shopify / Tradicional
+                    </div>
+                    <div style={{ fontSize: '0.82rem', color: '#64748b', lineHeight: 1.4 }}>
+                      {row.traditional}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* Botón CTA debajo de la comparativa */}
-        <div style={{ textAlign: 'center', marginTop: '40px' }}>
+        <div style={{ textAlign: 'center', marginTop: '36px' }}>
           <Link
             to="/registro"
             style={{
               display: 'inline-flex',
               alignItems: 'center',
+              justifyContent: 'center',
               gap: '10px',
-              padding: '16px 36px',
+              padding: '16px 32px',
               borderRadius: '9999px',
               background: 'linear-gradient(135deg, #0284c7 0%, #14b8a6 100%)',
               color: '#ffffff',
-              fontSize: '1.02rem',
+              fontSize: '0.98rem',
               fontWeight: 800,
               textDecoration: 'none',
               boxShadow: '0 10px 25px rgba(20, 184, 166, 0.3)',
-              transition: 'all 0.25s ease',
+              maxWidth: '100%',
             }}
             className="btn-hover-scale"
           >
             <span>Crear mi Tienda Gratis Ahora (7 Días)</span>
-            <ArrowRight size={18} />
+            <ArrowRight size={18} style={{ flexShrink: 0 }} />
           </Link>
           <div style={{ marginTop: '10px', fontSize: '0.8rem', color: '#64748b' }}>
             Sin tarjeta de crédito • Activación en menos de 5 minutos • 0% comisiones
           </div>
         </div>
       </div>
+
+      <style>{`
+        @media (max-width: 767px) {
+          .comparison-section-wrapper {
+            padding: 60px 16px !important;
+          }
+          .comparison-card {
+            padding: 22px 18px !important;
+          }
+        }
+      `}</style>
     </section>
   );
 }

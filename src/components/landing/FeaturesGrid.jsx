@@ -84,6 +84,7 @@ export default function FeaturesGrid() {
   return (
     <section
       id="beneficios"
+      className="features-section-wrapper"
       style={{
         padding: '90px 24px',
         backgroundColor: '#ffffff',
@@ -145,8 +146,8 @@ export default function FeaturesGrid() {
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(270px, 1fr))',
-            gap: '24px',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
+            gap: '20px',
           }}
         >
           {features.map((feat, idx) => {
@@ -223,6 +224,13 @@ export default function FeaturesGrid() {
           })}
         </div>
       </div>
+      <style>{`
+        @media (max-width: 767px) {
+          .features-section-wrapper {
+            padding: 60px 16px !important;
+          }
+        }
+      `}</style>
     </section>
   );
 }

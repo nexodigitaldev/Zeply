@@ -26,6 +26,7 @@ export default function PricingTable() {
   return (
     <section
       id="precios"
+      className="pricing-section-wrapper"
       style={{
         padding: '90px 24px',
         backgroundColor: '#fafcfd',
@@ -81,6 +82,7 @@ export default function PricingTable() {
 
           {/* Toggle Mensual / 2 Meses / Anual */}
           <div
+            className="billing-cycle-toggle"
             style={{
               display: 'inline-flex',
               flexWrap: 'wrap',
@@ -91,6 +93,7 @@ export default function PricingTable() {
               borderRadius: '9999px',
               border: '1px solid #e2e8f0',
               gap: '6px',
+              maxWidth: '100%',
             }}
           >
             <button
@@ -180,14 +183,7 @@ export default function PricingTable() {
         </div>
 
         {/* Grid de 3 Planes Acumulativos */}
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))',
-            gap: '24px',
-            alignItems: 'stretch',
-          }}
-        >
+        <div className="landing-pricing-grid">
           {plans.map((plan) => {
             const pricing = calculatePlanPricing(plan, billingCycle);
             const usdApprox = Math.round((pricing.effectiveMonthlyCOP / 4000) * 10) / 10;
@@ -196,10 +192,11 @@ export default function PricingTable() {
             return (
               <div
                 key={plan.id}
+                className={plan.popular ? 'pricing-card pricing-card-popular' : 'pricing-card'}
                 style={{
                   backgroundColor: '#ffffff',
                   borderRadius: '26px',
-                  padding: '36px 28px',
+                  padding: '32px 24px',
                   border: plan.popular ? '2px solid #0284c7' : '1px solid #e2e8f0',
                   boxShadow: plan.popular
                     ? '0 20px 45px -10px rgba(2, 132, 199, 0.22)'
@@ -207,7 +204,7 @@ export default function PricingTable() {
                   position: 'relative',
                   display: 'flex',
                   flexDirection: 'column',
-                  transform: plan.popular ? 'translateY(-6px)' : 'none',
+                  minWidth: 0,
                 }}
               >
                 {plan.popular && (
@@ -225,6 +222,7 @@ export default function PricingTable() {
                       fontWeight: 800,
                       letterSpacing: '0.04em',
                       boxShadow: '0 4px 12px rgba(2, 132, 199, 0.35)',
+                      whiteSpace: 'nowrap',
                     }}
                   >
                     MÁS ELEGIDO POR TIENDAS
@@ -362,6 +360,29 @@ export default function PricingTable() {
           })}
         </div>
       </div>
+      <style>{`
+        @media (min-width: 1025px) {
+          .pricing-card-popular {
+            transform: translateY(-6px);
+          }
+        }
+        @media (max-width: 767px) {
+          .pricing-section-wrapper {
+            padding: 60px 16px !important;
+          }
+          .billing-cycle-toggle {
+            border-radius: 18px !important;
+            padding: 6px !important;
+            width: 100%;
+          }
+          .pricing-card {
+            padding: 26px 20px !important;
+          }
+          .pricing-card-popular {
+            margin-top: 10px;
+          }
+        }
+      `}</style>
     </section>
   );
 }

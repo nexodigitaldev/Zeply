@@ -152,6 +152,7 @@ export default function FaqAccordion() {
   return (
     <section
       id="faq"
+      className="faq-section-wrapper"
       style={{
         padding: '90px 24px 110px',
         backgroundColor: '#fafcfd',
@@ -212,27 +213,25 @@ export default function FaqAccordion() {
 
         {/* 2 COLUMNAS PERFECTAMENTE EQUILIBRADAS (6 PREGUNTAS A LA IZQUIERDA Y 6 A LA DERECHA) */}
         <div
+          className="landing-faq-grid"
           style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))',
-            gap: '24px',
-            alignItems: 'start',
             marginBottom: '48px',
           }}
         >
           {/* Columna Izquierda (Preguntas 1 a 6) */}
-          <div>
+          <div style={{ minWidth: 0 }}>
             {leftColFaqs.map((faq, idx) => renderFaqCard(faq, idx))}
           </div>
 
           {/* Columna Derecha (Preguntas 7 a 12) */}
-          <div>
+          <div style={{ minWidth: 0 }}>
             {rightColFaqs.map((faq, idx) => renderFaqCard(faq, idx + 6))}
           </div>
         </div>
 
         {/* Banner Inferior de Asesoría en Vivo y Prueba Gratuita */}
         <div
+          className="faq-bottom-banner"
           style={{
             backgroundColor: '#ffffff',
             borderRadius: '24px',
@@ -306,6 +305,16 @@ export default function FaqAccordion() {
           </div>
         </div>
       </div>
+      <style>{`
+        @media (max-width: 767px) {
+          .faq-section-wrapper {
+            padding: 60px 16px 72px !important;
+          }
+          .faq-bottom-banner {
+            padding: 22px 18px !important;
+          }
+        }
+      `}</style>
     </section>
   );
 }

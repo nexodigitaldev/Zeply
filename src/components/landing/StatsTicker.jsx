@@ -1,14 +1,11 @@
 import React from 'react';
 import { useInView, useAnimatedCounter } from '../../hooks/useMotion';
-import { 
+import {
   Rocket,
   Users,
   Store,
   Star,
   Percent,
-  TrendingUp,
-  HeartHandshake,
-  CheckCircle2
 } from 'lucide-react';
 
 export default function StatsTicker() {
@@ -22,6 +19,7 @@ export default function StatsTicker() {
   return (
     <section
       ref={containerRef}
+      className="stats-section-wrapper"
       style={{
         padding: '70px 24px 80px',
         backgroundColor: '#ffffff',
@@ -36,36 +34,29 @@ export default function StatsTicker() {
           margin: '0 auto',
         }}
       >
-        {/* Cabecera Estilo Tiendanube Captura 12 */}
+        {/* Cabecera Estilo Tiendanube */}
         <div
           style={{
             textAlign: 'center',
-            marginBottom: '45px',
+            marginBottom: '40px',
           }}
         >
           <h2
             style={{
               fontFamily: 'var(--font-display)',
-              fontSize: 'clamp(2rem, 3.5vw, 2.7rem)',
+              fontSize: 'clamp(1.75rem, 3.5vw, 2.7rem)',
               fontWeight: 800,
               color: '#0b1528',
               letterSpacing: '-0.025em',
+              lineHeight: 1.2,
             }}
           >
             Conoce más de Zeply a través de nuestros números
           </h2>
         </div>
 
-        {/* Bento Grid Idéntico a Captura 12 Tiendanube */}
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(12, 1fr)',
-            gap: '18px',
-          }}
-        >
-          {/* Fila 1 */}
-
+        {/* Bento Grid Responsive */}
+        <div className="bento-stats-grid">
           {/* 1. Foto Mujer Sonriente en Boutique (3 cols) */}
           <div
             style={{
@@ -84,7 +75,7 @@ export default function StatsTicker() {
             />
           </div>
 
-          {/* 2. Tarjeta Azul Real Tiendanube: +$4.8 Mil Millones (4 cols) */}
+          {/* 2. Tarjeta Azul Real: +$4.8 Mil M (4 cols) */}
           <div
             style={{
               gridColumn: 'span 4',
@@ -110,6 +101,7 @@ export default function StatsTicker() {
                 alignItems: 'center',
                 justifyContent: 'center',
                 color: '#ffffff',
+                flexShrink: 0,
               }}
             >
               <Rocket size={18} />
@@ -117,18 +109,19 @@ export default function StatsTicker() {
 
             <div>
               <div
+                className="bento-stat-value"
                 style={{
                   fontFamily: 'var(--font-display)',
-                  fontSize: 'clamp(2rem, 3.2vw, 2.6rem)',
+                  fontSize: 'clamp(1.45rem, 3.2vw, 2.5rem)',
                   fontWeight: 900,
                   letterSpacing: '-0.02em',
-                  lineHeight: 1,
+                  lineHeight: 1.08,
                   marginBottom: '6px',
                 }}
               >
                 +${salesCount.toFixed(1)} Mil M
               </div>
-              <div style={{ fontSize: '0.85rem', color: '#bfdbfe', fontWeight: 600 }}>
+              <div style={{ fontSize: '0.82rem', color: '#bfdbfe', fontWeight: 600, lineHeight: 1.35 }}>
                 ventas anuales procesadas
               </div>
             </div>
@@ -177,6 +170,7 @@ export default function StatsTicker() {
                 alignItems: 'center',
                 justifyContent: 'center',
                 color: '#0050f0',
+                flexShrink: 0,
               }}
             >
               <Users size={18} />
@@ -184,27 +178,26 @@ export default function StatsTicker() {
 
             <div>
               <div
+                className="bento-stat-value"
                 style={{
                   fontFamily: 'var(--font-display)',
-                  fontSize: 'clamp(2rem, 3.2vw, 2.6rem)',
+                  fontSize: 'clamp(1.45rem, 3.2vw, 2.5rem)',
                   fontWeight: 900,
                   letterSpacing: '-0.02em',
-                  lineHeight: 1,
+                  lineHeight: 1.08,
                   marginBottom: '6px',
                   color: '#1e3a8a',
                 }}
               >
                 +{ordersCount} mil
               </div>
-              <div style={{ fontSize: '0.85rem', color: '#3b82f6', fontWeight: 700 }}>
+              <div style={{ fontSize: '0.82rem', color: '#2563eb', fontWeight: 700, lineHeight: 1.35 }}>
                 pedidos coordinados por chat
               </div>
             </div>
           </div>
 
-          {/* Fila 2 */}
-
-          {/* 5. Tarjeta Blanca / Gris: +1.800 marcas (3 cols) */}
+          {/* 5. Tarjeta Blanca / Gris: +1,850 marcas (3 cols) */}
           <div
             style={{
               gridColumn: 'span 3',
@@ -230,6 +223,7 @@ export default function StatsTicker() {
                 alignItems: 'center',
                 justifyContent: 'center',
                 color: '#0284c7',
+                flexShrink: 0,
               }}
             >
               <Store size={18} />
@@ -237,18 +231,19 @@ export default function StatsTicker() {
 
             <div>
               <div
+                className="bento-stat-value"
                 style={{
                   fontFamily: 'var(--font-display)',
-                  fontSize: 'clamp(2rem, 3.2vw, 2.6rem)',
+                  fontSize: 'clamp(1.45rem, 3.2vw, 2.5rem)',
                   fontWeight: 900,
                   letterSpacing: '-0.02em',
-                  lineHeight: 1,
+                  lineHeight: 1.08,
                   marginBottom: '6px',
                 }}
               >
                 +{storesCount.toLocaleString()}
               </div>
-              <div style={{ fontSize: '0.85rem', color: '#64748b', fontWeight: 600 }}>
+              <div style={{ fontSize: '0.82rem', color: '#64748b', fontWeight: 600, lineHeight: 1.35 }}>
                 marcas utilizan Zeply en Colombia
               </div>
             </div>
@@ -298,6 +293,7 @@ export default function StatsTicker() {
                 alignItems: 'center',
                 justifyContent: 'center',
                 color: '#f59e0b',
+                flexShrink: 0,
               }}
             >
               <Star size={18} fill="#f59e0b" />
@@ -305,18 +301,19 @@ export default function StatsTicker() {
 
             <div>
               <div
+                className="bento-stat-value"
                 style={{
                   fontFamily: 'var(--font-display)',
-                  fontSize: 'clamp(2rem, 3.2vw, 2.6rem)',
+                  fontSize: 'clamp(1.45rem, 3.2vw, 2.5rem)',
                   fontWeight: 900,
                   letterSpacing: '-0.02em',
-                  lineHeight: 1,
+                  lineHeight: 1.08,
                   marginBottom: '6px',
                 }}
               >
                 {satisfactionCount.toFixed(1)}%
               </div>
-              <div style={{ fontSize: '0.85rem', color: '#94a3b8', fontWeight: 600 }}>
+              <div style={{ fontSize: '0.82rem', color: '#94a3b8', fontWeight: 600, lineHeight: 1.35 }}>
                 de satisfacción con nuestro servicio y soporte
               </div>
             </div>
@@ -348,6 +345,7 @@ export default function StatsTicker() {
                 alignItems: 'center',
                 justifyContent: 'center',
                 color: '#ffffff',
+                flexShrink: 0,
               }}
             >
               <Percent size={18} />
@@ -355,24 +353,33 @@ export default function StatsTicker() {
 
             <div>
               <div
+                className="bento-stat-value"
                 style={{
                   fontFamily: 'var(--font-display)',
-                  fontSize: 'clamp(2rem, 3.2vw, 2.6rem)',
+                  fontSize: 'clamp(1.45rem, 3.2vw, 2.5rem)',
                   fontWeight: 900,
                   letterSpacing: '-0.02em',
-                  lineHeight: 1,
+                  lineHeight: 1.08,
                   marginBottom: '6px',
                 }}
               >
                 0%
               </div>
-              <div style={{ fontSize: '0.85rem', color: '#bfdbfe', fontWeight: 600 }}>
+              <div style={{ fontSize: '0.82rem', color: '#bfdbfe', fontWeight: 600, lineHeight: 1.35 }}>
                 comisión por venta para tu negocio
               </div>
             </div>
           </div>
         </div>
       </div>
+
+      <style>{`
+        @media (max-width: 767px) {
+          .stats-section-wrapper {
+            padding: 52px 16px 60px !important;
+          }
+        }
+      `}</style>
     </section>
   );
 }

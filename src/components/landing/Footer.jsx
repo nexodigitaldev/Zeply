@@ -27,6 +27,7 @@ export default function Footer() {
 
   return (
     <footer
+      className="zeply-footer"
       style={{
         backgroundColor: '#0b1528',
         color: '#94a3b8',
@@ -40,8 +41,8 @@ export default function Footer() {
           maxWidth: '1240px',
           margin: '0 auto',
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-          gap: '40px',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
+          gap: '36px',
           marginBottom: '50px',
         }}
       >
@@ -386,6 +387,13 @@ export default function Footer() {
           </div>
         </div>
       )}
+      <style>{`
+        @media (max-width: 767px) {
+          .zeply-footer {
+            padding: 56px 18px 28px !important;
+          }
+        }
+      `}</style>
     </footer>
   );
 }

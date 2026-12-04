@@ -1,15 +1,8 @@
 import React, { useState } from 'react';
-import { 
-  Calculator, 
-  TrendingUp, 
-  DollarSign, 
-  ArrowUpRight, 
-  Sparkles, 
-  CheckCircle,
-  HelpCircle,
-  Zap,
+import {
+  Calculator,
   ArrowRight,
-  Percent
+  Percent,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -17,11 +10,8 @@ export default function RoiCalculator() {
   const [dailyChats, setDailyChats] = useState(30);
   const [averageTicket, setAverageTicket] = useState(120000); // COP
 
-  // Cálculos de conversión:
-  // Modo manual: ~2% de conversión (muchos se pierden por falta de respuesta o fotos perdidas)
-  // Modo Zeply: ~7.2% de conversión (catálogo accesible 24/7 + embudo de venta + checkout instantáneo)
   const monthlyChats = dailyChats * 30;
-  
+
   const manualOrders = Math.round(monthlyChats * 0.02);
   const manualRevenue = manualOrders * averageTicket;
 
@@ -29,11 +19,12 @@ export default function RoiCalculator() {
   const zeplyRevenue = zeplyOrders * averageTicket;
 
   const extraRevenue = zeplyRevenue - manualRevenue;
-  const commissionSaved = Math.round(zeplyRevenue * 0.035); // Ahorro de 3.5% que cobran otros
+  const commissionSaved = Math.round(zeplyRevenue * 0.035);
 
   return (
     <section
       id="calculadora"
+      className="roi-section-wrapper"
       style={{
         padding: '90px 24px',
         background: 'linear-gradient(180deg, #fafcfd 0%, #f0fdfa 60%, #ffffff 100%)',
@@ -46,7 +37,7 @@ export default function RoiCalculator() {
           margin: '0 auto',
         }}
       >
-        <div style={{ textAlign: 'center', marginBottom: '50px' }}>
+        <div style={{ textAlign: 'center', marginBottom: '44px' }}>
           <div
             style={{
               display: 'inline-flex',
@@ -56,7 +47,7 @@ export default function RoiCalculator() {
               borderRadius: '9999px',
               backgroundColor: '#e0f2fe',
               color: '#0284c7',
-              fontSize: '0.82rem',
+              fontSize: '0.78rem',
               fontWeight: 800,
               marginBottom: '12px',
             }}
@@ -68,10 +59,11 @@ export default function RoiCalculator() {
           <h2
             style={{
               fontFamily: 'var(--font-display)',
-              fontSize: 'clamp(2rem, 4vw, 2.8rem)',
+              fontSize: 'clamp(1.75rem, 4vw, 2.8rem)',
               fontWeight: 800,
               color: '#0b1528',
               letterSpacing: '-0.02em',
+              lineHeight: 1.2,
               marginBottom: '14px',
             }}
           >
@@ -80,7 +72,7 @@ export default function RoiCalculator() {
 
           <p
             style={{
-              fontSize: '1.05rem',
+              fontSize: 'clamp(0.95rem, 1.4vw, 1.05rem)',
               color: '#64748b',
               maxWidth: '680px',
               margin: '0 auto',
@@ -93,10 +85,8 @@ export default function RoiCalculator() {
 
         {/* Panel Interactivo de Cálculo */}
         <div
+          className="landing-roi-grid roi-panel-box"
           style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-            gap: '32px',
             backgroundColor: '#ffffff',
             borderRadius: '28px',
             padding: '36px',
@@ -105,25 +95,26 @@ export default function RoiCalculator() {
           }}
         >
           {/* Lado Izquierdo: Controles de Deslizador */}
-          <div>
-            <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0b1528', marginBottom: '24px' }}>
+          <div style={{ minWidth: 0 }}>
+            <h3 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#0b1528', marginBottom: '22px' }}>
               Tus Números de Venta Actuales
             </h3>
 
             {/* Slider 1: Chats Diarios */}
-            <div style={{ marginBottom: '28px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                <span style={{ fontSize: '0.92rem', fontWeight: 700, color: '#334155' }}>
+            <div style={{ marginBottom: '26px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
+                <span style={{ fontSize: '0.9rem', fontWeight: 700, color: '#334155' }}>
                   Chats o consultas al día en WhatsApp:
                 </span>
                 <span
                   style={{
-                    fontSize: '1.1rem',
+                    fontSize: '1rem',
                     fontWeight: 800,
                     color: '#0284c7',
                     backgroundColor: '#e0f2fe',
-                    padding: '2px 10px',
+                    padding: '3px 10px',
                     borderRadius: '8px',
+                    whiteSpace: 'nowrap',
                   }}
                 >
                   {dailyChats} chats/día
@@ -151,19 +142,20 @@ export default function RoiCalculator() {
             </div>
 
             {/* Slider 2: Ticket Promedio */}
-            <div style={{ marginBottom: '28px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                <span style={{ fontSize: '0.92rem', fontWeight: 700, color: '#334155' }}>
+            <div style={{ marginBottom: '26px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
+                <span style={{ fontSize: '0.9rem', fontWeight: 700, color: '#334155' }}>
                   Precio promedio por venta (Ticket en COP):
                 </span>
                 <span
                   style={{
-                    fontSize: '1.1rem',
+                    fontSize: '1rem',
                     fontWeight: 800,
                     color: '#0d9488',
                     backgroundColor: '#ccfbf1',
-                    padding: '2px 10px',
+                    padding: '3px 10px',
                     borderRadius: '8px',
+                    whiteSpace: 'nowrap',
                   }}
                 >
                   ${averageTicket.toLocaleString('es-CO')} COP
@@ -195,20 +187,20 @@ export default function RoiCalculator() {
               style={{
                 backgroundColor: '#f8fafc',
                 borderRadius: '16px',
-                padding: '20px',
+                padding: '18px',
                 border: '1px solid #e2e8f0',
               }}
             >
               <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#475569', marginBottom: '12px' }}>
                 Comparativa Mensual de Pedidos Cerrados:
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
-                <span style={{ fontSize: '0.88rem', color: '#64748b' }}>Ventas sin tienda online (~2% conv.):</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '4px 12px', marginBottom: '10px' }}>
+                <span style={{ fontSize: '0.86rem', color: '#64748b' }}>Ventas sin tienda online (~2% conv.):</span>
                 <strong style={{ color: '#ef4444' }}>{manualOrders} pedidos/mes</strong>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
-                <span style={{ fontSize: '0.88rem', color: '#0d9488', fontWeight: 700 }}>Con Zeply (~7.2% conv.):</span>
-                <strong style={{ color: '#10b981', fontSize: '1.05rem' }}>{zeplyOrders} pedidos/mes (+{zeplyOrders - manualOrders})</strong>
+              <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '4px 12px', marginBottom: '12px' }}>
+                <span style={{ fontSize: '0.86rem', color: '#0d9488', fontWeight: 700 }}>Con Zeply (~7.2% conv.):</span>
+                <strong style={{ color: '#10b981', fontSize: '1rem' }}>{zeplyOrders} pedidos/mes (+{zeplyOrders - manualOrders})</strong>
               </div>
               <div
                 style={{
@@ -218,11 +210,12 @@ export default function RoiCalculator() {
                   color: '#0369a1',
                   fontWeight: 600,
                   display: 'flex',
-                  alignItems: 'center',
+                  alignItems: 'flex-start',
                   gap: '6px',
+                  lineHeight: 1.45,
                 }}
               >
-                <Percent size={14} color="#0284c7" />
+                <Percent size={14} color="#0284c7" style={{ flexShrink: 0, marginTop: '2px' }} />
                 <span>Ahorras ${commissionSaved.toLocaleString('es-CO')} COP al mes en comisiones que otras plataformas cobran.</span>
               </div>
             </div>
@@ -230,20 +223,22 @@ export default function RoiCalculator() {
 
           {/* Lado Derecho: Gráfica Animada de Facturación y ROI */}
           <div
+            className="roi-result-box"
             style={{
               background: 'linear-gradient(135deg, #0b1528 0%, #13223f 100%)',
-              borderRadius: '24px',
+              borderRadius: '22px',
               padding: '32px',
               color: '#ffffff',
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
+              minWidth: 0,
             }}
           >
             <div>
               <span
                 style={{
-                  fontSize: '0.78rem',
+                  fontSize: '0.75rem',
                   fontWeight: 800,
                   textTransform: 'uppercase',
                   letterSpacing: '0.08em',
@@ -252,7 +247,7 @@ export default function RoiCalculator() {
               >
                 PROYECCIÓN DE CRECIMIENTO REAL
               </span>
-              <h4 style={{ fontSize: '1.4rem', fontWeight: 800, marginTop: '4px', marginBottom: '20px' }}>
+              <h4 style={{ fontSize: 'clamp(1.2rem, 2.5vw, 1.4rem)', fontWeight: 800, marginTop: '4px', marginBottom: '20px' }}>
                 Ingresos Mensuales Estimados
               </h4>
 
@@ -260,7 +255,7 @@ export default function RoiCalculator() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginBottom: '24px' }}>
                 {/* Barra 1: Sin Zeply */}
                 <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', marginBottom: '6px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '4px 10px', fontSize: '0.82rem', marginBottom: '6px' }}>
                     <span style={{ color: '#94a3b8' }}>Sin Zeply (Chat manual):</span>
                     <span style={{ fontWeight: 700, color: '#f87171' }}>
                       ${manualRevenue.toLocaleString('es-CO')} COP
@@ -288,9 +283,9 @@ export default function RoiCalculator() {
 
                 {/* Barra 2: Con Zeply */}
                 <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', marginBottom: '6px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '4px 10px', fontSize: '0.82rem', marginBottom: '6px' }}>
                     <span style={{ color: '#2dd4bf', fontWeight: 700 }}>Con Tienda Zeply (Automatizada):</span>
-                    <span style={{ fontWeight: 800, color: '#2dd4bf', fontSize: '1.05rem' }}>
+                    <span style={{ fontWeight: 800, color: '#2dd4bf', fontSize: '1rem' }}>
                       ${zeplyRevenue.toLocaleString('es-CO')} COP
                     </span>
                   </div>
@@ -322,7 +317,7 @@ export default function RoiCalculator() {
                   backgroundColor: 'rgba(20, 184, 166, 0.15)',
                   border: '1px solid rgba(45, 212, 191, 0.4)',
                   borderRadius: '16px',
-                  padding: '20px',
+                  padding: '18px',
                   marginBottom: '20px',
                 }}
               >
@@ -332,10 +327,11 @@ export default function RoiCalculator() {
                 <div
                   style={{
                     fontFamily: 'var(--font-display)',
-                    fontSize: '2.1rem',
+                    fontSize: 'clamp(1.5rem, 3.2vw, 2.1rem)',
                     fontWeight: 800,
                     color: '#ffffff',
                     marginTop: '4px',
+                    wordBreak: 'break-word',
                   }}
                 >
                   +${extraRevenue.toLocaleString('es-CO')} COP/mes
@@ -372,6 +368,22 @@ export default function RoiCalculator() {
           </div>
         </div>
       </div>
+
+      <style>{`
+        @media (max-width: 767px) {
+          .roi-section-wrapper {
+            padding: 60px 16px !important;
+          }
+          .roi-panel-box {
+            padding: 20px 16px !important;
+            border-radius: 22px !important;
+          }
+          .roi-result-box {
+            padding: 22px 18px !important;
+            border-radius: 18px !important;
+          }
+        }
+      `}</style>
     </section>
   );
 }
