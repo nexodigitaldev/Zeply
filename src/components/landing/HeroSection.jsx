@@ -217,7 +217,7 @@ export default function HeroSection() {
             </Link>
 
             <Link
-              to="/tienda/aura-moda"
+              to="/plantillas/perfumes-noir"
               className="btn-hover-scale hero-cta-secondary"
               style={{
                 display: 'inline-flex',
