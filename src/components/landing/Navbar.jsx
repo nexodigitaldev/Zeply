@@ -6,11 +6,20 @@ import ZeplyLogo from '../ZeplyLogo';
 import { C, FONT_DISPLAY } from './theme';
 
 const LINKS = [
-  { label: 'Tiendas', href: '#tiendas' },
-  { label: 'Cómo funciona', href: '#solucion' },
+  { label: 'Cómo funciona', href: '#como-funciona' },
+  { label: 'Nichos', href: '#nichos' },
   { label: 'Beneficios', href: '#beneficios' },
+  { label: 'Pagos', href: '#pagos' },
   { label: 'Planes', href: '#precios' },
   { label: 'Preguntas', href: '#faq' },
+];
+const MOBILE_LINKS = [
+  { label: 'Cómo funciona', href: '#como-funciona' },
+  { label: 'Nichos', href: '#nichos' },
+  { label: 'Beneficios', href: '#beneficios' },
+  { label: 'Métodos de pago', href: '#pagos' },
+  { label: 'Planes', href: '#precios' },
+  { label: 'Preguntas frecuentes', href: '#faq' },
 ];
 
 // Menú cápsula flotante (rediseño 2026-12-19, pedido de Otto): arriba es
@@ -37,7 +46,7 @@ export default function Navbar() {
       className="zeply-nav-header"
       style={{
         position: 'sticky',
-        top: scrolled ? 0 : 12,
+        top: scrolled ? 0 : 14,
         zIndex: 60,
         padding: scrolled ? '0' : '0 14px',
         pointerEvents: 'none',
@@ -51,7 +60,7 @@ export default function Navbar() {
         transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
         style={{
           pointerEvents: 'auto',
-          maxWidth: scrolled ? '100%' : 1060,
+          maxWidth: scrolled ? '100%' : 1080,
           margin: '0 auto',
           backgroundColor: 'rgba(7,17,31,0.94)',
           backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)',
@@ -113,18 +122,18 @@ export default function Navbar() {
             to="/portal/login" className="zeply-nav-login"
             style={{ color: '#D7E2F0', textDecoration: 'none', fontWeight: 700, fontSize: '0.88rem', padding: '8px 10px', whiteSpace: 'nowrap' }}
           >
-            Ingresar
+            Iniciar sesión
           </Link>
           <Link
             to="/registro" className="zeply-nav-cta"
             style={{
-              backgroundColor: C.azul, color: C.blanco, textDecoration: 'none',
-              fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: '0.88rem',
+              backgroundColor: C.menta, color: C.tinta, textDecoration: 'none',
+              fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: '0.88rem',
               padding: '10px 16px', borderRadius: 999, whiteSpace: 'nowrap',
               display: 'inline-flex', alignItems: 'center', gap: 6,
             }}
           >
-            Crear mi tienda <ArrowRight size={15} strokeWidth={2.6} />
+            Crear mi tienda
           </Link>
           <button
             type="button" aria-label={open ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={open}
@@ -153,7 +162,7 @@ export default function Navbar() {
               pointerEvents: 'auto',
               // Expandida (con scroll): panel pegado a la barra, todo el
               // ancho y sin redondeo. Arriba: tarjeta flotante con aire.
-              maxWidth: scrolled ? '100%' : 1060,
+              maxWidth: scrolled ? '100%' : 1080,
               margin: scrolled ? '0 auto' : '8px auto 0',
               backgroundColor: 'rgba(7,17,31,0.97)',
               backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)',
@@ -167,13 +176,13 @@ export default function Navbar() {
               transition: `max-width 0.45s ${ease}, margin 0.45s ${ease}, border-radius 0.45s ${ease}, padding 0.45s ${ease}, border-color 0.45s ${ease}`,
             }}
           >
-            {LINKS.map((l, i) => (
+            {MOBILE_LINKS.map((l, i) => (
               <a
                 key={l.href} href={l.href} onClick={() => setOpen(false)}
                 style={{
                   color: C.blanco, textDecoration: 'none', fontWeight: 600, fontSize: '0.98rem',
                   padding: '12px 10px', display: 'flex', alignItems: 'center', gap: 12,
-                  borderBottom: i < LINKS.length - 1 ? '1px solid rgba(255,255,255,0.07)' : 'none',
+                  borderBottom: '1px solid rgba(255,255,255,0.07)',
                 }}
               >
                 <span style={{ fontFamily: FONT_DISPLAY, fontSize: '0.72rem', fontWeight: 800, color: C.menta, letterSpacing: '0.08em' }}>
@@ -184,9 +193,16 @@ export default function Navbar() {
             ))}
             <Link
               to="/portal/login" onClick={() => setOpen(false)}
-              style={{ color: C.menta, textDecoration: 'none', fontWeight: 700, padding: '12px 10px 4px' }}
+              style={{ color: C.blanco, textDecoration: 'none', fontWeight: 600, fontSize: '0.98rem', padding: '12px 10px', display: 'flex', alignItems: 'center', gap: 12 }}
             >
-              Ingresar a mi tienda
+              <span style={{ fontFamily: FONT_DISPLAY, fontSize: '0.72rem', fontWeight: 800, color: C.menta, letterSpacing: '0.08em' }}>07</span>
+              Iniciar sesión
+            </Link>
+            <Link
+              to="/registro" onClick={() => setOpen(false)}
+              style={{ backgroundColor: C.menta, color: C.tinta, textDecoration: 'none', fontFamily: FONT_DISPLAY, fontWeight: 800, textAlign: 'center', padding: '14px 16px', borderRadius: 999, marginTop: 10 }}
+            >
+              Crear mi tienda gratis
             </Link>
           </motion.nav>
         )}
@@ -199,12 +215,9 @@ export default function Navbar() {
           html { scroll-behavior: auto; }
           .zeply-nav-header, .zeply-nav-bar, .zeply-nav-panel { transition: none !important; }
         }
-        @media (max-width: 920px) {
-          .zeply-nav-links, .zeply-nav-login { display: none !important; }
+        @media (max-width: 1020px) {
+          .zeply-nav-links, .zeply-nav-login, .zeply-nav-cta { display: none !important; }
           .zeply-nav-burger { display: inline-flex !important; }
-        }
-        @media (max-width: 480px) {
-          .zeply-nav-cta { padding: 9px 13px !important; font-size: 0.82rem !important; }
         }
       `}</style>
     </header>

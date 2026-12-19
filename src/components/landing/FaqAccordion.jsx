@@ -1,33 +1,33 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { ArrowRight, Plus } from 'lucide-react';
-import { C, FONT_DISPLAY, Reveal, wrap } from './theme';
+import { Check, Plus } from 'lucide-react';
+import { C, FONT_DISPLAY, Reveal, WhatsAppIcon, wrap } from './theme';
 
 const FAQS = [
   {
-    q: '¿Cómo vendo con Zeply: por WhatsApp o en automático?',
-    a: 'De las dos formas, según tu plan. En todos los planes recibes pedidos estructurados en tu WhatsApp. En el plan Pro VIP además vendes en automático en línea con checkout y pasarelas de pago (Wompi, PSE, Nequi), las 24 horas.',
+    q: '¿Necesito tarjeta para la prueba gratis?',
+    a: 'No. Pruebas Zeply 7 días gratis sin registrar ninguna tarjeta de crédito. Si te gusta, eliges tu plan en pesos colombianos.',
   },
   {
-    q: '¿Zeply cobra comisiones por cada venta?',
-    a: 'No. Zeply cobra 0% de comisión por venta. El dinero de tus productos es tuyo; solo pagas la mensualidad de tu plan en pesos colombianos.',
+    q: '¿Zeply me cobra comisión por cada venta?',
+    a: 'No. Zeply cobra 0% de comisión sobre tus ventas: solo pagas tu plan fijo mensual. La pasarela de pago que conectes puede cobrar su propia tarifa según tu plan.',
   },
   {
-    q: '¿Qué es la revista digital Flipbook 3D?',
-    a: 'Es tu catálogo como revista digital interactiva: tus clientes la hojean y tocan un producto para pedirlo. Está incluida desde el plan Starter.',
+    q: '¿Puedo vender solo por WhatsApp?',
+    a: 'Sí. Desde el plan Básico recibes pedidos por WhatsApp sin límites. El plan Pro VIP suma checkout en línea con Wompi, PSE y Nequi para vender en automático.',
   },
   {
-    q: '¿Cuántos productos puedo subir?',
-    a: 'Depende de tu plan: hasta 30 productos en Básico, hasta 100 en Starter y más de 200 / catálogo ilimitado en Pro VIP.',
+    q: '¿Mi tienda puede tener mi propio dominio?',
+    a: 'Sí, desde el plan Starter tu tienda vive en tu propio dominio. En el plan Básico usas un subdominio de Zeply.',
   },
   {
-    q: '¿Puedo usar mi propio dominio?',
-    a: 'Sí, desde el plan Starter puedes conectar tu dominio propio (.com, .co). En el plan Básico tu tienda usa un subdominio de Zeply.',
+    q: '¿Sirve para mi tipo de negocio?',
+    a: 'Zeply sirve para relojes, joyería, perfumes, bisutería, gafas, productos naturales, suplementos, ropa, bolsos, belleza y más: cualquier catálogo que hoy vendas por chat.',
   },
   {
-    q: '¿Puedo probar Zeply gratis antes de pagar?',
-    a: 'Sí. Tienes 7 días de prueba gratuita sin ingresar tarjeta de crédito: crea tu tienda, sube tus productos y empieza a recibir pedidos hoy mismo.',
+    q: '¿Necesito saber de tecnología?',
+    a: 'No. Subes la foto, el precio y compartes tu enlace; los pedidos te llegan ordenados. Y tienes soporte según tu plan si necesitas ayuda.',
   },
 ];
 
@@ -39,7 +39,7 @@ export default function FaqAccordion() {
   const reduce = useReducedMotion();
 
   return (
-    <section id="faq" style={{ backgroundColor: C.fondo, padding: '72px 0' }}>
+    <section id="faq" className="zeply-section" style={{ backgroundColor: C.blanco, padding: '92px 0', borderTop: `1px solid ${C.borde}`, borderBottom: `1px solid ${C.borde}` }}>
       <div style={wrap}>
         <div className="zeply-faq-grid">
           <div className="zeply-faq-side">
@@ -53,22 +53,32 @@ export default function FaqAccordion() {
               fontFamily: FONT_DISPLAY, fontSize: 'clamp(2.1rem, 4.4vw, 3.3rem)', fontWeight: 800,
               letterSpacing: '-0.025em', lineHeight: 1.08, color: C.tinta, margin: '0 0 18px',
             }}>
-              Lo que necesitas saber
+              Lo que todos preguntan <span style={{ color: C.azul }}>antes de empezar</span>
             </h2>
             <p style={{ fontSize: '1rem', lineHeight: 1.65, color: C.textoSuave, margin: '0 0 26px', maxWidth: 380 }}>
-              Lo esencial sobre cómo vendes, comisiones, dominio y prueba gratis. La mejor forma de salir de dudas es probarla: 7 días gratis, sin tarjeta.
+              Las dudas de siempre, respondidas sin letra pequeña: precio, comisión, WhatsApp y dominio. Si la tuya no está aquí, pregúntanos directo.
             </p>
-            <Link
-              to="/registro"
-              style={{
-                backgroundColor: C.azul, color: C.blanco, textDecoration: 'none',
-                fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: '0.95rem',
-                padding: '13px 20px', borderRadius: 999,
-                display: 'inline-flex', alignItems: 'center', gap: 8,
-              }}
-            >
-              Crear mi tienda gratis <ArrowRight size={16} strokeWidth={2.6} />
-            </Link>
+            <div style={{ borderTop: `1px solid ${C.borde}`, paddingTop: 24 }}>
+              <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: '1.05rem', color: C.tinta, marginBottom: 6 }}>¿Te queda otra duda?</div>
+              <p style={{ fontSize: '0.95rem', lineHeight: 1.6, color: C.textoSuave, margin: '0 0 16px', maxWidth: 380 }}>
+                Escríbenos por WhatsApp y te respondemos como personas, no con un robot.
+              </p>
+              <a
+                href="https://wa.me/573184804720?text=Hola%2C%20tengo%20una%20duda%20sobre%20Zeply"
+                target="_blank" rel="noreferrer"
+                style={{
+                  backgroundColor: C.whatsapp, color: '#06351B', textDecoration: 'none',
+                  fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: '0.95rem',
+                  padding: '14px 20px', borderRadius: 999, width: '100%', boxSizing: 'border-box',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+                }}
+              >
+                <WhatsAppIcon size={18} /> Preguntar por WhatsApp
+              </a>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginTop: 16, fontSize: '0.9rem', fontWeight: 600, color: '#33465E' }}>
+                <Check size={16} color="#0B7A5C" strokeWidth={3} /> Prueba 7 días gratis, sin tarjeta y con 0% de comisión.
+              </div>
+            </div>
           </div>
 
           <Reveal>
@@ -79,7 +89,7 @@ export default function FaqAccordion() {
                   <div
                     key={f.q}
                     style={{
-                      borderTop: `1px solid ${C.borde}`,
+                      borderTop: i === 0 ? `3px solid ${C.tinta}` : `1px solid ${C.borde}`,
                       borderBottom: i === FAQS.length - 1 ? `1px solid ${C.borde}` : 'none',
                     }}
                   >
@@ -95,7 +105,7 @@ export default function FaqAccordion() {
                     >
                       <span style={{
                         fontFamily: FONT_DISPLAY, fontSize: '0.8rem', fontWeight: 800,
-                        letterSpacing: '0.06em', color: isOpen ? C.menta : C.textoTenue,
+                        letterSpacing: '0.06em', color: C.azul,
                         transition: 'color 0.25s ease',
                       }}>
                         {String(i + 1).padStart(2, '0')}
@@ -103,18 +113,25 @@ export default function FaqAccordion() {
                       <span style={{
                         fontFamily: FONT_DISPLAY, fontWeight: 700,
                         fontSize: 'clamp(1rem, 1.8vw, 1.12rem)', lineHeight: 1.35,
-                        color: isOpen ? C.azul : C.tinta, transition: 'color 0.25s ease',
+                        color: C.tinta,
                       }}>
                         {f.q}
                       </span>
-                      <Plus
-                        size={20} color={isOpen ? C.azul : C.textoTenue}
-                        style={{
-                          justifySelf: 'end', flexShrink: 0,
-                          transform: isOpen ? 'rotate(45deg)' : 'none',
-                          transition: reduce ? 'none' : 'transform 0.25s ease',
-                        }}
-                      />
+                      <span style={{
+                        justifySelf: 'end', flexShrink: 0, width: 32, height: 32, borderRadius: 999,
+                        border: `1px solid ${isOpen ? C.tinta : C.borde}`,
+                        backgroundColor: isOpen ? C.tinta : C.blanco,
+                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        transition: 'background-color 0.25s ease',
+                      }}>
+                        <Plus
+                          size={17} color={isOpen ? C.blanco : C.tinta}
+                          style={{
+                            transform: isOpen ? 'rotate(45deg)' : 'none',
+                            transition: reduce ? 'none' : 'transform 0.25s ease',
+                          }}
+                        />
+                      </span>
                     </button>
                     <AnimatePresence initial={false}>
                       {isOpen && (
@@ -148,7 +165,7 @@ export default function FaqAccordion() {
           gap: clamp(32px, 6vw, 72px); align-items: start;
         }
         .zeply-faq-side { position: sticky; top: 104px; }
-        @media (max-width: 880px) {
+        @media (max-width: 1020px) {
           .zeply-faq-grid { grid-template-columns: 1fr; }
           .zeply-faq-side { position: static; }
         }
