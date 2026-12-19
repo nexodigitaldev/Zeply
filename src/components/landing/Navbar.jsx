@@ -1,348 +1,212 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useScrollPosition } from '../../hooks/useMotion';
-import { User, Menu, X, ArrowRight } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { ArrowRight, Menu, X } from 'lucide-react';
+import ZeplyLogo from '../ZeplyLogo';
+import { C, FONT_DISPLAY } from './theme';
 
+const LINKS = [
+  { label: 'Tiendas', href: '#tiendas' },
+  { label: 'Cómo funciona', href: '#solucion' },
+  { label: 'Beneficios', href: '#beneficios' },
+  { label: 'Planes', href: '#precios' },
+  { label: 'Preguntas', href: '#faq' },
+];
+
+// Menú cápsula flotante (rediseño 2026-12-19, pedido de Otto): arriba es
+// una cápsula esbelta con aire; al hacer scroll (scrollY > 24) se estira a
+// todo el ancho y se pega al borde superior sin espacio, con transición
+// suave. Al volver arriba recupera la cápsula flotante.
 export default function Navbar() {
-  const { isScrolled } = useScrollPosition(30);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  const navLinks = [
-    { label: 'Beneficios', href: '#beneficios' },
-    { label: 'Tiendas Demo', href: '#tiendas' },
-    { label: 'Precios', href: '#precios' },
-    { label: 'Preguntas', href: '#faq' },
-  ];
+  const [open, setOpen] = useState(false);
+  const [hover, setHover] = useState(null);
+  const [scrolled, setScrolled] = useState(false);
+  const reduce = useReducedMotion();
 
   useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') setMobileMenuOpen(false);
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  return (
-    <>
-      {mobileMenuOpen && (
-        <div
-          onClick={() => setMobileMenuOpen(false)}
-          style={{
-            position: 'fixed',
-            inset: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.25)',
-            backdropFilter: 'blur(3px)',
-            zIndex: 990,
-          }}
-          aria-hidden="true"
-        />
-      )}
+  const ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
-      <header
-        className="zeply-navbar-header"
+  return (
+    <header
+      className="zeply-nav-header"
+      style={{
+        position: 'sticky',
+        top: scrolled ? 0 : 12,
+        zIndex: 60,
+        padding: scrolled ? '0' : '0 14px',
+        pointerEvents: 'none',
+        transition: `top 0.45s ${ease}, padding 0.45s ${ease}`,
+      }}
+    >
+      <motion.div
+        className="zeply-nav-bar"
+        initial={reduce ? false : { opacity: 0, y: -16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
         style={{
-          position: 'fixed',
-          top: '14px',
-          left: '50%',
-          transform: 'translateX(-50%)',
-          zIndex: 1000,
-          width: 'min(94%, 960px)',
-          transition: 'all 0.3s ease',
+          pointerEvents: 'auto',
+          maxWidth: scrolled ? '100%' : 1060,
+          margin: '0 auto',
+          backgroundColor: 'rgba(7,17,31,0.94)',
+          backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)',
+          border: '1px solid rgba(255,255,255,0.10)',
+          borderColor: scrolled ? 'transparent' : 'rgba(255,255,255,0.10)',
+          borderBottomColor: 'rgba(255,255,255,0.10)',
+          borderRadius: scrolled ? 0 : 999,
+          boxShadow: scrolled ? '0 14px 34px rgba(7,17,31,0.26)' : '0 10px 28px rgba(7,17,31,0.18)',
+          padding: scrolled ? '8px clamp(16px, 4vw, 40px)' : '8px 8px 8px 22px',
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14,
+          transition: `max-width 0.45s ${ease}, border-radius 0.45s ${ease}, padding 0.45s ${ease}, border-color 0.45s ${ease}, box-shadow 0.35s ease`,
         }}
       >
-        {/* Contenedor Flotante Estilo Tiendanube */}
-        <div
-          className="zeply-navbar-pill"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '8px',
-            backgroundColor: isScrolled ? 'rgba(255, 255, 255, 0.96)' : 'rgba(255, 255, 255, 0.92)',
-            backdropFilter: 'blur(14px)',
-            WebkitBackdropFilter: 'blur(14px)',
-            borderRadius: '9999px',
-            boxShadow: isScrolled
-              ? '0 12px 30px -6px rgba(15, 23, 42, 0.12), 0 0 0 1px #e2e8f0'
-              : '0 8px 25px -5px rgba(15, 23, 42, 0.08), 0 0 0 1px #e2e8f0',
-            transition: 'all 0.25s ease',
-          }}
+        <Link to="/" aria-label="Zeply, inicio" style={{ textDecoration: 'none', display: 'inline-flex', flexShrink: 0 }}>
+          <ZeplyLogo height={30} light />
+        </Link>
+
+        <nav
+          aria-label="Principal" className="zeply-nav-links"
+          onMouseLeave={() => setHover(null)}
+          style={{ display: 'flex', alignItems: 'center', gap: 2 }}
         >
-          {/* Logo Zeply a la izquierda */}
+          {LINKS.map((l) => (
+            <a
+              key={l.href} href={l.href}
+              onMouseEnter={() => setHover(l.href)}
+              onFocus={() => setHover(l.href)}
+              style={{
+                position: 'relative', color: hover === l.href ? C.blanco : '#B9C7DB',
+                textDecoration: 'none', fontSize: '0.88rem', fontWeight: 600,
+                padding: '8px 13px', borderRadius: 999, whiteSpace: 'nowrap',
+                transition: 'color 0.2s ease',
+              }}
+            >
+              {hover === l.href && !reduce && (
+                <motion.span
+                  layoutId="zeply-nav-pill"
+                  transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                  style={{
+                    position: 'absolute', inset: 0, borderRadius: 999,
+                    backgroundColor: 'rgba(255,255,255,0.10)',
+                    border: '1px solid rgba(255,255,255,0.08)',
+                  }}
+                />
+              )}
+              <span style={{ position: 'relative' }}>{l.label}</span>
+              {hover === l.href && (
+                <span style={{
+                  position: 'absolute', left: '50%', bottom: 3, width: 14, height: 2,
+                  transform: 'translateX(-50%)', borderRadius: 999, backgroundColor: C.menta,
+                }} />
+              )}
+            </a>
+          ))}
+        </nav>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
           <Link
-            to="/"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              textDecoration: 'none',
-              flexShrink: 0,
-            }}
+            to="/portal/login" className="zeply-nav-login"
+            style={{ color: '#D7E2F0', textDecoration: 'none', fontWeight: 700, fontSize: '0.88rem', padding: '8px 10px', whiteSpace: 'nowrap' }}
           >
-            <img
-              src="/zeply-logo.png"
-              alt="Zeply"
-              className="zeply-navbar-logo"
-              style={{
-                width: 'auto',
-                display: 'block',
-              }}
-            />
+            Ingresar
           </Link>
-
-          {/* Links Centrales - Desktop */}
-          <nav
+          <Link
+            to="/registro" className="zeply-nav-cta"
             style={{
-              display: 'none',
-              alignItems: 'center',
-              gap: '26px',
+              backgroundColor: C.azul, color: C.blanco, textDecoration: 'none',
+              fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: '0.88rem',
+              padding: '10px 16px', borderRadius: 999, whiteSpace: 'nowrap',
+              display: 'inline-flex', alignItems: 'center', gap: 6,
             }}
-            className="desktop-nav"
           >
-            {navLinks.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                style={{
-                  fontSize: '0.92rem',
-                  fontWeight: 600,
-                  color: '#334155',
-                  textDecoration: 'none',
-                  transition: 'color 0.15s ease',
-                  whiteSpace: 'nowrap',
-                }}
-                onMouseEnter={(e) => (e.target.style.color = '#0284c7')}
-                onMouseLeave={(e) => (e.target.style.color = '#334155')}
-              >
-                {item.label}
-              </a>
-            ))}
-          </nav>
-
-          {/* Acciones Derecha */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
-            <Link
-              to="/portal/login"
-              style={{
-                display: 'none',
-                alignItems: 'center',
-                gap: '6px',
-                fontSize: '0.9rem',
-                fontWeight: 600,
-                color: '#334155',
-                textDecoration: 'none',
-                transition: 'color 0.15s ease',
-                marginRight: '4px',
-              }}
-              className="login-btn-desktop"
-              onMouseEnter={(e) => (e.currentTarget.style.color = '#0284c7')}
-              onMouseLeave={(e) => (e.currentTarget.style.color = '#334155')}
-            >
-              <User size={17} />
-              <span>Login</span>
-            </Link>
-
-            <Link
-              to="/registro"
-              className="zeply-navbar-cta"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '6px',
-                fontWeight: 700,
-                color: '#ffffff',
-                backgroundColor: '#0284c7',
-                borderRadius: '9999px',
-                textDecoration: 'none',
-                boxShadow: '0 4px 14px rgba(2, 132, 199, 0.32)',
-                transition: 'all 0.2s ease',
-                whiteSpace: 'nowrap',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = '#0369a1';
-                e.currentTarget.style.transform = 'translateY(-1px)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = '#0284c7';
-                e.currentTarget.style.transform = 'none';
-              }}
-            >
-              <span className="cta-label-desktop">Crear tienda online</span>
-              <span className="cta-label-mobile">Crear tienda</span>
-            </Link>
-
-            {/* Botón Móvil */}
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              style={{
-                display: 'none',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: '38px',
-                height: '38px',
-                borderRadius: '9999px',
-                backgroundColor: mobileMenuOpen ? '#e0f2fe' : '#f1f5f9',
-                border: '1px solid #e2e8f0',
-                color: mobileMenuOpen ? '#0284c7' : '#0f172a',
-                flexShrink: 0,
-              }}
-              className="mobile-toggle"
-              aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
-              aria-expanded={mobileMenuOpen}
-            >
-              {mobileMenuOpen ? <X size={19} /> : <Menu size={19} />}
-            </button>
-          </div>
+            Crear mi tienda <ArrowRight size={15} strokeWidth={2.6} />
+          </Link>
+          <button
+            type="button" aria-label={open ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={open}
+            onClick={() => setOpen(!open)} className="zeply-nav-burger"
+            style={{
+              display: 'none', background: 'rgba(255,255,255,0.08)',
+              border: '1px solid rgba(255,255,255,0.14)', borderRadius: 999,
+              color: C.blanco, padding: 9, cursor: 'pointer', alignItems: 'center',
+            }}
+          >
+            {open ? <X size={18} /> : <Menu size={18} />}
+          </button>
         </div>
+      </motion.div>
 
-        {/* Menú Desplegable Móvil */}
-        {mobileMenuOpen && (
-          <div
+      <AnimatePresence>
+        {open && (
+          <motion.nav
+            aria-label="Menú móvil"
+            className="zeply-nav-panel"
+            initial={reduce ? false : { opacity: 0, y: -8, scale: 0.99 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.99 }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             style={{
-              marginTop: '10px',
-              padding: '18px 20px',
-              backgroundColor: '#ffffff',
-              borderRadius: '22px',
-              boxShadow: '0 20px 40px rgba(15, 23, 42, 0.16)',
-              border: '1px solid #e2e8f0',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '4px',
+              pointerEvents: 'auto',
+              // Expandida (con scroll): panel pegado a la barra, todo el
+              // ancho y sin redondeo. Arriba: tarjeta flotante con aire.
+              maxWidth: scrolled ? '100%' : 1060,
+              margin: scrolled ? '0 auto' : '8px auto 0',
+              backgroundColor: 'rgba(7,17,31,0.97)',
+              backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)',
+              border: '1px solid rgba(255,255,255,0.10)',
+              borderColor: scrolled ? 'transparent' : 'rgba(255,255,255,0.10)',
+              borderBottomColor: 'rgba(255,255,255,0.10)',
+              borderRadius: scrolled ? 0 : 22,
+              boxShadow: '0 18px 40px rgba(7,17,31,0.28)',
+              padding: scrolled ? '10px clamp(16px, 4vw, 40px) 16px' : '10px 12px 14px',
+              display: 'flex', flexDirection: 'column',
+              transition: `max-width 0.45s ${ease}, margin 0.45s ${ease}, border-radius 0.45s ${ease}, padding 0.45s ${ease}, border-color 0.45s ${ease}`,
             }}
           >
-            {navLinks.map((item) => (
+            {LINKS.map((l, i) => (
               <a
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileMenuOpen(false)}
+                key={l.href} href={l.href} onClick={() => setOpen(false)}
                 style={{
-                  fontSize: '0.98rem',
-                  fontWeight: 700,
-                  color: '#0f172a',
-                  padding: '12px 10px',
-                  borderRadius: '12px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  borderBottom: '1px solid #f1f5f9',
+                  color: C.blanco, textDecoration: 'none', fontWeight: 600, fontSize: '0.98rem',
+                  padding: '12px 10px', display: 'flex', alignItems: 'center', gap: 12,
+                  borderBottom: i < LINKS.length - 1 ? '1px solid rgba(255,255,255,0.07)' : 'none',
                 }}
               >
-                <span>{item.label}</span>
-                <ArrowRight size={15} color="#94a3b8" />
+                <span style={{ fontFamily: FONT_DISPLAY, fontSize: '0.72rem', fontWeight: 800, color: C.menta, letterSpacing: '0.08em' }}>
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                {l.label}
               </a>
             ))}
-            <div style={{ display: 'flex', gap: '10px', marginTop: '12px' }}>
-              <Link
-                to="/portal/login"
-                onClick={() => setMobileMenuOpen(false)}
-                style={{
-                  flex: 1,
-                  textAlign: 'center',
-                  padding: '12px 14px',
-                  borderRadius: '12px',
-                  backgroundColor: '#f1f5f9',
-                  fontWeight: 700,
-                  fontSize: '0.9rem',
-                  color: '#0f172a',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '6px',
-                }}
-              >
-                <User size={16} />
-                <span>Login</span>
-              </Link>
-              <Link
-                to="/registro"
-                onClick={() => setMobileMenuOpen(false)}
-                style={{
-                  flex: 1.6,
-                  textAlign: 'center',
-                  padding: '12px 14px',
-                  borderRadius: '12px',
-                  backgroundColor: '#0284c7',
-                  fontWeight: 700,
-                  fontSize: '0.9rem',
-                  color: '#ffffff',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '6px',
-                  boxShadow: '0 4px 12px rgba(2, 132, 199, 0.28)',
-                }}
-              >
-                <span>Crear tienda gratis</span>
-              </Link>
-            </div>
-          </div>
+            <Link
+              to="/portal/login" onClick={() => setOpen(false)}
+              style={{ color: C.menta, textDecoration: 'none', fontWeight: 700, padding: '12px 10px 4px' }}
+            >
+              Ingresar a mi tienda
+            </Link>
+          </motion.nav>
         )}
+      </AnimatePresence>
 
-        <style>{`
-          .zeply-navbar-pill {
-            padding: 8px 12px 8px 24px;
-          }
-          .zeply-navbar-logo {
-            height: 32px;
-          }
-          .zeply-navbar-cta {
-            font-size: 0.9rem;
-            padding: 11px 22px;
-          }
-          .cta-label-desktop {
-            display: inline;
-          }
-          .cta-label-mobile {
-            display: none;
-          }
-
-          @media (min-width: 820px) {
-            .desktop-nav {
-              display: flex !important;
-            }
-            .login-btn-desktop {
-              display: inline-flex !important;
-            }
-            .mobile-toggle {
-              display: none !important;
-            }
-          }
-
-          @media (max-width: 819px) {
-            .zeply-navbar-header {
-              top: max(12px, env(safe-area-inset-top)) !important;
-              width: calc(100% - 24px) !important;
-            }
-            .zeply-navbar-pill {
-              padding: 7px 8px 7px 16px !important;
-            }
-            .zeply-navbar-logo {
-              height: 26px !important;
-            }
-            .zeply-navbar-cta {
-              font-size: 0.8rem !important;
-              padding: 9px 14px !important;
-            }
-            .cta-label-desktop {
-              display: none !important;
-            }
-            .cta-label-mobile {
-              display: inline !important;
-            }
-            .desktop-nav {
-              display: none !important;
-            }
-            .login-btn-desktop {
-              display: none !important;
-            }
-            .mobile-toggle {
-              display: flex !important;
-            }
-          }
-        `}</style>
-      </header>
-    </>
+      <style>{`
+        html { scroll-behavior: smooth; }
+        section[id], div[id] { scroll-margin-top: 96px; }
+        @media (prefers-reduced-motion: reduce) {
+          html { scroll-behavior: auto; }
+          .zeply-nav-header, .zeply-nav-bar, .zeply-nav-panel { transition: none !important; }
+        }
+        @media (max-width: 920px) {
+          .zeply-nav-links, .zeply-nav-login { display: none !important; }
+          .zeply-nav-burger { display: inline-flex !important; }
+        }
+        @media (max-width: 480px) {
+          .zeply-nav-cta { padding: 9px 13px !important; font-size: 0.82rem !important; }
+        }
+      `}</style>
+    </header>
   );
 }

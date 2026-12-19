@@ -1,318 +1,159 @@
 import React, { useState } from 'react';
-import { 
-  ChevronDown, 
-  HelpCircle, 
-  MessageCircle, 
-  ArrowRight
-} from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { ArrowRight, Plus } from 'lucide-react';
+import { C, FONT_DISPLAY, Reveal, wrap } from './theme';
 
-const FAQS_DATA = [
-  // Columna Izquierda (1 a 6)
+const FAQS = [
   {
-    q: '¿Cómo funciona exactamente el pedido por WhatsApp en Zeply?',
-    a: 'El cliente entra a tu tienda online o catálogo, selecciona sus productos con tallas y colores, y hace clic en "Pedir por WhatsApp". El sistema redacta y estructura la orden con nombre, dirección, barrio, ciudad y monto total, listo para que solo confirmes el despacho.',
+    q: '¿Cómo vendo con Zeply: por WhatsApp o en automático?',
+    a: 'De las dos formas, según tu plan. En todos los planes recibes pedidos estructurados en tu WhatsApp. En el plan Pro VIP además vendes en automático en línea con checkout y pasarelas de pago (Wompi, PSE, Nequi), las 24 horas.',
   },
   {
-    q: '¿Necesito tener WhatsApp Business o puedo usar mi número normal?',
-    a: 'Funciona al 100% con ambos. Puedes vincular tu número de WhatsApp personal o una línea de WhatsApp Business. Los pedidos llegarán directamente a la línea configurada en tu panel en segundos.',
+    q: '¿Zeply cobra comisiones por cada venta?',
+    a: 'No. Zeply cobra 0% de comisión por venta. El dinero de tus productos es tuyo; solo pagas la mensualidad de tu plan en pesos colombianos.',
   },
   {
-    q: '¿Cómo me ayuda Zeply a no perder clientes en las noches o fines de semana?',
-    a: 'Cuando un cliente te escribe a altas horas y tardas en responder, el 65% se va a comprar a otra parte. Con Zeply tu tienda web está activa las 24 horas recibiendo pedidos estructurados listos para ser despachados cuando abras tu negocio.',
+    q: '¿Qué es la revista digital Flipbook 3D?',
+    a: 'Es tu catálogo como revista digital interactiva: tus clientes la hojean y tocan un producto para pedirlo. Está incluida desde el plan Starter.',
   },
   {
-    q: '¿Puedo enviar notificaciones automáticas de estado a mis clientes?',
-    a: 'Sí. Desde tu panel administrativo puedes cambiar el estado de cualquier pedido (Confirmado, En Camino / Despachado, Entregado) y presionar "Notificar WhatsApp" para enviar mensajes profesionales pre-redactados con el número de guía de la transportadora.',
+    q: '¿Cuántos productos puedo subir?',
+    a: 'Depende de tu plan: hasta 30 productos en Básico, hasta 100 en Starter y más de 200 / catálogo ilimitado en Pro VIP.',
   },
   {
-    q: '¿Zeply cobra comisiones por cada venta que realizo?',
-    a: 'Absolutamente no. En Zeply cobramos 0% de comisión por venta. El 100% del dinero de tus ventas ingresa directo a tu cuenta bancaria (Nequi, Daviplata, Bancolombia) o lo cobras contraentrega. Solo pagas la suscripción mensual fija de tu plan.',
+    q: '¿Puedo usar mi propio dominio?',
+    a: 'Sí, desde el plan Starter puedes conectar tu dominio propio (.com, .co). En el plan Básico tu tienda usa un subdominio de Zeply.',
   },
   {
-    q: '¿Cómo recibo el dinero si el cliente paga con transferencia o contraentrega?',
-    a: 'Tú tienes el control total. Puedes recibir transferencias inmediatas a tus llaves de Nequi o cuentas Bancolombia sin intermediarios, o activar el pago contraentrega en efectivo para que la transportadora te liquide tus recaudos directamente.',
-  },
-
-  // Columna Derecha (7 a 12)
-  {
-    q: '¿Hay costos ocultos o cargos sorpresa por visitas?',
-    a: 'Ninguno. No cobramos por visitas recibidas, no cobramos por pedidos recibidos, ni por ancho de banda. Tu tarifa mensual en pesos colombianos es fija, clara y transparente.',
-  },
-  {
-    q: '¿Cómo funciona la alianza logística con Envía?',
-    a: 'Zeply cuenta con tarifas preferenciales corporativas con descuento para despachos urbanos y nacionales con Envía, Coordinadora e Inter Rapidísimo. Puedes programar recogidas en tu puerta sin costo adicional y gestionar los envíos desde tu panel.',
-  },
-  {
-    q: '¿Puedo configurar precios de envío diferentes por cada ciudad o barrio?',
-    a: 'Sí. En tu módulo de "Envíos & Transportadoras" puedes definir tarifas personalizadas (ej. Bogotá $9.500 COP, Medellín $12.000 COP, Domicilio Moto $8.000 COP) y configurar entregas gratis a partir del monto de compra que elijas.',
-  },
-  {
-    q: '¿Cómo se le cobra el envío al cliente en el carrito?',
-    a: 'Cuando el comprador selecciona su ciudad y escribe su barrio en el carrito, el sistema calcula automáticamente el costo de flete correspondiente y lo suma al total del pedido que te envía a WhatsApp.',
-  },
-  {
-    q: '¿Puedo conectar mi propio dominio personalizado (.com o .co)?',
-    a: 'Sí. Tu tienda viene lista con una dirección oficial rápida (ejemplo: mitienda.zeply.co), pero a partir del Plan Pro puedes conectar fácilmente tu propio dominio personalizado (.com, .co, .store) para máxima presencia de marca.',
-  },
-  {
-    q: '¿Cómo funciona la prueba gratuita de 7 días?',
-    a: 'Te registras en menos de 2 minutos sin ingresar ninguna tarjeta de crédito. Obtienes acceso total e ilimitado a tu panel administrativo para subir productos, personalizar colores, banners y empezar a recibir pedidos de inmediato.',
+    q: '¿Puedo probar Zeply gratis antes de pagar?',
+    a: 'Sí. Tienes 7 días de prueba gratuita sin ingresar tarjeta de crédito: crea tu tienda, sube tus productos y empieza a recibir pedidos hoy mismo.',
   },
 ];
 
+// FAQ editorial asimétrica (mockup aprobado 2026-12-19): título grande a la
+// izquierda, fijo al hacer scroll, con texto de apoyo y botón a registro;
+// acordeón numerado 01–06 a la derecha, con líneas finas. Nada centrado.
 export default function FaqAccordion() {
-  const [openIndex, setOpenIndex] = useState(-1);
-
-  const leftColFaqs = FAQS_DATA.slice(0, 6);
-  const rightColFaqs = FAQS_DATA.slice(6, 12);
-
-  const renderFaqCard = (faq, idx) => {
-    const isOpen = openIndex === idx;
-
-    return (
-      <div
-        key={idx}
-        style={{
-          backgroundColor: '#ffffff',
-          borderRadius: '16px',
-          border: isOpen ? '2px solid #0050f0' : '1px solid #e2e8f0',
-          boxShadow: isOpen
-            ? '0 10px 25px rgba(0, 80, 240, 0.08)'
-            : '0 2px 6px rgba(15, 23, 42, 0.02)',
-          overflow: 'hidden',
-          transition: 'all 0.25s ease',
-          marginBottom: '14px',
-        }}
-      >
-        <button
-          onClick={() => setOpenIndex(isOpen ? -1 : idx)}
-          style={{
-            width: '100%',
-            padding: '18px 20px',
-            textAlign: 'left',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            backgroundColor: isOpen ? '#f8fafc' : '#ffffff',
-            gap: '14px',
-            border: 'none',
-            cursor: 'pointer',
-          }}
-        >
-          <span
-            style={{
-              fontFamily: "'Inter', 'Plus Jakarta Sans', system-ui, sans-serif",
-              fontSize: '0.96rem',
-              fontWeight: 800,
-              color: isOpen ? '#0050f0' : '#0b1528',
-              lineHeight: 1.35,
-            }}
-          >
-            {faq.q}
-          </span>
-
-          <div
-            style={{
-              width: '28px',
-              height: '28px',
-              borderRadius: '50%',
-              backgroundColor: isOpen ? '#dbeafe' : '#f1f5f9',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-              color: isOpen ? '#0050f0' : '#64748b',
-              transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-              transition: 'transform 0.25s ease',
-            }}
-          >
-            <ChevronDown size={16} />
-          </div>
-        </button>
-
-        {isOpen && (
-          <div
-            style={{
-              padding: '0 20px 20px',
-              backgroundColor: '#f8fafc',
-              color: '#475569',
-              fontSize: '0.88rem',
-              lineHeight: 1.6,
-              borderTop: '1px solid #f1f5f9',
-              paddingTop: '12px',
-            }}
-          >
-            {faq.a}
-          </div>
-        )}
-      </div>
-    );
-  };
+  const [open, setOpen] = useState(0);
+  const reduce = useReducedMotion();
 
   return (
-    <section
-      id="faq"
-      className="faq-section-wrapper"
-      style={{
-        padding: '90px 24px 110px',
-        backgroundColor: '#fafcfd',
-        position: 'relative',
-        borderTop: '1px solid #f1f5f9',
-      }}
-    >
-      <div
-        style={{
-          maxWidth: '1200px',
-          margin: '0 auto',
-        }}
-      >
-        {/* Cabecera Centrada de Preguntas Frecuentes */}
-        <div style={{ textAlign: 'center', maxWidth: '750px', margin: '0 auto 48px' }}>
-          <div
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '5px 14px',
-              borderRadius: '9999px',
-              backgroundColor: '#eff6ff',
-              border: '1px solid #bfdbfe',
-              color: '#0050f0',
-              fontSize: '0.8rem',
-              fontWeight: 800,
-              marginBottom: '12px',
-            }}
-          >
-            <HelpCircle size={15} />
-            <span>CENTRO DE RESPUESTAS</span>
-          </div>
-
-          <h2
-            style={{
-              fontFamily: "'Inter', 'Plus Jakarta Sans', system-ui, sans-serif",
-              fontSize: 'clamp(2.1rem, 3.8vw, 2.9rem)',
-              fontWeight: 900,
-              color: '#0b1528',
-              letterSpacing: '-0.025em',
-              margin: '0 0 12px',
-            }}
-          >
-            Preguntas Frecuentes
-          </h2>
-          <p
-            style={{
-              fontSize: '1.05rem',
-              color: '#64748b',
-              margin: 0,
-              lineHeight: 1.6,
-            }}
-          >
-            Todo lo que necesitas saber sobre tu tienda online, embudos de venta y cómo vender más por WhatsApp sin comisiones.
-          </p>
-        </div>
-
-        {/* 2 COLUMNAS PERFECTAMENTE EQUILIBRADAS (6 PREGUNTAS A LA IZQUIERDA Y 6 A LA DERECHA) */}
-        <div
-          className="landing-faq-grid"
-          style={{
-            marginBottom: '48px',
-          }}
-        >
-          {/* Columna Izquierda (Preguntas 1 a 6) */}
-          <div style={{ minWidth: 0 }}>
-            {leftColFaqs.map((faq, idx) => renderFaqCard(faq, idx))}
-          </div>
-
-          {/* Columna Derecha (Preguntas 7 a 12) */}
-          <div style={{ minWidth: 0 }}>
-            {rightColFaqs.map((faq, idx) => renderFaqCard(faq, idx + 6))}
-          </div>
-        </div>
-
-        {/* Banner Inferior de Asesoría en Vivo y Prueba Gratuita */}
-        <div
-          className="faq-bottom-banner"
-          style={{
-            backgroundColor: '#ffffff',
-            borderRadius: '24px',
-            border: '1px solid #e2e8f0',
-            padding: '30px 36px',
-            boxShadow: '0 10px 30px rgba(0, 0, 0, 0.04)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: '20px',
-          }}
-        >
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-              <span style={{ width: '9px', height: '9px', borderRadius: '50%', backgroundColor: '#16a34a', boxShadow: '0 0 8px #16a34a' }} />
-              <span style={{ fontSize: '0.78rem', fontWeight: 800, color: '#166534', textTransform: 'uppercase' }}>
-                Asesoría Humana en Vivo • Respuesta en 2 Minutos
-              </span>
+    <section id="faq" style={{ backgroundColor: C.fondo, padding: '72px 0' }}>
+      <div style={wrap}>
+        <div className="zeply-faq-grid">
+          <div className="zeply-faq-side">
+            <div style={{
+              fontFamily: FONT_DISPLAY, fontSize: '0.78rem', fontWeight: 800,
+              letterSpacing: '0.08em', textTransform: 'uppercase', color: C.azul, marginBottom: 14,
+            }}>
+              Preguntas frecuentes
             </div>
-            <h3 style={{ fontSize: '1.25rem', fontWeight: 900, color: '#0b1528', margin: '0 0 4px' }}>
-              ¿Tienes una pregunta específica sobre tu negocio?
-            </h3>
-            <p style={{ fontSize: '0.9rem', color: '#64748b', margin: 0 }}>
-              Habla directamente con un especialista de Zeply por WhatsApp y te ayudamos a configurar tu tienda hoy mismo.
+            <h2 style={{
+              fontFamily: FONT_DISPLAY, fontSize: 'clamp(2.1rem, 4.4vw, 3.3rem)', fontWeight: 800,
+              letterSpacing: '-0.025em', lineHeight: 1.08, color: C.tinta, margin: '0 0 18px',
+            }}>
+              Lo que necesitas saber
+            </h2>
+            <p style={{ fontSize: '1rem', lineHeight: 1.65, color: C.textoSuave, margin: '0 0 26px', maxWidth: 380 }}>
+              Lo esencial sobre cómo vendes, comisiones, dominio y prueba gratis. La mejor forma de salir de dudas es probarla: 7 días gratis, sin tarjeta.
             </p>
-          </div>
-
-          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-            <a
-              href="https://wa.me/573124567890?text=Hola,%20tengo%20una%20duda%20sobre%20Zeply%20para%20mi%20tienda"
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              to="/registro"
               style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                padding: '14px 24px',
-                borderRadius: '9999px',
-                backgroundColor: '#16a34a',
-                color: '#ffffff',
-                fontSize: '0.92rem',
-                fontWeight: 800,
-                textDecoration: 'none',
-                boxShadow: '0 4px 14px rgba(22, 163, 74, 0.3)',
+                backgroundColor: C.azul, color: C.blanco, textDecoration: 'none',
+                fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: '0.95rem',
+                padding: '13px 20px', borderRadius: 999,
+                display: 'inline-flex', alignItems: 'center', gap: 8,
               }}
             >
-              <MessageCircle size={18} />
-              <span>Hablar con un Asesor por WhatsApp</span>
-            </a>
-
-            <a
-              href="/registro"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                padding: '14px 24px',
-                borderRadius: '9999px',
-                backgroundColor: '#0050f0',
-                color: '#ffffff',
-                fontSize: '0.92rem',
-                fontWeight: 800,
-                textDecoration: 'none',
-                boxShadow: '0 4px 14px rgba(0, 80, 240, 0.3)',
-              }}
-            >
-              <span>Crear mi Tienda Gratis (7 Días)</span>
-              <ArrowRight size={17} />
-            </a>
+              Crear mi tienda gratis <ArrowRight size={16} strokeWidth={2.6} />
+            </Link>
           </div>
+
+          <Reveal>
+            <div>
+              {FAQS.map((f, i) => {
+                const isOpen = open === i;
+                return (
+                  <div
+                    key={f.q}
+                    style={{
+                      borderTop: `1px solid ${C.borde}`,
+                      borderBottom: i === FAQS.length - 1 ? `1px solid ${C.borde}` : 'none',
+                    }}
+                  >
+                    <button
+                      type="button" aria-expanded={isOpen}
+                      onClick={() => setOpen(isOpen ? -1 : i)}
+                      style={{
+                        width: '100%', display: 'grid',
+                        gridTemplateColumns: '44px 1fr 28px', alignItems: 'center', gap: 8,
+                        background: 'transparent', border: 'none', cursor: 'pointer', textAlign: 'left',
+                        padding: '20px 0',
+                      }}
+                    >
+                      <span style={{
+                        fontFamily: FONT_DISPLAY, fontSize: '0.8rem', fontWeight: 800,
+                        letterSpacing: '0.06em', color: isOpen ? C.menta : C.textoTenue,
+                        transition: 'color 0.25s ease',
+                      }}>
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
+                      <span style={{
+                        fontFamily: FONT_DISPLAY, fontWeight: 700,
+                        fontSize: 'clamp(1rem, 1.8vw, 1.12rem)', lineHeight: 1.35,
+                        color: isOpen ? C.azul : C.tinta, transition: 'color 0.25s ease',
+                      }}>
+                        {f.q}
+                      </span>
+                      <Plus
+                        size={20} color={isOpen ? C.azul : C.textoTenue}
+                        style={{
+                          justifySelf: 'end', flexShrink: 0,
+                          transform: isOpen ? 'rotate(45deg)' : 'none',
+                          transition: reduce ? 'none' : 'transform 0.25s ease',
+                        }}
+                      />
+                    </button>
+                    <AnimatePresence initial={false}>
+                      {isOpen && (
+                        <motion.div
+                          key="answer"
+                          initial={reduce ? false : { height: 0, opacity: 0 }}
+                          animate={{ height: 'auto', opacity: 1 }}
+                          exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                          transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                          style={{ overflow: 'hidden' }}
+                        >
+                          <p className="zeply-faq-answer" style={{
+                            margin: 0, padding: '0 36px 22px 52px',
+                            fontSize: '0.96rem', lineHeight: 1.7, color: C.textoSuave, maxWidth: 620,
+                          }}>
+                            {f.a}
+                          </p>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              })}
+            </div>
+          </Reveal>
         </div>
       </div>
       <style>{`
-        @media (max-width: 767px) {
-          .faq-section-wrapper {
-            padding: 60px 16px 72px !important;
-          }
-          .faq-bottom-banner {
-            padding: 22px 18px !important;
-          }
+        .zeply-faq-grid {
+          display: grid; grid-template-columns: 0.85fr 1.15fr;
+          gap: clamp(32px, 6vw, 72px); align-items: start;
+        }
+        .zeply-faq-side { position: sticky; top: 104px; }
+        @media (max-width: 880px) {
+          .zeply-faq-grid { grid-template-columns: 1fr; }
+          .zeply-faq-side { position: static; }
+        }
+        @media (max-width: 560px) {
+          .zeply-faq-answer { padding-left: 0 !important; padding-right: 0 !important; }
         }
       `}</style>
     </section>
