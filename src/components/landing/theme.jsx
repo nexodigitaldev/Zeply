@@ -17,9 +17,9 @@ export const C = {
 export const FONT_DISPLAY = "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif";
 export const FONT_TEXT = "'Inter', system-ui, sans-serif";
 
-export const wrap = { maxWidth: '1120px', margin: '0 auto', padding: '0 20px' };
+export const wrap = { maxWidth: '1180px', margin: '0 auto', padding: '0 22px' };
 
-export function Reveal({ children, delay = 0, style }) {
+export function Reveal({ children, delay = 0, style, className }) {
   const reduce = useReducedMotion();
   return (
     <motion.div
@@ -28,25 +28,27 @@ export function Reveal({ children, delay = 0, style }) {
       viewport={{ once: true, margin: '-60px' }}
       transition={{ duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] }}
       style={style}
+      className={className}
     >
       {children}
     </motion.div>
   );
 }
 
-export function SectionHead({ eyebrow, title, sub, dark = false }) {
+export function SectionHead({ eyebrow, title, sub, dark = false, center = false }) {
   return (
     <Reveal>
-      <div style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 36px' }}>
+      <div style={{ textAlign: center ? 'center' : 'left', maxWidth: center ? '760px' : '720px', margin: center ? '0 auto 44px' : '0 0 44px' }}>
         {eyebrow && (
-          <div style={{ fontFamily: FONT_DISPLAY, fontSize: '0.78rem', fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: C.azul, marginBottom: '10px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, justifyContent: center ? 'center' : 'flex-start', fontFamily: FONT_DISPLAY, fontSize: '0.78rem', fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: C.azul, marginBottom: '12px' }}>
+            <span aria-hidden="true" style={{ width: 26, height: 3, borderRadius: 999, backgroundColor: C.menta, display: 'inline-block' }} />
             {eyebrow}
           </div>
         )}
-        <h2 style={{ fontFamily: FONT_DISPLAY, fontSize: 'clamp(1.7rem, 3.6vw, 2.4rem)', fontWeight: 800, letterSpacing: '-0.02em', color: dark ? C.blanco : C.tinta, margin: '0 0 12px', lineHeight: 1.15 }}>
+        <h2 style={{ fontFamily: FONT_DISPLAY, fontSize: 'clamp(1.9rem, 3.8vw, 2.7rem)', fontWeight: 800, letterSpacing: '-0.02em', color: dark ? C.blanco : C.tinta, margin: '0 0 14px', lineHeight: 1.12 }}>
           {title}
         </h2>
-        {sub && <p style={{ fontSize: '1rem', lineHeight: 1.6, color: dark ? '#C7D2E3' : C.textoSuave, margin: 0 }}>{sub}</p>}
+        {sub && <p style={{ fontSize: '1.02rem', lineHeight: 1.65, color: dark ? '#C7D2E3' : C.textoSuave, margin: 0 }}>{sub}</p>}
       </div>
     </Reveal>
   );

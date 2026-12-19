@@ -1,27 +1,38 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, useReducedMotion } from 'motion/react';
-import { ArrowRight, Check } from 'lucide-react';
+import { Check } from 'lucide-react';
 import {
   DEFAULT_PLATFORM_PLANS,
-  calculatePlanPricing,
   fetchPlatformPlans,
   formatCOP,
 } from '../../lib/plansCatalog';
 import { captureReferralCode } from '../../lib/advisorService';
 import { C, FONT_DISPLAY, Reveal, SectionHead, wrap } from './theme';
 
-const CYCLES = [
-  { id: 'MONTHLY', label: 'Mensual' },
-  { id: 'BIMONTHLY', label: '2 meses anticipados' },
-  { id: 'ANNUAL', label: 'Anual' },
-];
+// Planes tal como el mockup aprobado: 3 tarjetas, Starter destacado con
+// etiqueta «Para crecer», Pro VIP oscuro. Precios desde el catálogo real.
+const MOCKUP = {
+  BASIC: {
+    name: 'Básico', desc: 'Para empezar a vender por WhatsApp.',
+    features: ['30 productos', '2 banners', 'Subdominio de Zeply', 'Pedidos por WhatsApp sin límites',
+      'Código QR estándar', '0% de comisión', 'Soporte estándar'],
+  },
+  STARTER: {
+    name: 'Starter', desc: 'Para crecer con tu propia marca.', badge: 'Para crecer',
+    features: ['100 productos', '3 banners', 'Dominio propio', 'Revista Flipbook 3D',
+      'Variantes de talla, color y stock', 'Tarifas de envío personalizadas', 'Soporte prioritario'],
+  },
+  PRO: {
+    name: 'Pro VIP', desc: 'Para vender en automático, 24/7.', dark: true,
+    features: ['Más de 200 productos, sin límite práctico', '6 banners',
+      'Checkout y pasarelas: Wompi, PSE y Nequi', 'Dominio propio', 'Rotación de WhatsApp',
+      'Analíticas de tu tienda', 'Soporte prioritario + asesor VIP 24/7'],
+  },
+};
 
 export default function PricingTable() {
-  const [billingCycle, setBillingCycle] = useState('MONTHLY');
   const [plans, setPlans] = useState(DEFAULT_PLATFORM_PLANS);
   const [refCode, setRefCode] = useState('');
-  const reduce = useReducedMotion();
 
   useEffect(() => {
     setRefCode(captureReferralCode());
@@ -30,103 +41,84 @@ export default function PricingTable() {
     });
   }, []);
 
+  const ordered = [...plans].sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+
   return (
-    <section id="precios" style={{ backgroundColor: C.blanco, padding: '64px 0', borderTop: `1px solid ${C.borde}` }}>
+    <section id="precios" className="zeply-section" style={{ backgroundColor: C.fondo, padding: '92px 0' }}>
       <div style={wrap}>
         <SectionHead
-          eyebrow="Planes en COP"
-          title="Elige el plan para tu negocio"
-          sub="Comienza con 7 días de prueba gratuita sin tarjeta, o aprovecha los descuentos por pago anticipado de 2 meses y anual."
+          center
+          eyebrow="Planes"
+          title="Precios claros en pesos, sin letra pequeña"
+          sub="Empieza con 7 días gratis sin tarjeta. Todos los planes con 0% de comisión de Zeply sobre tus ventas."
         />
 
-        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 34 }}>
-          <div role="tablist" aria-label="Ciclo de pago" style={{
-            display: 'inline-flex', flexWrap: 'wrap', justifyContent: 'center', gap: 4,
-            backgroundColor: C.fondo, border: `1px solid ${C.borde}`, borderRadius: 999, padding: 4,
-          }}>
-            {CYCLES.map((c) => (
-              <button key={c.id} type="button" role="tab" aria-selected={billingCycle === c.id}
-                onClick={() => setBillingCycle(c.id)}
-                style={{
-                  border: 'none', cursor: 'pointer', borderRadius: 999, padding: '9px 16px',
-                  fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: '0.88rem',
-                  backgroundColor: billingCycle === c.id ? C.tinta : 'transparent',
-                  color: billingCycle === c.id ? C.blanco : C.textoSuave,
-                }}>
-                {c.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
         <div className="zeply-pricing-grid">
-          {plans.map((plan, i) => {
-            const pricing = calculatePlanPricing(plan, billingCycle);
-            const regQuery = `/registro?plan=${plan.id}&ciclo=${billingCycle}${refCode ? `&ref=${encodeURIComponent(refCode)}` : ''}`;
-            const period = billingCycle === 'BIMONTHLY' ? '2 meses' : billingCycle === 'ANNUAL' ? 'año' : 'mes';
+          {ordered.map((plan, i) => {
+            const m = MOCKUP[plan.id] || {};
+            const dark = !!m.dark;
+            const featured = plan.id === 'STARTER';
+            const regQuery = `/registro?plan=${plan.id}&ciclo=MONTHLY${refCode ? `&ref=${encodeURIComponent(refCode)}` : ''}`;
             return (
-              <Reveal key={plan.id} delay={i * 0.08}>
-                <motion.article layout={!reduce} style={{
-                  height: '100%', display: 'flex', flexDirection: 'column',
-                  backgroundColor: C.blanco, borderRadius: 16, padding: 24,
-                  border: plan.popular ? `2px solid ${C.azul}` : `1px solid ${C.borde}`,
-                  boxShadow: plan.popular ? '0 16px 36px rgba(6,71,232,0.14)' : 'none',
+              <Reveal key={plan.id} delay={i * 0.08} style={{ height: '100%' }}>
+                <article style={{
+                  position: 'relative', height: '100%', boxSizing: 'border-box',
+                  display: 'flex', flexDirection: 'column',
+                  backgroundColor: dark ? C.tinta : C.blanco, borderRadius: 24, padding: '30px 26px 26px',
+                  border: featured ? `2px solid ${C.azul}` : `1px solid ${dark ? C.tinta : C.borde}`,
+                  boxShadow: featured ? '0 20px 44px rgba(6,71,232,0.16)' : 'none',
+                  color: dark ? C.blanco : C.tinta,
                 }}>
-                  <div style={{ fontSize: '0.72rem', fontWeight: 800, letterSpacing: '0.05em', textTransform: 'uppercase', color: C.azul, minHeight: 16 }}>
-                    {plan.tag}
-                  </div>
-                  <h3 style={{ fontFamily: FONT_DISPLAY, fontSize: '1.3rem', fontWeight: 800, color: C.tinta, margin: '6px 0 6px' }}>{plan.name}</h3>
-                  <p style={{ fontSize: '0.88rem', lineHeight: 1.55, color: C.textoSuave, margin: '0 0 18px', minHeight: 42 }}>
-                    {plan.desc || plan.subtitle}
+                  {m.badge && (
+                    <span style={{
+                      position: 'absolute', top: -14, left: '50%', transform: 'translateX(-50%)',
+                      backgroundColor: C.azul, color: C.blanco, fontFamily: FONT_DISPLAY,
+                      fontSize: '0.78rem', fontWeight: 800, padding: '6px 16px', borderRadius: 999, whiteSpace: 'nowrap',
+                    }}>{m.badge}</span>
+                  )}
+                  <h3 style={{ fontFamily: FONT_DISPLAY, fontSize: '1.35rem', fontWeight: 800, margin: '0 0 6px' }}>
+                    {m.name || plan.name}
+                  </h3>
+                  <p style={{ fontSize: '0.92rem', lineHeight: 1.55, color: dark ? '#C7D2E3' : C.textoSuave, margin: '0 0 20px' }}>
+                    {m.desc || plan.desc}
                   </p>
-
-                  <div style={{ borderBottom: `1px solid ${C.borde}`, paddingBottom: 18, marginBottom: 18 }}>
-                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }}>
-                      <span style={{ fontFamily: FONT_DISPLAY, fontSize: '2.1rem', fontWeight: 800, color: C.tinta }}>
-                        {formatCOP(pricing.totalCOP)}
-                      </span>
-                      <span style={{ fontSize: '0.86rem', fontWeight: 600, color: C.textoSuave }}>COP / {period}</span>
-                    </div>
-                    {pricing.savingsCOP > 0 ? (
-                      <div style={{ fontSize: '0.84rem', color: C.textoSuave, marginTop: 6 }}>
-                        <span style={{ textDecoration: 'line-through', color: C.textoTenue, marginRight: 6 }}>{formatCOP(pricing.grossCOP)}</span>
-                        Ahorras <strong style={{ color: '#0B7A5C' }}>{formatCOP(pricing.savingsCOP)}</strong>
-                        {' · '}equivale a <strong>{formatCOP(pricing.effectiveMonthlyCOP)}/mes</strong>
-                      </div>
-                    ) : (
-                      <div style={{ fontSize: '0.84rem', color: C.textoSuave, marginTop: 6 }}>Facturado mensualmente, en pesos.</div>
-                    )}
+                  <div style={{ display: 'flex', alignItems: 'baseline', gap: 7, marginBottom: 22 }}>
+                    <span style={{ fontFamily: FONT_DISPLAY, fontSize: '2.5rem', fontWeight: 800, letterSpacing: '-0.02em' }}>
+                      {formatCOP(plan.priceCOP)}
+                    </span>
+                    <span style={{ fontSize: '0.88rem', fontWeight: 600, color: dark ? '#C7D2E3' : C.textoSuave }}>COP / mes</span>
                   </div>
-
-                  <ul style={{ listStyle: 'none', margin: '0 0 24px', padding: 0, display: 'flex', flexDirection: 'column', gap: 11, flex: 1 }}>
-                    {(plan.features || []).map((feat) => (
-                      <li key={feat} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: '0.9rem', lineHeight: 1.45, color: '#33465E' }}>
-                        <Check size={17} color="#0B7A5C" strokeWidth={3} style={{ flexShrink: 0, marginTop: 2 }} />
+                  <ul style={{ listStyle: 'none', margin: '0 0 26px', padding: 0, display: 'flex', flexDirection: 'column', gap: 12, flex: 1 }}>
+                    {(m.features || plan.features || []).map((feat) => (
+                      <li key={feat} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: '0.93rem', lineHeight: 1.45, color: dark ? '#E6EDF7' : '#33465E' }}>
+                        <Check size={17} color={C.menta} strokeWidth={3} style={{ flexShrink: 0, marginTop: 2 }} />
                         {feat}
                       </li>
                     ))}
                   </ul>
-
                   <Link to={regQuery} style={{
-                    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-                    textDecoration: 'none', fontFamily: FONT_DISPLAY, fontWeight: 700,
-                    padding: '13px 16px', borderRadius: 8,
-                    backgroundColor: plan.popular ? C.azul : C.blanco,
-                    color: plan.popular ? C.blanco : C.azul,
-                    border: plan.popular ? `1px solid ${C.azul}` : '1px solid #C9D6EA',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    textDecoration: 'none', fontFamily: FONT_DISPLAY, fontWeight: 800,
+                    padding: '15px 16px', borderRadius: 999,
+                    backgroundColor: dark ? C.menta : featured ? C.azul : C.blanco,
+                    color: dark ? C.tinta : featured ? C.blanco : C.tinta,
+                    border: dark || featured ? '1px solid transparent' : '1px solid #C9D6EA',
                   }}>
-                    {billingCycle === 'MONTHLY' ? 'Probar 7 días gratis' : `Elegir oferta ${billingCycle === 'BIMONTHLY' ? '2 meses' : 'anual'}`}
-                    <ArrowRight size={16} />
+                    Empezar gratis
                   </Link>
-                </motion.article>
+                </article>
               </Reveal>
             );
           })}
         </div>
+
+        <p style={{ textAlign: 'center', color: C.textoSuave, fontSize: '0.95rem', margin: '34px 0 0' }}>
+          ¿No sabes cuál elegir? Empieza gratis y sube de plan cuando tu tienda lo pida.
+        </p>
       </div>
       <style>{`
-        .zeply-pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: stretch; }
-        @media (max-width: 900px) { .zeply-pricing-grid { grid-template-columns: 1fr; max-width: 520px; margin: 0 auto; } }
+        .zeply-pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; align-items: stretch; }
+        @media (max-width: 1020px) { .zeply-pricing-grid { grid-template-columns: 1fr; max-width: 520px; margin: 0 auto; } }
       `}</style>
     </section>
   );

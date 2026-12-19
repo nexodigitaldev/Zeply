@@ -29,7 +29,7 @@ function Row({ ariaHidden = false }) {
           key={m.name}
           style={{
             backgroundColor: C.blanco, border: `1px solid ${C.borde}`, borderRadius: 16,
-            width: 196, height: 92, flexShrink: 0,
+            width: 196, height: 96, flexShrink: 0,
             display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '14px 22px',
           }}
         >
@@ -46,14 +46,16 @@ function Row({ ariaHidden = false }) {
 export default function PaymentsCarousel() {
   return (
     <section
+      id="pagos"
       aria-label="Métodos de pago que puedes conectar"
-      style={{ backgroundColor: C.fondo, padding: '64px 0', borderTop: `1px solid ${C.borde}` }}
+      style={{ backgroundColor: C.blanco, padding: '92px 0', borderTop: `1px solid ${C.borde}`, borderBottom: `1px solid ${C.borde}` }}
     >
       <div style={wrap}>
         <SectionHead
-          eyebrow="Pagos"
-          title="Cobra con los métodos que tus clientes ya usan"
-          sub="Conecta en tu tienda los métodos de pago disponibles según tu plan —incluidas tarjetas Visa, Mastercard y American Express vía pasarela— y vende por WhatsApp o en automático en línea. El plan Pro VIP incluye checkout con Wompi, PSE y Nequi."
+          center
+          eyebrow="Métodos de pago"
+          title="Cobra como tus clientes ya están acostumbrados a pagar"
+          sub="Los métodos que la gente en Colombia ya conoce y en los que confía, conectados a tu tienda según tu plan."
         />
       </div>
       <Reveal>
@@ -77,12 +79,15 @@ export default function PaymentsCarousel() {
           </div>
         </div>
       </Reveal>
+      <p style={{ textAlign: 'center', color: C.textoTenue, fontSize: '0.9rem', margin: '30px 22px 0' }}>
+        Nequi, Bancolombia, Bre-B, Wompi, Mercado Pago, Wava, Visa, Mastercard y American Express, según el plan que elijas.
+      </p>
       <style>{`
         @keyframes zeply-pay-scroll {
           from { transform: translateX(0); }
           to { transform: translateX(-50%); }
         }
-        .zeply-pay-track { animation: zeply-pay-scroll 64s linear infinite; will-change: transform; }
+        .zeply-pay-track { animation: zeply-pay-scroll 60s linear infinite; will-change: transform; }
         @media (prefers-reduced-motion: reduce) {
           .zeply-pay-track { animation: none; }
         }
