@@ -13,9 +13,10 @@ const LINKS = [
   { label: 'Preguntas', href: '#faq' },
 ];
 
-// Menú cápsula flotante esbelta (rediseño 2026-12-19, pedido de Otto):
-// distinto al menú genérico de barra completa. Logo opción C sobre tinta,
-// indicador animado que sigue el enlace activo/hover y CTA compacto.
+// Menú cápsula flotante (rediseño 2026-12-19, pedido de Otto): arriba es
+// una cápsula esbelta con aire; al hacer scroll (scrollY > 24) se estira a
+// todo el ancho y se pega al borde superior sin espacio, con transición
+// suave. Al volver arriba recupera la cápsula flotante.
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [hover, setHover] = useState(null);
@@ -29,32 +30,43 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  const ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
   return (
     <header
+      className="zeply-nav-header"
       style={{
-        position: 'sticky', top: 12, zIndex: 60,
-        padding: '0 14px', pointerEvents: 'none',
+        position: 'sticky',
+        top: scrolled ? 0 : 12,
+        zIndex: 60,
+        padding: scrolled ? '0' : '0 14px',
+        pointerEvents: 'none',
+        transition: `top 0.45s ${ease}, padding 0.45s ${ease}`,
       }}
     >
       <motion.div
+        className="zeply-nav-bar"
         initial={reduce ? false : { opacity: 0, y: -16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
         style={{
           pointerEvents: 'auto',
-          maxWidth: 1060, margin: '0 auto',
-          backgroundColor: 'rgba(7,17,31,0.92)',
+          maxWidth: scrolled ? '100%' : 1060,
+          margin: '0 auto',
+          backgroundColor: 'rgba(7,17,31,0.94)',
           backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)',
           border: '1px solid rgba(255,255,255,0.10)',
-          borderRadius: 999,
-          boxShadow: scrolled ? '0 18px 40px rgba(7,17,31,0.28)' : '0 10px 28px rgba(7,17,31,0.18)',
-          padding: '7px 8px 7px 20px',
+          borderColor: scrolled ? 'transparent' : 'rgba(255,255,255,0.10)',
+          borderBottomColor: 'rgba(255,255,255,0.10)',
+          borderRadius: scrolled ? 0 : 999,
+          boxShadow: scrolled ? '0 14px 34px rgba(7,17,31,0.26)' : '0 10px 28px rgba(7,17,31,0.18)',
+          padding: scrolled ? '8px clamp(16px, 4vw, 40px)' : '8px 8px 8px 22px',
           display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14,
-          transition: 'box-shadow 0.3s ease',
+          transition: `max-width 0.45s ${ease}, border-radius 0.45s ${ease}, padding 0.45s ${ease}, border-color 0.45s ${ease}, box-shadow 0.35s ease`,
         }}
       >
         <Link to="/" aria-label="Zeply, inicio" style={{ textDecoration: 'none', display: 'inline-flex', flexShrink: 0 }}>
-          <ZeplyLogo height={24} light />
+          <ZeplyLogo height={30} light />
         </Link>
 
         <nav
@@ -132,18 +144,27 @@ export default function Navbar() {
         {open && (
           <motion.nav
             aria-label="Menú móvil"
+            className="zeply-nav-panel"
             initial={reduce ? false : { opacity: 0, y: -8, scale: 0.99 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.99 }}
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             style={{
               pointerEvents: 'auto',
-              maxWidth: 1060, margin: '8px auto 0',
+              // Expandida (con scroll): panel pegado a la barra, todo el
+              // ancho y sin redondeo. Arriba: tarjeta flotante con aire.
+              maxWidth: scrolled ? '100%' : 1060,
+              margin: scrolled ? '0 auto' : '8px auto 0',
               backgroundColor: 'rgba(7,17,31,0.97)',
               backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)',
-              border: '1px solid rgba(255,255,255,0.10)', borderRadius: 22,
+              border: '1px solid rgba(255,255,255,0.10)',
+              borderColor: scrolled ? 'transparent' : 'rgba(255,255,255,0.10)',
+              borderBottomColor: 'rgba(255,255,255,0.10)',
+              borderRadius: scrolled ? 0 : 22,
               boxShadow: '0 18px 40px rgba(7,17,31,0.28)',
-              padding: '10px 12px 14px', display: 'flex', flexDirection: 'column',
+              padding: scrolled ? '10px clamp(16px, 4vw, 40px) 16px' : '10px 12px 14px',
+              display: 'flex', flexDirection: 'column',
+              transition: `max-width 0.45s ${ease}, margin 0.45s ${ease}, border-radius 0.45s ${ease}, padding 0.45s ${ease}, border-color 0.45s ${ease}`,
             }}
           >
             {LINKS.map((l, i) => (
@@ -174,7 +195,10 @@ export default function Navbar() {
       <style>{`
         html { scroll-behavior: smooth; }
         section[id], div[id] { scroll-margin-top: 96px; }
-        @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+        @media (prefers-reduced-motion: reduce) {
+          html { scroll-behavior: auto; }
+          .zeply-nav-header, .zeply-nav-bar, .zeply-nav-panel { transition: none !important; }
+        }
         @media (max-width: 920px) {
           .zeply-nav-links, .zeply-nav-login { display: none !important; }
           .zeply-nav-burger { display: inline-flex !important; }

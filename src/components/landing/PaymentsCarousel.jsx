@@ -83,7 +83,6 @@ export default function PaymentsCarousel() {
           to { transform: translateX(-50%); }
         }
         .zeply-pay-track { animation: zeply-pay-scroll 64s linear infinite; will-change: transform; }
-        .zeply-pay-ticker:hover .zeply-pay-track { animation-play-state: paused; }
         @media (prefers-reduced-motion: reduce) {
           .zeply-pay-track { animation: none; }
         }

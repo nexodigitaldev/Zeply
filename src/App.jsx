@@ -16,6 +16,9 @@ const ClothingShoesLanding = lazy(() => import('./components/templates/clothing-
 const JewelryLanding = lazy(() => import('./components/templates/jewelry-luxury/JewelryLanding'));
 const FragranceLanding = lazy(() => import('./components/templates/fragrance-luxury/FragranceLanding'));
 const FragranceNoirLanding = lazy(() => import('./components/templates/fragrance-noir/FragranceNoirLanding'));
+const Terminos = lazy(() => import('./pages/legal/Terminos'));
+const Privacidad = lazy(() => import('./pages/legal/Privacidad'));
+const Cookies = lazy(() => import('./pages/legal/Cookies'));
 
 // Componente de carga suave con estética Zeply
 function PageLoadingFallback() {
@@ -84,6 +87,9 @@ export default function App() {
         <Routes>
           {/* Landing Page Principal de Zeply */}
           <Route path="/" element={<LandingPage />} />
+          <Route path="/terminos" element={<Terminos />} />
+          <Route path="/privacidad" element={<Privacidad />} />
+          <Route path="/cookies" element={<Cookies />} />
 
           {/* Registro y Creación de Tiendas para Clientes */}
           <Route path="/registro" element={<ClientRegister />} />

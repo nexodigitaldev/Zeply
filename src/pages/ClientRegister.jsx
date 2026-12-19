@@ -1,19 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import confetti from 'canvas-confetti';
-import { 
-  ArrowRight, 
-  CheckCircle2, 
+import {
+  ArrowRight,
   Sparkles,
   Rocket,
   ShoppingBag,
   Globe,
-  Share2,
-  Building,
   Check,
   Eye,
   EyeOff
 } from 'lucide-react';
+import ZeplyLogo from '../components/ZeplyLogo';
+import { WhatsAppIcon } from '../components/landing/theme';
 import { supabase } from '../lib/supabase';
 import {
   captureReferralCode,
@@ -21,49 +20,6 @@ import {
   processTenantSubscriptionEvent,
 } from '../lib/advisorService';
 import { DEFAULT_PLATFORM_PLANS, calculatePlanPricing, fetchPlatformPlans, formatCOP } from '../lib/plansCatalog';
-
-const ENTREPRENEUR_PHOTOS = [
-  {
-    url: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1200&auto=format&fit=crop&q=80',
-    title: 'Moda Femenina & Vestidos de Fiesta',
-    brand: 'Aura Boutique • Medellín',
-  },
-  {
-    url: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=1200&auto=format&fit=crop&q=80',
-    title: 'Joyería Fina en Oro & Plata 925',
-    brand: 'Lumière Joyas • Bogotá',
-  },
-  {
-    url: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=1200&auto=format&fit=crop&q=80',
-    title: 'Cosmética & Skincare Natural',
-    brand: 'Élixir Botanicals • Cali',
-  },
-  {
-    url: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?w=1200&auto=format&fit=crop&q=80',
-    title: 'Sneakers & Streetwear Urbano',
-    brand: 'Urban Kicks • Barranquilla',
-  },
-  {
-    url: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=1200&auto=format&fit=crop&q=80',
-    title: 'Gafas de Sol & Accesorios de Lujo',
-    brand: 'Optik Studio • Bucaramanga',
-  },
-  {
-    url: 'https://images.unsplash.com/photo-1615397349754-cfa2066a298e?w=1200&auto=format&fit=crop&q=80',
-    title: 'Perfumería de Nicho & Fragancias',
-    brand: 'Parfum Privé • Cartagena',
-  },
-  {
-    url: 'https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?w=1200&auto=format&fit=crop&q=80',
-    title: 'Decoración & Velas Aromáticas',
-    brand: 'Casa & Hogar • Manizales',
-  },
-  {
-    url: 'https://images.unsplash.com/photo-1556740758-90de374c12ad?w=1200&auto=format&fit=crop&q=80',
-    title: 'Envíos Diarios a Toda Colombia',
-    brand: 'Emprendedores Zeply • Pereira',
-  },
-];
 
 const COUNTRY_OPTIONS = [
   { code: 'CO', name: 'Colombia 🇨🇴', country: 'Colombia', currency: 'COP', symbol: '$', prefix: '+57' },
@@ -91,7 +47,6 @@ export default function ClientRegister() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [currentPhotoIndex, setCurrentPhotoIndex] = useState(0);
   const [linkedAdvisor, setLinkedAdvisor] = useState(null);
   const [startMode, setStartMode] = useState(cicloParam !== 'MONTHLY' ? 'PAID' : 'TRIAL');
   const [billingCycle, setBillingCycle] = useState(cicloParam);
@@ -109,13 +64,6 @@ export default function ClientRegister() {
       if (plans?.length) setPlansCatalog(plans);
     });
   }, [refParam]);
-
-  useEffect(() => {
-    const photoTimer = setInterval(() => {
-      setCurrentPhotoIndex((prev) => (prev + 1) % ENTREPRENEUR_PHOTOS.length);
-    }, 4500);
-    return () => clearInterval(photoTimer);
-  }, []);
 
   // Form State Inicial con País y Moneda Automática
   const [formData, setFormData] = useState({
@@ -207,7 +155,7 @@ export default function ClientRegister() {
       whatsapp: formData.whatsapp || '573124567890',
       currency: formData.currency || 'COP',
       currency_symbol: formData.currencySymbol || '$',
-      primary_color: '#0050f0',
+      primary_color: '#0647E8',
       status: isImmediatePaid ? 'ACTIVE' : 'TRIAL',
       plan: effectivePlan,
       advisor_id: linkedAdvisor?.id || null,
@@ -508,14 +456,22 @@ export default function ClientRegister() {
     }, 1800);
   };
 
+  // Vista previa visual del enlace de la tienda (no cambia la lógica ni los campos enviados)
+  const storeSlugPreview = formData.storeName
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, '')
+    .replace(/[\s_-]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+
   return (
     <div
       style={{
-        height: '100vh',
-        maxHeight: '100vh',
+        height: '100dvh',
+        maxHeight: '100dvh',
         display: 'flex',
-        backgroundColor: '#ffffff',
-        fontFamily: "'Inter', 'Plus Jakarta Sans', system-ui, sans-serif",
+        backgroundColor: '#F7F9FC',
+        fontFamily: "'Inter', system-ui, sans-serif",
         overflow: 'hidden',
       }}
     >
@@ -523,78 +479,64 @@ export default function ClientRegister() {
       {/* COLUMNA IZQUIERDA: FORMULARIO ELEGANTE ESTILO TIENDANUBE       */}
       {/* ============================================================== */}
       <div
+        className="zeply-auth-form-col"
         style={{
           flex: 1,
+          minWidth: 0,
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'center',
           alignItems: 'center',
-          padding: '24px 32px',
-          maxWidth: '540px',
-          margin: '0 auto',
-          height: '100vh',
+          padding: '20px 28px',
+          height: '100dvh',
           boxSizing: 'border-box',
           overflowY: 'auto',
         }}
       >
-        <div style={{ width: '100%', maxWidth: '390px' }}>
-          {/* Logo Zeply Centrado y Más Arriba */}
-          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '16px' }}>
-            <Link
-              to="/"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                textDecoration: 'none',
-              }}
-            >
-              <img
-                src="/zeply-logo.png"
-                alt="Zeply"
-                style={{
-                  height: '44px',
-                  width: 'auto',
-                  display: 'block',
-                  imageRendering: '-webkit-optimize-contrast',
-                  filter: 'drop-shadow(0 2px 8px rgba(0, 139, 229, 0.15))',
-                }}
-              />
+        <div style={{ width: '100%', maxWidth: '440px' }}>
+          {/* Logo Zeply grande tinta (móvil; en escritorio va blanco en el panel) */}
+          <div className="zeply-auth-mobile-logo" style={{ justifyContent: 'flex-start', marginBottom: '14px' }}>
+            <Link to="/" aria-label="Zeply, ir al inicio" style={{ display: 'inline-flex', textDecoration: 'none' }}>
+              <ZeplyLogo height={42} light={false} className="zeply-logo-word" />
             </Link>
           </div>
 
-          <div style={{ textAlign: 'center', marginBottom: '14px' }}>
+          <div className="zeply-auth-head" style={{ marginBottom: '12px' }}>
             <h1
+              className="zeply-auth-title"
               style={{
+                fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif",
                 fontSize: '1.65rem',
-                fontWeight: 900,
-                color: '#0b1528',
+                fontWeight: 800,
+                color: '#07111F',
                 letterSpacing: '-0.02em',
+                lineHeight: 1.15,
                 margin: '0 0 4px',
               }}
             >
               Crea tu tienda gratis
             </h1>
-            <p style={{ fontSize: '0.84rem', color: '#64748b', margin: '0 0 10px', lineHeight: 1.35 }}>
-              Todo lo que necesitas para impulsar tu marca por WhatsApp y web.
+            <p className="zeply-auth-subtitle" style={{ fontSize: '0.85rem', color: '#4A5A70', margin: '0 0 10px', lineHeight: 1.4 }}>
+              Tu catálogo en un enlace para vender por WhatsApp y en línea, según tu plan.
             </p>
 
-            {/* Insignia de 7 Días de Prueba Gratis */}
+            {/* Microcopy de prueba gratis */}
             <div
+              className="zeply-auth-badge"
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '6px',
-                backgroundColor: '#ecfdf5',
-                border: '1px solid #a7f3d0',
+                backgroundColor: '#EAF7F2',
+                border: '1px solid #BFE9DB',
                 padding: '6px 12px',
                 borderRadius: '999px',
                 marginBottom: '4px',
               }}
             >
-              <Sparkles size={14} color="#059669" />
-              <span style={{ fontSize: '0.76rem', fontWeight: 800, color: '#065f46' }}>
-                7 Días de Prueba Gratis sin Tarjeta
+              <Sparkles size={14} color="#0B7A5C" />
+              <span style={{ fontSize: '0.76rem', fontWeight: 800, color: '#0B7A5C' }}>
+                7 días gratis · Sin tarjeta · 0% comisión
               </span>
             </div>
           </div>
@@ -620,9 +562,9 @@ export default function ClientRegister() {
               style={{
                 padding: '8px 12px',
                 borderRadius: '10px',
-                backgroundColor: '#eff6ff',
-                border: '1px solid #bfdbfe',
-                color: '#1e40af',
+                backgroundColor: '#EAF0FE',
+                border: '1px solid #C9D6EA',
+                color: '#0647E8',
                 fontSize: '0.76rem',
                 fontWeight: 700,
                 marginBottom: '10px',
@@ -640,41 +582,77 @@ export default function ClientRegister() {
           )}
 
           {/* Formulario Tradicional Manual Compacto Sin Scroll */}
-          <form onSubmit={handleRegisterSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '9px' }}>
+          <form onSubmit={handleRegisterSubmit} className="zeply-auth-form" style={{ display: 'flex', flexDirection: 'column', gap: '9px' }}>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
               <div>
-                <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#1e293b', display: 'block', marginBottom: '2px' }}>
+                <label htmlFor="register-owner-name" style={{ fontSize: '0.76rem', fontWeight: 700, color: '#07111F', display: 'block', marginBottom: '3px' }}>
                   Tu nombre completo *
                 </label>
                 <input
+                  id="register-owner-name"
                   type="text"
+                  autoComplete="name"
                   required
                   placeholder="Ej: Laura Méndez"
                   value={formData.ownerName}
                   onChange={(e) => setFormData({ ...formData, ownerName: e.target.value })}
-                  style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1.5px solid #cbd5e1', fontSize: '0.82rem', outline: 'none', boxSizing: 'border-box' }}
+                  style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1.5px solid #E3EAF3', fontSize: '0.82rem', outline: 'none', boxSizing: 'border-box' }}
                 />
               </div>
               <div>
-                <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#1e293b', display: 'block', marginBottom: '2px' }}>
+                <label htmlFor="register-store-name" style={{ fontSize: '0.76rem', fontWeight: 700, color: '#07111F', display: 'block', marginBottom: '3px' }}>
                   Nombre de tu tienda *
                 </label>
                 <input
+                  id="register-store-name"
                   type="text"
+                  autoComplete="organization"
                   required
-                  placeholder="Ej: Urban Moda, Aura..."
+                  placeholder="Ej: Aura Joyas"
                   value={formData.storeName}
                   onChange={(e) => setFormData({ ...formData, storeName: e.target.value })}
-                  style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1.5px solid #cbd5e1', fontSize: '0.82rem', outline: 'none', boxSizing: 'border-box' }}
+                  style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1.5px solid #E3EAF3', fontSize: '0.82rem', outline: 'none', boxSizing: 'border-box' }}
                 />
               </div>
             </div>
 
+            {/* Vista previa del enlace de la tienda (solo visual) */}
+            <div
+              className="zeply-auth-slug"
+              aria-live="polite"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '7px',
+                minHeight: '32px',
+                padding: '6px 10px',
+                borderRadius: '10px',
+                border: '1px solid #E3EAF3',
+                backgroundColor: '#ffffff',
+                fontSize: '0.78rem',
+                color: '#71829A',
+                boxSizing: 'border-box',
+              }}
+            >
+              <Globe size={14} color="#0647E8" style={{ flexShrink: 0 }} />
+              {storeSlugPreview ? (
+                <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  Tu enlace:{' '}
+                  <strong style={{ color: '#07111F', fontWeight: 800 }}>{storeSlugPreview}.zeply.app</strong>
+                </span>
+              ) : (
+                <span>
+                  Tu enlace: <strong style={{ color: '#71829A', fontWeight: 700 }}>tutienda.zeply.app</strong>
+                </span>
+              )}
+            </div>
+
             <div>
-              <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#1e293b', display: 'block', marginBottom: '2px' }}>
+              <label htmlFor="register-niche" style={{ fontSize: '0.76rem', fontWeight: 700, color: '#07111F', display: 'block', marginBottom: '3px' }}>
                 Nicho o Categoría principal de tu negocio *
               </label>
               <select
+                id="register-niche"
                 required
                 value={formData.niche}
                 onChange={(e) => setFormData({ ...formData, niche: e.target.value })}
@@ -682,34 +660,35 @@ export default function ClientRegister() {
                   width: '100%',
                   padding: '8px 12px',
                   borderRadius: '8px',
-                  border: '1.5px solid #cbd5e1',
+                  border: '1.5px solid #E3EAF3',
                   fontSize: '0.82rem',
                   outline: 'none',
                   backgroundColor: '#ffffff',
                   fontWeight: 600,
-                  color: '#0b1528',
+                  color: '#07111F',
                   boxSizing: 'border-box',
                   cursor: 'pointer',
                 }}
               >
-                <option value="ropa">👗 Ropa, Moda & Streetwear</option>
-                <option value="calzado">👟 Calzado, Sneakers & Zapatos</option>
-                <option value="joyeria">💎 Joyería & Bisutería Fina</option>
-                <option value="relojes">⌚ Relojería Fina & Cronógrafos</option>
-                <option value="perfumeria">✨ Perfumería, Belleza & Fragancias</option>
-                <option value="celulares">📱 Celulares, Tecnología & Audio</option>
-                <option value="hogar">🏠 Hogar, Decoración & Muebles</option>
-                <option value="default">🛍️ Tienda General Multicategoría</option>
+                <option value="ropa">Ropa, Moda & Streetwear</option>
+                <option value="calzado">Calzado, Sneakers & Zapatos</option>
+                <option value="joyeria">Joyería & Bisutería Fina</option>
+                <option value="relojes">Relojería Fina & Cronógrafos</option>
+                <option value="perfumeria">Perfumería, Belleza & Fragancias</option>
+                <option value="celulares">Celulares, Tecnología & Audio</option>
+                <option value="hogar">Hogar, Decoración & Muebles</option>
+                <option value="default">Tienda General Multicategoría</option>
               </select>
             </div>
 
             {/* Selector de País con Autodetección de Moneda */}
             <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr', gap: '8px' }}>
               <div>
-                <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#1e293b', display: 'block', marginBottom: '2px' }}>
+                <label htmlFor="register-country" style={{ fontSize: '0.76rem', fontWeight: 700, color: '#07111F', display: 'block', marginBottom: '3px' }}>
                   País de la tienda *
                 </label>
                 <select
+                  id="register-country"
                   required
                   value={formData.countryCode}
                   onChange={(e) => handleCountryChange(e.target.value)}
@@ -717,12 +696,12 @@ export default function ClientRegister() {
                     width: '100%',
                     padding: '8px 10px',
                     borderRadius: '8px',
-                    border: '1.5px solid #cbd5e1',
+                    border: '1.5px solid #E3EAF3',
                     fontSize: '0.8rem',
                     outline: 'none',
                     backgroundColor: '#ffffff',
                     fontWeight: 700,
-                    color: '#0b1528',
+                    color: '#07111F',
                     boxSizing: 'border-box',
                     cursor: 'pointer',
                   }}
@@ -736,7 +715,7 @@ export default function ClientRegister() {
               </div>
 
               <div>
-                <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#1e293b', display: 'block', marginBottom: '2px' }}>
+                <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#07111F', display: 'block', marginBottom: '2px' }}>
                   Moneda automática
                 </label>
                 <div
@@ -744,11 +723,11 @@ export default function ClientRegister() {
                     width: '100%',
                     padding: '8px 10px',
                     borderRadius: '8px',
-                    border: '1.5px solid #dbeafe',
-                    backgroundColor: '#eff6ff',
+                    border: '1.5px solid #E3EAF3',
+                    backgroundColor: '#EAF0FE',
                     fontSize: '0.8rem',
                     fontWeight: 800,
-                    color: '#0050f0',
+                    color: '#0647E8',
                     display: 'flex',
                     alignItems: 'center',
                     gap: '6px',
@@ -756,7 +735,7 @@ export default function ClientRegister() {
                   }}
                   title="Detectada automáticamente según tu país. Puedes cambiarla cuando desees desde tu panel admin."
                 >
-                  <span>💵</span>
+                  <Check size={14} color="#16C79A" strokeWidth={3} />
                   <span>{formData.currency} ({formData.currencySymbol})</span>
                 </div>
               </div>
@@ -764,36 +743,41 @@ export default function ClientRegister() {
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px' }}>
               <div>
-                <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#1e293b', display: 'block', marginBottom: '2px' }}>
+                <label htmlFor="register-whatsapp" style={{ fontSize: '0.76rem', fontWeight: 700, color: '#07111F', display: 'block', marginBottom: '3px' }}>
                   WhatsApp pedidos *
                 </label>
                 <input
+                  id="register-whatsapp"
                   type="tel"
+                  autoComplete="tel"
                   required
                   placeholder="312 456 7890"
                   value={formData.whatsapp}
                   onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
-                  style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1.5px solid #cbd5e1', fontSize: '0.82rem', outline: 'none', boxSizing: 'border-box' }}
+                  style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1.5px solid #E3EAF3', fontSize: '0.82rem', outline: 'none', boxSizing: 'border-box' }}
                 />
               </div>
 
               <div>
-                <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#1e293b', display: 'block', marginBottom: '2px' }}>
+                <label htmlFor="register-password" style={{ fontSize: '0.76rem', fontWeight: 700, color: '#07111F', display: 'block', marginBottom: '3px' }}>
                   Contraseña *
                 </label>
                 <div style={{ position: 'relative' }}>
                   <input
+                    id="register-password"
                     type={showPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
                     required
                     placeholder="Mínimo 6 car."
                     value={formData.password}
                     onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                    style={{ width: '100%', padding: '8px 34px 8px 12px', borderRadius: '8px', border: '1.5px solid #cbd5e1', fontSize: '0.82rem', outline: 'none', boxSizing: 'border-box' }}
+                    style={{ width: '100%', padding: '8px 34px 8px 12px', borderRadius: '8px', border: '1.5px solid #E3EAF3', fontSize: '0.82rem', outline: 'none', boxSizing: 'border-box' }}
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    style={{ position: 'absolute', right: '8px', top: '50%', transform: 'translateY(-50%)', border: 'none', background: 'none', cursor: 'pointer', color: '#64748b', display: 'flex', alignItems: 'center', padding: '2px' }}
+                    style={{ position: 'absolute', right: '8px', top: '50%', transform: 'translateY(-50%)', border: 'none', background: 'none', cursor: 'pointer', color: '#4A5A70', display: 'flex', alignItems: 'center', padding: '2px' }}
+                    aria-label={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
                     title={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
                   >
                     {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
@@ -803,21 +787,23 @@ export default function ClientRegister() {
             </div>
 
             <div>
-              <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#1e293b', display: 'block', marginBottom: '2px' }}>
+              <label htmlFor="register-email" style={{ fontSize: '0.76rem', fontWeight: 700, color: '#07111F', display: 'block', marginBottom: '3px' }}>
                 Correo electrónico *
               </label>
               <input
+                id="register-email"
                 type="email"
+                autoComplete="email"
                 required
                 placeholder="tu@email.com"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1.5px solid #cbd5e1', fontSize: '0.82rem', outline: 'none', boxSizing: 'border-box' }}
+                style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1.5px solid #E3EAF3', fontSize: '0.82rem', outline: 'none', boxSizing: 'border-box' }}
               />
             </div>
 
             {/* Selector de Inicio: Prueba Gratis 7 días vs Plan Activo */}
-            <div style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '9px 10px' }}>
+            <div className="zeply-auth-startmode" style={{ backgroundColor: '#ffffff', border: '1px solid #E3EAF3', borderRadius: '12px', padding: '9px 10px' }}>
               <div style={{ display: 'flex', gap: '6px', marginBottom: startMode === 'PAID' ? '8px' : '0' }}>
                 <button
                   type="button"
@@ -826,9 +812,9 @@ export default function ClientRegister() {
                     flex: 1,
                     padding: '6px 8px',
                     borderRadius: '7px',
-                    border: startMode === 'TRIAL' ? '1.5px solid #059669' : '1px solid #cbd5e1',
-                    backgroundColor: startMode === 'TRIAL' ? '#ecfdf5' : '#ffffff',
-                    color: startMode === 'TRIAL' ? '#065f46' : '#475569',
+                    border: startMode === 'TRIAL' ? '1.5px solid #0B7A5C' : '1px solid #E3EAF3',
+                    backgroundColor: startMode === 'TRIAL' ? '#EAF7F2' : '#ffffff',
+                    color: startMode === 'TRIAL' ? '#0B7A5C' : '#4A5A70',
                     fontSize: '0.72rem',
                     fontWeight: 800,
                     cursor: 'pointer',
@@ -843,9 +829,9 @@ export default function ClientRegister() {
                     flex: 1,
                     padding: '6px 8px',
                     borderRadius: '7px',
-                    border: startMode === 'PAID' ? '1.5px solid #0050f0' : '1px solid #cbd5e1',
-                    backgroundColor: startMode === 'PAID' ? '#eff6ff' : '#ffffff',
-                    color: startMode === 'PAID' ? '#0050f0' : '#475569',
+                    border: startMode === 'PAID' ? '1.5px solid #0647E8' : '1px solid #E3EAF3',
+                    backgroundColor: startMode === 'PAID' ? '#EAF0FE' : '#ffffff',
+                    color: startMode === 'PAID' ? '#0647E8' : '#4A5A70',
                     fontSize: '0.72rem',
                     fontWeight: 800,
                     cursor: 'pointer',
@@ -859,7 +845,7 @@ export default function ClientRegister() {
                   <select
                     value={formData.plan === 'FREE_TRIAL' ? 'STARTER' : formData.plan}
                     onChange={(e) => setFormData({ ...formData, plan: e.target.value })}
-                    style={{ width: '100%', padding: '6px 8px', borderRadius: '7px', border: '1px solid #cbd5e1', fontSize: '0.74rem', fontWeight: 700, backgroundColor: '#ffffff' }}
+                    style={{ width: '100%', padding: '6px 8px', borderRadius: '7px', border: '1px solid #E3EAF3', fontSize: '0.74rem', fontWeight: 700, backgroundColor: '#ffffff' }}
                   >
                     {plansCatalog.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -870,7 +856,7 @@ export default function ClientRegister() {
                   <select
                     value={billingCycle}
                     onChange={(e) => setBillingCycle(e.target.value)}
-                    style={{ width: '100%', padding: '6px 8px', borderRadius: '7px', border: '1px solid #cbd5e1', fontSize: '0.74rem', fontWeight: 700, backgroundColor: '#ffffff' }}
+                    style={{ width: '100%', padding: '6px 8px', borderRadius: '7px', border: '1px solid #E3EAF3', fontSize: '0.74rem', fontWeight: 700, backgroundColor: '#ffffff' }}
                   >
                     <option value="MONTHLY">Mensual</option>
                     <option value="BIMONTHLY">2 Meses (-10%/-15%)</option>
@@ -882,11 +868,13 @@ export default function ClientRegister() {
 
             <button
               type="submit"
+              className="zeply-auth-primary"
               style={{
                 width: '100%',
-                padding: '11px 16px',
-                borderRadius: '999px',
-                backgroundColor: '#0050f0',
+                padding: '12px 16px',
+                borderRadius: '10px',
+                backgroundColor: '#0647E8',
+                fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif",
                 color: '#ffffff',
                 border: 'none',
                 fontWeight: 800,
@@ -897,7 +885,7 @@ export default function ClientRegister() {
                 justifyContent: 'center',
                 gap: '8px',
                 marginTop: '4px',
-                boxShadow: '0 4px 14px rgba(0, 80, 240, 0.3)',
+                boxShadow: 'none',
               }}
             >
               <span>{startMode === 'PAID' ? 'Crear tienda y activar plan' : 'Crear mi tienda gratis'}</span>
@@ -905,92 +893,159 @@ export default function ClientRegister() {
             </button>
           </form>
 
-          <p style={{ fontSize: '0.7rem', color: '#94a3b8', textAlign: 'center', marginTop: '10px', marginBottom: 0 }}>
+          <p className="zeply-auth-terms" style={{ fontSize: '0.7rem', color: '#71829A', textAlign: 'center', marginTop: '10px', marginBottom: 0 }}>
             Al continuar, aceptas las políticas y términos de Zeply.
           </p>
 
-          <div style={{ textAlign: 'center', marginTop: '14px', borderTop: '1px solid #f1f5f9', paddingTop: '10px' }}>
-            <span style={{ fontSize: '0.8rem', color: '#64748b' }}>¿Ya tienes una tienda? </span>
-            <Link to="/portal/login" style={{ fontSize: '0.8rem', color: '#0050f0', fontWeight: 800, textDecoration: 'none' }}>
+          <div className="zeply-auth-switch" style={{ textAlign: 'center', marginTop: '14px', borderTop: '1px solid #E3EAF3', paddingTop: '10px' }}>
+            <span style={{ fontSize: '0.8rem', color: '#4A5A70' }}>¿Ya tienes una tienda? </span>
+            <Link to="/portal/login" style={{ fontSize: '0.8rem', color: '#0647E8', fontWeight: 800, textDecoration: 'none' }}>
               Accede ahora &gt;
             </Link>
           </div>
         </div>
       </div>
 
-      {/* ============================================================== */}
-      {/* COLUMNA DERECHA: CARRUSEL DE 8 FOTOS EDITORIALES MINIMALISTAS   */}
-      {/* ============================================================== */}
+      {/* Panel tinta Zeply: logo grande blanco + tienda de ejemplo (solo escritorio) */}
       <div
+        className="zeply-auth-panel"
         style={{
-          flex: 1.1,
-          display: 'none',
+          flex: 1.05,
           position: 'relative',
           overflow: 'hidden',
-          backgroundColor: '#0b1528',
+          backgroundColor: '#07111F',
+          color: '#ffffff',
+          flexDirection: 'column',
+          justifyContent: 'center',
+          padding: '32px 44px',
+          boxSizing: 'border-box',
         }}
-        className="hide-mobile"
       >
-        <img
-          src={ENTREPRENEUR_PHOTOS[currentPhotoIndex].url}
-          alt={ENTREPRENEUR_PHOTOS[currentPhotoIndex].title}
-          key={currentPhotoIndex}
-          onError={(e) => {
-            e.currentTarget.src = 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1200&auto=format&fit=crop&q=80';
-          }}
-          style={{
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-            objectPosition: 'center 25%',
-            opacity: 0.9,
-            transition: 'opacity 0.8s ease-in-out',
-          }}
-        />
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            background: 'linear-gradient(180deg, rgba(0,0,0,0.15) 30%, rgba(11,21,40,0.92) 100%)',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'flex-end',
-            padding: '48px',
-            color: '#ffffff',
-          }}
-        >
-          <div style={{ marginBottom: '14px' }}>
-            <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#38bdf8', textTransform: 'uppercase', letterSpacing: '1px', display: 'block', marginBottom: '4px' }}>
-              ✦ Marcas Creadas en Zeply
-            </span>
-            <h3 style={{ fontSize: '1.25rem', fontWeight: 900, margin: '0 0 4px', lineHeight: 1.3 }}>
-              {ENTREPRENEUR_PHOTOS[currentPhotoIndex].title}
-            </h3>
-            <p style={{ fontSize: '0.82rem', color: '#cbd5e1', margin: 0 }}>
-              {ENTREPRENEUR_PHOTOS[currentPhotoIndex].brand}
+        <div style={{ width: '100%', maxWidth: '440px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '18px' }}>
+          <Link to="/" aria-label="Zeply, ir al inicio" style={{ alignSelf: 'flex-start', textDecoration: 'none' }}>
+            <ZeplyLogo height={42} light />
+          </Link>
+
+          <div>
+            <h2
+              style={{
+                fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif",
+                fontSize: '1.7rem',
+                fontWeight: 800,
+                lineHeight: 1.15,
+                letterSpacing: '-0.02em',
+                margin: 0,
+              }}
+            >
+              Tu tienda lista para vender en línea y por WhatsApp.
+            </h2>
+            <p style={{ fontSize: '0.92rem', lineHeight: 1.5, color: '#C7D2E3', margin: '8px 0 0' }}>
+              Crea tu catálogo en minutos, sin programar, y compártelo con un solo enlace.
             </p>
           </div>
 
-          {/* Indicadores de las 8 Fotos */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            {ENTREPRENEUR_PHOTOS.map((_, i) => (
-              <button
-                key={i}
-                type="button"
-                onClick={() => setCurrentPhotoIndex(i)}
+          {/* Tienda de ejemplo */}
+          <div
+            aria-label="Ejemplo de tienda creada con Zeply"
+            style={{
+              backgroundColor: '#ffffff',
+              color: '#07111F',
+              borderRadius: '16px',
+              overflow: 'hidden',
+              boxShadow: '0 18px 40px rgba(0, 0, 0, 0.28)',
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: '12px',
+                padding: '13px 16px',
+                borderBottom: '1px solid #EEF2F7',
+              }}
+            >
+              <div>
+                <div style={{ fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif", fontWeight: 800, fontSize: '0.98rem' }}>
+                  Aura Joyas
+                </div>
+                <div style={{ fontSize: '0.78rem', color: '#71829A' }}>Joyería y bisutería</div>
+              </div>
+              <span
                 style={{
-                  width: i === currentPhotoIndex ? '20px' : '6px',
-                  height: '6px',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  backgroundColor: '#F1F5FA',
                   borderRadius: '999px',
-                  backgroundColor: i === currentPhotoIndex ? '#38bdf8' : 'rgba(255,255,255,0.3)',
-                  border: 'none',
-                  cursor: 'pointer',
-                  padding: 0,
-                  transition: 'all 0.3s ease',
+                  padding: '5px 10px',
+                  fontSize: '0.78rem',
+                  fontWeight: 700,
+                  whiteSpace: 'nowrap',
                 }}
-              />
-            ))}
+              >
+                <ShoppingBag size={14} /> Carrito · 1
+              </span>
+            </div>
+            <img
+              src="/landing/joyeria.svg"
+              alt="Collar de perlas en foto de producto"
+              style={{ width: '100%', height: 'clamp(165px, 27vh, 235px)', objectFit: 'cover', display: 'block' }}
+            />
+            <div style={{ padding: '15px 16px 16px' }}>
+              <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>Collar de perlas Aura</div>
+              <div
+                style={{
+                  fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif",
+                  fontSize: '1.4rem',
+                  fontWeight: 800,
+                  letterSpacing: '-0.02em',
+                  margin: '5px 0 2px',
+                }}
+              >
+                $129.000 COP
+              </div>
+              <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#0B7A5C' }}>Envío a todo Colombia</div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: '13px' }}>
+                <span
+                  style={{
+                    backgroundColor: '#0647E8',
+                    color: '#ffffff',
+                    textAlign: 'center',
+                    fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif",
+                    fontWeight: 700,
+                    fontSize: '0.9rem',
+                    padding: '11px 8px',
+                    borderRadius: '10px',
+                  }}
+                >
+                  Comprar ahora
+                </span>
+                <span
+                  style={{
+                    backgroundColor: '#25D366',
+                    color: '#06351B',
+                    textAlign: 'center',
+                    fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif",
+                    fontWeight: 700,
+                    fontSize: '0.9rem',
+                    padding: '11px 8px',
+                    borderRadius: '10px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '6px',
+                  }}
+                >
+                  <WhatsAppIcon size={16} /> Pedir por WhatsApp
+                </span>
+              </div>
+            </div>
           </div>
+
+          <p style={{ fontSize: '0.78rem', color: '#93A5BC', margin: 0, textAlign: 'center' }}>
+            Así se ve una tienda creada con Zeply.
+          </p>
         </div>
       </div>
 
@@ -1006,38 +1061,29 @@ export default function ClientRegister() {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: 'rgba(15, 23, 42, 0.75)',
-            backdropFilter: 'blur(5px)',
+            backgroundColor: 'rgba(7, 17, 31, 0.72)',
             padding: '16px',
           }}
         >
           <div
+            className="zeply-auth-modal"
             style={{
               width: '100%',
               maxWidth: '640px',
               backgroundColor: '#ffffff',
-              borderRadius: '24px',
-              padding: '36px',
-              boxShadow: '0 25px 60px rgba(0, 0, 0, 0.3)',
+              borderRadius: '16px',
+              padding: '32px',
+              boxShadow: '0 18px 40px rgba(7, 17, 31, 0.18)',
               position: 'relative',
             }}
           >
             {/* Header del Modal */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-              <img
-                src="/zeply-logo.png"
-                alt="Zeply"
-                style={{
-                  height: '28px',
-                  width: 'auto',
-                  display: 'block',
-                  imageRendering: '-webkit-optimize-contrast',
-                }}
-              />
+            <div className="zeply-auth-modal-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+              <ZeplyLogo height={28} light={false} />
               <button
                 type="button"
                 onClick={handleFinishOnboarding}
-                style={{ border: 'none', background: 'none', color: '#0050f0', fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer' }}
+                style={{ border: 'none', background: 'none', color: '#0647E8', fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer' }}
               >
                 Omitir
               </button>
@@ -1046,14 +1092,14 @@ export default function ClientRegister() {
             {/* PASO 1: ¿Por dónde vas a vender? (Captura 9 Tiendanube) */}
             {onboardingStep === 1 && (
               <div>
-                <h2 style={{ fontSize: '1.45rem', fontWeight: 900, color: '#0b1528', margin: '0 0 6px' }}>
+                <h2 style={{ fontSize: '1.45rem', fontWeight: 900, color: '#07111F', margin: '0 0 6px' }}>
                   ¿Por dónde vas a vender con Zeply?
                 </h2>
-                <p style={{ fontSize: '0.88rem', color: '#64748b', margin: '0 0 20px' }}>
+                <p style={{ fontSize: '0.88rem', color: '#4A5A70', margin: '0 0 20px' }}>
                   Esto nos ayuda a personalizar tu experiencia.
                 </p>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '28px' }}>
+                <div className="zeply-auth-options" style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '28px' }}>
                   {[
                     { id: 'online', title: 'Tienda en línea', desc: 'Impulsa tu marca y ofrece una experiencia de compra personalizada' },
                     { id: 'physical', title: 'Tienda física', desc: 'Vende en tu tienda física o registra ventas directas' },
@@ -1064,6 +1110,7 @@ export default function ClientRegister() {
                     return (
                       <div
                         key={item.id}
+                        className="zeply-auth-option"
                         onClick={() => {
                           if (isSelected) {
                             setSelectedChannels(selectedChannels.filter((c) => c !== item.id));
@@ -1074,8 +1121,8 @@ export default function ClientRegister() {
                         style={{
                           padding: '14px 18px',
                           borderRadius: '14px',
-                          border: isSelected ? '2px solid #0050f0' : '1px solid #e2e8f0',
-                          backgroundColor: isSelected ? '#eff6ff' : '#ffffff',
+                          border: isSelected ? '2px solid #0647E8' : '1px solid #E3EAF3',
+                          backgroundColor: isSelected ? '#EAF0FE' : '#ffffff',
                           cursor: 'pointer',
                           display: 'flex',
                           alignItems: 'center',
@@ -1088,8 +1135,8 @@ export default function ClientRegister() {
                             width: '20px',
                             height: '20px',
                             borderRadius: '6px',
-                            border: isSelected ? '2px solid #0050f0' : '2px solid #cbd5e1',
-                            backgroundColor: isSelected ? '#0050f0' : '#ffffff',
+                            border: isSelected ? '2px solid #0647E8' : '2px solid #E3EAF3',
+                            backgroundColor: isSelected ? '#0647E8' : '#ffffff',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -1100,8 +1147,8 @@ export default function ClientRegister() {
                           {isSelected && <Check size={14} />}
                         </div>
                         <div>
-                          <div style={{ fontWeight: 800, fontSize: '0.9rem', color: '#0b1528' }}>{item.title}</div>
-                          <div style={{ fontSize: '0.78rem', color: '#64748b' }}>{item.desc}</div>
+                          <div style={{ fontWeight: 800, fontSize: '0.9rem', color: '#07111F' }}>{item.title}</div>
+                          <div style={{ fontSize: '0.78rem', color: '#4A5A70' }}>{item.desc}</div>
                         </div>
                       </div>
                     );
@@ -1109,8 +1156,8 @@ export default function ClientRegister() {
                 </div>
 
                 {/* Barra de progreso inferior */}
-                <div style={{ width: '100%', height: '4px', backgroundColor: '#e2e8f0', borderRadius: '999px', marginBottom: '20px', overflow: 'hidden' }}>
-                  <div style={{ width: '33%', height: '100%', backgroundColor: '#0050f0', borderRadius: '999px' }} />
+                <div style={{ width: '100%', height: '4px', backgroundColor: '#E3EAF3', borderRadius: '999px', marginBottom: '20px', overflow: 'hidden' }}>
+                  <div style={{ width: '33%', height: '100%', backgroundColor: '#0647E8', borderRadius: '999px' }} />
                 </div>
 
                 <button
@@ -1118,8 +1165,9 @@ export default function ClientRegister() {
                   onClick={() => setOnboardingStep(2)}
                   style={{
                     padding: '12px 28px',
-                    borderRadius: '999px',
-                    backgroundColor: '#0050f0',
+                    borderRadius: '10px',
+                    fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif",
+                    backgroundColor: '#0647E8',
                     color: '#ffffff',
                     border: 'none',
                     fontWeight: 800,
@@ -1139,14 +1187,14 @@ export default function ClientRegister() {
             {/* PASO 2: ¿Ya estás vendiendo? (Captura 10 Tiendanube) */}
             {onboardingStep === 2 && (
               <div>
-                <h2 style={{ fontSize: '1.45rem', fontWeight: 900, color: '#0b1528', margin: '0 0 6px' }}>
+                <h2 style={{ fontSize: '1.45rem', fontWeight: 900, color: '#07111F', margin: '0 0 6px' }}>
                   ¿Ya estás vendiendo?
                 </h2>
-                <p style={{ fontSize: '0.88rem', color: '#64748b', margin: '0 0 20px' }}>
+                <p style={{ fontSize: '0.88rem', color: '#4A5A70', margin: '0 0 20px' }}>
                   Selecciona una o varias opciones que describan tu situación actual.
                 </p>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '28px' }}>
+                <div className="zeply-auth-options" style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '28px' }}>
                   {[
                     { id: 'other_platform', title: 'Vendo por una tienda en línea en otra plataforma', sub: 'Ej.: Shopify, Jumpseller, Wix' },
                     { id: 'social_selling', title: 'Vendo por redes sociales', sub: 'Ej.: Instagram, Facebook, TikTok, WhatsApp' },
@@ -1158,6 +1206,7 @@ export default function ClientRegister() {
                     return (
                       <div
                         key={opt.id}
+                        className="zeply-auth-option"
                         onClick={() => {
                           if (opt.id === 'starting') {
                             setSelectedCurrentSelling(['starting']);
@@ -1174,8 +1223,8 @@ export default function ClientRegister() {
                         style={{
                           padding: '14px 18px',
                           borderRadius: '14px',
-                          border: isSelected ? '2px solid #0050f0' : '1px solid #e2e8f0',
-                          backgroundColor: isSelected ? '#eff6ff' : '#ffffff',
+                          border: isSelected ? '2px solid #0647E8' : '1px solid #E3EAF3',
+                          backgroundColor: isSelected ? '#EAF0FE' : '#ffffff',
                           cursor: 'pointer',
                           display: 'flex',
                           alignItems: 'center',
@@ -1188,8 +1237,8 @@ export default function ClientRegister() {
                             width: '20px',
                             height: '20px',
                             borderRadius: '6px',
-                            border: isSelected ? '2px solid #0050f0' : '2px solid #cbd5e1',
-                            backgroundColor: isSelected ? '#0050f0' : '#ffffff',
+                            border: isSelected ? '2px solid #0647E8' : '2px solid #E3EAF3',
+                            backgroundColor: isSelected ? '#0647E8' : '#ffffff',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -1201,8 +1250,8 @@ export default function ClientRegister() {
                           {isSelected && <Check size={14} />}
                         </div>
                         <div>
-                          <div style={{ fontWeight: 800, fontSize: '0.9rem', color: '#0b1528' }}>{opt.title}</div>
-                          <div style={{ fontSize: '0.78rem', color: '#64748b' }}>{opt.sub}</div>
+                          <div style={{ fontWeight: 800, fontSize: '0.9rem', color: '#07111F' }}>{opt.title}</div>
+                          <div style={{ fontSize: '0.78rem', color: '#4A5A70' }}>{opt.sub}</div>
                         </div>
                       </div>
                     );
@@ -1210,15 +1259,15 @@ export default function ClientRegister() {
                 </div>
 
                 {/* Barra de progreso inferior */}
-                <div style={{ width: '100%', height: '4px', backgroundColor: '#e2e8f0', borderRadius: '999px', marginBottom: '20px', overflow: 'hidden' }}>
-                  <div style={{ width: '66%', height: '100%', backgroundColor: '#0050f0', borderRadius: '999px' }} />
+                <div style={{ width: '100%', height: '4px', backgroundColor: '#E3EAF3', borderRadius: '999px', marginBottom: '20px', overflow: 'hidden' }}>
+                  <div style={{ width: '66%', height: '100%', backgroundColor: '#0647E8', borderRadius: '999px' }} />
                 </div>
 
                 <div style={{ display: 'flex', gap: '10px' }}>
                   <button
                     type="button"
                     onClick={() => setOnboardingStep(1)}
-                    style={{ padding: '12px 20px', borderRadius: '999px', border: '1px solid #cbd5e1', backgroundColor: '#fff', color: '#64748b', fontWeight: 700, cursor: 'pointer' }}
+                    style={{ padding: '12px 20px', borderRadius: '10px', border: '1px solid #E3EAF3', backgroundColor: '#fff', color: '#4A5A70', fontWeight: 700, cursor: 'pointer' }}
                   >
                     Atrás
                   </button>
@@ -1228,7 +1277,7 @@ export default function ClientRegister() {
                     style={{
                       padding: '12px 28px',
                       borderRadius: '999px',
-                      backgroundColor: '#0050f0',
+                      backgroundColor: '#0647E8',
                       color: '#ffffff',
                       border: 'none',
                       fontWeight: 800,
@@ -1249,24 +1298,25 @@ export default function ClientRegister() {
             {/* PASO 3: ¿Qué tipo de productos vendes? */}
             {onboardingStep === 3 && (
               <div>
-                <h2 style={{ fontSize: '1.45rem', fontWeight: 900, color: '#0b1528', margin: '0 0 6px' }}>
+                <h2 style={{ fontSize: '1.45rem', fontWeight: 900, color: '#07111F', margin: '0 0 6px' }}>
                   ¿Qué tipo de productos vas a vender?
                 </h2>
-                <p style={{ fontSize: '0.88rem', color: '#64748b', margin: '0 0 20px' }}>
+                <p style={{ fontSize: '0.88rem', color: '#4A5A70', margin: '0 0 20px' }}>
                   Puedes seleccionar varias opciones (físicos, dropshipping, etc.).
                 </p>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '28px' }}>
+                <div className="zeply-auth-options" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '28px' }}>
                   {[
-                    { id: 'physical', title: '📦 Productos Físicos', desc: 'Ropa, calzado, joyas, tecnología, accesorios' },
-                    { id: 'dropshipping', title: '🚚 Terceros / Dropshipping', desc: 'Despacho con bodegas aliadas o proveedores' },
-                    { id: 'digital', title: '💻 Productos Digitales', desc: 'Cursos, ebooks, archivos descargables' },
-                    { id: 'services', title: '✂️ Servicios & Citas', desc: 'Asesorías, reservas, tratamientos' },
+                    { id: 'physical', title: 'Productos Físicos', desc: 'Ropa, calzado, joyas, tecnología, accesorios' },
+                    { id: 'dropshipping', title: 'Terceros / Dropshipping', desc: 'Despacho con bodegas aliadas o proveedores' },
+                    { id: 'digital', title: 'Productos Digitales', desc: 'Cursos, ebooks, archivos descargables' },
+                    { id: 'services', title: 'Servicios & Citas', desc: 'Asesorías, reservas, tratamientos' },
                   ].map((p) => {
                     const isSelected = selectedProductType.includes(p.id);
                     return (
                       <div
                         key={p.id}
+                        className="zeply-auth-option"
                         onClick={() => {
                           if (selectedProductType.includes(p.id)) {
                             if (selectedProductType.length > 1) {
@@ -1279,8 +1329,8 @@ export default function ClientRegister() {
                         style={{
                           padding: '16px',
                           borderRadius: '14px',
-                          border: isSelected ? '2px solid #0050f0' : '1px solid #e2e8f0',
-                          backgroundColor: isSelected ? '#eff6ff' : '#ffffff',
+                          border: isSelected ? '2px solid #0647E8' : '1px solid #E3EAF3',
+                          backgroundColor: isSelected ? '#EAF0FE' : '#ffffff',
                           cursor: 'pointer',
                           transition: 'all 0.15s ease',
                           display: 'flex',
@@ -1290,7 +1340,7 @@ export default function ClientRegister() {
                       >
                         <div>
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                            <div style={{ fontWeight: 800, fontSize: '0.92rem', color: '#0b1528' }}>
+                            <div style={{ fontWeight: 800, fontSize: '0.92rem', color: '#07111F' }}>
                               {p.title}
                             </div>
                             <div
@@ -1298,8 +1348,8 @@ export default function ClientRegister() {
                                 width: '18px',
                                 height: '18px',
                                 borderRadius: '5px',
-                                border: isSelected ? '2px solid #0050f0' : '2px solid #cbd5e1',
-                                backgroundColor: isSelected ? '#0050f0' : '#ffffff',
+                                border: isSelected ? '2px solid #0647E8' : '2px solid #E3EAF3',
+                                backgroundColor: isSelected ? '#0647E8' : '#ffffff',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
@@ -1310,7 +1360,7 @@ export default function ClientRegister() {
                               {isSelected && <Check size={12} />}
                             </div>
                           </div>
-                          <div style={{ fontSize: '0.76rem', color: '#64748b' }}>{p.desc}</div>
+                          <div style={{ fontSize: '0.76rem', color: '#4A5A70' }}>{p.desc}</div>
                         </div>
                       </div>
                     );
@@ -1318,15 +1368,15 @@ export default function ClientRegister() {
                 </div>
 
                 {/* Barra de progreso inferior */}
-                <div style={{ width: '100%', height: '4px', backgroundColor: '#e2e8f0', borderRadius: '999px', marginBottom: '20px', overflow: 'hidden' }}>
-                  <div style={{ width: '90%', height: '100%', backgroundColor: '#0050f0', borderRadius: '999px' }} />
+                <div style={{ width: '100%', height: '4px', backgroundColor: '#E3EAF3', borderRadius: '999px', marginBottom: '20px', overflow: 'hidden' }}>
+                  <div style={{ width: '90%', height: '100%', backgroundColor: '#0647E8', borderRadius: '999px' }} />
                 </div>
 
                 <div style={{ display: 'flex', gap: '10px' }}>
                   <button
                     type="button"
                     onClick={() => setOnboardingStep(2)}
-                    style={{ padding: '12px 20px', borderRadius: '999px', border: '1px solid #cbd5e1', backgroundColor: '#fff', color: '#64748b', fontWeight: 700, cursor: 'pointer' }}
+                    style={{ padding: '12px 20px', borderRadius: '10px', border: '1px solid #E3EAF3', backgroundColor: '#fff', color: '#4A5A70', fontWeight: 700, cursor: 'pointer' }}
                   >
                     Atrás
                   </button>
@@ -1336,7 +1386,7 @@ export default function ClientRegister() {
                     style={{
                       padding: '12px 28px',
                       borderRadius: '999px',
-                      backgroundColor: '#16a34a',
+                      backgroundColor: '#0647E8',
                       color: '#ffffff',
                       border: 'none',
                       fontWeight: 800,
@@ -1345,7 +1395,7 @@ export default function ClientRegister() {
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '8px',
-                      boxShadow: '0 4px 14px rgba(22, 163, 74, 0.3)',
+                      boxShadow: 'none',
                     }}
                   >
                     <span>Ingresar a tu tienda</span>
@@ -1363,38 +1413,38 @@ export default function ClientRegister() {
                     width: '70px',
                     height: '70px',
                     borderRadius: '50%',
-                    backgroundColor: '#eff6ff',
-                    color: '#0050f0',
+                    backgroundColor: '#EAF0FE',
+                    color: '#0647E8',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     margin: '0 auto 16px',
-                    boxShadow: '0 0 20px rgba(0, 80, 240, 0.2)',
+                    boxShadow: 'none',
                   }}
                 >
                   <Rocket size={34} style={{ transform: 'rotate(-45deg)' }} />
                 </div>
 
-                <h2 style={{ fontSize: '1.6rem', fontWeight: 900, color: '#0b1528', margin: '0 0 8px' }}>
+                <h2 style={{ fontSize: '1.6rem', fontWeight: 900, color: '#07111F', margin: '0 0 8px' }}>
                   ¡Todo listo para que tu marca despegue!
                 </h2>
-                <p style={{ fontSize: '0.92rem', color: '#64748b', margin: '0 auto 24px', maxWidth: '420px' }}>
+                <p style={{ fontSize: '0.92rem', color: '#4A5A70', margin: '0 auto 24px', maxWidth: '420px' }}>
                   Estamos preparando tu catálogo, configuración de WhatsApp y transportadoras aliadas...
                 </p>
 
                 {/* Barra de Carga */}
-                <div style={{ width: '100%', maxWidth: '380px', height: '8px', backgroundColor: '#e2e8f0', borderRadius: '999px', margin: '0 auto 10px', overflow: 'hidden' }}>
+                <div style={{ width: '100%', maxWidth: '380px', height: '8px', backgroundColor: '#E3EAF3', borderRadius: '999px', margin: '0 auto 10px', overflow: 'hidden' }}>
                   <div
                     style={{
                       width: `${launchProgress}%`,
                       height: '100%',
-                      backgroundColor: '#0050f0',
+                      backgroundColor: '#0647E8',
                       borderRadius: '999px',
                       transition: 'width 0.25s ease',
                     }}
                   />
                 </div>
-                <span style={{ fontSize: '0.8rem', fontWeight: 800, color: '#0050f0' }}>
+                <span style={{ fontSize: '0.8rem', fontWeight: 800, color: '#0647E8' }}>
                   {launchProgress}% Completado
                 </span>
               </div>
@@ -1404,9 +1454,66 @@ export default function ClientRegister() {
       )}
 
       <style>{`
+        .zeply-auth-panel { display: none; }
+        .zeply-auth-mobile-logo { display: flex; }
+        .zeply-auth-form input,
+        .zeply-auth-form select {
+          border: 1px solid #E3EAF3 !important;
+          border-radius: 10px !important;
+          background-color: #ffffff;
+          color: #07111F;
+          transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .zeply-auth-form input:focus,
+        .zeply-auth-form select:focus {
+          border-color: #0647E8 !important;
+          box-shadow: 0 0 0 3px rgba(6, 71, 232, 0.14);
+          outline: none;
+        }
+        .zeply-auth-modal h2 {
+          font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+          letter-spacing: -0.02em;
+        }
         @media (min-width: 900px) {
-          .hide-mobile {
-            display: block !important;
+          .zeply-auth-panel { display: flex; }
+          .zeply-auth-mobile-logo { display: none !important; }
+        }
+        @media (max-width: 899px) {
+          .zeply-auth-form-col { padding: 16px 18px !important; }
+        }
+        @media (max-height: 780px) {
+          .zeply-auth-mobile-logo { margin-bottom: 8px !important; }
+          .zeply-auth-mobile-logo .zeply-logo-word { font-size: 32px !important; }
+          .zeply-auth-head { margin-bottom: 10px !important; }
+          .zeply-auth-title { font-size: 1.35rem !important; }
+          .zeply-auth-subtitle { display: none; }
+          .zeply-auth-form { gap: 6px !important; }
+          .zeply-auth-form input,
+          .zeply-auth-form select {
+            padding-top: 6px !important;
+            padding-bottom: 6px !important;
+          }
+          .zeply-auth-form-col { padding-top: 12px !important; padding-bottom: 12px !important; }
+          .zeply-auth-badge { padding: 4px 10px !important; }
+          .zeply-auth-slug { min-height: 28px !important; padding-top: 4px !important; padding-bottom: 4px !important; }
+          .zeply-auth-startmode { padding: 7px 8px !important; }
+          .zeply-auth-primary { padding-top: 10px !important; padding-bottom: 10px !important; }
+          .zeply-auth-terms { margin-top: 6px !important; }
+          .zeply-auth-switch { margin-top: 6px !important; padding-top: 7px !important; }
+          .zeply-auth-head { margin-bottom: 8px !important; }
+          .zeply-auth-badge { margin-bottom: 0 !important; }
+          .zeply-auth-form label { margin-bottom: 2px !important; }
+          .zeply-auth-modal { padding: 20px 18px !important; }
+          .zeply-auth-modal h2 { font-size: 1.25rem !important; }
+          .zeply-auth-modal-head { margin-bottom: 14px !important; }
+          .zeply-auth-options { gap: 8px !important; margin-bottom: 16px !important; }
+          .zeply-auth-option { padding: 10px 14px !important; }
+        }
+        @media (max-width: 640px) {
+          .zeply-auth-modal {
+            padding: 22px 18px !important;
+            max-height: calc(100dvh - 24px);
+            overflow-y: auto;
           }
         }
       `}</style>

@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Store, ArrowRight, Eye, EyeOff, Sparkles, CheckCircle2 } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, Sparkles, ShoppingBag } from 'lucide-react';
+import ZeplyLogo from '../components/ZeplyLogo';
+import { WhatsAppIcon } from '../components/landing/theme';
 import { supabase } from '../lib/supabase';
 import {
   sanitizeInput,
@@ -11,49 +13,6 @@ import {
   formatRemainingLockTime,
 } from '../lib/security';
 
-const ENTREPRENEUR_PHOTOS = [
-  {
-    url: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1200&auto=format&fit=crop&q=80',
-    title: 'Moda Femenina & Vestidos de Fiesta',
-    brand: 'Aura Boutique • Medellín',
-  },
-  {
-    url: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=1200&auto=format&fit=crop&q=80',
-    title: 'Joyería Fina en Oro & Plata 925',
-    brand: 'Lumière Joyas • Bogotá',
-  },
-  {
-    url: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=1200&auto=format&fit=crop&q=80',
-    title: 'Cosmética & Skincare Natural',
-    brand: 'Élixir Botanicals • Cali',
-  },
-  {
-    url: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?w=1200&auto=format&fit=crop&q=80',
-    title: 'Sneakers & Streetwear Urbano',
-    brand: 'Urban Kicks • Barranquilla',
-  },
-  {
-    url: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=1200&auto=format&fit=crop&q=80',
-    title: 'Gafas de Sol & Accesorios de Lujo',
-    brand: 'Optik Studio • Bucaramanga',
-  },
-  {
-    url: 'https://images.unsplash.com/photo-1615397349754-cfa2066a298e?w=1200&auto=format&fit=crop&q=80',
-    title: 'Perfumería de Nicho & Fragancias',
-    brand: 'Parfum Privé • Cartagena',
-  },
-  {
-    url: 'https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?w=1200&auto=format&fit=crop&q=80',
-    title: 'Decoración & Velas Aromáticas',
-    brand: 'Casa & Hogar • Manizales',
-  },
-  {
-    url: 'https://images.unsplash.com/photo-1556740758-90de374c12ad?w=1200&auto=format&fit=crop&q=80',
-    title: 'Envíos Diarios a Toda Colombia',
-    brand: 'Emprendedores Zeply • Pereira',
-  },
-];
-
 export default function ClientLogin() {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
@@ -61,18 +20,13 @@ export default function ClientLogin() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
-  const [currentPhotoIndex, setCurrentPhotoIndex] = useState(0);
   const [rateLimitState, setRateLimitState] = useState(() => checkLoginRateLimit('client_login'));
 
   useEffect(() => {
-    const photoTimer = setInterval(() => {
-      setCurrentPhotoIndex((prev) => (prev + 1) % ENTREPRENEUR_PHOTOS.length);
-    }, 4500);
     const rlTimer = setInterval(() => {
       setRateLimitState(checkLoginRateLimit('client_login'));
     }, 1000);
     return () => {
-      clearInterval(photoTimer);
       clearInterval(rlTimer);
     };
   }, []);
@@ -135,7 +89,7 @@ export default function ClientLogin() {
             slug: t.slug,
             whatsapp: t.whatsapp,
             niche: t.niche,
-            primary_color: t.primary_color || '#0ea5e9',
+            primary_color: t.primary_color || '#0647E8',
             currency: t.currency || 'COP',
             currency_symbol: t.currency_symbol || '$',
             plan: t.plan || 'STARTER',
@@ -158,7 +112,7 @@ export default function ClientLogin() {
         slug: email.split('@')[0].toLowerCase(),
         whatsapp: '3124567890',
         niche: 'ropa',
-        primary_color: '#0ea5e9',
+        primary_color: '#0647E8',
         currency: 'COP',
         currency_symbol: '$',
         plan: 'STARTER',
@@ -181,7 +135,7 @@ export default function ClientLogin() {
       slug: 'joyeria',
       whatsapp: '573124567890',
       niche: 'joyeria',
-      primary_color: '#0d9488',
+      primary_color: '#0647E8',
       currency: 'COP',
       currency_symbol: '$',
       plan: 'STARTER',
@@ -195,11 +149,11 @@ export default function ClientLogin() {
   return (
     <div
       style={{
-        height: '100vh',
-        maxHeight: '100vh',
+        height: '100dvh',
+        maxHeight: '100dvh',
         display: 'flex',
-        backgroundColor: '#ffffff',
-        fontFamily: "'Inter', 'Plus Jakarta Sans', system-ui, sans-serif",
+        backgroundColor: '#F7F9FC',
+        fontFamily: "'Inter', system-ui, sans-serif",
         overflow: 'hidden',
       }}
     >
@@ -207,60 +161,46 @@ export default function ClientLogin() {
       {/* COLUMNA IZQUIERDA: FORMULARIO INICIO SESIÓN ESTILO TIENDANUBE   */}
       {/* ============================================================== */}
       <div
+        className="zeply-auth-form-col"
         style={{
           flex: 1,
+          minWidth: 0,
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'center',
           alignItems: 'center',
-          padding: '24px 32px',
-          maxWidth: '540px',
-          margin: '0 auto',
-          height: '100vh',
+          padding: '20px 28px',
+          height: '100dvh',
           boxSizing: 'border-box',
+          overflowY: 'auto',
         }}
       >
-        <div style={{ width: '100%', maxWidth: '390px' }}>
-          {/* Logo Zeply Centrado y Más Arriba */}
-          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '22px' }}>
-            <Link
-              to="/"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                textDecoration: 'none',
-              }}
-            >
-              <img
-                src="/zeply-logo.png"
-                alt="Zeply"
-                style={{
-                  height: '46px',
-                  width: 'auto',
-                  display: 'block',
-                  imageRendering: '-webkit-optimize-contrast',
-                  filter: 'drop-shadow(0 2px 8px rgba(0, 139, 229, 0.15))',
-                }}
-              />
+        <div style={{ width: '100%', maxWidth: '400px' }}>
+          {/* Logo Zeply grande tinta (móvil; en escritorio va blanco en el panel) */}
+          <div className="zeply-auth-mobile-logo" style={{ justifyContent: 'flex-start', marginBottom: '20px' }}>
+            <Link to="/" aria-label="Zeply, ir al inicio" style={{ display: 'inline-flex', textDecoration: 'none' }}>
+              <ZeplyLogo height={42} light={false} className="zeply-logo-word" />
             </Link>
           </div>
 
-          {/* Título Centrado */}
-          <div style={{ textAlign: 'center', marginBottom: '24px' }}>
+          {/* Título */}
+          <div className="zeply-auth-head" style={{ marginBottom: '22px' }}>
             <h1
+              className="zeply-auth-title"
               style={{
-                fontSize: '1.5rem',
-                fontWeight: 900,
-                color: '#0b1528',
-                letterSpacing: '-0.5px',
+                fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif",
+                fontSize: '1.7rem',
+                fontWeight: 800,
+                color: '#07111F',
+                letterSpacing: '-0.02em',
+                lineHeight: 1.15,
                 margin: '0 0 6px',
               }}
             >
               Iniciar sesión
             </h1>
-            <p style={{ fontSize: '0.85rem', color: '#64748b', margin: 0 }}>
-              Ingresa al panel administrativo de tu tienda online
+            <p style={{ fontSize: '0.88rem', color: '#4A5A70', margin: 0 }}>
+              Ingresa al panel de tu tienda Zeply.
             </p>
           </div>
 
@@ -280,22 +220,24 @@ export default function ClientLogin() {
             </div>
           )}
 
-          <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          <form onSubmit={handleLogin} className="zeply-auth-form" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div>
-              <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
+              <label htmlFor="login-email" style={{ fontSize: '0.8rem', fontWeight: 700, color: '#07111F', display: 'block', marginBottom: '5px' }}>
                 Correo electrónico *
               </label>
               <input
+                id="login-email"
                 type="email"
+                autoComplete="email"
                 required
                 placeholder="tu@email.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 style={{
                   width: '100%',
-                  padding: '9px 12px',
+                  padding: '11px 12px',
                   borderRadius: '8px',
-                  border: '1.5px solid #cbd5e1',
+                  border: '1.5px solid #E3EAF3',
                   fontSize: '0.85rem',
                   outline: 'none',
                   boxSizing: 'border-box',
@@ -304,21 +246,23 @@ export default function ClientLogin() {
             </div>
 
             <div>
-              <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#1e293b', display: 'block', marginBottom: '4px' }}>
+              <label htmlFor="login-password" style={{ fontSize: '0.8rem', fontWeight: 700, color: '#07111F', display: 'block', marginBottom: '5px' }}>
                 Contraseña *
               </label>
               <div style={{ position: 'relative' }}>
                 <input
+                  id="login-password"
                   type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
                   required
                   placeholder="Tu contraseña"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   style={{
                     width: '100%',
-                    padding: '9px 36px 9px 12px',
+                    padding: '11px 38px 11px 12px',
                     borderRadius: '8px',
-                    border: '1.5px solid #cbd5e1',
+                    border: '1.5px solid #E3EAF3',
                     fontSize: '0.85rem',
                     outline: 'none',
                     boxSizing: 'border-box',
@@ -335,11 +279,12 @@ export default function ClientLogin() {
                     border: 'none',
                     background: 'none',
                     cursor: 'pointer',
-                    color: '#64748b',
+                    color: '#4A5A70',
                     display: 'flex',
                     alignItems: 'center',
                     padding: '2px',
                   }}
+                  aria-label={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
                   title={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
                 >
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -349,12 +294,14 @@ export default function ClientLogin() {
 
             <button
               type="submit"
+              className="zeply-auth-primary"
               disabled={loading}
               style={{
                 width: '100%',
-                padding: '11px 16px',
-                borderRadius: '999px',
-                backgroundColor: '#0050f0',
+                padding: '12px 16px',
+                borderRadius: '10px',
+                backgroundColor: '#0647E8',
+                fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif",
                 color: '#ffffff',
                 border: 'none',
                 fontWeight: 800,
@@ -365,10 +312,10 @@ export default function ClientLogin() {
                 justifyContent: 'center',
                 gap: '8px',
                 marginTop: '4px',
-                boxShadow: '0 4px 14px rgba(0, 80, 240, 0.3)',
+                boxShadow: 'none',
               }}
             >
-              <span>{loading ? 'Accediendo...' : 'Acceder a mi panel'}</span>
+              <span>{loading ? 'Entrando...' : 'Entrar a mi panel'}</span>
               <ArrowRight size={15} />
             </button>
           </form>
@@ -380,11 +327,11 @@ export default function ClientLogin() {
               onClick={handleInstantDemoLogin}
               style={{
                 width: '100%',
-                padding: '9px 14px',
-                borderRadius: '8px',
-                backgroundColor: '#f8fafc',
-                border: '1px dashed #cbd5e1',
-                color: '#475569',
+                padding: '11px 14px',
+                borderRadius: '10px',
+                backgroundColor: '#ffffff',
+                border: '1px solid #E3EAF3',
+                color: '#07111F',
                 fontSize: '0.8rem',
                 fontWeight: 700,
                 cursor: 'pointer',
@@ -394,100 +341,224 @@ export default function ClientLogin() {
                 gap: '6px',
               }}
             >
-              <Sparkles size={14} color="#0050f0" />
-              <span>Entrar en Tienda Demo de Prueba</span>
+              <Sparkles size={14} color="#0647E8" />
+              <span>Entrar a la tienda demo</span>
             </button>
           </div>
 
-          <div style={{ textAlign: 'center', marginTop: '20px', borderTop: '1px solid #f1f5f9', paddingTop: '14px' }}>
-            <span style={{ fontSize: '0.82rem', color: '#64748b' }}>¿Aún no tienes una tienda? </span>
-            <Link to="/registro" style={{ fontSize: '0.82rem', color: '#0050f0', fontWeight: 800, textDecoration: 'none' }}>
+          <div className="zeply-auth-switch" style={{ textAlign: 'center', marginTop: '20px', borderTop: '1px solid #E3EAF3', paddingTop: '14px' }}>
+            <span style={{ fontSize: '0.85rem', color: '#4A5A70' }}>¿Aún no tienes una tienda? </span>
+            <Link to="/registro" style={{ fontSize: '0.85rem', color: '#0647E8', fontWeight: 800, textDecoration: 'none' }}>
               Crea tu tienda gratis &gt;
             </Link>
           </div>
         </div>
       </div>
 
-      {/* ============================================================== */}
-      {/* COLUMNA DERECHA: CARRUSEL DE 8 FOTOS EDITORIALES MINIMALISTAS   */}
-      {/* ============================================================== */}
+      {/* Panel tinta Zeply: logo grande blanco + tienda de ejemplo (solo escritorio) */}
       <div
+        className="zeply-auth-panel"
         style={{
-          flex: 1.1,
-          display: 'none',
+          flex: 1.05,
           position: 'relative',
           overflow: 'hidden',
-          backgroundColor: '#0b1528',
+          backgroundColor: '#07111F',
+          color: '#ffffff',
+          flexDirection: 'column',
+          justifyContent: 'center',
+          padding: '32px 44px',
+          boxSizing: 'border-box',
         }}
-        className="hide-mobile"
       >
-        <img
-          src={ENTREPRENEUR_PHOTOS[currentPhotoIndex].url}
-          alt={ENTREPRENEUR_PHOTOS[currentPhotoIndex].title}
-          key={currentPhotoIndex}
-          onError={(e) => {
-            e.currentTarget.src = 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1200&auto=format&fit=crop&q=80';
-          }}
-          style={{
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-            objectPosition: 'center 25%',
-            opacity: 0.9,
-            transition: 'opacity 0.8s ease-in-out',
-          }}
-        />
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            background: 'linear-gradient(180deg, rgba(0,0,0,0.15) 30%, rgba(11,21,40,0.92) 100%)',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'flex-end',
-            padding: '48px',
-            color: '#ffffff',
-          }}
-        >
-          <div style={{ marginBottom: '14px' }}>
-            <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#38bdf8', textTransform: 'uppercase', letterSpacing: '1px', display: 'block', marginBottom: '4px' }}>
-              ✦ Marcas Creadas en Zeply
-            </span>
-            <h3 style={{ fontSize: '1.25rem', fontWeight: 900, margin: '0 0 4px', lineHeight: 1.3 }}>
-              {ENTREPRENEUR_PHOTOS[currentPhotoIndex].title}
-            </h3>
-            <p style={{ fontSize: '0.82rem', color: '#cbd5e1', margin: 0 }}>
-              {ENTREPRENEUR_PHOTOS[currentPhotoIndex].brand}
+        <div style={{ width: '100%', maxWidth: '440px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '18px' }}>
+          <Link to="/" aria-label="Zeply, ir al inicio" style={{ alignSelf: 'flex-start', textDecoration: 'none' }}>
+            <ZeplyLogo height={42} light />
+          </Link>
+
+          <div>
+            <h2
+              style={{
+                fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif",
+                fontSize: '1.7rem',
+                fontWeight: 800,
+                lineHeight: 1.15,
+                letterSpacing: '-0.02em',
+                margin: 0,
+              }}
+            >
+              Tu tienda vendiendo en línea y por WhatsApp.
+            </h2>
+            <p style={{ fontSize: '0.92rem', lineHeight: 1.5, color: '#C7D2E3', margin: '8px 0 0' }}>
+              Entra a tu panel para ver pedidos, productos y ventas en un solo lugar.
             </p>
           </div>
 
-          {/* Indicadores de las 8 Fotos */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            {ENTREPRENEUR_PHOTOS.map((_, i) => (
-              <button
-                key={i}
-                type="button"
-                onClick={() => setCurrentPhotoIndex(i)}
+          {/* Tienda de ejemplo */}
+          <div
+            aria-label="Ejemplo de tienda creada con Zeply"
+            style={{
+              backgroundColor: '#ffffff',
+              color: '#07111F',
+              borderRadius: '16px',
+              overflow: 'hidden',
+              boxShadow: '0 18px 40px rgba(0, 0, 0, 0.28)',
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: '12px',
+                padding: '13px 16px',
+                borderBottom: '1px solid #EEF2F7',
+              }}
+            >
+              <div>
+                <div style={{ fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif", fontWeight: 800, fontSize: '0.98rem' }}>
+                  Aura Joyas
+                </div>
+                <div style={{ fontSize: '0.78rem', color: '#71829A' }}>Joyería y bisutería</div>
+              </div>
+              <span
                 style={{
-                  width: i === currentPhotoIndex ? '20px' : '6px',
-                  height: '6px',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  backgroundColor: '#F1F5FA',
                   borderRadius: '999px',
-                  backgroundColor: i === currentPhotoIndex ? '#38bdf8' : 'rgba(255,255,255,0.3)',
-                  border: 'none',
-                  cursor: 'pointer',
-                  padding: 0,
-                  transition: 'all 0.3s ease',
+                  padding: '5px 10px',
+                  fontSize: '0.78rem',
+                  fontWeight: 700,
+                  whiteSpace: 'nowrap',
                 }}
-              />
-            ))}
+              >
+                <ShoppingBag size={14} /> Carrito · 1
+              </span>
+            </div>
+            <img
+              src="/landing/joyeria.svg"
+              alt="Collar de perlas en foto de producto"
+              style={{ width: '100%', height: 'clamp(165px, 27vh, 235px)', objectFit: 'cover', display: 'block' }}
+            />
+            <div style={{ padding: '15px 16px 16px' }}>
+              <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>Collar de perlas Aura</div>
+              <div
+                style={{
+                  fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif",
+                  fontSize: '1.4rem',
+                  fontWeight: 800,
+                  letterSpacing: '-0.02em',
+                  margin: '5px 0 2px',
+                }}
+              >
+                $129.000 COP
+              </div>
+              <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#0B7A5C' }}>Envío a todo Colombia</div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: '13px' }}>
+                <span
+                  style={{
+                    backgroundColor: '#0647E8',
+                    color: '#ffffff',
+                    textAlign: 'center',
+                    fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif",
+                    fontWeight: 700,
+                    fontSize: '0.9rem',
+                    padding: '11px 8px',
+                    borderRadius: '10px',
+                  }}
+                >
+                  Comprar ahora
+                </span>
+                <span
+                  style={{
+                    backgroundColor: '#25D366',
+                    color: '#06351B',
+                    textAlign: 'center',
+                    fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif",
+                    fontWeight: 700,
+                    fontSize: '0.9rem',
+                    padding: '11px 8px',
+                    borderRadius: '10px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '6px',
+                  }}
+                >
+                  <WhatsAppIcon size={16} /> Pedir por WhatsApp
+                </span>
+              </div>
+            </div>
           </div>
+
+          <p style={{ fontSize: '0.78rem', color: '#93A5BC', margin: 0, textAlign: 'center' }}>
+            Así se ve una tienda creada con Zeply.
+          </p>
         </div>
       </div>
 
       <style>{`
+        .zeply-auth-panel { display: none; }
+        .zeply-auth-mobile-logo { display: flex; }
+        .zeply-auth-form input,
+        .zeply-auth-form select {
+          border: 1px solid #E3EAF3 !important;
+          border-radius: 10px !important;
+          background-color: #ffffff;
+          color: #07111F;
+          transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .zeply-auth-form input:focus,
+        .zeply-auth-form select:focus {
+          border-color: #0647E8 !important;
+          box-shadow: 0 0 0 3px rgba(6, 71, 232, 0.14);
+          outline: none;
+        }
+        .zeply-auth-modal h2 {
+          font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+          letter-spacing: -0.02em;
+        }
         @media (min-width: 900px) {
-          .hide-mobile {
-            display: block !important;
+          .zeply-auth-panel { display: flex; }
+          .zeply-auth-mobile-logo { display: none !important; }
+        }
+        @media (max-width: 899px) {
+          .zeply-auth-form-col { padding: 16px 18px !important; }
+        }
+        @media (max-height: 780px) {
+          .zeply-auth-mobile-logo { margin-bottom: 8px !important; }
+          .zeply-auth-mobile-logo .zeply-logo-word { font-size: 32px !important; }
+          .zeply-auth-head { margin-bottom: 10px !important; }
+          .zeply-auth-title { font-size: 1.35rem !important; }
+          .zeply-auth-subtitle { display: none; }
+          .zeply-auth-form { gap: 6px !important; }
+          .zeply-auth-form input,
+          .zeply-auth-form select {
+            padding-top: 6px !important;
+            padding-bottom: 6px !important;
+          }
+          .zeply-auth-form-col { padding-top: 12px !important; padding-bottom: 12px !important; }
+          .zeply-auth-badge { padding: 4px 10px !important; }
+          .zeply-auth-slug { min-height: 28px !important; padding-top: 4px !important; padding-bottom: 4px !important; }
+          .zeply-auth-startmode { padding: 7px 8px !important; }
+          .zeply-auth-primary { padding-top: 10px !important; padding-bottom: 10px !important; }
+          .zeply-auth-terms { margin-top: 6px !important; }
+          .zeply-auth-switch { margin-top: 6px !important; padding-top: 7px !important; }
+          .zeply-auth-head { margin-bottom: 8px !important; }
+          .zeply-auth-badge { margin-bottom: 0 !important; }
+          .zeply-auth-form label { margin-bottom: 2px !important; }
+          .zeply-auth-modal { padding: 20px 18px !important; }
+          .zeply-auth-modal h2 { font-size: 1.25rem !important; }
+          .zeply-auth-modal-head { margin-bottom: 14px !important; }
+          .zeply-auth-options { gap: 8px !important; margin-bottom: 16px !important; }
+          .zeply-auth-option { padding: 10px 14px !important; }
+        }
+        @media (max-width: 640px) {
+          .zeply-auth-modal {
+            padding: 22px 18px !important;
+            max-height: calc(100dvh - 24px);
+            overflow-y: auto;
           }
         }
       `}</style>

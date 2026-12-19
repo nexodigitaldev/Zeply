@@ -7,7 +7,6 @@ import StatsTicker from '../components/landing/StatsTicker';
 import PaymentsCarousel from '../components/landing/PaymentsCarousel';
 import ProblemVsSolution from '../components/landing/ProblemVsSolution';
 import StoreShowcase from '../components/landing/StoreShowcase';
-import RoiCalculator from '../components/landing/RoiCalculator';
 import FeaturesGrid from '../components/landing/FeaturesGrid';
 import PricingTable from '../components/landing/PricingTable';
 import FaqAccordion from '../components/landing/FaqAccordion';
@@ -30,7 +29,7 @@ export default function LandingPage() {
           <ProblemVsSolution />
         </div>
         <StoreShowcase />
-        <RoiCalculator />
+        {/* Beneficios + calculadora en una sola sección (#beneficios) */}
         <FeaturesGrid />
         <PaymentsCarousel />
         <PricingTable />

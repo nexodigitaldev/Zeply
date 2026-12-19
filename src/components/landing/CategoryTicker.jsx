@@ -50,7 +50,6 @@ export default function CategoryTicker() {
           to { transform: translateX(-33.3333%); }
         }
         .zeply-cat-track { animation: zeply-cat-scroll 30s linear infinite; }
-        .zeply-cat-ticker:hover .zeply-cat-track { animation-play-state: paused; }
         @media (prefers-reduced-motion: reduce) {
           .zeply-cat-track { animation: none; }
         }
