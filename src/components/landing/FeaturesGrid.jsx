@@ -1,10 +1,10 @@
 import React from 'react';
-import { BookOpen, LayoutDashboard, MessageCircle, Palette, QrCode, BadgePercent, Globe, Truck } from 'lucide-react';
-import { C, FONT_DISPLAY, Reveal, SectionHead, wrap } from './theme';
+import { BookOpen, LayoutDashboard, Palette, QrCode, BadgePercent, Globe, Truck } from 'lucide-react';
+import { C, FONT_DISPLAY, Reveal, SectionHead, WhatsAppIcon, wrap } from './theme';
 
 // Beneficios reales del sistema actual, indicando el plan cuando aplica.
 const FEATURES = [
-  { icon: MessageCircle, title: 'Pedidos a tu WhatsApp', text: 'El pedido llega estructurado con productos, variantes, datos de envío y total, listo para despachar.' },
+  { icon: WhatsAppIcon, title: 'Pedidos a tu WhatsApp', text: 'El pedido llega estructurado con productos, variantes, datos de envío y total, listo para despachar.' },
   { icon: BadgePercent, title: '0% comisión por venta', text: 'No te quitamos porcentaje de tus ventas. Solo pagas la mensualidad de tu plan en COP.' },
   { icon: BookOpen, title: 'Revista Flipbook 3D', text: 'Tu catálogo como revista digital interactiva para compartir. Incluida desde el plan Starter.' },
   { icon: LayoutDashboard, title: 'Panel de tu tienda', text: 'Gestiona productos, fotos, precios, stock y estados de pedido desde el celular o el computador.' },

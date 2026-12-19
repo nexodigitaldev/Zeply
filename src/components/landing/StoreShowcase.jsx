@@ -13,7 +13,7 @@ const STORES = [
   { name: 'Fragancia Noir', niche: 'Perfumes', img: '/assets/fragrance-noir/hero-bleu.jpg', alt: 'Perfume en foto de producto' },
   { name: 'Tiempo & Co', niche: 'Relojes', img: '/landing/reloj.svg', alt: 'Reloj en foto de producto' },
   { name: 'Vista Clara', niche: 'Gafas', img: '/landing/gafas.svg', alt: 'Gafas de sol en foto de producto' },
-  { name: 'Aura Joyas', niche: 'Joyería', img: '/landing/joyeria.svg', alt: 'Anillo en foto de producto' },
+  { name: 'Aura Joyas', niche: 'Joyería', img: '/landing/joyeria.svg', alt: 'Collar de perlas en foto de producto' },
   { name: 'Cuero & Co', niche: 'Bolsos y cuero', img: '/landing/bolso.svg', alt: 'Bolso de cuero en foto de producto' },
   { name: 'Glow Skin', niche: 'Belleza', img: '/landing/belleza.svg', alt: 'Sérum facial en foto de producto' },
 ];

@@ -1,12 +1,12 @@
 import React from 'react';
-import { BadgePercent, CalendarCheck, MessageCircle, Wallet } from 'lucide-react';
-import { C, FONT_DISPLAY, Reveal, wrap } from './theme';
+import { BadgePercent, CalendarCheck, Wallet } from 'lucide-react';
+import { C, FONT_DISPLAY, Reveal, WhatsAppIcon, wrap } from './theme';
 
 // Franja de confianza con beneficios reales y verificables (sin cifras de marketing).
 const ITEMS = [
   { icon: CalendarCheck, title: '7 días gratis', text: 'Prueba completa sin tarjeta de crédito.' },
   { icon: BadgePercent, title: '0% comisión por venta', text: 'Solo pagas tu plan mensual en COP.' },
-  { icon: MessageCircle, title: 'WhatsApp + automático', text: 'Pedidos por chat o pago en línea, según tu plan.' },
+  { icon: WhatsAppIcon, title: 'WhatsApp + automático', text: 'Pedidos por chat o pago en línea, según tu plan.' },
   { icon: Wallet, title: 'Precios en pesos', text: 'Planes desde $21.900 COP al mes.' },
 ];
 

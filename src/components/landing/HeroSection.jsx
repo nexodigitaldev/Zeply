@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react';
-import { Check, MessageCircle, ShoppingBag } from 'lucide-react';
-import { C, FONT_DISPLAY, wrap } from './theme';
+import { Check, ShoppingBag } from 'lucide-react';
+import { C, FONT_DISPLAY, WhatsAppIcon, wrap } from './theme';
 
 const NICHES = [
   {
@@ -25,9 +25,9 @@ const NICHES = [
   },
   {
     id: 'joyeria', label: 'Joyería', store: 'Aura Joyas', cat: 'Joyería y bisutería',
-    product: 'Anillo Aura dorado', price: '$129.000 COP', order: 'Pedido por WhatsApp confirmado',
+    product: 'Collar de perlas Aura', price: '$129.000 COP', order: 'Pedido por WhatsApp confirmado',
     img: '/landing/joyeria.svg',
-    alt: 'Anillo de joyería en foto de producto',
+    alt: 'Collar de perlas en foto de producto',
   },
 ];
 
@@ -59,12 +59,12 @@ export default function HeroSection() {
             7 días gratis · Sin tarjeta de crédito
           </span>
           <h1 style={{ fontFamily: FONT_DISPLAY, fontSize: 'clamp(2rem, 4.6vw, 3.1rem)', lineHeight: 1.08, letterSpacing: '-0.02em', color: C.tinta, margin: '18px 0 16px', fontWeight: 800 }}>
-            Crea tu tienda online y vende por WhatsApp o en automático
+            Tu tienda online, vendiendo por WhatsApp y en automático
           </h1>
           <p style={{ fontSize: '1.05rem', lineHeight: 1.65, color: C.textoSuave, margin: '0 0 26px', maxWidth: 540 }}>
-            Tu catálogo en un solo enlace: recibe pedidos ordenados por WhatsApp o vende
-            en línea las 24 horas con pago automático, según tu plan. Para relojes,
-            joyería, perfumes, gafas, suplementos y cualquier nicho.
+            Crea tu tienda en minutos, sin programar: tu catálogo en un solo enlace para
+            recibir pedidos ordenados por WhatsApp o vender en línea las 24 horas con
+            pago automático, según tu plan. Pruébala 7 días gratis, sin tarjeta.
           </p>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
             <Link to="/registro" style={{ backgroundColor: C.azul, color: C.blanco, textDecoration: 'none', fontFamily: FONT_DISPLAY, fontWeight: 700, padding: '14px 22px', borderRadius: 8 }}>
@@ -130,7 +130,7 @@ export default function HeroSection() {
                       Comprar ahora
                     </Link>
                     <Link to="/plantillas/perfumes-noir" style={{ backgroundColor: C.whatsapp, color: '#06351B', textDecoration: 'none', textAlign: 'center', fontFamily: FONT_DISPLAY, fontWeight: 700, padding: '12px 8px', borderRadius: 8, fontSize: '0.92rem', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-                      <MessageCircle size={16} /> Pedir por WhatsApp
+                      <WhatsAppIcon size={17} /> Pedir por WhatsApp
                     </Link>
                   </div>
                 </div>

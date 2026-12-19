@@ -2,7 +2,9 @@ import React, { useEffect } from 'react';
 import { captureReferralCode } from '../lib/advisorService';
 import Navbar from '../components/landing/Navbar';
 import HeroSection from '../components/landing/HeroSection';
+import CategoryTicker from '../components/landing/CategoryTicker';
 import StatsTicker from '../components/landing/StatsTicker';
+import PaymentsCarousel from '../components/landing/PaymentsCarousel';
 import ProblemVsSolution from '../components/landing/ProblemVsSolution';
 import StoreShowcase from '../components/landing/StoreShowcase';
 import RoiCalculator from '../components/landing/RoiCalculator';
@@ -22,6 +24,7 @@ export default function LandingPage() {
       <Navbar />
       <main>
         <HeroSection />
+        <CategoryTicker />
         <StatsTicker />
         <div id="solucion">
           <ProblemVsSolution />
@@ -29,6 +32,7 @@ export default function LandingPage() {
         <StoreShowcase />
         <RoiCalculator />
         <FeaturesGrid />
+        <PaymentsCarousel />
         <PricingTable />
         <FaqAccordion />
         <CtaSection />
