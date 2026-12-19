@@ -18,42 +18,21 @@ export default function LandingPage() {
   }, []);
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#fafcfd', width: '100%', overflowX: 'clip' }}>
-      {/* Menú Sticky Flotante Limpio y Alineado */}
+    <div style={{ minHeight: '100vh', backgroundColor: '#F7F9FC', width: '100%', overflowX: 'clip', fontFamily: "'Inter', system-ui, sans-serif" }}>
       <Navbar />
-
       <main>
-        {/* Hero Principal con Tipografía de Alta Gama */}
         <HeroSection />
-
-        {/* Ticker de Métricas Comprobadas */}
         <StatsTicker />
-
-        {/* Por Qué Contratarnos: La Solución a los Chats de WhatsApp */}
         <div id="solucion">
           <ProblemVsSolution />
         </div>
-
-        {/* Vitrina de Tiendas con Botón Estático "Pedir por WhatsApp" */}
         <StoreShowcase />
-
-        {/* Calculadora Gráfica de Rentabilidad (ROI) */}
         <RoiCalculator />
-
-        {/* Grid de Beneficios Tecnológicos */}
         <FeaturesGrid />
-
-        {/* Planes de Precios: 3 Planes con 7 Días de Prueba Gratis */}
         <PricingTable />
-
-        {/* Preguntas Frecuentes (FAQ) */}
         <FaqAccordion />
-
-        {/* Llamado a la Acción Final */}
         <CtaSection />
       </main>
-
-      {/* Footer Semántico */}
       <Footer />
     </div>
   );

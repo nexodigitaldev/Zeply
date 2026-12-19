@@ -20,8 +20,8 @@ export const DEFAULT_PLATFORM_PLANS = [
     commissionPct: 20,
     maxProducts: 30,
     maxBanners: 2,
-    color: '#10b981',
-    bg: '#dcfce7',
+    color: '#16C79A',
+    bg: '#EAF7F2',
     popular: false,
     sortOrder: 1,
     features: [
@@ -47,8 +47,8 @@ export const DEFAULT_PLATFORM_PLANS = [
     commissionPct: 25,
     maxProducts: 100,
     maxBanners: 3,
-    color: '#0050f0',
-    bg: '#eff6ff',
+    color: '#0647E8',
+    bg: '#EEF4FF',
     popular: true,
     sortOrder: 2,
     features: [
@@ -74,8 +74,8 @@ export const DEFAULT_PLATFORM_PLANS = [
     commissionPct: 25,
     maxProducts: 9999,
     maxBanners: 6,
-    color: '#7c3aed',
-    bg: '#f3e8ff',
+    color: '#07111F',
+    bg: '#F7F9FC',
     popular: false,
     sortOrder: 3,
     features: [
