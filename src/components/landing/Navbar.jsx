@@ -42,10 +42,14 @@ export default function Navbar() {
   const ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
   return (
+    <>
     <header
       className="zeply-nav-header"
       style={{
-        position: 'sticky',
+        // Fijo (no sticky): el overflow-x global de html/body rompe sticky
+        // en Chrome y el menú se escondía al hacer scroll (reporte Otto).
+        position: 'fixed',
+        left: 0, right: 0,
         top: scrolled ? 0 : 14,
         zIndex: 60,
         padding: scrolled ? '0' : '0 14px',
@@ -221,5 +225,8 @@ export default function Navbar() {
         }
       `}</style>
     </header>
+    {/* Espaciador: reserva el alto del menú fijo para que el hero no quede cortado */}
+    <div aria-hidden="true" style={{ height: 70 }} />
+    </>
   );
 }
