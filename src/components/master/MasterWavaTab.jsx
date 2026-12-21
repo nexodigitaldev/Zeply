@@ -42,17 +42,20 @@ export default function MasterWavaTab({ tenants = [], showToast }) {
 
   useEffect(() => { load(); }, []);
 
+  // Solo tiendas activas en Wava: conectadas, pausadas o pendientes.
   const rows = useMemo(() => {
     const byTenant = new Map(wavaStores.map((s) => [s.tenant_id, s]));
-    return tenants.map((t) => ({ tenant: t, wava: byTenant.get(t.id) || null }));
+    return tenants
+      .map((t) => ({ tenant: t, wava: byTenant.get(t.id) || null }))
+      .filter(({ wava }) => wava && ['CONNECTED', 'PAUSED', 'PENDING'].includes(wava.status));
   }, [tenants, wavaStores]);
 
   const counts = useMemo(() => ({
-    registered: tenants.length,
+    registered: rows.length,
     connected: wavaStores.filter((s) => s.status === 'CONNECTED').length,
     pending: wavaStores.filter((s) => s.status === 'PENDING').length,
     paused: wavaStores.filter((s) => s.status === 'PAUSED').length,
-  }), [tenants, wavaStores]);
+  }), [rows, wavaStores]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -81,7 +84,7 @@ export default function MasterWavaTab({ tenants = [], showToast }) {
   };
 
   const statCards = [
-    { label: 'Tiendas registradas', value: counts.registered, icon: Store, color: '#0050f0', bg: '#eff6ff' },
+    { label: 'Tiendas activas en Wava', value: counts.registered, icon: Store, color: '#0050f0', bg: '#eff6ff' },
     { label: 'Conectadas a Wava', value: counts.connected, icon: Link2, color: '#15803d', bg: '#dcfce7' },
     { label: 'Pendientes', value: counts.pending, icon: Clock, color: '#b45309', bg: '#fef3c7' },
     { label: 'Pausadas', value: counts.paused, icon: PauseCircle, color: '#475569', bg: '#f1f5f9' },
@@ -173,8 +176,8 @@ export default function MasterWavaTab({ tenants = [], showToast }) {
           <p style={{ color: '#64748b', fontSize: '0.88rem' }}>Cargando tiendas...</p>
         ) : filtered.length === 0 ? (
           <p style={{ color: '#64748b', fontSize: '0.88rem', margin: 0 }}>
-            {tenants.length === 0
-              ? 'Todavía no hay tiendas registradas en Zeply. Cuando una tienda se registre y conecte Wava, aparecerá aquí.'
+            {rows.length === 0
+              ? 'Todavía ninguna tienda ha conectado Wava. Cuando una tienda la conecte desde su panel, aparecerá aquí.'
               : 'Ninguna tienda coincide con la búsqueda.'}
           </p>
         ) : (

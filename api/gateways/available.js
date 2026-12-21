@@ -1,4 +1,4 @@
-import { getTenantBySlug, planHasGateway, serverReady, supabaseRest } from './_shared.js';
+import { disabledPlatformGateways, getTenantBySlug, planHasGateway, serverReady, supabaseRest } from './_shared.js';
 
 // Pasarelas activas que una tienda ofrece en su checkout público.
 // Producción manda: si hay producción conectada se cobra real; si solo
@@ -12,8 +12,10 @@ export default async function handler(req, res) {
     `store_gateways?tenant_id=eq.${tenant.id}&status=eq.CONNECTED&select=provider,environment`
   );
   if (!r.ok) return res.status(200).json({ gateways: [] });
+  const disabled = await disabledPlatformGateways();
   const byProvider = new Map();
   for (const row of r.data || []) {
+    if (disabled.has(row.provider)) continue;
     const current = byProvider.get(row.provider);
     if (!current || row.environment === 'production') {
       byProvider.set(row.provider, { provider: row.provider, environment: row.environment });

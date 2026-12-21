@@ -5,8 +5,9 @@ import {
 } from 'lucide-react';
 import MasterWavaTab from './MasterWavaTab';
 import {
-  GATEWAY_PROVIDERS, GATEWAYS_SQL, SUPABASE_SQL_EDITOR_URL,
-  fetchAllGateways, setGatewayStatus,
+  GATEWAY_PROVIDERS, GATEWAYS_SQL, PLATFORM_GATEWAYS_SQL, SUPABASE_SQL_EDITOR_URL,
+  DEFAULT_PLATFORM_GATEWAYS, fetchAllGateways, fetchPlatformGateways,
+  setGatewayStatus, setPlatformGatewayEnabled,
 } from '../../lib/gateways';
 import { fetchWavaStores } from '../../lib/wavaPartner';
 
@@ -25,7 +26,96 @@ const card = {
   borderRadius: '16px', padding: '18px',
 };
 
-function ProviderSubmodule({ provider, tenants, gateways, showToast, onChanged }) {
+
+function MasterSwitch({ provider, enabled, missingSchema, onToggle }) {
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  const apply = async (next) => {
+    setBusy(true);
+    await onToggle(provider, next);
+    setBusy(false);
+    setConfirming(false);
+  };
+
+  return (
+    <div style={{
+      ...card, display: 'flex', flexWrap: 'wrap', gap: '14px', alignItems: 'center',
+      justifyContent: 'space-between', marginBottom: '18px',
+      borderColor: enabled ? '#bbf7d0' : '#fecaca',
+      backgroundColor: enabled ? '#f0fdf4' : '#fef2f2',
+    }}>
+      <div style={{ maxWidth: '680px' }}>
+        <div style={{ fontWeight: 900, color: '#0b1528', fontSize: '0.98rem', marginBottom: '4px' }}>
+          {enabled ? `Pasarela habilitada en Zeply: ${provider.name}` : `Pasarela deshabilitada: ${provider.name}`}
+        </div>
+        <p style={{ color: '#475569', fontSize: '0.86rem', margin: 0, lineHeight: 1.55 }}>
+          {missingSchema
+            ? 'Falta activar la tabla del interruptor maestro en Supabase para poder cambiar este estado. Por ahora la pasarela sigue habilitada.'
+            : enabled
+              ? 'Las tiendas pueden conectar esta pasarela y cobrar con ella en su checkout. Si la deshabilitas, dejan de poder conectarla y cobrar con ella; no se borran credenciales ni conexiones.'
+              : 'Las tiendas no pueden conectar esta pasarela ni cobrar con ella en el checkout. Sus credenciales y conexiones se conservan: al rehabilitarla, todo vuelve a funcionar.'}
+        </p>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={enabled}
+        aria-label={`${enabled ? 'Deshabilitar' : 'Habilitar'} ${provider.name} en Zeply`}
+        disabled={busy || missingSchema}
+        onClick={() => (enabled ? setConfirming(true) : apply(true))}
+        style={{
+          display: 'inline-flex', alignItems: 'center', gap: '10px', padding: '10px 14px',
+          borderRadius: '999px', border: '1px solid #cbd5e1', backgroundColor: '#ffffff',
+          cursor: busy || missingSchema ? 'not-allowed' : 'pointer', opacity: missingSchema ? 0.6 : 1,
+          fontWeight: 900, fontSize: '0.85rem', color: enabled ? '#15803d' : '#b91c1c',
+        }}
+      >
+        <span style={{
+          width: '46px', height: '26px', borderRadius: '999px', position: 'relative', flexShrink: 0,
+          backgroundColor: enabled ? '#16a34a' : '#cbd5e1', transition: 'background-color 0.2s',
+        }}>
+          <span style={{
+            position: 'absolute', top: '3px', left: enabled ? '23px' : '3px',
+            width: '20px', height: '20px', borderRadius: '50%', backgroundColor: '#ffffff',
+            boxShadow: '0 1px 4px rgba(0,0,0,0.25)', transition: 'left 0.2s',
+          }} />
+        </span>
+        {busy ? 'Guardando...' : enabled ? 'Habilitada' : 'Deshabilitada'}
+      </button>
+
+      {confirming && (
+        <div style={{
+          position: 'fixed', inset: 0, backgroundColor: 'rgba(11,21,40,0.55)', zIndex: 80,
+          display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px',
+        }}>
+          <div style={{ backgroundColor: '#ffffff', borderRadius: '18px', padding: '26px', maxWidth: '440px', width: '100%' }}>
+            <h3 style={{ fontSize: '1.1rem', fontWeight: 900, color: '#0b1528', margin: '0 0 10px' }}>
+              ¿Deshabilitar {provider.name} en todo Zeply?
+            </h3>
+            <p style={{ color: '#475569', fontSize: '0.9rem', lineHeight: 1.6, margin: '0 0 20px' }}>
+              Ninguna tienda podrá conectar {provider.name} ni cobrar con ella en su checkout
+              mientras esté deshabilitada. No se borran credenciales ni conexiones, y al
+              rehabilitarla todo vuelve a funcionar como estaba.
+            </p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', justifyContent: 'flex-end' }}>
+              <button type="button" disabled={busy} onClick={() => setConfirming(false)}
+                style={{ padding: '11px 18px', borderRadius: '11px', border: '1px solid #cbd5e1', backgroundColor: '#fff', fontWeight: 800, fontSize: '0.87rem', cursor: 'pointer', color: '#0b1528' }}>
+                Cancelar
+              </button>
+              <button type="button" disabled={busy} onClick={() => apply(false)}
+                style={{ padding: '11px 18px', borderRadius: '11px', border: 'none', backgroundColor: '#b91c1c', color: '#fff', fontWeight: 800, fontSize: '0.87rem', cursor: 'pointer' }}>
+                {busy ? 'Deshabilitando...' : `Sí, deshabilitar ${provider.name}`}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ProviderSubmodule({ provider, tenants, gateways, showToast, onChanged, platformEnabled, platformMissing, onTogglePlatform }) {
   const [query, setQuery] = useState('');
   const rows = useMemo(() => {
     const byTenant = new Map();
@@ -35,7 +125,16 @@ function ProviderSubmodule({ provider, tenants, gateways, showToast, onChanged }
         if (!byTenant.has(g.tenant_id)) byTenant.set(g.tenant_id, []);
         byTenant.get(g.tenant_id).push(g);
       });
-    return tenants.map((t) => ({ tenant: t, connections: byTenant.get(t.id) || [] }));
+    // Solo tiendas activas en esta pasarela: conectadas o pausadas
+    // (las pausadas se quedan para poder reactivarlas desde aquí).
+    return tenants
+      .map((t) => ({
+        tenant: t,
+        connections: (byTenant.get(t.id) || []).filter(
+          (g) => g.status === 'CONNECTED' || g.status === 'PAUSED'
+        ),
+      }))
+      .filter(({ connections }) => connections.length > 0);
   }, [tenants, gateways, provider.id]);
 
   const counts = useMemo(() => {
@@ -67,7 +166,7 @@ function ProviderSubmodule({ provider, tenants, gateways, showToast, onChanged }
     { label: 'En producción', value: counts.production, icon: Link2, color: '#15803d', bg: '#dcfce7' },
     { label: 'En pruebas', value: counts.sandbox, icon: Clock, color: '#b45309', bg: '#fef3c7' },
     { label: 'Pausadas', value: counts.paused, icon: PauseCircle, color: '#475569', bg: '#f1f5f9' },
-    { label: 'Tiendas registradas', value: tenants.length, icon: Store, color: '#0050f0', bg: '#eff6ff' },
+    { label: `Tiendas activas en ${provider.name}`, value: rows.length, icon: Store, color: '#0050f0', bg: '#eff6ff' },
   ];
 
   return (
@@ -83,6 +182,13 @@ function ProviderSubmodule({ provider, tenants, gateways, showToast, onChanged }
       <p style={{ color: '#64748b', fontSize: '0.9rem', margin: '0 0 18px' }}>
         {provider.tagline}. Cada tienda conecta su propia cuenta desde Starter; Zeply nunca ve sus claves.
       </p>
+
+      <MasterSwitch
+        provider={provider}
+        enabled={platformEnabled}
+        missingSchema={platformMissing}
+        onToggle={onTogglePlatform}
+      />
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '14px', marginBottom: '18px' }}>
         {stats.map(({ label, value, icon: Icon, color, bg }) => (
@@ -115,8 +221,8 @@ function ProviderSubmodule({ provider, tenants, gateways, showToast, onChanged }
 
         {filtered.length === 0 ? (
           <p style={{ color: '#64748b', fontSize: '0.88rem', margin: 0 }}>
-            {tenants.length === 0
-              ? 'Todavía no hay tiendas registradas en Zeply.'
+            {rows.length === 0
+              ? `Todavía ninguna tienda ha conectado ${provider.name}. Cuando una tienda la conecte desde su panel, aparecerá aquí.`
               : 'Ninguna tienda coincide con la búsqueda.'}
           </p>
         ) : (
@@ -184,17 +290,22 @@ export default function MasterGatewaysTab({ tenants = [], showToast, initialProv
   const [gateways, setGateways] = useState([]);
   const [wavaConnected, setWavaConnected] = useState(0);
   const [missingSchema, setMissingSchema] = useState(false);
+  const [platformStates, setPlatformStates] = useState({ ...DEFAULT_PLATFORM_GATEWAYS });
+  const [platformMissing, setPlatformMissing] = useState(false);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
 
   const load = async () => {
     setLoading(true);
-    const [res, wava] = await Promise.all([
+    const [res, wava, platform] = await Promise.all([
       fetchAllGateways(),
       fetchWavaStores().catch(() => ({ stores: [] })),
+      fetchPlatformGateways(),
     ]);
     setGateways(res.gateways);
     setMissingSchema(res.missingSchema);
+    setPlatformStates(platform.states);
+    setPlatformMissing(platform.missingSchema);
     setWavaConnected((wava.stores || []).filter((s) => s.status === 'CONNECTED').length);
     setLoading(false);
   };
@@ -206,6 +317,26 @@ export default function MasterGatewaysTab({ tenants = [], showToast, initialProv
     setCopied(true);
     showToast?.('SQL copiado. Pégalo en Supabase SQL Editor y presiona Run.');
     setTimeout(() => setCopied(false), 2500);
+  };
+
+  const copyPlatformSql = () => {
+    navigator.clipboard?.writeText(PLATFORM_GATEWAYS_SQL);
+    showToast?.('SQL copiado. Pégalo en Supabase SQL Editor y presiona Run.');
+  };
+
+  const togglePlatform = async (provider, next) => {
+    const res = await setPlatformGatewayEnabled(provider.id, next);
+    if (res.ok) {
+      setPlatformStates((prev) => ({ ...prev, [provider.id]: next }));
+      showToast?.(next
+        ? `${provider.name} quedó habilitada en Zeply. Las tiendas ya pueden conectarla y cobrar con ella.`
+        : `${provider.name} quedó deshabilitada en Zeply. Las tiendas no podrán conectarla ni cobrar con ella hasta rehabilitarla.`);
+    } else {
+      showToast?.(res.missingSchema
+        ? 'Falta activar la tabla del interruptor maestro en Supabase. Copia el SQL del aviso y córrelo en el SQL Editor.'
+        : `No se pudo guardar el cambio: ${res.error}`);
+      load();
+    }
   };
 
   const connectedCount = (providerId) => (providerId === 'wava'
@@ -245,6 +376,31 @@ export default function MasterGatewaysTab({ tenants = [], showToast, initialProv
         </div>
       )}
 
+      {platformMissing && !missingSchema && (
+        <div style={{ backgroundColor: '#fffbeb', border: '1px solid #fcd34d', borderRadius: '16px', padding: '16px 18px', marginBottom: '18px', display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center', justifyContent: 'space-between', color: '#92400e', fontSize: '0.86rem' }}>
+          <div style={{ display: 'flex', gap: '10px', maxWidth: '640px' }}>
+            <AlertTriangle size={18} style={{ flexShrink: 0, marginTop: '2px' }} />
+            <div>
+              <strong>Falta activar el interruptor maestro de pasarelas en Supabase:</strong>{' '}
+              mientras tanto todas las pasarelas siguen habilitadas. Haz clic en{' '}
+              <strong>Copiar SQL</strong>, pégalo en tu <strong>Supabase SQL Editor</strong>, presiona{' '}
+              <strong>Run</strong> y luego <strong>Verificar Conexión</strong>.
+            </div>
+          </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+            <button type="button" onClick={copyPlatformSql} style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '8px 12px', borderRadius: '9px', border: 'none', backgroundColor: '#d97706', color: '#fff', fontWeight: 800, fontSize: '0.78rem', cursor: 'pointer' }}>
+              <Copy size={14} /> 1. Copiar SQL
+            </button>
+            <a href={SUPABASE_SQL_EDITOR_URL} target="_blank" rel="noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '8px 12px', borderRadius: '9px', border: '1px solid #f59e0b', backgroundColor: '#fff', color: '#92400e', fontWeight: 800, fontSize: '0.78rem', textDecoration: 'none' }}>
+              2. Abrir SQL Editor <ExternalLink size={13} />
+            </a>
+            <button type="button" onClick={load} style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '8px 12px', borderRadius: '9px', border: '1px solid #cbd5e1', backgroundColor: '#fff', color: '#0b1528', fontWeight: 800, fontSize: '0.78rem', cursor: 'pointer' }}>
+              <RefreshCw size={13} /> 3. Verificar Conexión
+            </button>
+          </div>
+        </div>
+      )}
+
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginBottom: '20px' }}>
         {GATEWAY_PROVIDERS.map((provider) => {
           const selected = active === provider.id;
@@ -265,6 +421,13 @@ export default function MasterGatewaysTab({ tenants = [], showToast, initialProv
               <span style={{ backgroundColor: '#eff6ff', color: '#0050f0', fontWeight: 800, fontSize: '0.72rem', padding: '3px 8px', borderRadius: '999px' }}>
                 {connectedCount(provider.id)} en producción
               </span>
+              <span style={{
+                backgroundColor: platformStates[provider.id] ? '#dcfce7' : '#fee2e2',
+                color: platformStates[provider.id] ? '#15803d' : '#b91c1c',
+                fontWeight: 800, fontSize: '0.72rem', padding: '3px 8px', borderRadius: '999px',
+              }}>
+                {platformStates[provider.id] ? 'Habilitada' : 'Deshabilitada'}
+              </span>
             </button>
           );
         })}
@@ -275,7 +438,15 @@ export default function MasterGatewaysTab({ tenants = [], showToast, initialProv
       </div>
 
       {active === 'wava' ? (
-        <MasterWavaTab tenants={tenants} showToast={showToast} />
+        <div>
+          <MasterSwitch
+            provider={GATEWAY_PROVIDERS.find((p) => p.id === 'wava')}
+            enabled={platformStates.wava}
+            missingSchema={platformMissing}
+            onToggle={togglePlatform}
+          />
+          <MasterWavaTab tenants={tenants} showToast={showToast} />
+        </div>
       ) : (
         <ProviderSubmodule
           provider={GATEWAY_PROVIDERS.find((p) => p.id === active)}
@@ -283,6 +454,9 @@ export default function MasterGatewaysTab({ tenants = [], showToast, initialProv
           gateways={gateways}
           showToast={showToast}
           onChanged={load}
+          platformEnabled={platformStates[active]}
+          platformMissing={platformMissing}
+          onTogglePlatform={togglePlatform}
         />
       )}
     </div>

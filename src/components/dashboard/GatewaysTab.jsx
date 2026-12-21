@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Copy, ExternalLink, Link2, PauseCircle, PlayCircle, Unlink } from 'lucide-react';
 import WavaConnectCard from './WavaConnectCard';
 import {
-  GATEWAY_PROVIDERS, connectGateway, fetchStoreGateways, webhookUrlFor,
+  GATEWAY_PROVIDERS, connectGateway, fetchPlatformGateways,
+  fetchStoreGateways, webhookUrlFor,
 } from '../../lib/gateways';
 
 const STATUS_META = {
@@ -11,7 +12,7 @@ const STATUS_META = {
   DISCONNECTED: { label: 'Desconectada', color: '#b91c1c', bg: '#fee2e2' },
 };
 
-function GatewayCard({ provider, store, primaryColor, showToast, gateways, onChanged }) {
+function GatewayCard({ provider, store, primaryColor, showToast, gateways, onChanged, platformEnabled = true }) {
   const [environment, setEnvironment] = useState('sandbox');
   const [values, setValues] = useState({});
   const [busy, setBusy] = useState(false);
@@ -48,6 +49,38 @@ function GatewayCard({ provider, store, primaryColor, showToast, gateways, onCha
       showToast?.('No se pudo copiar. Selecciónala y cópiala manualmente.');
     }
   };
+
+  if (!platformEnabled) {
+    const connectedAny = gateways.filter((g) => g.provider === provider.id && g.status !== 'DISCONNECTED');
+    return (
+      <div style={{ backgroundColor: '#f8fafc', borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0', marginBottom: '20px' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px', marginBottom: '6px' }}>
+          <img src={provider.logo} alt={provider.name} style={{ height: `${provider.logoHeight}px`, maxWidth: '140px', objectFit: 'contain', filter: 'grayscale(1)', opacity: 0.55 }} />
+          <h3 style={{ fontSize: '1.1rem', fontWeight: 900, color: '#64748b', margin: 0 }}>{provider.name}</h3>
+          <span style={{ fontSize: '0.72rem', fontWeight: 800, backgroundColor: '#fee2e2', color: '#b91c1c', padding: '3px 9px', borderRadius: '999px' }}>
+            Deshabilitada por Zeply
+          </span>
+          {connectedAny.map((g) => (
+            <span key={g.id} style={{ fontSize: '0.72rem', fontWeight: 800, backgroundColor: STATUS_META[g.status]?.bg, color: STATUS_META[g.status]?.color, padding: '3px 9px', borderRadius: '999px' }}>
+              {STATUS_META[g.status]?.label} en {g.environment === 'production' ? 'Producción' : 'Pruebas'}
+            </span>
+          ))}
+        </div>
+        <p style={{ fontSize: '0.88rem', color: '#64748b', margin: '0 0 12px', lineHeight: 1.55, maxWidth: '720px' }}>
+          {provider.tagline}.
+        </p>
+        <div style={{ backgroundColor: '#fef2f2', border: '1px solid #fecaca', borderRadius: '12px', padding: '12px 14px', display: 'flex', gap: '9px', color: '#991b1b', fontSize: '0.86rem', maxWidth: '720px' }}>
+          <AlertTriangle size={17} style={{ flexShrink: 0, marginTop: '1px' }} />
+          <span>
+            <strong>Esta pasarela está deshabilitada por Zeply por ahora.</strong>{' '}
+            {connectedAny.length
+              ? 'Tu conexión y tus credenciales se conservan, pero tu tienda no puede cobrar con ella hasta que Zeply la rehabilite.'
+              : 'No puedes conectarla por ahora. Tu tienda sigue vendiendo por WhatsApp y con las demás pasarelas habilitadas.'}
+          </span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0', marginBottom: '20px' }}>
@@ -189,12 +222,14 @@ function GatewayCard({ provider, store, primaryColor, showToast, gateways, onCha
 export default function GatewaysTab({ store, primaryColor = '#0050f0', showToast }) {
   const [gateways, setGateways] = useState([]);
   const [missingSchema, setMissingSchema] = useState(false);
+  const [platformStates, setPlatformStates] = useState({});
 
   const load = () => {
     fetchStoreGateways(store?.id).then((res) => {
       setGateways(res.gateways);
       setMissingSchema(res.missingSchema);
     });
+    fetchPlatformGateways().then((res) => setPlatformStates(res.states));
   };
   useEffect(load, [store?.id]);
 
@@ -218,7 +253,7 @@ export default function GatewaysTab({ store, primaryColor = '#0050f0', showToast
         </div>
       )}
 
-      <WavaConnectCard store={store} primaryColor={primaryColor} showToast={showToast} />
+      <WavaConnectCard store={store} primaryColor={primaryColor} showToast={showToast} platformEnabled={platformStates.wava !== false} />
 
       {GATEWAY_PROVIDERS.filter((p) => p.id !== 'wava').map((provider) => (
         <GatewayCard
@@ -229,6 +264,7 @@ export default function GatewaysTab({ store, primaryColor = '#0050f0', showToast
           showToast={showToast}
           gateways={gateways}
           onChanged={load}
+          platformEnabled={platformStates[provider.id] !== false}
         />
       ))}
     </div>

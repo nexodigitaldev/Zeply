@@ -48,6 +48,42 @@ export const GATEWAY_PROVIDERS = [
   },
 ];
 
+
+export const PLATFORM_GATEWAYS_SQL = `-- ZEPLY - INTERRUPTOR MAESTRO DE PASARELAS
+CREATE TABLE IF NOT EXISTS public.platform_gateways (
+    provider TEXT PRIMARY KEY CHECK (provider IN ('wava','wompi','mercadopago','bold')),
+    enabled BOOLEAN NOT NULL DEFAULT true,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+INSERT INTO public.platform_gateways (provider, enabled) VALUES
+    ('wava', true),
+    ('wompi', true),
+    ('mercadopago', true),
+    ('bold', true)
+ON CONFLICT (provider) DO NOTHING;
+
+ALTER TABLE public.platform_gateways ENABLE ROW LEVEL SECURITY;
+
+REVOKE ALL ON public.platform_gateways FROM anon, authenticated;
+GRANT SELECT (provider, enabled, updated_at) ON public.platform_gateways TO anon, authenticated;
+GRANT INSERT (provider, enabled, updated_at) ON public.platform_gateways TO authenticated;
+GRANT UPDATE (enabled, updated_at) ON public.platform_gateways TO authenticated;
+
+DROP POLICY IF EXISTS "platform_gateways_select_public" ON public.platform_gateways;
+CREATE POLICY "platform_gateways_select_public" ON public.platform_gateways
+    FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "platform_gateways_insert_master" ON public.platform_gateways;
+CREATE POLICY "platform_gateways_insert_master" ON public.platform_gateways
+    FOR INSERT WITH CHECK ((auth.jwt() ->> 'email') = 'nexodigitaldev@gmail.com');
+
+DROP POLICY IF EXISTS "platform_gateways_update_master" ON public.platform_gateways;
+CREATE POLICY "platform_gateways_update_master" ON public.platform_gateways
+    FOR UPDATE USING ((auth.jwt() ->> 'email') = 'nexodigitaldev@gmail.com')
+    WITH CHECK ((auth.jwt() ->> 'email') = 'nexodigitaldev@gmail.com');
+`;
+
 export const GATEWAYS_SQL = `-- ZEPLY - PASARELAS DE PAGO POR TIENDA (Wompi, Mercado Pago, Bold)
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
@@ -133,10 +169,37 @@ SET features = REPLACE(features::text,
     'Pasarela de pago en línea: Wompi, Mercado Pago, Bold y Wava (Nequi y Bre-B)')::jsonb,
     updated_at = NOW()
 WHERE id IN ('STARTER','PRO');
-`;
+${PLATFORM_GATEWAYS_SQL}`;
 
 function isMissing(error) {
   return /does not exist|schema cache|relation|PGRST205/i.test(error?.message || '');
+}
+
+
+// Interruptor maestro por pasarela (platform_gateways). Si la tabla aún
+// no existe, todo queda habilitado por defecto y se avisa en el panel.
+export const DEFAULT_PLATFORM_GATEWAYS = { wava: true, wompi: true, mercadopago: true, bold: true };
+
+export async function fetchPlatformGateways() {
+  const { data, error } = await supabase
+    .from('platform_gateways')
+    .select('provider, enabled');
+  if (error) {
+    return { states: { ...DEFAULT_PLATFORM_GATEWAYS }, missingSchema: isMissing(error), error: error.message };
+  }
+  const states = { ...DEFAULT_PLATFORM_GATEWAYS };
+  (data || []).forEach((row) => { states[row.provider] = row.enabled !== false; });
+  return { states, missingSchema: false, error: null };
+}
+
+export async function setPlatformGatewayEnabled(provider, enabled) {
+  const { error } = await supabase
+    .from('platform_gateways')
+    .upsert(
+      { provider, enabled, updated_at: new Date().toISOString() },
+      { onConflict: 'provider' }
+    );
+  return { ok: !error, missingSchema: error ? isMissing(error) : false, error: error?.message || null };
 }
 
 // Panel maestro: estado por tienda/pasarela sin credenciales.

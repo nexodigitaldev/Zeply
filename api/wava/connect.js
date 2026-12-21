@@ -1,14 +1,21 @@
-import { missingEnv } from './_shared.js';
+import { missingEnv, wavaPlatformEnabled } from './_shared.js';
 
 // Devuelve el enlace de registro de Wava para una tienda Zeply.
 // Mientras Wava no cree la cuenta partner, responde pendiente con mensaje claro.
-export default function handler(req, res) {
+export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ message: 'Método no permitido.' });
   }
   const tenantId = req.body?.tenantId;
   if (!tenantId) {
     return res.status(400).json({ message: 'Falta el identificador de tu tienda. Recarga la página e inténtalo de nuevo.' });
+  }
+  if (!(await wavaPlatformEnabled())) {
+    return res.status(403).json({
+      disabled: true,
+      message:
+        'Esta pasarela está deshabilitada por Zeply por ahora. Cuando Zeply la rehabilite podrás conectar tu tienda para cobrar por Nequi y Bre-B.',
+    });
   }
   const missing = missingEnv();
   if (missing.length > 0) {
