@@ -2046,6 +2046,30 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
         <span>Perfil & Ajustes</span>
       </button>
 
+      {!isCollaborator && (
+        <button
+          onClick={() => { setActiveTab('collaborators'); setMobileSidebarOpen(false); }}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '12px',
+            padding: '11px 14px',
+            borderRadius: '12px',
+            border: 'none',
+            width: '100%',
+            textAlign: 'left',
+            fontSize: '0.88rem',
+            fontWeight: 700,
+            cursor: 'pointer',
+            backgroundColor: activeTab === 'collaborators' ? `${primaryColor}15` : 'transparent',
+            color: activeTab === 'collaborators' ? primaryColor : '#475569',
+          }}
+        >
+          <Users size={18} />
+          <span>Colaboradores</span>
+        </button>
+      )}
+
       <button
         onClick={() => { setActiveTab('plan'); setMobileSidebarOpen(false); }}
         style={{
@@ -7767,20 +7791,4 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
       `}</style>
     </div>
   );
-}      {!isCollaborator && (
-      <button
-        onClick={() => { setActiveTab('collaborators'); setMobileSidebarOpen(false); }}
-        style={{
-          display: 'flex', alignItems: 'center', gap: '12px', padding: '11px 14px',
-          borderRadius: '12px', border: 'none', width: '100%', textAlign: 'left',
-          fontSize: '0.88rem', fontWeight: 700, cursor: 'pointer',
-          backgroundColor: activeTab === 'collaborators' ? `${primaryColor}15` : 'transparent',
-          color: activeTab === 'collaborators' ? primaryColor : '#475569',
-        }}
-      >
-        <Users size={18} />
-        <span>Colaboradores</span>
-      </button>
-      )}
-
-      
+}
