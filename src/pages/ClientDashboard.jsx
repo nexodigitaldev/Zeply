@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import JewelryThemeCustomizer from '../components/dashboard/JewelryThemeCustomizer';
 import FragranceNoirCustomizer from '../components/dashboard/FragranceNoirCustomizer';
 import ClientSubscriptionTab from '../components/dashboard/ClientSubscriptionTab';
+import WavaConnectCard from '../components/dashboard/WavaConnectCard';
 import { 
   Store, 
   Package, 
@@ -1966,6 +1967,28 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
       >
         <Truck size={18} />
         <span>Envíos & Transportadoras</span>
+      </button>
+
+      <button
+        onClick={() => { setActiveTab('payments'); setMobileSidebarOpen(false); }}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '12px',
+          padding: '11px 14px',
+          borderRadius: '12px',
+          border: 'none',
+          width: '100%',
+          textAlign: 'left',
+          fontSize: '0.88rem',
+          fontWeight: 700,
+          cursor: 'pointer',
+          backgroundColor: activeTab === 'payments' ? `${primaryColor}15` : 'transparent',
+          color: activeTab === 'payments' ? primaryColor : '#475569',
+        }}
+      >
+        <DollarSign size={18} />
+        <span>Pasarelas & Pagos</span>
       </button>
 
       <button
@@ -5665,6 +5688,12 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
 
 
           {/* ============================================================== */}
+          {activeTab === 'payments' && (
+            <div style={{ width: '100%' }}>
+              <WavaConnectCard store={store} primaryColor={primaryColor} showToast={showToast} />
+            </div>
+          )}
+
           {activeTab === 'plan' && (
             <div style={{ width: '100%' }}>
               <ClientSubscriptionTab

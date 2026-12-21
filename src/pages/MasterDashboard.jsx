@@ -11,6 +11,7 @@ import MasterOverviewTab from '../components/master/MasterOverviewTab';
 import MasterPlansTab from '../components/master/MasterPlansTab';
 import MasterBillingTab from '../components/master/MasterBillingTab';
 import MasterReportsTab from '../components/master/MasterReportsTab';
+import MasterWavaTab from '../components/master/MasterWavaTab';
 import MasterStoresTab from '../components/master/MasterStoresTab';
 import MasterAdvisorsTab from '../components/master/MasterAdvisorsTab';
 import {
@@ -36,6 +37,7 @@ import {
   ShieldCheck,
   Settings,
   Headphones,
+  Wallet,
   CheckCircle2,
   Search,
   Menu,
@@ -362,6 +364,7 @@ export default function MasterDashboard() {
     { id: 'users', label: 'Usuarios', icon: Users },
     { id: 'plans', label: 'Planes', icon: Crown },
     { id: 'billing', label: 'Facturación', icon: CreditCard },
+    { id: 'wava', label: 'Wava Partner', icon: Wallet },
     { id: 'reports', label: 'Reportes', icon: BarChart3 },
     { id: 'audit', label: 'Auditoría', icon: ShieldCheck },
     { id: 'settings', label: 'Configuración', icon: Settings },
@@ -505,6 +508,10 @@ export default function MasterDashboard() {
               formatMoney={formatMoney}
               showToast={showToast}
             />
+          )}
+
+          {activeTab === 'wava' && (
+            <MasterWavaTab tenants={tenants} showToast={showToast} />
           )}
 
           {activeTab === 'reports' && (
