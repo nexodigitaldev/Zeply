@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
+import { MASTER_LOGIN_PATH, clearLegacyMasterSession } from '../lib/masterAuth';
 import {
   sanitizeInput,
   sanitizeObject,
@@ -345,7 +346,7 @@ export default function MasterDashboard() {
     showToast('Configuración global guardada y auditada.');
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     logAuditEvent({
       actor: 'Otto Donado',
       action: 'CIERRE_SESION_CENTRAL',
@@ -353,8 +354,9 @@ export default function MasterDashboard() {
       status: 'SUCCESS',
       details: 'Sesión cerrada de forma segura.',
     });
-    localStorage.removeItem('zeply_master_admin_session');
-    navigate('/zeply-core-v9x');
+    await supabase.auth.signOut();
+    clearLegacyMasterSession();
+    navigate(MASTER_LOGIN_PATH);
   };
 
   const navItems = [

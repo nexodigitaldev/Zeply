@@ -1,5 +1,11 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { supabase } from './lib/supabase';
+import {
+  MASTER_LOGIN_PATH,
+  clearLegacyMasterSession,
+  isMasterUser,
+} from './lib/masterAuth';
 
 // Code-splitting para carga ultrarrápida y SEO óptimo
 const LandingPage = lazy(() => import('./pages/LandingPage'));
@@ -7,6 +13,7 @@ const ClientRegister = lazy(() => import('./pages/ClientRegister'));
 const ClientLogin = lazy(() => import('./pages/ClientLogin'));
 const ClientDashboard = lazy(() => import('./pages/ClientDashboard'));
 const MasterLogin = lazy(() => import('./pages/MasterLogin'));
+const MasterPasswordRecovery = lazy(() => import('./pages/MasterPasswordRecovery'));
 const MasterDashboard = lazy(() => import('./pages/MasterDashboard'));
 const AdvisorLogin = lazy(() => import('./pages/AdvisorLogin'));
 const AdvisorRegister = lazy(() => import('./pages/AdvisorRegister'));
@@ -57,25 +64,48 @@ function PageLoadingFallback() {
   );
 }
 
-// Guardián de seguridad: Solo permite el acceso al Panel Central si tiene sesión válida y vigente
+// Guardián de seguridad: la Consola Central exige una sesión real de
+// Supabase Auth con el correo maestro. Nada de sesiones en localStorage.
 function ProtectedAdminRoute({ children }) {
-  const session = localStorage.getItem('zeply_master_admin_session');
-  if (!session) {
-    return <Navigate to="/zeply-core-v9x" replace />;
-  }
-  try {
-    const parsed = JSON.parse(session);
-    const maxAgeMs = 8 * 60 * 60 * 1000; // 8 horas de sesión máxima
-    const loginTime = parsed.loginAt ? new Date(parsed.loginAt).getTime() : 0;
-    const isExpired = !loginTime || Date.now() - loginTime > maxAgeMs;
+  const [status, setStatus] = useState('checking'); // checking | allowed | denied
 
-    if (parsed.email !== 'nexodigitaldev@gmail.com' || parsed.role !== 'CORE_OWNER' || isExpired) {
-      localStorage.removeItem('zeply_master_admin_session');
-      return <Navigate to="/zeply-core-v9x" replace />;
-    }
-  } catch {
-    localStorage.removeItem('zeply_master_admin_session');
-    return <Navigate to="/zeply-core-v9x" replace />;
+  useEffect(() => {
+    let cancelled = false;
+    clearLegacyMasterSession();
+
+    const verifySession = async (session) => {
+      if (cancelled) return;
+      if (!session?.user) {
+        setStatus('denied');
+        return;
+      }
+      if (!isMasterUser(session.user)) {
+        await supabase.auth.signOut();
+        if (!cancelled) setStatus('denied');
+        return;
+      }
+      setStatus('allowed');
+    };
+
+    supabase.auth.getSession().then(({ data }) => verifySession(data?.session));
+
+    const { data: listener } = supabase.auth.onAuthStateChange(
+      (_event, session) => {
+        verifySession(session);
+      }
+    );
+
+    return () => {
+      cancelled = true;
+      listener?.subscription?.unsubscribe();
+    };
+  }, []);
+
+  if (status === 'checking') {
+    return <PageLoadingFallback />;
+  }
+  if (status !== 'allowed') {
+    return <Navigate to={MASTER_LOGIN_PATH} replace />;
   }
   return children;
 }
@@ -139,6 +169,10 @@ export default function App() {
 
           {/* Rutas Protegidas y Ocultas del Panel Central de Zeply */}
           <Route path="/zeply-core-v9x" element={<MasterLogin />} />
+          <Route
+            path="/zeply-core-v9x/recuperar"
+            element={<MasterPasswordRecovery />}
+          />
           <Route
             path="/zeply-core-v9x/console"
             element={
