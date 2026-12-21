@@ -35,6 +35,7 @@ import {
   Share2
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import CheckoutGateways from '../components/store/CheckoutGateways';
 import confetti from 'canvas-confetti';
 
 // Iconos oficiales de Redes Sociales en SVG de alta resolución
@@ -3194,6 +3195,14 @@ export default function StoreFront() {
                 </div>
 
                 <div style={{ padding: '14px 20px', borderTop: '1px solid #e2e8f0', backgroundColor: '#ffffff' }}>
+                  <CheckoutGateways
+                    store={store}
+                    cart={cart}
+                    customerInfo={customerInfo}
+                    shippingCop={selectedShippingRate.price}
+                    discountCop={couponDiscountAmount}
+                    primaryColor={primaryColor}
+                  />
                   <button
                     type="submit"
                     style={{

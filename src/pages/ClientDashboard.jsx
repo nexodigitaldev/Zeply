@@ -3,7 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import JewelryThemeCustomizer from '../components/dashboard/JewelryThemeCustomizer';
 import FragranceNoirCustomizer from '../components/dashboard/FragranceNoirCustomizer';
 import ClientSubscriptionTab from '../components/dashboard/ClientSubscriptionTab';
-import WavaConnectCard from '../components/dashboard/WavaConnectCard';
+import GatewaysTab from '../components/dashboard/GatewaysTab';
 import CollaboratorsTab from '../components/dashboard/CollaboratorsTab';
 import { tabsForPermissions } from '../lib/collaborators';
 import { planHasGateway, planHasCustomQr } from '../lib/plansCatalog';
@@ -5735,16 +5735,16 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           {activeTab === 'payments' && canTab('payments') && (
             <div style={{ width: '100%' }}>
               {planHasGateway(store?.plan) ? (
-                <WavaConnectCard store={store} primaryColor={primaryColor} showToast={showToast} />
+                <GatewaysTab store={store} primaryColor={primaryColor} showToast={showToast} />
               ) : (
                 <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '28px', border: '1px solid #e2e8f0', marginBottom: '32px' }}>
                   <h3 style={{ fontSize: '1.2rem', fontWeight: 900, color: '#0b1528', margin: '0 0 10px' }}>
                     Pasarela de pago en línea
                   </h3>
                   <p style={{ fontSize: '0.9rem', color: '#64748b', margin: '0 0 18px', maxWidth: '700px', lineHeight: 1.55 }}>
-                    Tu plan actual vende con <strong>pedidos por WhatsApp</strong>. La pasarela de pago
-                    para cobrar en línea con <strong>Nequi y Bre-B</strong> está disponible desde el
-                    <strong> Plan Starter</strong>. Sube de plan para conectarla.
+                    Tu plan actual vende con <strong>pedidos por WhatsApp</strong>. Las pasarelas de pago
+                    para cobrar en línea con <strong>Wava (Nequi y Bre-B), Wompi, Mercado Pago y Bold</strong> están
+                    disponibles desde el <strong>Plan Starter</strong>. Sube de plan para conectarlas.
                   </p>
                   <button
                     type="button"

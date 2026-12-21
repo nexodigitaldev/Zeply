@@ -31,11 +31,11 @@ INSERT INTO public.platform_plans (
 ),
 (
     'STARTER', 'Plan Starter', 'Para marcas en crecimiento', 49900, 10, 10, 0, 25, 100, 3, TRUE, 2,
-    '["Pasarela de pago en línea: cobra con Nequi y Bre-B (Wava)", "Hasta 100 productos en catálogo", "Hasta 3 banners promocionales", "Conecta tu dominio propio (.com, .co)", "QR personalizado con tus colores, listo para imprimir", "1 colaborador con permisos", "Tarifas de envío personalizadas por barrio/ciudad", "Variantes de talla y color con stock", "Soporte prioritario"]'::jsonb
+    '["Pasarela de pago en línea: Wompi, Mercado Pago, Bold y Wava (Nequi y Bre-B)", "Hasta 100 productos en catálogo", "Hasta 3 banners promocionales", "Conecta tu dominio propio (.com, .co)", "QR personalizado con tus colores, listo para imprimir", "1 colaborador con permisos", "Tarifas de envío personalizadas por barrio/ciudad", "Variantes de talla y color con stock", "Soporte prioritario"]'::jsonb
 ),
 (
     'PRO', 'Plan Pro VIP', 'Máximo rendimiento & escala', 89900, 15, 0, 90000, 25, 9999, 6, FALSE, 3,
-    '["Pasarela de pago en línea: cobra con Nequi y Bre-B (Wava)", "Productos ilimitados", "Hasta 6 banners promocionales", "Conecta tu dominio propio (.com, .co)", "QR personalizado con tus colores, listo para imprimir", "3 colaboradores con permisos", "Rotación de WhatsApp para varios vendedores", "Analíticas de tu tienda", "Variantes de talla y color con stock", "Soporte prioritario + asesor VIP 24/7"]'::jsonb
+    '["Pasarela de pago en línea: Wompi, Mercado Pago, Bold y Wava (Nequi y Bre-B)", "Productos ilimitados", "Hasta 6 banners promocionales", "Conecta tu dominio propio (.com, .co)", "QR personalizado con tus colores, listo para imprimir", "3 colaboradores con permisos", "Rotación de WhatsApp para varios vendedores", "Analíticas de tu tienda", "Variantes de talla y color con stock", "Soporte prioritario + asesor VIP 24/7"]'::jsonb
 )
 ON CONFLICT (id) DO NOTHING;
 
