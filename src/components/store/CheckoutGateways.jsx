@@ -49,7 +49,7 @@ export default function CheckoutGateways({ store, cart, customerInfo, shippingCo
         // Botón de pagos Bold: script oficial con firma de integridad del servidor.
         const script = document.createElement('script');
         script.src = 'https://checkout.bold.co/library/boldPaymentButton.js';
-        script.setAttribute('data-bold-button', 'dark-L');
+        script.setAttribute('data-bold-button', '');
         script.setAttribute('data-api-key', data.bold.apiKey);
         script.setAttribute('data-amount', String(data.bold.amount));
         script.setAttribute('data-currency', data.bold.currency);
