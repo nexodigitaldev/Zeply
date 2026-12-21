@@ -27,15 +27,15 @@ INSERT INTO public.platform_plans (
 ) VALUES
 (
     'BASIC', 'Plan Básico', 'Ideal para nuevos negocios', 21900, 10, 10, 0, 20, 30, 2, FALSE, 1,
-    '["Hasta 30 productos en inventario", "Tienda online oficial con subdominio", "Ventas y pedidos directos por WhatsApp", "Código QR para compartir tienda con clientes", "Gestión de stock e inventario en tiempo real"]'::jsonb
+    '["Hasta 30 productos en inventario", "Hasta 2 banners promocionales", "Conecta tu dominio propio o usa tu subdominio Zeply", "Pedidos por WhatsApp sin límites", "Variantes de talla y color con stock", "Código QR de tu tienda", "0% de comisión de Zeply", "Soporte estándar"]'::jsonb
 ),
 (
     'STARTER', 'Plan Starter', 'Para marcas en crecimiento', 49900, 10, 10, 0, 25, 100, 3, TRUE, 2,
-    '["Hasta 100 productos en catálogo", "Todo lo del Plan Básico incluido", "Conexión de Dominio Propio (.com / .co)", "Revista Digital Flipbook 3D interactiva", "Variaciones completas (tallas, colores, stock)"]'::jsonb
+    '["Pasarela de pago en línea: cobra con Nequi y Bre-B (Wava)", "Hasta 100 productos en catálogo", "Hasta 3 banners promocionales", "Conecta tu dominio propio (.com, .co)", "QR personalizado con tus colores, listo para imprimir", "Tarifas de envío personalizadas por barrio/ciudad", "Variantes de talla y color con stock", "Soporte prioritario"]'::jsonb
 ),
 (
     'PRO', 'Plan Pro VIP', 'Máximo rendimiento & escala', 89900, 15, 0, 90000, 25, 9999, 6, FALSE, 3,
-    '["Más de 200 productos en catálogo", "Todo lo del Plan Starter incluido", "Checkout en línea y pasarelas (Wompi, PSE, Nequi)", "Conexión de Dominio Propio (.com / .co)", "Soporte prioritario 7 días + Asesor VIP 24/7"]'::jsonb
+    '["Pasarela de pago en línea: cobra con Nequi y Bre-B (Wava)", "Productos ilimitados", "Hasta 6 banners promocionales", "Conecta tu dominio propio (.com, .co)", "QR personalizado con tus colores, listo para imprimir", "Rotación de WhatsApp para varios vendedores", "Analíticas de tu tienda", "Variantes de talla y color con stock", "Soporte prioritario + asesor VIP 24/7"]'::jsonb
 )
 ON CONFLICT (id) DO NOTHING;
 

@@ -4,6 +4,9 @@ import JewelryThemeCustomizer from '../components/dashboard/JewelryThemeCustomiz
 import FragranceNoirCustomizer from '../components/dashboard/FragranceNoirCustomizer';
 import ClientSubscriptionTab from '../components/dashboard/ClientSubscriptionTab';
 import WavaConnectCard from '../components/dashboard/WavaConnectCard';
+import CollaboratorsTab from '../components/dashboard/CollaboratorsTab';
+import { tabsForPermissions } from '../lib/collaborators';
+import { planHasGateway, planHasCustomQr } from '../lib/plansCatalog';
 import { 
   Store, 
   Package, 
@@ -276,7 +279,7 @@ export default function ClientDashboard() {
     whatsapp: '573124567890',
   });
 
-  // Dominio Propio (Starter & Pro)
+  // Dominio Propio (todos los planes)
   const [customDomainInput, setCustomDomainInput] = useState('');
   const [customDomainSaved, setCustomDomainSaved] = useState('');
 
@@ -1708,6 +1711,14 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
   const currentMarginPct = currentSellingPrice > 0 ? Math.round((currentUnitProfit / currentSellingPrice) * 100) : 0;
 
   const primaryColor = store?.primary_color || '#0284c7';
+  const isCollaborator = store?.role === 'COLLABORATOR';
+  const allowedTabs = isCollaborator ? tabsForPermissions(store?.permissions || []) : null;
+  const canTab = (tab) => !isCollaborator || allowedTabs.includes(tab);
+  useEffect(() => {
+    if (isCollaborator && allowedTabs.length > 0 && !allowedTabs.includes(activeTab)) {
+      setActiveTab(allowedTabs[0]);
+    }
+  }, [isCollaborator, activeTab]);
 
   // Componente de navegación para reutilizar en Sidebar Desktop y Mobile Drawer
   const NavLinks = () => (
@@ -1719,7 +1730,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
       <button
         onClick={() => { setActiveTab('overview'); setMobileSidebarOpen(false); }}
         style={{
-          display: 'flex',
+          display: canTab('overview') ? 'flex' : 'none',
           alignItems: 'center',
           gap: '12px',
           padding: '11px 14px',
@@ -1743,7 +1754,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
       <button
         onClick={() => { setActiveTab('analytics'); setMobileSidebarOpen(false); }}
         style={{
-          display: 'flex',
+          display: canTab('analytics') ? 'flex' : 'none',
           alignItems: 'center',
           gap: '12px',
           padding: '11px 14px',
@@ -1766,7 +1777,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
       <button
         onClick={() => { setActiveTab('createProduct'); setMobileSidebarOpen(false); }}
         style={{
-          display: 'flex',
+          display: canTab('createProduct') ? 'flex' : 'none',
           alignItems: 'center',
           gap: '12px',
           padding: '11px 14px',
@@ -1800,7 +1811,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
       <button
         onClick={() => { setActiveTab('inventory'); setMobileSidebarOpen(false); }}
         style={{
-          display: 'flex',
+          display: canTab('inventory') ? 'flex' : 'none',
           alignItems: 'center',
           gap: '12px',
           padding: '11px 14px',
@@ -1822,7 +1833,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
       <button
         onClick={() => { setActiveTab('banners'); setMobileSidebarOpen(false); }}
         style={{
-          display: 'flex',
+          display: canTab('banners') ? 'flex' : 'none',
           alignItems: 'center',
           gap: '12px',
           padding: '11px 14px',
@@ -1845,7 +1856,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
       <button
         onClick={() => { setActiveTab('themes'); setMobileSidebarOpen(false); }}
         style={{
-          display: 'flex',
+          display: canTab('themes') ? 'flex' : 'none',
           alignItems: 'center',
           gap: '12px',
           padding: '11px 14px',
@@ -1868,7 +1879,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
       <button
         onClick={() => { setActiveTab('landingBuilder'); setMobileSidebarOpen(false); }}
         style={{
-          display: 'flex',
+          display: canTab('landingBuilder') ? 'flex' : 'none',
           alignItems: 'center',
           gap: '12px',
           padding: '11px 14px',
@@ -1904,7 +1915,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
       <button
         onClick={() => { setActiveTab('orders'); setMobileSidebarOpen(false); }}
         style={{
-          display: 'flex',
+          display: canTab('orders') ? 'flex' : 'none',
           alignItems: 'center',
           gap: '12px',
           padding: '11px 14px',
@@ -1927,7 +1938,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
       <button
         onClick={() => { setActiveTab('coupons'); setMobileSidebarOpen(false); }}
         style={{
-          display: 'flex',
+          display: canTab('coupons') ? 'flex' : 'none',
           alignItems: 'center',
           gap: '12px',
           padding: '11px 14px',
@@ -1950,7 +1961,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
       <button
         onClick={() => { setActiveTab('shipping'); setMobileSidebarOpen(false); }}
         style={{
-          display: 'flex',
+          display: canTab('shipping') ? 'flex' : 'none',
           alignItems: 'center',
           gap: '12px',
           padding: '11px 14px',
@@ -1972,7 +1983,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
       <button
         onClick={() => { setActiveTab('payments'); setMobileSidebarOpen(false); }}
         style={{
-          display: 'flex',
+          display: canTab('payments') ? 'flex' : 'none',
           alignItems: 'center',
           gap: '12px',
           padding: '11px 14px',
@@ -1994,7 +2005,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
       <button
         onClick={() => { setActiveTab('branding'); setMobileSidebarOpen(false); }}
         style={{
-          display: 'flex',
+          display: canTab('branding') ? 'flex' : 'none',
           alignItems: 'center',
           gap: '12px',
           padding: '11px 14px',
@@ -2016,7 +2027,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
       <button
         onClick={() => { setActiveTab('profile'); setMobileSidebarOpen(false); }}
         style={{
-          display: 'flex',
+          display: canTab('profile') ? 'flex' : 'none',
           alignItems: 'center',
           gap: '12px',
           padding: '11px 14px',
@@ -2038,7 +2049,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
       <button
         onClick={() => { setActiveTab('plan'); setMobileSidebarOpen(false); }}
         style={{
-          display: 'flex',
+          display: canTab('plan') ? 'flex' : 'none',
           alignItems: 'center',
           gap: '12px',
           padding: '11px 14px',
@@ -4526,7 +4537,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                 <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '28px', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
                   <div style={{ width: '180px', height: '180px', padding: '12px', borderRadius: '16px', border: '2px solid #0b1528', backgroundColor: '#ffffff', marginBottom: '14px', boxShadow: '0 4px 12px rgba(0,0,0,0.06)' }}>
                     <img
-                      src={`https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=https://tienda-zeply.vercel.app/tienda/${store?.slug}`}
+                      src={`https://api.qrserver.com/v1/create-qr-code/?size=300x300${planHasCustomQr(store?.plan) ? `&color=${String(primaryColor).replace('#', '')}` : ''}&data=https://tienda-zeply.vercel.app/tienda/${store?.slug}`}
                       alt="QR Tienda"
                       style={{ width: '100%', height: '100%' }}
                     />
@@ -4535,10 +4546,13 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                   <h4 style={{ fontWeight: 900, fontSize: '1.1rem', margin: '0 0 4px', color: '#0b1528' }}>{store?.name}</h4>
                   <p style={{ fontSize: '0.78rem', color: '#64748b', margin: '0 0 16px' }}>
                     Escanea para ver el menú digital con tienda oficial y redes sociales
+                    {planHasCustomQr(store?.plan)
+                      ? ' · QR personalizado con tus colores, listo para imprimir en tu local y tus bolsas.'
+                      : ' · Desde el Plan Starter tu QR va personalizado con tus colores.'}
                   </p>
 
                   <a
-                    href={`https://api.qrserver.com/v1/create-qr-code/?size=1000x1000&data=https://tienda-zeply.vercel.app/tienda/${store?.slug}`}
+                    href={`https://api.qrserver.com/v1/create-qr-code/?size=1000x1000${planHasCustomQr(store?.plan) ? `&color=${String(primaryColor).replace('#', '')}` : ''}&data=https://tienda-zeply.vercel.app/tienda/${store?.slug}`}
                     download={`qr-${store?.slug}.png`}
                     target="_blank"
                     rel="noreferrer"
@@ -4557,7 +4571,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                     }}
                   >
                     <Download size={15} />
-                    <span>Descargar QR Alta Resolución (1000x1000 px)</span>
+                    <span>{planHasCustomQr(store?.plan) ? 'Descargar QR personalizado para imprimir (1000x1000 px)' : 'Descargar QR Alta Resolución (1000x1000 px)'}</span>
                   </a>
 
                   {/* VISTA PREVIA DEL MENÚ MÓVIL AL ESCANEAR EL QR */}
@@ -5688,9 +5702,35 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
 
 
           {/* ============================================================== */}
-          {activeTab === 'payments' && (
+          {activeTab === 'collaborators' && !isCollaborator && (
             <div style={{ width: '100%' }}>
-              <WavaConnectCard store={store} primaryColor={primaryColor} showToast={showToast} />
+              <CollaboratorsTab store={store} primaryColor={primaryColor} showToast={showToast} onUpgrade={() => setActiveTab('plan')} />
+            </div>
+          )}
+
+          {activeTab === 'payments' && canTab('payments') && (
+            <div style={{ width: '100%' }}>
+              {planHasGateway(store?.plan) ? (
+                <WavaConnectCard store={store} primaryColor={primaryColor} showToast={showToast} />
+              ) : (
+                <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '28px', border: '1px solid #e2e8f0', marginBottom: '32px' }}>
+                  <h3 style={{ fontSize: '1.2rem', fontWeight: 900, color: '#0b1528', margin: '0 0 10px' }}>
+                    Pasarela de pago en línea
+                  </h3>
+                  <p style={{ fontSize: '0.9rem', color: '#64748b', margin: '0 0 18px', maxWidth: '700px', lineHeight: 1.55 }}>
+                    Tu plan actual vende con <strong>pedidos por WhatsApp</strong>. La pasarela de pago
+                    para cobrar en línea con <strong>Nequi y Bre-B</strong> está disponible desde el
+                    <strong> Plan Starter</strong>. Sube de plan para conectarla.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('plan')}
+                    style={{ padding: '12px 24px', borderRadius: '12px', border: 'none', backgroundColor: primaryColor, color: '#ffffff', fontWeight: 800, fontSize: '0.92rem', cursor: 'pointer' }}
+                  >
+                    Ver planes y subir a Starter
+                  </button>
+                </div>
+              )}
             </div>
           )}
 
@@ -5703,7 +5743,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                 showToast={showToast}
               />
 
-              {/* CONEXIÓN DE DOMINIO PROPIO (DISPONIBLE PARA PLAN STARTER Y PRO) */}
+              {/* CONEXIÓN DE DOMINIO PROPIO (DISPONIBLE EN TODOS LOS PLANES) */}
               <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '28px', border: '1px solid #e2e8f0', marginBottom: '32px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
                   <Globe size={22} color={primaryColor} />
@@ -5711,7 +5751,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                     Conexión de Dominio Propio (.com, .co, .shop)
                   </h3>
                   <span style={{ fontSize: '0.72rem', fontWeight: 800, backgroundColor: '#dcfce7', color: '#15803d', padding: '3px 8px', borderRadius: '6px' }}>
-                    Disponible en Plan Starter & Pro
+                    Disponible en todos los planes
                   </span>
                 </div>
                 <p style={{ fontSize: '0.84rem', color: '#64748b', margin: '0 0 18px', maxWidth: '700px' }}>
@@ -5788,10 +5828,10 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                   <div style={{ backgroundColor: '#ffffff', borderRadius: '16px', padding: '20px', border: '1px solid #e2e8f0' }}>
                     <div style={{ fontSize: '1.5rem', marginBottom: '8px' }}>📖</div>
                     <h4 style={{ fontSize: '0.95rem', fontWeight: 900, color: '#0b1528', margin: '0 0 6px' }}>
-                      Lanzamientos Quincenales con la Revista 3D
+                      Comparte tu tienda cada semana
                     </h4>
                     <p style={{ fontSize: '0.82rem', color: '#64748b', margin: 0, lineHeight: 1.5 }}>
-                      Envía el enlace de tu Revista Flipbook los días 15 y 30 a tus listas de difusión. La experiencia visual de pasar hojas genera un 40% más de interacción.
+                      Envía el enlace de tu tienda a tus listas de difusión de WhatsApp cuando subas productos nuevos, para que tus clientes pidan sin salir del chat.
                     </p>
                   </div>
                 </div>
@@ -7727,4 +7767,20 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
       `}</style>
     </div>
   );
-}
+}      {!isCollaborator && (
+      <button
+        onClick={() => { setActiveTab('collaborators'); setMobileSidebarOpen(false); }}
+        style={{
+          display: 'flex', alignItems: 'center', gap: '12px', padding: '11px 14px',
+          borderRadius: '12px', border: 'none', width: '100%', textAlign: 'left',
+          fontSize: '0.88rem', fontWeight: 700, cursor: 'pointer',
+          backgroundColor: activeTab === 'collaborators' ? `${primaryColor}15` : 'transparent',
+          color: activeTab === 'collaborators' ? primaryColor : '#475569',
+        }}
+      >
+        <Users size={18} />
+        <span>Colaboradores</span>
+      </button>
+      )}
+
+      

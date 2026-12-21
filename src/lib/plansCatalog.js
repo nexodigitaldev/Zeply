@@ -12,7 +12,7 @@ export const DEFAULT_PLATFORM_PLANS = [
     name: 'Plan Básico',
     subtitle: 'Ideal para nuevos negocios',
     tag: 'PARA NUEVOS NEGOCIOS',
-    desc: 'Ideal si estás iniciando y quieres comenzar a vender por WhatsApp con orden.',
+    desc: 'Para empezar a vender por WhatsApp con tu tienda en orden.',
     priceCOP: 21900,
     bimonthlyDiscountPct: 10,
     annualDiscountPct: 10,
@@ -27,11 +27,12 @@ export const DEFAULT_PLATFORM_PLANS = [
     features: [
       'Hasta 30 productos en inventario',
       'Hasta 2 banners promocionales',
-      'Tienda online oficial con subdominio',
-      'Pedidos directos por WhatsApp sin límites',
-      'Código QR estándar para compartir tienda',
-      '0% comisiones por venta en tu tienda',
-      'Soporte estándar por WhatsApp y email',
+      'Conecta tu dominio propio o usa tu subdominio Zeply',
+      'Pedidos por WhatsApp sin límites',
+      'Variantes de talla y color con stock',
+      'Código QR de tu tienda',
+      '0% de comisión de Zeply',
+      'Soporte estándar',
     ],
   },
   {
@@ -39,7 +40,7 @@ export const DEFAULT_PLATFORM_PLANS = [
     name: 'Plan Starter',
     subtitle: 'Para marcas en crecimiento',
     tag: 'MÁS ELEGIDO (RECOMENDADO)',
-    desc: 'Para marcas que venden a diario y quieren dominio propio y revista 3D.',
+    desc: 'Para crecer: cobra en línea con pasarela y vende por WhatsApp.',
     priceCOP: 49900,
     bimonthlyDiscountPct: 10,
     annualDiscountPct: 10,
@@ -52,13 +53,14 @@ export const DEFAULT_PLATFORM_PLANS = [
     popular: true,
     sortOrder: 2,
     features: [
+      'Pasarela de pago en línea: cobra con Nequi y Bre-B (Wava)',
       'Hasta 100 productos en catálogo',
       'Hasta 3 banners promocionales',
-      'Conexión de Dominio Propio (.com, .co)',
-      'Revista Digital Flipbook 3D interactiva',
-      'Variaciones completas de tallas, colores y stock',
-      'Tarifas personalizadas de envío por barrio/ciudad',
-      'Soporte prioritario 7 días a la semana',
+      'Conecta tu dominio propio (.com, .co)',
+      'QR personalizado con tus colores, listo para imprimir',
+      'Tarifas de envío personalizadas por barrio/ciudad',
+      'Variantes de talla y color con stock',
+      'Soporte prioritario',
     ],
   },
   {
@@ -79,16 +81,27 @@ export const DEFAULT_PLATFORM_PLANS = [
     popular: false,
     sortOrder: 3,
     features: [
-      'Más de 200 productos / catálogo ilimitado',
+      'Pasarela de pago en línea: cobra con Nequi y Bre-B (Wava)',
+      'Productos ilimitados',
       'Hasta 6 banners promocionales',
-      'Checkout en línea y pasarelas (Wompi, PSE, Nequi)',
-      'Conexión de Dominio Propio (.com / .co)',
+      'Conecta tu dominio propio (.com, .co)',
+      'QR personalizado con tus colores, listo para imprimir',
       'Rotación de WhatsApp para varios vendedores',
-      'Reportes analíticos y métricas avanzadas',
-      'Soporte prioritario 7 días + Asesor VIP 24/7',
+      'Analíticas de tu tienda',
+      'Variantes de talla y color con stock',
+      'Soporte prioritario + asesor VIP 24/7',
     ],
   },
 ];
+
+// Reglas por plan aprobadas 2026-12-21: pasarela y QR personalizado
+// desde Starter; Básico y prueba venden solo por WhatsApp.
+export function planHasGateway(planId) {
+  return ['STARTER', 'PRO', 'ENTERPRISE'].includes(String(planId || '').toUpperCase());
+}
+export function planHasCustomQr(planId) {
+  return planHasGateway(planId);
+}
 
 export const PLAN_RANK = {
   FREE_TRIAL: 0,
