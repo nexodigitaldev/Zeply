@@ -4,6 +4,7 @@ import { ArrowRight, Eye, EyeOff, Sparkles, ShoppingBag } from 'lucide-react';
 import ZeplyLogo from '../components/ZeplyLogo';
 import { WhatsAppIcon } from '../components/landing/theme';
 import { supabase } from '../lib/supabase';
+import { loginCollaborator } from '../lib/collaborators';
 import {
   sanitizeInput,
   isValidEmail,
@@ -58,6 +59,17 @@ export default function ClientLogin() {
     const safeSlugPrefix = cleanEmail.split('@')[0].replace(/[^a-z0-9-]/g, '');
 
     try {
+      // 0. Colaborador de una tienda (acceso propio con permisos)
+      try {
+        const collabSession = await loginCollaborator(cleanEmail, password);
+        if (collabSession) {
+          resetLoginRateLimit('client_login');
+          localStorage.setItem('zeply_client_session', JSON.stringify(collabSession));
+          navigate('/portal/dashboard');
+          return;
+        }
+      } catch (err) { /* sigue flujo dueño */ }
+
       // 1. Verificar si hay tienda registrada en localStorage con este email
       const localSession = localStorage.getItem('zeply_client_session');
       if (localSession) {

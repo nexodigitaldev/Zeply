@@ -106,9 +106,9 @@ const secciones = [
         <TablaLegal
           encabezados={['Plan', 'Precio mensual (COP)', 'Para quién es']}
           filas={[
-            ['Básico', '$21.900', 'Negocios que empiezan: catálogo con subdominio y pedidos por WhatsApp.'],
-            ['Starter', '$49.900', 'Marcas en crecimiento: más productos, dominio propio y revista digital 3D.'],
-            ['Pro VIP', '$89.900', 'Tiendas que venden en automático: checkout y pasarelas de pago en línea.'],
+            ['Básico', '$21.900', 'Negocios que empiezan: conecta tu dominio propio o usa subdominio Zeply, pedidos por WhatsApp, sin pasarela de pago.'],
+            ['Starter', '$49.900', 'Marcas en crecimiento: más productos, dominio propio y pasarela de pago en línea.'],
+            ['Pro VIP', '$89.900', 'Tiendas que venden en automático: productos ilimitados y pasarela de pago en línea.'],
           ]}
         />
         <p>

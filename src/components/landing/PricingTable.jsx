@@ -3,31 +3,20 @@ import { Link } from 'react-router-dom';
 import { Check } from 'lucide-react';
 import {
   DEFAULT_PLATFORM_PLANS,
+  calculatePlanPricing,
   fetchPlatformPlans,
   formatCOP,
 } from '../../lib/plansCatalog';
 import { captureReferralCode } from '../../lib/advisorService';
 import { C, FONT_DISPLAY, Reveal, SectionHead, wrap } from './theme';
 
-// Planes tal como el mockup aprobado: 3 tarjetas, Starter destacado con
-// etiqueta «Para crecer», Pro VIP oscuro. Precios desde el catálogo real.
+// Presentación del mockup aprobado (nombre, descripción, destacado).
+// Los BENEFICIOS salen de una sola fuente: platform_plans vía
+// fetchPlatformPlans, los mismos que ve el panel maestro.
 const MOCKUP = {
-  BASIC: {
-    name: 'Básico', desc: 'Para empezar a vender por WhatsApp.',
-    features: ['30 productos', '2 banners', 'Subdominio de Zeply', 'Pedidos por WhatsApp sin límites',
-      'Código QR estándar', '0% de comisión', 'Soporte estándar'],
-  },
-  STARTER: {
-    name: 'Starter', desc: 'Para crecer con tu propia marca.', badge: 'Para crecer',
-    features: ['100 productos', '3 banners', 'Dominio propio', 'Revista Flipbook 3D',
-      'Variantes de talla, color y stock', 'Tarifas de envío personalizadas', 'Soporte prioritario'],
-  },
-  PRO: {
-    name: 'Pro VIP', desc: 'Para vender en automático, 24/7.', dark: true,
-    features: ['Más de 200 productos, sin límite práctico', '6 banners',
-      'Checkout y pasarelas: Wompi, PSE y Nequi', 'Dominio propio', 'Rotación de WhatsApp',
-      'Analíticas de tu tienda', 'Soporte prioritario + asesor VIP 24/7'],
-  },
+  BASIC: { name: 'Básico', desc: 'Para empezar a vender por WhatsApp.' },
+  STARTER: { name: 'Starter', desc: 'Para crecer con tu propia marca.', badge: 'Para crecer' },
+  PRO: { name: 'Pro VIP', desc: 'Para vender en automático, 24/7.', dark: true },
 };
 
 export default function PricingTable() {
@@ -88,6 +77,11 @@ export default function PricingTable() {
                     </span>
                     <span style={{ fontSize: '0.88rem', fontWeight: 600, color: dark ? '#C7D2E3' : C.textoSuave }}>COP / mes</span>
                   </div>
+                  {(() => { const bi = calculatePlanPricing(plan, 'BIMONTHLY'); return bi.discountPct > 0 ? (
+                    <p style={{ margin: '-12px 0 20px', fontSize: '0.86rem', fontWeight: 700, color: dark ? '#7EE2C3' : '#0B7A5C' }}>
+                      Paga 2 meses por anticipado: {formatCOP(bi.totalCOP)} ({bi.discountPct}% OFF)
+                    </p>
+                  ) : null; })()}
                   <ul style={{ listStyle: 'none', margin: '0 0 26px', padding: 0, display: 'flex', flexDirection: 'column', gap: 12, flex: 1 }}>
                     {(m.features || plan.features || []).map((feat) => (
                       <li key={feat} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: '0.93rem', lineHeight: 1.45, color: dark ? '#E6EDF7' : '#33465E' }}>
