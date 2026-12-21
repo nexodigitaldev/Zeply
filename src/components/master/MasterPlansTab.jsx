@@ -286,9 +286,9 @@ export default function MasterPlansTab({ tenants, metrics, formatMoney, showToas
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '20px' }}>
-                  {(plan.features || []).slice(0, 5).map((feat, i) => (
-                    <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.81rem', color: '#334155', fontWeight: 600 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '9px', marginBottom: '20px' }}>
+                  {(plan.features || []).map((feat, i) => (
+                    <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '0.81rem', lineHeight: 1.45, color: '#334155', fontWeight: 600 }}>
                       <CheckCircle2 size={15} color={plan.color || '#0050f0'} style={{ flexShrink: 0 }} />
                       <span>{feat}</span>
                     </div>
