@@ -53,7 +53,7 @@ export const DEFAULT_PLATFORM_PLANS = [
     popular: true,
     sortOrder: 2,
     features: [
-      'Pasarela de pago en línea: cobra con Nequi y Bre-B (Wava)',
+      'Pasarela de pago en línea: Wompi, Mercado Pago, Bold y Wava (Nequi y Bre-B)',
       'Hasta 100 productos en catálogo',
       'Hasta 3 banners promocionales',
       'Conecta tu dominio propio (.com, .co)',
@@ -82,7 +82,7 @@ export const DEFAULT_PLATFORM_PLANS = [
     popular: false,
     sortOrder: 3,
     features: [
-      'Pasarela de pago en línea: cobra con Nequi y Bre-B (Wava)',
+      'Pasarela de pago en línea: Wompi, Mercado Pago, Bold y Wava (Nequi y Bre-B)',
       'Productos ilimitados',
       'Hasta 6 banners promocionales',
       'Conecta tu dominio propio (.com, .co)',
