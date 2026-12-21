@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import {
   sanitizeInput,
@@ -10,20 +10,52 @@ import {
   formatRemainingLockTime,
   logAuditEvent,
 } from '../lib/security';
-import { ShieldCheck, Lock, Eye, EyeOff } from 'lucide-react';
+import {
+  MASTER_ADMIN_EMAIL,
+  MASTER_CONSOLE_PATH,
+  MASTER_RECOVERY_PATH,
+  clearLegacyMasterSession,
+  isMasterUser,
+} from '../lib/masterAuth';
+import { ShieldCheck, Lock, Eye, EyeOff, CheckCircle2, Mail } from 'lucide-react';
 
-// Credenciales Maestras Protegidas para Control Central
-const MASTER_ADMIN_EMAIL = 'nexodigitaldev@gmail.com';
-const MASTER_ADMIN_PASS = 'tuiT(346XXA#HYX@';
+// La clave maestra la verifica Supabase Auth en el servidor;
+// en el código solo queda el correo autorizado (src/lib/masterAuth.js).
 
 export default function MasterLogin() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const passwordUpdated = searchParams.get('clave') === 'actualizada';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [rateLimitState, setRateLimitState] = useState(() => checkLoginRateLimit('master_login'));
+  const [successMessage, setSuccessMessage] = useState(
+    passwordUpdated ? 'Clave actualizada. Entra con tu clave nueva.' : ''
+  );
+  const [sendingRecovery, setSendingRecovery] = useState(false);
+  const [recoveryCooldown, setRecoveryCooldown] = useState(0);
+
+  useEffect(() => {
+    clearLegacyMasterSession();
+    let cancelled = false;
+    supabase.auth.getSession().then(({ data }) => {
+      if (!cancelled && isMasterUser(data?.session?.user)) {
+        navigate(MASTER_CONSOLE_PATH, { replace: true });
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [navigate]);
+
+  useEffect(() => {
+    if (recoveryCooldown <= 0) return undefined;
+    const timer = setTimeout(() => setRecoveryCooldown((v) => v - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [recoveryCooldown]);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -33,9 +65,24 @@ export default function MasterLogin() {
     return () => clearInterval(interval);
   }, []);
 
+  const registerFailedAttempt = (inputEmail) => {
+    const updatedRL = recordFailedLoginAttempt('master_login', inputEmail);
+    setRateLimitState(updatedRL);
+    if (updatedRL.blocked) {
+      setErrorMessage(
+        `Máximo de 3 intentos alcanzado. Cuenta bloqueada durante 30 minutos (${formatRemainingLockTime(updatedRL.remainingSeconds)}).`
+      );
+    } else {
+      setErrorMessage(
+        `Credenciales no autorizadas. Te quedan ${updatedRL.remainingAttempts} intento(s) antes del bloqueo de 30 minutos.`
+      );
+    }
+  };
+
   const handleLogin = async (e) => {
     e.preventDefault();
     setErrorMessage('');
+    setSuccessMessage('');
 
     const currentRL = checkLoginRateLimit('master_login');
     setRateLimitState(currentRL);
@@ -47,64 +94,72 @@ export default function MasterLogin() {
     }
 
     const inputEmail = sanitizeInput(email).toLowerCase();
-    const inputPass = password.trim();
 
     if (!isValidEmail(inputEmail)) {
       setErrorMessage('Formato de correo electrónico inválido.');
       return;
     }
 
-    setLoading(true);
-
-    // Validación estricta de credenciales
-    if (inputEmail !== MASTER_ADMIN_EMAIL.toLowerCase() || inputPass !== MASTER_ADMIN_PASS) {
-      const updatedRL = recordFailedLoginAttempt('master_login', inputEmail);
-      setRateLimitState(updatedRL);
-      if (updatedRL.blocked) {
-        setErrorMessage(
-          `Máximo de 3 intentos alcanzado. Cuenta bloqueada durante 30 minutos (${formatRemainingLockTime(updatedRL.remainingSeconds)}).`
-        );
-      } else {
-        setErrorMessage(
-          `Credenciales no autorizadas. Te quedan ${updatedRL.remainingAttempts} intento(s) antes del bloqueo de 30 minutos.`
-        );
-      }
-      setLoading(false);
+    // Solo el correo maestro puede entrar a la Consola Central.
+    if (inputEmail !== MASTER_ADMIN_EMAIL) {
+      registerFailedAttempt(inputEmail);
       return;
     }
 
-    try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email: MASTER_ADMIN_EMAIL,
-        password: MASTER_ADMIN_PASS,
-      });
-      if (error) {
-        console.warn('Supabase auth notice:', error.message);
+    setLoading(true);
+
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: MASTER_ADMIN_EMAIL,
+      password,
+    });
+
+    if (error || !isMasterUser(data?.user)) {
+      if (data?.user) {
+        await supabase.auth.signOut();
       }
-    } catch (err) {
-      console.warn('Auth fallback notice');
+      setLoading(false);
+      registerFailedAttempt(inputEmail);
+      return;
     }
 
     resetLoginRateLimit('master_login');
+    clearLegacyMasterSession();
     logAuditEvent({
       actor: MASTER_ADMIN_EMAIL,
       action: 'INICIO_SESION_CENTRAL',
-      target: '/zeply-core-v9x/console',
+      target: MASTER_CONSOLE_PATH,
       status: 'SUCCESS',
       details: 'Acceso autorizado a la Consola Central Zeply.',
     });
 
-    localStorage.setItem(
-      'zeply_master_admin_session',
-      JSON.stringify({
-        email: MASTER_ADMIN_EMAIL,
-        role: 'CORE_OWNER',
-        loginAt: new Date().toISOString(),
-      })
+    setLoading(false);
+    navigate(MASTER_CONSOLE_PATH);
+  };
+
+  const handleForgotPassword = async () => {
+    if (sendingRecovery || recoveryCooldown > 0) return;
+    setErrorMessage('');
+    setSuccessMessage('');
+    setSendingRecovery(true);
+
+    // El enlace siempre va al correo maestro fijo, nunca a otro correo.
+    const { error } = await supabase.auth.resetPasswordForEmail(
+      MASTER_ADMIN_EMAIL,
+      { redirectTo: `${window.location.origin}${MASTER_RECOVERY_PATH}` }
     );
 
-    setLoading(false);
-    navigate('/zeply-core-v9x/console');
+    setSendingRecovery(false);
+    if (error) {
+      setErrorMessage(
+        'No se pudo enviar el correo de recuperación en este momento. Espera un minuto e inténtalo de nuevo.'
+      );
+      return;
+    }
+
+    setRecoveryCooldown(60);
+    setSuccessMessage(
+      'Si el correo maestro está registrado, te llegará un enlace para poner una clave nueva. Revisa tu bandeja de entrada y también el correo no deseado.'
+    );
   };
 
   return (
@@ -134,6 +189,13 @@ export default function MasterLogin() {
                 ? `Bloqueo temporal activo (${formatRemainingLockTime(rateLimitState.remainingSeconds)} restantes)`
                 : errorMessage}
             </span>
+          </div>
+        )}
+
+        {successMessage && (
+          <div style={styles.successAlert}>
+            <CheckCircle2 size={15} style={{ flexShrink: 0 }} />
+            <span>{successMessage}</span>
           </div>
         )}
 
@@ -191,6 +253,24 @@ export default function MasterLogin() {
               : loading
               ? 'Verificando Seguridad...'
               : 'Acceder a Consola Central'}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleForgotPassword}
+            disabled={sendingRecovery || recoveryCooldown > 0}
+            style={{
+              ...styles.forgotBtn,
+              opacity: sendingRecovery || recoveryCooldown > 0 ? 0.6 : 1,
+              cursor: sendingRecovery || recoveryCooldown > 0 ? 'not-allowed' : 'pointer',
+            }}
+          >
+            <Mail size={14} />
+            {sendingRecovery
+              ? 'Enviando correo de recuperación…'
+              : recoveryCooldown > 0
+              ? `Correo enviado. Puedes pedir otro en ${recoveryCooldown} s`
+              : 'Olvidé mi clave'}
           </button>
         </form>
 
@@ -265,6 +345,33 @@ const styles = {
     marginBottom: '18px',
     textAlign: 'center',
     fontWeight: '600',
+  },
+  successAlert: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: '8px',
+    backgroundColor: '#ecfdf5',
+    border: '1px solid #a7f3d0',
+    color: '#047857',
+    padding: '10px 14px',
+    borderRadius: '10px',
+    fontSize: '12.5px',
+    marginBottom: '18px',
+    textAlign: 'center',
+    fontWeight: '600',
+  },
+  forgotBtn: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: '7px',
+    background: 'none',
+    border: 'none',
+    color: '#0050f0',
+    fontSize: '13px',
+    fontWeight: '700',
+    padding: '4px',
   },
   form: {
     display: 'flex',
