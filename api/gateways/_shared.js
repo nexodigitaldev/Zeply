@@ -148,8 +148,8 @@ export const CREDENTIAL_FIELDS = {
     { key: 'eventsSecret', label: 'Secreto de eventos', prefix: { sandbox: 'test_events_', production: 'prod_events_' } },
   ],
   mercadopago: [
-    { key: 'publicKey', label: 'Public Key', prefix: { sandbox: 'TEST-', production: 'APP_USR-' } },
-    { key: 'accessToken', label: 'Access Token', prefix: { sandbox: 'TEST-', production: 'APP_USR-' } },
+    { key: 'publicKey', label: 'Public Key', prefix: null },
+    { key: 'accessToken', label: 'Access Token', prefix: null },
     { key: 'webhookSecret', label: 'Clave secreta de webhooks', prefix: null },
   ],
   bold: [

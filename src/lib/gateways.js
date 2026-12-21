@@ -29,8 +29,8 @@ export const GATEWAY_PROVIDERS = [
     docsUrl: 'https://www.mercadopago.com.co/developers/es/docs/checkout-pro/landing',
     dashboardUrl: 'https://www.mercadopago.com.co/developers/panel/app',
     fields: [
-      { key: 'publicKey', label: 'Public Key', hint: 'TEST-… en pruebas, APP_USR-… en producción' },
-      { key: 'accessToken', label: 'Access Token', hint: 'TEST-… / APP_USR-…', secret: true },
+      { key: 'publicKey', label: 'Public Key', hint: 'La del ambiente elegido en tu panel de Mercado Pago' },
+      { key: 'accessToken', label: 'Access Token', hint: 'Cópialo del mismo ambiente: Prueba o Producción', secret: true },
       { key: 'webhookSecret', label: 'Clave secreta de webhooks', hint: 'La que muestra Mercado Pago al configurar notificaciones', secret: true },
     ],
     instructions: 'En developers/panel crea tu aplicación, copia Public Key y Access Token del ambiente elegido y en Webhooks pega la URL de Zeply activando el evento de pagos; copia la clave secreta que te muestra.',
@@ -44,7 +44,7 @@ export const GATEWAY_PROVIDERS = [
       { key: 'identityKey', label: 'Llave de identidad', hint: 'La llave pública de tu comercio Bold' },
       { key: 'secretKey', label: 'Llave secreta', hint: 'Nunca la compartas por chat', secret: true },
     ],
-    instructions: 'En tu panel Bold, en la sección de integraciones/API, copia la llave de identidad y la llave secreta del ambiente elegido y registra la URL de webhook de Zeply para notificaciones.',
+    instructions: 'En bold.co entra a Integraciones → Llaves de integración → Botón de pagos y copia la llave de identidad y la secreta del ambiente elegido. Luego en Integraciones → Webhooks registra la URL de Zeply.',
   },
 ];
 
