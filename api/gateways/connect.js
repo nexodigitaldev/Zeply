@@ -1,7 +1,7 @@
 import {
   PROVIDERS, encryptJson, getTenantById, hintOf, isMissingSchema,
-  ownerMatches, planHasGateway, publicGateway, serverReady,
-  supabaseRest, validateCredentials,
+  ownerMatches, planHasGateway, platformGatewayEnabled, publicGateway,
+  serverReady, supabaseRest, validateCredentials,
 } from './_shared.js';
 
 // Conecta/pausa/desconecta una pasarela de una tienda.
@@ -27,6 +27,16 @@ export default async function handler(req, res) {
         ? 'Solo el correo dueño de la tienda puede conectar pasarelas. Entra con el correo con el que registraste tu tienda.'
         : 'Tu tienda no tiene correo dueño registrado. Escríbenos a soporte para registrarlo antes de conectar pasarelas.',
     });
+  }
+
+  // Interruptor maestro: deshabilitada no se conecta ni se reactiva.
+  // Pausar/desconectar sí se permite siempre.
+  if (action !== 'pause' && action !== 'disconnect') {
+    if (!(await platformGatewayEnabled(provider))) {
+      return res.status(403).json({
+        message: 'Esta pasarela está deshabilitada por Zeply por ahora. Tus credenciales y tu conexión se conservan; cuando Zeply la rehabilite podrás usarla de nuevo.',
+      });
+    }
   }
 
   const now = new Date().toISOString();

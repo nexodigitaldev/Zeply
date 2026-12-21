@@ -1,7 +1,8 @@
 import crypto from 'node:crypto';
 import {
   PROVIDERS, decryptJson, getGateway, getTenantBySlug, isMissingSchema,
-  planHasGateway, serverReady, sha256Hex, siteOrigin, supabaseRest,
+  planHasGateway, platformGatewayEnabled, serverReady, sha256Hex,
+  siteOrigin, supabaseRest,
 } from './_shared.js';
 
 // Crea el cobro en servidor: el total se recalcula aquí desde los ítems,
@@ -11,6 +12,9 @@ export default async function handler(req, res) {
   if (!serverReady()) return res.status(503).json({ message: 'Pagos en línea no disponibles por ahora.' });
   const { slug, provider, items, customer, shippingCop, discountCop } = req.body || {};
   if (!PROVIDERS.includes(provider)) return res.status(400).json({ message: 'Pasarela no soportada.' });
+  if (!(await platformGatewayEnabled(provider))) {
+    return res.status(403).json({ message: 'Esta pasarela está deshabilitada por Zeply por ahora. Pide por WhatsApp.' });
+  }
 
   const tenant = await getTenantBySlug(slug);
   if (!tenant) return res.status(404).json({ message: 'Tienda no encontrada.' });

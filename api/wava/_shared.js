@@ -44,6 +44,19 @@ export function verifySignature(rawBody, signature) {
   return crypto.timingSafeEqual(Buffer.from(given), Buffer.from(expected));
 }
 
+// Interruptor maestro de Wava (platform_gateways). Si la tabla aún no
+// existe o falta configuración, se considera habilitada.
+export async function wavaPlatformEnabled() {
+  if (!supabaseUrl() || !process.env.SUPABASE_SERVICE_ROLE_KEY) return true;
+  try {
+    const r = await supabaseRest('platform_gateways?provider=eq.wava&select=enabled&limit=1');
+    if (!r.ok || !Array.isArray(r.data) || !r.data.length) return true;
+    return r.data[0].enabled !== false;
+  } catch {
+    return true;
+  }
+}
+
 export async function supabaseRest(path, { method = 'GET', body, prefer } = {}) {
   const res = await fetch(`${supabaseUrl()}/rest/v1/${path}`, {
     method,

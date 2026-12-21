@@ -93,6 +93,30 @@ export async function getTenantBySlug(slug) {
   return r.ok && Array.isArray(r.data) ? r.data[0] || null : null;
 }
 
+// Interruptor maestro por pasarela (platform_gateways). Si la tabla aún
+// no existe o no hay fila, la pasarela se considera habilitada.
+export async function platformGatewayEnabled(provider) {
+  try {
+    const r = await supabaseRest(
+      `platform_gateways?provider=eq.${encodeURIComponent(provider)}&select=enabled&limit=1`
+    );
+    if (!r.ok || !Array.isArray(r.data) || !r.data.length) return true;
+    return r.data[0].enabled !== false;
+  } catch {
+    return true;
+  }
+}
+
+export async function disabledPlatformGateways() {
+  try {
+    const r = await supabaseRest('platform_gateways?enabled=eq.false&select=provider');
+    if (!r.ok || !Array.isArray(r.data)) return new Set();
+    return new Set(r.data.map((row) => row.provider));
+  } catch {
+    return new Set();
+  }
+}
+
 export function planHasGateway(plan) {
   return GATEWAY_PLANS.includes(String(plan || '').toUpperCase());
 }

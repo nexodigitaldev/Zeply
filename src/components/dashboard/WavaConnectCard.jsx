@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Link2 } from 'lucide-react';
 import { fetchWavaStoreForTenant, requestWavaConnectUrl } from '../../lib/wavaPartner';
 
-export default function WavaConnectCard({ store, primaryColor = '#0050f0', showToast }) {
+export default function WavaConnectCard({ store, primaryColor = '#0050f0', showToast, platformEnabled = true }) {
   const [wavaStore, setWavaStore] = useState(null);
   const [pendingMessage, setPendingMessage] = useState('');
   const [busy, setBusy] = useState(false);
@@ -52,13 +52,25 @@ export default function WavaConnectCard({ store, primaryColor = '#0050f0', showT
         )}
       </div>
 
+      {!platformEnabled && (
+        <div style={{ backgroundColor: '#fef2f2', border: '1px solid #fecaca', borderRadius: '12px', padding: '12px 14px', display: 'flex', gap: '9px', color: '#991b1b', fontSize: '0.86rem', marginBottom: '16px', maxWidth: '700px' }}>
+          <AlertTriangle size={17} style={{ flexShrink: 0, marginTop: '1px' }} />
+          <span>
+            <strong>Esta pasarela está deshabilitada por Zeply por ahora.</strong>{' '}
+            {connected
+              ? 'Tu conexión se conserva, pero tu tienda no puede cobrar con Wava hasta que Zeply la rehabilite.'
+              : 'No puedes conectarla por ahora. Tu tienda sigue vendiendo por WhatsApp y con las demás pasarelas habilitadas.'}
+          </span>
+        </div>
+      )}
+
       <p style={{ fontSize: '0.88rem', color: '#64748b', margin: '0 0 18px', maxWidth: '700px', lineHeight: 1.55 }}>
         Conecta tu propia cuenta de Wava para cobrar a tus clientes por <strong>Nequi</strong> y{' '}
         <strong>Bre-B</strong> directo a tu cuenta, sin pegar credenciales: solo completas el registro
         en Wava y tu tienda queda vinculada automáticamente.
       </p>
 
-      {connected ? (
+      {!platformEnabled ? null : connected ? (
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#15803d', fontWeight: 800, fontSize: '0.9rem' }}>
           <CheckCircle2 size={18} />
           Tu tienda ya cobra por Nequi y Bre-B con Wava
