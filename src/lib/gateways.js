@@ -67,8 +67,9 @@ ALTER TABLE public.platform_gateways ENABLE ROW LEVEL SECURITY;
 
 REVOKE ALL ON public.platform_gateways FROM anon, authenticated;
 GRANT SELECT (provider, enabled, updated_at) ON public.platform_gateways TO anon, authenticated;
-GRANT INSERT (provider, enabled, updated_at) ON public.platform_gateways TO authenticated;
-GRANT UPDATE (enabled, updated_at) ON public.platform_gateways TO authenticated;
+-- El upsert del panel actualiza también la columna provider: el permiso debe
+-- ser de tabla completa. La escritura sigue restringida por RLS al maestro.
+GRANT INSERT, UPDATE ON public.platform_gateways TO authenticated;
 
 DROP POLICY IF EXISTS "platform_gateways_select_public" ON public.platform_gateways;
 CREATE POLICY "platform_gateways_select_public" ON public.platform_gateways
@@ -192,6 +193,23 @@ export async function fetchPlatformGateways() {
   return { states, missingSchema: false, error: null };
 }
 
+// Nunca mostrar el error crudo de Supabase (viene en inglés): se traduce a
+// un mensaje claro en español para el panel maestro.
+function friendlyGatewayError(error) {
+  if (!error) return null;
+  const msg = `${error.code || ''} ${error.message || ''}`;
+  if (/permission denied|row-level security|42501|not authorized|unauthorized/i.test(msg)) {
+    return 'No tienes permiso para cambiar esta pasarela. Entra con el correo maestro de Zeply e inténtalo de nuevo.';
+  }
+  if (/jwt|token|session|auth/i.test(msg)) {
+    return 'Tu sesión venció. Cierra sesión, entra de nuevo con el correo maestro de Zeply e inténtalo otra vez.';
+  }
+  if (/fetch|network|failed to/i.test(msg)) {
+    return 'No hubo conexión con la base de datos. Revisa tu internet e inténtalo de nuevo.';
+  }
+  return 'No se pudo guardar el cambio en la base de datos. Inténtalo de nuevo en unos segundos.';
+}
+
 export async function setPlatformGatewayEnabled(provider, enabled) {
   const { error } = await supabase
     .from('platform_gateways')
@@ -199,7 +217,7 @@ export async function setPlatformGatewayEnabled(provider, enabled) {
       { provider, enabled, updated_at: new Date().toISOString() },
       { onConflict: 'provider' }
     );
-  return { ok: !error, missingSchema: error ? isMissing(error) : false, error: error?.message || null };
+  return { ok: !error, missingSchema: error ? isMissing(error) : false, error: friendlyGatewayError(error) };
 }
 
 // Panel maestro: estado por tienda/pasarela sin credenciales.
@@ -217,7 +235,7 @@ export async function setGatewayStatus(id, status) {
     .from('store_gateways')
     .update({ status, updated_at: new Date().toISOString() })
     .eq('id', id);
-  return { ok: !error, error: error?.message || null };
+  return { ok: !error, error: friendlyGatewayError(error) };
 }
 
 export async function fetchStoreGateways(tenantId) {
