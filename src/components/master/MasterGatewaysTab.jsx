@@ -416,7 +416,7 @@ export default function MasterGatewaysTab({ tenants = [], showToast, initialProv
                 boxShadow: selected ? '0 8px 22px rgba(0,80,240,0.14)' : 'none',
               }}
             >
-              <img src={provider.logo} alt={provider.name} style={{ height: '22px', maxWidth: '110px', objectFit: 'contain' }} />
+              <img src={provider.logo} alt={provider.name} style={{ height: `${Math.round(22 * (provider.logoHeight || 24) / 24)}px`, maxWidth: '120px', objectFit: 'contain' }} />
               <span style={{ fontWeight: 900, color: '#0b1528', fontSize: '0.88rem' }}>{provider.name}</span>
               <span style={{ backgroundColor: '#eff6ff', color: '#0050f0', fontWeight: 800, fontSize: '0.72rem', padding: '3px 8px', borderRadius: '999px' }}>
                 {connectedCount(provider.id)} en producción

@@ -97,7 +97,7 @@ export default function CheckoutGateways({ store, cart, customerInfo, shippingCo
                 display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px',
               }}
             >
-              <img src={provider.logo} alt={provider.name} style={{ height: '20px', maxWidth: '100px', objectFit: 'contain' }} />
+              <img src={provider.logo} alt={provider.name} style={{ height: `${Math.round(20 * (provider.logoHeight || 24) / 24)}px`, maxWidth: '115px', objectFit: 'contain' }} />
               <span>{busy === providerId ? 'Abriendo pasarela...' : `Pagar con ${provider.name}`}</span>
               {environment === 'sandbox' && (
                 <span style={{ backgroundColor: '#fef3c7', color: '#b45309', fontSize: '0.68rem', fontWeight: 900, padding: '2px 8px', borderRadius: '999px' }}>
