@@ -13,6 +13,7 @@ import MasterPlansTab from '../components/master/MasterPlansTab';
 import MasterBillingTab from '../components/master/MasterBillingTab';
 import MasterReportsTab from '../components/master/MasterReportsTab';
 import MasterGatewaysTab from '../components/master/MasterGatewaysTab';
+import MasterNotifications from '../components/master/MasterNotifications';
 import MasterStoresTab from '../components/master/MasterStoresTab';
 import MasterAdvisorsTab from '../components/master/MasterAdvisorsTab';
 import {
@@ -43,7 +44,6 @@ import {
   Search,
   Menu,
   RefreshCw,
-  Bell,
 } from 'lucide-react';
 
 const ALL_NICHES = [
@@ -454,17 +454,7 @@ export default function MasterDashboard() {
               </div>
             )}
 
-            <button
-              type="button"
-              onClick={() => setActiveTab('audit')}
-              style={{ position: 'relative', border: '1px solid #e2e8f0', backgroundColor: '#ffffff', borderRadius: '10px', padding: '8px', cursor: 'pointer', display: 'flex' }}
-              title="Alertas de Auditoría"
-            >
-              <Bell size={17} color="#475569" />
-              <span style={{ position: 'absolute', top: '-4px', right: '-4px', backgroundColor: '#ef4444', color: '#fff', fontSize: '0.62rem', fontWeight: 900, width: '16px', height: '16px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                {auditLogs.length}
-              </span>
-            </button>
+            <MasterNotifications tenants={tenants} formatMoney={formatMoney} setActiveTab={setActiveTab} isMobile={isMobile} />
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '9px' }}>
               <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: 'linear-gradient(135deg, #0050f0 0%, #008be5 100%)', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '0.84rem' }}>
