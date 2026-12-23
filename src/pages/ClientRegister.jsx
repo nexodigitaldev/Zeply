@@ -20,6 +20,7 @@ import {
   processTenantSubscriptionEvent,
 } from '../lib/advisorService';
 import { DEFAULT_PLATFORM_PLANS, calculatePlanPricing, fetchPlatformPlans, formatCOP } from '../lib/plansCatalog';
+import { DEFAULT_PLATFORM_SETTINGS, fetchPlatformSettings } from '../lib/platformSettings';
 
 const COUNTRY_OPTIONS = [
   { code: 'CO', name: 'Colombia 🇨🇴', country: 'Colombia', currency: 'COP', symbol: '$', prefix: '+57' },
@@ -51,6 +52,7 @@ export default function ClientRegister() {
   const [startMode, setStartMode] = useState(cicloParam !== 'MONTHLY' ? 'PAID' : 'TRIAL');
   const [billingCycle, setBillingCycle] = useState(cicloParam);
   const [plansCatalog, setPlansCatalog] = useState(DEFAULT_PLATFORM_PLANS);
+  const [trialDays, setTrialDays] = useState(DEFAULT_PLATFORM_SETTINGS.trialDays);
 
   useEffect(() => {
     const code = refParam ? refParam.trim().toUpperCase() : captureReferralCode();
@@ -62,6 +64,11 @@ export default function ClientRegister() {
     }
     fetchPlatformPlans().then(({ plans }) => {
       if (plans?.length) setPlansCatalog(plans);
+    });
+    // Días de prueba definidos por el maestro en Configuración (Supabase).
+    // Si la tabla aún no existe, quedan los 7 días por defecto.
+    fetchPlatformSettings().then(({ settings }) => {
+      if (settings?.trialDays) setTrialDays(settings.trialDays);
     });
   }, [refParam]);
 
@@ -164,7 +171,7 @@ export default function ClientRegister() {
       owner_email: formData.email,
       billing_cycle: billingCycle,
       plan_price_paid: pricingSummary.totalCOP || 0,
-      trial_ends_at: new Date(Date.now() + 7 * 86400000).toISOString(),
+      trial_ends_at: new Date(Date.now() + trialDays * 86400000).toISOString(),
       catalog_title: `Catálogo Oficial • ${formData.storeName}`,
       catalog_description: 'Haz tu pedido directo con envío nacional y pago contraentrega en WhatsApp.',
     };
@@ -536,7 +543,7 @@ export default function ClientRegister() {
             >
               <Sparkles size={14} color="#0B7A5C" />
               <span style={{ fontSize: '0.76rem', fontWeight: 800, color: '#0B7A5C' }}>
-                7 días gratis · Sin tarjeta · 0% comisión
+                {trialDays} días gratis · Sin tarjeta · 0% comisión
               </span>
             </div>
           </div>
@@ -820,7 +827,7 @@ export default function ClientRegister() {
                     cursor: 'pointer',
                   }}
                 >
-                  7 días Prueba Gratis
+                  {trialDays} días Prueba Gratis
                 </button>
                 <button
                   type="button"

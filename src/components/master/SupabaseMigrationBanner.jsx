@@ -5,11 +5,11 @@ import {
   SUPABASE_SQL_EDITOR_URL,
 } from '../../lib/advisorsMigrationSql';
 
-export default function SupabaseMigrationBanner({ onRetry, showToast, compact = false }) {
+export default function SupabaseMigrationBanner({ onRetry, showToast, compact = false, sql = ADVISORS_MIGRATION_SQL, title = 'Falta activar las tablas nuevas en tu base de datos Supabase:' }) {
   const [copied, setCopied] = useState(false);
 
   const handleCopySql = () => {
-    navigator.clipboard?.writeText(ADVISORS_MIGRATION_SQL);
+    navigator.clipboard?.writeText(sql);
     setCopied(true);
     showToast?.('SQL copiado. Pégalo en Supabase SQL Editor y presiona Run.');
     setTimeout(() => setCopied(false), 2500);
@@ -32,7 +32,7 @@ export default function SupabaseMigrationBanner({ onRetry, showToast, compact = 
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', color: '#92400e', fontSize: '0.82rem', maxWidth: '680px' }}>
         <AlertTriangle size={18} style={{ flexShrink: 0, marginTop: '2px' }} />
         <div>
-          <strong>Falta activar las tablas nuevas en tu base de datos Supabase:</strong>{' '}
+          <strong>{title}</strong>{' '}
           Haz clic en <strong>Copiar SQL</strong>, ábrelo en tu <strong>Supabase SQL Editor</strong>, pega y presiona{' '}
           <strong>Run</strong>. Luego pulsa <strong>Verificar Conexión</strong>.
         </div>

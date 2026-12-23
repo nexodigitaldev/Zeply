@@ -20,9 +20,14 @@ import {
   MasterSidebarContent,
   MasterUsersTab,
   MasterAuditTab,
-  MasterSettingsTab,
   MasterSupportTab,
 } from '../components/master/MasterSystemTabs';
+import MasterSettingsTab from '../components/master/MasterSettingsTab';
+import {
+  DEFAULT_PLATFORM_SETTINGS,
+  fetchPlatformSettings,
+  savePlatformSettings,
+} from '../lib/platformSettings';
 import {
   fetchAdvisorsWithStats,
   getCurrentPeriodMonth,
@@ -103,25 +108,33 @@ export default function MasterDashboard() {
   // Auditoría y Configuración Global
   const [auditLogs, setAuditLogs] = useState(() => getAuditLogs());
   const [auditFilter, setAuditFilter] = useState('ALL');
+  // Configuración global: vive en Supabase (platform_settings). El
+  // localStorage solo es caché/fallback honesto mientras la tabla no exista.
   const [systemSettings, setSystemSettings] = useState(() => {
     try {
-      const saved = localStorage.getItem('zeply_global_settings');
-      if (saved) return JSON.parse(saved);
+      const saved = JSON.parse(localStorage.getItem('zeply_global_settings') || 'null');
+      if (saved) {
+        return {
+          platformName: saved.platformName || DEFAULT_PLATFORM_SETTINGS.platformName,
+          supportWhatsapp: saved.supportWhatsapp || DEFAULT_PLATFORM_SETTINGS.supportWhatsapp,
+          trialDays: Number(saved.trialDays) || DEFAULT_PLATFORM_SETTINGS.trialDays,
+        };
+      }
     } catch {
       // ignore
     }
-    return {
-      platformName: 'Zeply',
-      supportWhatsapp: '3184804720',
-      basicPriceCOP: 21900,
-      starterPriceCOP: 49900,
-      proPriceCOP: 89900,
-      trialDays: 7,
-      maintenanceMode: false,
-      allowRegistrations: true,
-      strictRateLimit: true,
-    };
+    return { ...DEFAULT_PLATFORM_SETTINGS };
   });
+  const [settingsState, setSettingsState] = useState({
+    loading: true,
+    missingSchema: false,
+    error: null,
+    saveError: null,
+    updatedAt: null,
+    source: 'local',
+    savedSettings: null,
+  });
+  const [savingSettings, setSavingSettings] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
 
   const showToast = (msg) => {
@@ -137,7 +150,34 @@ export default function MasterDashboard() {
 
   useEffect(() => {
     loadPlatformData();
+    loadPlatformSettings();
   }, []);
+
+  const loadPlatformSettings = async () => {
+    setSettingsState((prev) => ({ ...prev, loading: true }));
+    const res = await fetchPlatformSettings();
+    if (res.source === 'supabase') {
+      setSystemSettings(res.settings);
+      try { localStorage.setItem('zeply_global_settings', JSON.stringify(res.settings)); } catch { /* ignore */ }
+      setSettingsState({
+        loading: false, missingSchema: false, error: null, saveError: null,
+        updatedAt: res.updatedAt, source: 'supabase', savedSettings: res.settings,
+      });
+    } else {
+      // Tabla aún no activada o sin conexión: se conservan los valores de
+      // este navegador y se avisa con honestidad en la pestaña.
+      setSettingsState((prev) => ({
+        loading: false,
+        missingSchema: res.missingSchema,
+        error: res.error,
+        saveError: null,
+        updatedAt: null,
+        source: 'local',
+        savedSettings: prev.savedSettings,
+      }));
+    }
+    return res;
+  };
 
   const reloadAdvisors = async (periodMonth = getCurrentPeriodMonth()) => {
     const res = await fetchAdvisorsWithStats(periodMonth);
@@ -330,20 +370,34 @@ export default function MasterDashboard() {
     showToast(`Tienda ${nextStatus === 'ACTIVE' ? 'reactivada' : 'suspendida'}.`);
   };
 
-  const handleSaveSettings = (e) => {
+  const handleSaveSettings = async (e) => {
     e.preventDefault();
-    const cleaned = sanitizeObject(systemSettings);
-    localStorage.setItem('zeply_global_settings', JSON.stringify(cleaned));
+    if (savingSettings) return;
+    setSavingSettings(true);
+    setSettingsState((prev) => ({ ...prev, saveError: null }));
+    const res = await savePlatformSettings(systemSettings);
+    setSavingSettings(false);
+    if (!res.ok) {
+      setSettingsState((prev) => ({ ...prev, missingSchema: res.missingSchema || prev.missingSchema, saveError: res.error }));
+      showToast(res.error);
+      return;
+    }
+    setSystemSettings(res.settings);
+    try { localStorage.setItem('zeply_global_settings', JSON.stringify(res.settings)); } catch { /* ignore */ }
+    setSettingsState({
+      loading: false, missingSchema: false, error: null, saveError: null,
+      updatedAt: res.updatedAt, source: 'supabase', savedSettings: res.settings,
+    });
     setAuditLogs(
       logAuditEvent({
         actor: 'Otto Donado',
         action: 'ACTUALIZACION_CONFIG_GLOBAL',
         target: 'Sistema Zeply',
         status: 'SUCCESS',
-        details: `Parámetros globales guardados (${cleaned.trialDays} días de prueba).`,
+        details: `Configuración guardada en Supabase (${res.settings.trialDays} días de prueba).`,
       })
     );
-    showToast('Configuración global guardada y auditada.');
+    showToast('Configuración guardada en la base de datos.');
   };
 
   const handleLogout = async () => {
@@ -565,8 +619,13 @@ export default function MasterDashboard() {
               systemSettings={systemSettings}
               setSystemSettings={setSystemSettings}
               handleSaveSettings={handleSaveSettings}
+              savingSettings={savingSettings}
+              settingsState={settingsState}
+              onRetrySettings={loadPlatformSettings}
+              showToast={showToast}
               isSupabaseLive={isSupabaseLive}
-              supabaseError={supabaseError}
+              tenantsCount={tenants.length}
+              advisorsCount={advisorsState.advisors.length}
             />
           )}
 
