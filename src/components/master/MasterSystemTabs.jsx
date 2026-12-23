@@ -213,48 +213,6 @@ export function MasterAuditTab({ auditLogs, auditFilter, setAuditFilter }) {
   );
 }
 
-export function MasterSettingsTab({
-  isMobile,
-  systemSettings,
-  setSystemSettings,
-  handleSaveSettings,
-  isSupabaseLive,
-  supabaseError,
-}) {
-  return (
-    <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1.4fr 1fr', gap: '20px', alignItems: 'start' }}>
-      <form onSubmit={handleSaveSettings} style={{ backgroundColor: '#ffffff', borderRadius: '18px', padding: '24px', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: '18px' }}>
-        <h3 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#0b1528', margin: 0 }}>Parámetros Globales de Zeply</h3>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '14px' }}>
-          <div>
-            <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '5px' }}>Nombre del Software</label>
-            <input type="text" value={systemSettings.platformName} onChange={(e) => setSystemSettings({ ...systemSettings, platformName: e.target.value })} style={{ width: '100%', padding: '10px 12px', borderRadius: '9px', border: '1px solid #cbd5e1', fontSize: '0.88rem', boxSizing: 'border-box' }} />
-          </div>
-          <div>
-            <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '5px' }}>WhatsApp Soporte Central</label>
-            <input type="text" value={systemSettings.supportWhatsapp} onChange={(e) => setSystemSettings({ ...systemSettings, supportWhatsapp: e.target.value })} style={{ width: '100%', padding: '10px 12px', borderRadius: '9px', border: '1px solid #cbd5e1', fontSize: '0.88rem', boxSizing: 'border-box' }} />
-          </div>
-          <div>
-            <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '5px' }}>Días de Prueba Gratis</label>
-            <input type="number" value={systemSettings.trialDays} onChange={(e) => setSystemSettings({ ...systemSettings, trialDays: Number(e.target.value) })} style={{ width: '100%', padding: '10px 12px', borderRadius: '9px', border: '1px solid #cbd5e1', fontSize: '0.88rem', boxSizing: 'border-box' }} />
-          </div>
-        </div>
-        <button type="submit" style={{ alignSelf: 'flex-start', padding: '11px 22px', borderRadius: '10px', background: 'linear-gradient(90deg, #0050f0 0%, #008be5 100%)', color: '#ffffff', border: 'none', fontWeight: 800, fontSize: '0.88rem', cursor: 'pointer' }}>
-          Guardar Configuración Global
-        </button>
-      </form>
-
-      <div style={{ backgroundColor: '#ffffff', borderRadius: '18px', padding: '24px', border: '1px solid #e2e8f0', fontSize: '0.84rem', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-        <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#0b1528', margin: 0 }}>Infraestructura & Base de Datos</h3>
-        <div>Estado Supabase: <strong style={{ color: isSupabaseLive ? '#16a34a' : '#dc2626' }}>{isSupabaseLive ? '● Conectado' : '● Desconectado'}</strong></div>
-        {supabaseError && <div style={{ color: '#dc2626', fontSize: '0.76rem' }}>Error: {supabaseError}</div>}
-        <div>Aislamiento Multi-Tenant: <strong>RLS Activo</strong></div>
-        <div>Ruta Protegida: <code style={{ backgroundColor: '#f1f5f9', padding: '2px 6px', borderRadius: '4px' }}>/zeply-core-v9x</code></div>
-      </div>
-    </div>
-  );
-}
-
 export function MasterSupportTab({ supportWhatsapp }) {
   return (
     <div style={{ backgroundColor: '#ffffff', borderRadius: '18px', padding: '28px', border: '1px solid #e2e8f0', maxWidth: '640px' }}>

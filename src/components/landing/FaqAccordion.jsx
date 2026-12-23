@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Check, Plus } from 'lucide-react';
 import { C, FONT_DISPLAY, Reveal, WhatsAppIcon, wrap } from './theme';
+import { DEFAULT_PLATFORM_SETTINGS, fetchPlatformSettings } from '../../lib/platformSettings';
 
 const FAQS = [
   {
@@ -36,6 +37,13 @@ const FAQS = [
 // acordeón numerado 01–06 a la derecha, con líneas finas. Nada centrado.
 export default function FaqAccordion() {
   const [open, setOpen] = useState(0);
+  // WhatsApp de soporte definido por el maestro en Configuración (Supabase).
+  const [supportWhatsapp, setSupportWhatsapp] = useState(DEFAULT_PLATFORM_SETTINGS.supportWhatsapp);
+  useEffect(() => {
+    fetchPlatformSettings().then(({ settings }) => {
+      if (settings?.supportWhatsapp) setSupportWhatsapp(settings.supportWhatsapp);
+    });
+  }, []);
   const reduce = useReducedMotion();
 
   return (
@@ -64,7 +72,7 @@ export default function FaqAccordion() {
                 Escríbenos por WhatsApp y te respondemos como personas, no con un robot.
               </p>
               <a
-                href="https://wa.me/573184804720?text=Hola%2C%20tengo%20una%20duda%20sobre%20Zeply"
+                href={`https://wa.me/57${supportWhatsapp}?text=Hola%2C%20tengo%20una%20duda%20sobre%20Zeply`}
                 target="_blank" rel="noreferrer"
                 style={{
                   backgroundColor: C.whatsapp, color: '#06351B', textDecoration: 'none',
