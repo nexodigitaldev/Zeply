@@ -36,7 +36,7 @@ export const GATEWAY_PROVIDERS = [
     instructions: 'En developers/panel crea tu aplicación, copia Public Key y Access Token del ambiente elegido y en Webhooks pega la URL de Zeply activando el evento de pagos; copia la clave secreta que te muestra.',
   },
   {
-    id: 'bold', name: 'Bold', logo: '/pagos/bold.svg', logoHeight: 34,
+    id: 'bold', name: 'Bold', logo: '/pagos/bold.svg', logoHeight: 46,
     tagline: 'Tarjetas, PSE, Nequi y Bre-B con botón de pagos',
     docsUrl: 'https://developers.bold.co/boton-de-pagos',
     dashboardUrl: 'https://bold.co',
