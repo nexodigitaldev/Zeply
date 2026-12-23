@@ -410,8 +410,9 @@ export default function MasterGatewaysTab({ tenants = [], showToast, initialProv
               type="button"
               onClick={() => setActive(provider.id)}
               style={{
-                display: 'flex', alignItems: 'center', gap: '10px', padding: '12px 16px',
-                borderRadius: '14px', cursor: 'pointer', backgroundColor: '#ffffff',
+                display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '10px', padding: '12px 16px',
+                flex: '1 1 240px', minWidth: '230px', minHeight: '76px', boxSizing: 'border-box',
+                borderRadius: '14px', cursor: 'pointer', backgroundColor: '#ffffff', textAlign: 'left',
                 border: selected ? '2px solid #0050f0' : '1px solid #e2e8f0',
                 boxShadow: selected ? '0 8px 22px rgba(0,80,240,0.14)' : 'none',
               }}
@@ -432,7 +433,7 @@ export default function MasterGatewaysTab({ tenants = [], showToast, initialProv
           );
         })}
         <button type="button" onClick={load} title="Actualizar"
-          style={{ border: '1px solid #e2e8f0', backgroundColor: '#fff', borderRadius: '12px', padding: '0 14px', cursor: 'pointer', display: 'flex', alignItems: 'center', color: '#475569' }}>
+          style={{ border: '1px solid #e2e8f0', backgroundColor: '#fff', borderRadius: '12px', padding: '0 14px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#475569', flex: '0 0 48px', minHeight: '76px', boxSizing: 'border-box' }}>
           <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
         </button>
       </div>
