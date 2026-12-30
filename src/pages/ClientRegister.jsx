@@ -21,6 +21,7 @@ import {
 } from '../lib/advisorService';
 import { DEFAULT_PLATFORM_PLANS, calculatePlanPricing, fetchPlatformPlans, formatCOP } from '../lib/plansCatalog';
 import { DEFAULT_PLATFORM_SETTINGS, fetchPlatformSettings } from '../lib/platformSettings';
+import { resolveDefaultTemplate, buildSampleProducts, normalizeNiche } from '../lib/nicheTemplates';
 
 const COUNTRY_OPTIONS = [
   { code: 'CO', name: 'Colombia 🇨🇴', country: 'Colombia', currency: 'COP', symbol: '$', prefix: '+57' },
@@ -140,12 +141,27 @@ export default function ClientRegister() {
       .replace(/[\s_-]+/g, '-')
       .replace(/^-+|-+$/g, '') || `tienda-${Date.now()}`;
 
-    const selectedNiche = formData.niche || 'ropa';
+    const selectedNiche = normalizeNiche(formData.niche || 'ropa');
+    const productTypes = selectedProductType.length ? selectedProductType : ['physical'];
 
-    let defaultTheme = 'toluca';
-    if (selectedNiche === 'joyeria') defaultTheme = 'jewelry-luxury';
-    if (selectedNiche === 'ropa' || selectedNiche === 'calzado') defaultTheme = 'clothing-and-shoes';
-    if (selectedNiche === 'perfumeria' || selectedNiche === 'perfumes') defaultTheme = 'fragrance-noir';
+    // Plantilla por defecto según tipo(s) + nicho (ver src/lib/nicheTemplates.js).
+    // selected_theme guarda el tema base que ya entienden Temas y StoreFront;
+    // el id de plantilla y el tipo de productos van en settings/product_types.
+    const defaultTemplate = resolveDefaultTemplate(selectedNiche, productTypes);
+    const defaultTheme = defaultTemplate.baseThemeId;
+    const storeSettings = {
+      niche: selectedNiche,
+      product_types: productTypes,
+      template_id: defaultTemplate.id,
+      theme_id: defaultTheme,
+      channels: selectedChannels,
+      selling_stage: selectedCurrentSelling,
+    };
+    const catalogDescription = productTypes.every((t) => t === 'digital' || t === 'services')
+      ? (productTypes.includes('services')
+          ? 'Conoce nuestros servicios y agenda tu cita por WhatsApp.'
+          : 'Compra en línea y recibe tu producto digital.')
+      : 'Haz tu pedido directo con envío nacional y pago contraentrega en WhatsApp.';
 
     const isImmediatePaid = startMode === 'PAID';
     const effectivePlan = isImmediatePaid ? (formData.plan === 'FREE_TRIAL' ? 'STARTER' : formData.plan) : 'FREE_TRIAL';
@@ -162,7 +178,11 @@ export default function ClientRegister() {
       whatsapp: formData.whatsapp || '573124567890',
       currency: formData.currency || 'COP',
       currency_symbol: formData.currencySymbol || '$',
-      primary_color: '#0647E8',
+      primary_color: defaultTemplate.palette.primary,
+      accent_color: defaultTemplate.palette.accent,
+      font_family: defaultTemplate.typography.heading,
+      product_types: productTypes,
+      settings: storeSettings,
       status: isImmediatePaid ? 'ACTIVE' : 'TRIAL',
       plan: effectivePlan,
       advisor_id: linkedAdvisor?.id || null,
@@ -173,43 +193,46 @@ export default function ClientRegister() {
       plan_price_paid: pricingSummary.totalCOP || 0,
       trial_ends_at: new Date(Date.now() + trialDays * 86400000).toISOString(),
       catalog_title: `Catálogo Oficial • ${formData.storeName}`,
-      catalog_description: 'Haz tu pedido directo con envío nacional y pago contraentrega en WhatsApp.',
+      catalog_description: catalogDescription,
     };
 
     let tenantId = `tenant-${Date.now()}`;
     let createdTenantRow = null;
 
     try {
-      const { data: dbData, error: insertErr } = await supabase
-        .from('tenants')
-        .insert([newTenant])
-        .select()
-        .single();
-
-      if (dbData) {
-        tenantId = dbData.id;
-        createdTenantRow = dbData;
-      } else if (insertErr) {
-        const legacyTenant = {
-          name: newTenant.name,
-          slug: newTenant.slug,
-          niche: newTenant.niche,
-          country: newTenant.country,
-          country_code: newTenant.country_code,
-          whatsapp: newTenant.whatsapp,
-          currency: newTenant.currency,
-          currency_symbol: newTenant.currency_symbol,
-          primary_color: newTenant.primary_color,
-          status: newTenant.status,
-          plan: newTenant.plan,
-          catalog_title: newTenant.catalog_title,
-          catalog_description: newTenant.catalog_description,
-        };
-        const { data: fallbackRow } = await supabase.from('tenants').insert([legacyTenant]).select().single();
-        if (fallbackRow) {
-          tenantId = fallbackRow.id;
-          createdTenantRow = fallbackRow;
+      // Se intenta guardar todo (incl. product_types y settings con la
+      // plantilla). Si la base aún no tiene esas columnas, se reintenta sin
+      // ellas y luego con el mínimo legacy, sin perder el registro.
+      const { product_types: _pt, settings: _st, ...tenantWithoutSettings } = newTenant;
+      const legacyTenant = {
+        name: newTenant.name,
+        slug: newTenant.slug,
+        niche: newTenant.niche,
+        selected_theme: newTenant.selected_theme,
+        country: newTenant.country,
+        country_code: newTenant.country_code,
+        whatsapp: newTenant.whatsapp,
+        currency: newTenant.currency,
+        currency_symbol: newTenant.currency_symbol,
+        primary_color: newTenant.primary_color,
+        status: newTenant.status,
+        plan: newTenant.plan,
+        catalog_title: newTenant.catalog_title,
+        catalog_description: newTenant.catalog_description,
+      };
+      const { selected_theme: _theme, ...legacyMinimalTenant } = legacyTenant;
+      for (const attempt of [newTenant, tenantWithoutSettings, legacyTenant, legacyMinimalTenant]) {
+        const { data: dbData, error: insertErr } = await supabase
+          .from('tenants')
+          .insert([attempt])
+          .select()
+          .single();
+        if (dbData) {
+          tenantId = dbData.id;
+          createdTenantRow = dbData;
+          break;
         }
+        if (insertErr) console.warn('Registro: intento de guardado rechazado, probando forma reducida', insertErr.message);
       }
     } catch (err) {
       console.warn('Registro fallback local', err);
@@ -231,229 +254,31 @@ export default function ClientRegister() {
       email: formData.email,
       channels: selectedChannels,
       sellingStage: selectedCurrentSelling,
-      productType: selectedProductType,
+      productType: productTypes,
+      product_types: productTypes,
+      template_id: defaultTemplate.id,
+      settings: storeSettings,
       createdAt: new Date().toISOString(),
     };
 
     localStorage.setItem('zeply_client_session', JSON.stringify(clientSession));
+    // Tema y paleta de la plantilla asignada: las mismas claves que leen
+    // StoreFront y la sección Temas del panel (personalizables desde ahí).
+    localStorage.setItem(`zeply_theme_${slug}`, defaultTheme);
+    localStorage.setItem(`zeply_store_colors_${slug}`, JSON.stringify({
+      primary: defaultTemplate.palette.primary,
+      cartButton: defaultTemplate.palette.primary,
+      addToCart: defaultTemplate.palette.primary,
+      titles: defaultTemplate.palette.text,
+    }));
 
-    // Crear productos de muestra para el catálogo de la tienda según el nicho elegido
-    let defaultProducts = [];
-    if (selectedNiche === 'calzado') {
-      defaultProducts = [
-        {
-          id: `p-${Date.now()}-1`,
-          tenant_id: tenantId,
-          name: 'Sneakers Retro Classic Street 90s',
-          price: 320000,
-          compare_at_price: 390000,
-          stock: 25,
-          sku: 'SNK-01',
-          category: 'Sneakers Urbanos',
-          image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&auto=format&fit=crop&q=80',
-          variations: ['38', '39', '40', '41', '42'],
-          is_active: true,
-        },
-        {
-          id: `p-${Date.now()}-2`,
-          tenant_id: tenantId,
-          name: 'Botines Chelsea Cuero Nobuk',
-          price: 285000,
-          compare_at_price: 350000,
-          stock: 15,
-          sku: 'BOT-02',
-          category: 'Botas de Cuero',
-          image: 'https://images.unsplash.com/photo-1608256246200-53e635b5b65f?w=600&auto=format&fit=crop&q=80',
-          variations: ['39', '40', '41', '42'],
-          is_active: true,
-        },
-        {
-          id: `p-${Date.now()}-3`,
-          tenant_id: tenantId,
-          name: 'Tenis Running Ultralight Pro',
-          price: 215000,
-          compare_at_price: 260000,
-          stock: 30,
-          sku: 'RUN-03',
-          category: 'Calzado Deportivo',
-          image: 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=600&auto=format&fit=crop&q=80',
-          variations: ['37', '38', '39', '40', '41'],
-          is_active: true,
-        },
-      ];
-    } else if (selectedNiche === 'joyeria') {
-      defaultProducts = [
-        {
-          id: `p-${Date.now()}-1`,
-          tenant_id: tenantId,
-          name: 'Anillo Solitario Oro 18K & Circonia Suiza',
-          price: 289000,
-          compare_at_price: 350000,
-          stock: 14,
-          sku: 'ANI-01',
-          category: 'Anillos Solitarios',
-          image: 'https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=600&auto=format&fit=crop&q=80',
-          variations: ['Talla 6', 'Talla 7', 'Talla 8'],
-          is_active: true,
-        },
-        {
-          id: `p-${Date.now()}-2`,
-          tenant_id: tenantId,
-          name: 'Cadena Tejido Cubano Plata Ley 925',
-          price: 195000,
-          compare_at_price: 240000,
-          stock: 18,
-          sku: 'CAD-02',
-          category: 'Cadenas & Dijes',
-          image: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600&auto=format&fit=crop&q=80',
-          variations: ['Cadena 50cm', 'Cadena 55cm'],
-          is_active: true,
-        },
-        {
-          id: `p-${Date.now()}-3`,
-          tenant_id: tenantId,
-          name: 'Pulsera Tennis Baño de Oro Rosa',
-          price: 165000,
-          compare_at_price: 210000,
-          stock: 20,
-          sku: 'PUL-03',
-          category: 'Pulseras Tennis',
-          image: 'https://images.unsplash.com/photo-1611591475819-79b7b9148d52?w=600&auto=format&fit=crop&q=80',
-          variations: ['Única Ajustable'],
-          is_active: true,
-        },
-      ];
-    } else if (selectedNiche === 'relojes') {
-      defaultProducts = [
-        {
-          id: `p-${Date.now()}-1`,
-          tenant_id: tenantId,
-          name: 'Reloj Cronógrafo Signature Black Edition',
-          price: 420000,
-          compare_at_price: 490000,
-          stock: 10,
-          sku: 'REL-01',
-          category: 'Cronógrafos Automáticos',
-          image: 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=600&auto=format&fit=crop&q=80',
-          variations: ['Negro Mate', 'Plata Acero'],
-          is_active: true,
-        },
-        {
-          id: `p-${Date.now()}-2`,
-          tenant_id: tenantId,
-          name: 'Reloj Clásico Correa Cuero Genuino',
-          price: 310000,
-          compare_at_price: 380000,
-          stock: 16,
-          sku: 'REL-02',
-          category: 'Relojes de Lujo',
-          image: 'https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=600&auto=format&fit=crop&q=80',
-          variations: ['Cuero Café', 'Cuero Negro'],
-          is_active: true,
-        },
-      ];
-    } else if (selectedNiche === 'perfumeria') {
-      defaultProducts = [
-        {
-          id: `p-${Date.now()}-1`,
-          tenant_id: tenantId,
-          name: 'Eau de Parfum Amber & Wood 100ml',
-          price: 280000,
-          compare_at_price: 340000,
-          stock: 20,
-          sku: 'PER-01',
-          category: 'Perfumes Masculinos',
-          image: 'https://images.unsplash.com/photo-1523293182086-7651a899d37f?w=600&auto=format&fit=crop&q=80',
-          variations: ['100 ml', '50 ml'],
-          is_active: true,
-        },
-        {
-          id: `p-${Date.now()}-2`,
-          tenant_id: tenantId,
-          name: 'Fragancia Floral Velvet Rose 100ml',
-          price: 260000,
-          compare_at_price: 310000,
-          stock: 22,
-          sku: 'PER-02',
-          category: 'Fragancias Femeninas',
-          image: 'https://images.unsplash.com/photo-1594035910387-fea47794261f?w=600&auto=format&fit=crop&q=80',
-          variations: ['100 ml'],
-          is_active: true,
-        },
-      ];
-    } else if (selectedNiche === 'celulares') {
-      defaultProducts = [
-        {
-          id: `p-${Date.now()}-1`,
-          tenant_id: tenantId,
-          name: 'iPhone 15 Pro 128GB Titanio Natural',
-          price: 4350000,
-          compare_at_price: 4800000,
-          stock: 8,
-          sku: 'CEL-01',
-          category: 'iPhones Libres',
-          image: 'https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=600&auto=format&fit=crop&q=80',
-          variations: ['128 GB', '256 GB'],
-          is_active: true,
-        },
-        {
-          id: `p-${Date.now()}-2`,
-          tenant_id: tenantId,
-          name: 'Audífonos Inalámbricos Pro Noise Cancelling',
-          price: 390000,
-          compare_at_price: 460000,
-          stock: 18,
-          sku: 'AUD-02',
-          category: 'AirPods & Audífonos',
-          image: 'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=600&auto=format&fit=crop&q=80',
-          variations: ['Blanco', 'Negro'],
-          is_active: true,
-        },
-      ];
-    } else {
-      // Por defecto: ropa / moda
-      defaultProducts = [
-        {
-          id: `p-${Date.now()}-1`,
-          tenant_id: tenantId,
-          name: 'Chaqueta Bomber Aviator Cuero Genuino',
-          price: 295000,
-          compare_at_price: 360000,
-          stock: 18,
-          sku: 'BCM-01',
-          category: 'Chaquetas & Abrigos',
-          image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?w=600&auto=format&fit=crop&q=80',
-          variations: ['Negro', 'Café'],
-          is_active: true,
-        },
-        {
-          id: `p-${Date.now()}-2`,
-          tenant_id: tenantId,
-          name: 'Vestido Midi Silk Floral Garden',
-          price: 189000,
-          compare_at_price: 250000,
-          stock: 12,
-          sku: 'VES-02',
-          category: 'Vestidos',
-          image: 'https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=600&auto=format&fit=crop&q=80',
-          variations: ['Rojo Carmesí', 'Blanco'],
-          is_active: true,
-        },
-        {
-          id: `p-${Date.now()}-3`,
-          tenant_id: tenantId,
-          name: 'Camisa Oversize Algodón Pima',
-          price: 125000,
-          compare_at_price: 160000,
-          stock: 30,
-          sku: 'CAM-03',
-          category: 'Camisas',
-          image: 'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=600&auto=format&fit=crop&q=80',
-          variations: ['Beige', 'Blanco'],
-          is_active: true,
-        },
-      ];
-    }
+    // Productos de muestra según tipo(s) + nicho: marcados como ejemplo
+    // (nombre "(Ejemplo)" + is_sample) y con ventas en 0, listos para borrar.
+    const defaultProducts = buildSampleProducts({
+      niche: selectedNiche,
+      productTypes,
+      tenantId,
+    });
 
     localStorage.setItem(`zeply_store_products_${slug}`, JSON.stringify(defaultProducts));
 

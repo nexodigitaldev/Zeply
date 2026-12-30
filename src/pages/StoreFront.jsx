@@ -36,6 +36,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import CheckoutGateways from '../components/store/CheckoutGateways';
+import { resolveStoreTheme, getTemplateById, THEME_ID_ALIASES, buildSampleProducts } from '../lib/nicheTemplates';
 import confetti from 'canvas-confetti';
 
 // Iconos oficiales de Redes Sociales en SVG de alta resolución
@@ -109,6 +110,7 @@ export default function StoreFront() {
     }
     return 'toluca-electronics';
   });
+  const [activeTemplate, setActiveTemplate] = useState(null);
   const categoriesMenuTimeoutRef = useRef(null);
   const [isMobileScreen, setIsMobileScreen] = useState(typeof window !== 'undefined' ? window.innerWidth < 768 : false);
   const [isWhatsAppTooltipHovered, setIsWhatsAppTooltipHovered] = useState(false);
@@ -218,21 +220,21 @@ export default function StoreFront() {
 
   const loadStoreData = async () => {
     setLoading(true);
-    const targetSlug = slug || 'aura-moda';
-
     // 1. Cargar desde sesión o Supabase
     const localSession = localStorage.getItem('zeply_client_session');
+    let sessionStore = null;
+    if (localSession) {
+      try { sessionStore = JSON.parse(localSession); } catch (e) { console.warn(e); }
+    }
+    // Un slug ausente o literal "undefined"/"null" (botón que abrió sin slug)
+    // no debe cargar una tienda fantasma: se usa la tienda de la sesión.
+    const targetSlug = (slug && slug !== 'undefined' && slug !== 'null')
+      ? slug
+      : (sessionStore?.slug || 'aura-moda');
     let foundStore = null;
 
-    if (localSession) {
-      try {
-        const parsed = JSON.parse(localSession);
-        if (parsed.slug === targetSlug || !slug) {
-          foundStore = parsed;
-        }
-      } catch (e) {
-        console.warn(e);
-      }
+    if (sessionStore && (sessionStore.slug === targetSlug || !slug || slug === 'undefined' || slug === 'null')) {
+      foundStore = sessionStore;
     }
 
     if (!foundStore) {
@@ -286,26 +288,53 @@ export default function StoreFront() {
       };
     }
 
-    // Cargar colores personalizados si existen
+    // Tema y plantilla: ?theme=<id de tema o plantilla>&demo=true (Ver Demo)
+    // manda; sin parámetro manda el tema aplicado en Temas (localStorage),
+    // luego selected_theme del tenant, la plantilla de settings y por último
+    // la plantilla por defecto del nicho+tipo. Antes el tema genérico ignoraba
+    // selected_theme y siempre caía en Toluca.
+    const urlTheme = searchParams.get('theme');
+    const isDemoPreview = searchParams.get('demo') === 'true' || Boolean(urlTheme);
+    const resolvedTheme = resolveStoreTheme({
+      urlTheme,
+      storedTheme: localStorage.getItem(`zeply_theme_${foundStore.slug}`),
+      selectedTheme: foundStore.selected_theme,
+      settings: foundStore.settings,
+      niche: foundStore.niche,
+      productTypes: foundStore.product_types || foundStore.productType || foundStore.settings?.product_types,
+    });
+    setActiveThemeId(resolvedTheme.themeId);
+    setActiveTemplate(resolvedTheme.template);
+    foundStore.selected_theme = resolvedTheme.themeId;
+    foundStore.niche_template = resolvedTheme.template;
+    foundStore.is_demo_preview = isDemoPreview;
+
+    // Colores: los personalizados guardados siempre ganan, salvo en la vista
+    // previa de una plantilla (?theme=), donde se muestra su paleta tal como
+    // quedaría al aplicarla desde Temas.
     const storedColors = localStorage.getItem(`zeply_store_colors_${foundStore.slug}`);
+    let customColors = null;
     if (storedColors) {
       try {
-        foundStore.colors = JSON.parse(storedColors);
+        customColors = JSON.parse(storedColors);
       } catch (e) {
         console.warn(e);
       }
     }
-
-
+    const templateColors = resolvedTheme.template ? {
+      primary: resolvedTheme.template.palette.primary,
+      cartButton: resolvedTheme.template.palette.primary,
+      addToCart: resolvedTheme.template.palette.primary,
+      titles: resolvedTheme.template.palette.text,
+    } : null;
+    foundStore.colors = (urlTheme && templateColors) ? templateColors : (customColors || templateColors || foundStore.colors);
+    if (urlTheme && resolvedTheme.template) {
+      foundStore.primary_color = resolvedTheme.template.palette.primary;
+      foundStore.accent_color = resolvedTheme.template.palette.accent;
+    }
 
     setStore(foundStore);
 
-    // Cargar Tema Seleccionado (Prioridad: ?theme= de la URL para modo demo)
-    const urlTheme = searchParams.get('theme');
-    const storedTheme = urlTheme || localStorage.getItem(`zeply_theme_${foundStore.slug}`);
-    if (storedTheme) {
-      setActiveThemeId(storedTheme);
-    }
     const storedShipping = localStorage.getItem(`zeply_store_shipping_${foundStore.slug}`);
     if (storedShipping) {
       try {
@@ -332,218 +361,17 @@ export default function StoreFront() {
     }
 
     if (!loadedProds || loadedProds.length === 0) {
-      loadedProds = [
-        {
-          id: 'prod-1',
-          name: 'Chaqueta Bomber Aviator Cuero Genuino',
-          description: 'Cuero premium con forro térmico satinado y cremalleras metálicas reforzadas.',
-          price: 295000,
-          compare_at_price: 390000,
-          category: 'Chaquetas & Abrigos',
-          brand: 'Aura Collection',
-          stock: 18,
-          sku: 'BOM-01',
-          images: [
-            'https://images.unsplash.com/photo-1551028719-00167b16eac5?w=600&auto=format&fit=crop&q=80',
-            'https://images.unsplash.com/photo-1520975916090-3105956dac38?w=600&auto=format&fit=crop&q=80',
-          ],
-          colorImages: {
-            'Negro': 'https://images.unsplash.com/photo-1551028719-00167b16eac5?w=600&auto=format&fit=crop&q=80',
-            'Beige': 'https://images.unsplash.com/photo-1520975916090-3105956dac38?w=600&auto=format&fit=crop&q=80',
-          },
-          variations: { sizes: ['S', 'M', 'L', 'XL'], colors: ['Negro', 'Beige'] },
-          is_active: true,
-        },
-        {
-          id: 'prod-2',
-          name: 'Vestido Midi Silk Floral Garden',
-          description: 'Confección en seda estampada con caída fluida y lazo en cintura.',
-          price: 189000,
-          compare_at_price: 250000,
-          category: 'Vestidos',
-          brand: 'Aura Elegance',
-          stock: 12,
-          sku: 'VES-02',
-          images: [
-            'https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=600&auto=format&fit=crop&q=80',
-            'https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?w=600&auto=format&fit=crop&q=80',
-          ],
-          colorImages: {
-            'Rosa Pastel': 'https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=600&auto=format&fit=crop&q=80',
-            'Blanco': 'https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?w=600&auto=format&fit=crop&q=80',
-          },
-          variations: { sizes: ['XS', 'S', 'M'], colors: ['Rosa Pastel', 'Blanco'] },
-          is_active: true,
-        },
-        {
-          id: 'prod-3',
-          name: 'Camisa Oversize Algodón Pima Blanco',
-          description: 'Básico esencial de alta densidad 240g con cuello reforzado.',
-          price: 119000,
-          compare_at_price: 150000,
-          category: 'Básicos',
-          brand: 'Aura Essentials',
-          stock: 20,
-          sku: 'CAM-03',
-          images: [
-            'https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=600&auto=format&fit=crop&q=80',
-          ],
-          variations: { sizes: ['S', 'M', 'L'], colors: ['Blanco', 'Negro'] },
-          is_active: true,
-        },
-        {
-          id: 'prod-4',
-          name: 'Reloj Cronógrafo Signature Black Edition',
-          description: 'Maquinaria de cuarzo japonesa, cristal de zafiro antirreflejo y correa de cuero genuino.',
-          price: 420000,
-          compare_at_price: 490000,
-          category: 'Relojes & Accesorios',
-          stock: 8,
-          sku: 'REL-03',
-          images: [
-            'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80',
-          ],
-          variations: { sizes: ['Única'], colors: ['Negro Mate', 'Plata'] },
-          is_active: true,
-        },
-        {
-          id: 'prod-5',
-          name: 'Anillo Solitario Oro 18K & Circonia Suiza',
-          description: 'Engaste clásico de 6 uñas con gema central de 2 quilates certificada.',
-          price: 289000,
-          compare_at_price: 350000,
-          category: 'Joyería Fina',
-          stock: 14,
-          sku: 'ANI-04',
-          images: [
-            'https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=600&auto=format&fit=crop&q=80',
-          ],
-          variations: { sizes: ['Talla 6', 'Talla 7', 'Talla 8'], colors: ['Oro Amarillo', 'Oro Blanco'] },
-          is_active: true,
-        },
-        {
-          id: 'prod-6',
-          name: 'Pantalón Cargo Wide-Leg Oversize Drill',
-          description: 'Algodón drill de alto gramaje con bolsillos funcionales y ajuste tobillero.',
-          price: 165000,
-          compare_at_price: 210000,
-          category: 'Pantalones & Jeans',
-          stock: 22,
-          sku: 'CAR-05',
-          images: [
-            'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=600&auto=format&fit=crop&q=80',
-          ],
-          variations: { sizes: ['S', 'M', 'L'], colors: ['Verde Militar', 'Negro'] },
-          is_active: true,
-        },
-        {
-          id: 'prod-7',
-          name: 'Blazer Entallado Crepe Elegance',
-          description: 'Sastrería contemporánea con solapas italianas y botones dorados de colección.',
-          price: 245000,
-          compare_at_price: 320000,
-          category: 'Chaquetas & Abrigos',
-          stock: 9,
-          sku: 'BLZ-06',
-          images: [
-            'https://images.unsplash.com/photo-1544441893-675973e31985?w=600&auto=format&fit=crop&q=80',
-          ],
-          variations: { sizes: ['XS', 'S', 'M', 'L'], colors: ['Blanco', 'Negro'] },
-          is_active: true,
-        },
-        {
-          id: 'prod-8',
-          name: 'Cadena Eslabón Cubano Plata Ley 925',
-          description: 'Eslabones macizos diamantados de 55cm con broche de seguridad reforzado.',
-          price: 185000,
-          compare_at_price: 220000,
-          category: 'Joyería Fina',
-          stock: 15,
-          sku: 'CAD-08',
-          images: [
-            'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600&auto=format&fit=crop&q=80',
-          ],
-          variations: { sizes: ['50 cm', '55 cm', '60 cm'], colors: ['Plata Brillante'] },
-          is_active: true,
-        },
-      ];
-    }
-
-    // Asegurar que siempre contenga al menos 8 productos para carrusel fluido
-    if (loadedProds && loadedProds.length < 8) {
-      const existingIds = new Set(loadedProds.map((p) => String(p.id)));
-      const extraItems = [
-        {
-          id: 'prod-4',
-          name: 'Reloj Cronógrafo Signature Black Edition',
-          description: 'Maquinaria de cuarzo japonesa, cristal de zafiro antirreflejo y correa de cuero.',
-          price: 420000,
-          compare_at_price: 490000,
-          category: 'Relojes & Accesorios',
-          stock: 8,
-          sku: 'REL-03',
-          images: ['https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80'],
-          variations: { sizes: ['Única'], colors: ['Negro Mate', 'Plata'] },
-          is_active: true,
-        },
-        {
-          id: 'prod-5',
-          name: 'Anillo Solitario Oro 18K & Circonia Suiza',
-          description: 'Engaste clásico de 6 uñas con gema central de 2 quilates certificada.',
-          price: 289000,
-          compare_at_price: 350000,
-          category: 'Joyería Fina',
-          stock: 14,
-          sku: 'ANI-04',
-          images: ['https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=600&auto=format&fit=crop&q=80'],
-          variations: { sizes: ['Talla 6', 'Talla 7', 'Talla 8'], colors: ['Oro Amarillo', 'Oro Blanco'] },
-          is_active: true,
-        },
-        {
-          id: 'prod-6',
-          name: 'Pantalón Cargo Wide-Leg Oversize Drill',
-          description: 'Algodón drill de alto gramaje con bolsillos funcionales.',
-          price: 165000,
-          compare_at_price: 210000,
-          category: 'Pantalones & Jeans',
-          stock: 22,
-          sku: 'CAR-05',
-          images: ['https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=600&auto=format&fit=crop&q=80'],
-          variations: { sizes: ['S', 'M', 'L'], colors: ['Verde Militar', 'Negro'] },
-          is_active: true,
-        },
-        {
-          id: 'prod-7',
-          name: 'Blazer Entallado Crepe Elegance',
-          description: 'Sastrería contemporánea con solapas italianas y botones dorados.',
-          price: 245000,
-          compare_at_price: 320000,
-          category: 'Chaquetas & Abrigos',
-          stock: 9,
-          sku: 'BLZ-06',
-          images: ['https://images.unsplash.com/photo-1544441893-675973e31985?w=600&auto=format&fit=crop&q=80'],
-          variations: { sizes: ['XS', 'S', 'M', 'L'], colors: ['Blanco', 'Negro'] },
-          is_active: true,
-        },
-        {
-          id: 'prod-8',
-          name: 'Cadena Eslabón Cubano Plata Ley 925',
-          description: 'Eslabones macizos diamantados de 55cm con broche de seguridad reforzado.',
-          price: 185000,
-          compare_at_price: 220000,
-          category: 'Joyería Fina',
-          stock: 15,
-          sku: 'CAD-08',
-          images: ['https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600&auto=format&fit=crop&q=80'],
-          variations: { sizes: ['50 cm', '55 cm', '60 cm'], colors: ['Plata Brillante'] },
-          is_active: true,
-        },
-      ];
-      const missing = extraItems.filter((it) => !existingIds.has(it.id));
-      loadedProds = [...loadedProds, ...missing];
-      try {
-        localStorage.setItem(`zeply_store_products_${foundStore.slug}`, JSON.stringify(loadedProds));
-      } catch (e) {}
+      // Tienda sin productos: en vista previa (Ver Demo) se muestran los de
+      // muestra del nicho de la plantilla, marcados como ejemplo y SOLO en
+      // memoria. La tienda pública vacía se ve vacía: nunca se rellena con
+      // productos inventados ni se persiste nada en el inventario real.
+      loadedProds = isDemoPreview
+        ? buildSampleProducts({
+            niche: resolvedTheme.template?.niche || foundStore.niche,
+            productTypes: foundStore.product_types || foundStore.productType || foundStore.settings?.product_types,
+            tenantId: foundStore.id,
+          })
+        : [];
     }
 
     setProducts(loadedProds);
@@ -692,14 +520,7 @@ export default function StoreFront() {
       if (stored) storeCoupons = JSON.parse(stored);
     } catch (err) {}
 
-    if (!storeCoupons || storeCoupons.length === 0) {
-      storeCoupons = [
-        { code: 'PROMO10', type: 'percentage', value: 10, minPurchase: 0, active: true },
-        { code: 'ENVIOGRATIS', type: 'free_shipping', value: 0, minPurchase: 0, active: true },
-        { code: 'VIP20K', type: 'fixed', value: 20000, minPurchase: 0, active: true },
-      ];
-    }
-
+    
     const matched = storeCoupons.find((c) => c.code.toUpperCase() === code && c.active);
     if (!matched) {
       setCouponError('Cupón inválido o expirado.');
@@ -946,14 +767,14 @@ export default function StoreFront() {
       <div
         style={{
           backgroundColor: '#ffffff',
-          borderRadius: '20px',
-          border: '1px solid #e2e8f0',
+          borderRadius: activeTemplate?.cardStyle?.radius || '20px',
+          border: activeTemplate?.cardStyle?.border || '1px solid #e2e8f0',
           overflow: 'hidden',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
           height: '100%',
-          boxShadow: '0 2px 10px rgba(0,0,0,0.02)',
+          boxShadow: activeTemplate?.cardStyle?.shadow || '0 2px 10px rgba(0,0,0,0.02)',
           transition: 'transform 0.2s, box-shadow 0.2s',
           cursor: 'pointer',
         }}
@@ -968,7 +789,7 @@ export default function StoreFront() {
         {/* Foto Cuadrada 500x500 WebP */}
         <div style={{ position: 'relative', width: '100%', paddingTop: '100%', backgroundColor: '#f1f5f9' }}>
           <img
-            src={p.images?.[0] || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80'}
+            src={p.images?.[0] || p.image || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80'}
             alt={p.name}
             style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
             loading="lazy"
@@ -996,6 +817,26 @@ export default function StoreFront() {
               }}
             >
               -{discount}%
+            </div>
+          )}
+
+          {/* BADGE PRODUCTO DE EJEMPLO (muestra del registro / vista previa) */}
+          {p.is_sample && (
+            <div
+              style={{
+                position: 'absolute',
+                top: '10px',
+                right: '10px',
+                backgroundColor: '#07111F',
+                color: '#ffffff',
+                fontSize: '0.7rem',
+                fontWeight: 800,
+                padding: '3px 8px',
+                borderRadius: '999px',
+                zIndex: 2,
+              }}
+            >
+              Ejemplo
             </div>
           )}
 
@@ -1146,8 +987,35 @@ export default function StoreFront() {
 
   // Plantilla independiente de alto rendimiento para el nicho de Ropa y Calzado (React + Tailwind)
   const explicitThemeParam = searchParams.get('theme');
+  const explicitThemeId = explicitThemeParam
+    ? (getTemplateById(explicitThemeParam)?.baseThemeId || THEME_ID_ALIASES[explicitThemeParam] || explicitThemeParam)
+    : null;
+  const demoBadge = store?.is_demo_preview ? (
+    <div
+      style={{
+        position: 'fixed',
+        bottom: '16px',
+        left: '50%',
+        transform: 'translateX(-50%)',
+        zIndex: 9999,
+        backgroundColor: '#07111F',
+        color: '#ffffff',
+        fontSize: '0.78rem',
+        fontWeight: 800,
+        padding: '8px 16px',
+        borderRadius: '999px',
+        pointerEvents: 'none',
+        whiteSpace: 'nowrap',
+        maxWidth: '92vw',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+      }}
+    >
+      Vista previa{activeTemplate ? ` · Plantilla ${activeTemplate.name}` : ''} · Así se vería tu tienda
+    </div>
+  ) : null;
   const isClothingAndShoesTheme = explicitThemeParam
-    ? (explicitThemeParam === 'clothing-and-shoes' || explicitThemeParam === 'urbano')
+    ? (explicitThemeId === 'clothing-and-shoes' || explicitThemeId === 'urbano')
     : (
         activeThemeId === 'clothing-and-shoes' ||
         store?.selected_theme === 'clothing-and-shoes' ||
@@ -1193,16 +1061,19 @@ export default function StoreFront() {
     };
 
     return (
-      <ClothingShoesLanding
-        store={mergedStore}
-        products={products}
-      />
+      <>
+        <ClothingShoesLanding
+          store={mergedStore}
+          products={products}
+        />
+        {demoBadge}
+      </>
     );
   }
 
   // Plantilla especializada independiente para Joyería Fina & Relojería (Aura Luxe)
   const isJewelryTheme = explicitThemeParam
-    ? (explicitThemeParam === 'jewelry-luxury' || explicitThemeParam === 'joyeria' || explicitThemeParam === 'baires-jewelry')
+    ? (explicitThemeId === 'jewelry-luxury' || explicitThemeId === 'joyeria' || explicitThemeId === 'baires-jewelry')
     : (
         activeThemeId === 'jewelry-luxury' ||
         activeThemeId === 'baires-jewelry' ||
@@ -1236,16 +1107,19 @@ export default function StoreFront() {
     };
 
     return (
-      <JewelryLanding
-        store={mergedStore}
-        products={products}
-      />
+      <>
+        <JewelryLanding
+          store={mergedStore}
+          products={products}
+        />
+        {demoBadge}
+      </>
     );
   }
 
   // Plantilla especializada independiente para Alta Perfumería Cinematográfica (Fragrance Lux Noir)
   const isFragranceNoirTheme = explicitThemeParam
-    ? (explicitThemeParam === 'fragrance-noir' || explicitThemeParam === 'perfumes-noir' || explicitThemeParam === 'perfumes-dark')
+    ? (explicitThemeId === 'fragrance-noir' || explicitThemeId === 'perfumes-noir' || explicitThemeId === 'perfumes-dark')
     : (
         activeThemeId === 'fragrance-noir' ||
         activeThemeId === 'perfumes-noir' ||
@@ -1261,16 +1135,19 @@ export default function StoreFront() {
 
   if (isFragranceNoirTheme) {
     return (
-      <FragranceNoirLanding
-        store={store}
-        storeProducts={products}
-      />
+      <>
+        <FragranceNoirLanding
+          store={store}
+          storeProducts={products}
+        />
+        {demoBadge}
+      </>
     );
   }
 
   // Plantilla especializada independiente para Alta Perfumería (Fragrance Lux)
   const isFragranceTheme = explicitThemeParam
-    ? (explicitThemeParam === 'fragrance-luxury' || explicitThemeParam === 'perfumes' || explicitThemeParam === 'perfumeria')
+    ? (explicitThemeId === 'fragrance-luxury' || explicitThemeId === 'perfumes' || explicitThemeId === 'perfumeria')
     : (
         activeThemeId === 'fragrance-luxury' ||
         activeThemeId === 'perfumes' ||
@@ -1287,14 +1164,18 @@ export default function StoreFront() {
 
   if (isFragranceTheme) {
     return (
-      <FragranceLanding
-        store={store}
-      />
+      <>
+        <FragranceLanding
+          store={store}
+        />
+        {demoBadge}
+      </>
     );
   }
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#f8fafc', color: '#0f172a', fontFamily: 'var(--font-sans, system-ui)' }}>
+    <div style={{ minHeight: '100vh', backgroundColor: activeTemplate?.palette?.background || '#f8fafc', color: '#0f172a', fontFamily: activeTemplate?.typography?.body || 'var(--font-sans, system-ui)' }}>
+      {demoBadge}
       {/* ============================================================== */}
       {/* 1. BARRA SUPERIOR / MENÚ DE LA TIENDA                           */}
       {/* ============================================================== */}
