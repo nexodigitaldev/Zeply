@@ -512,6 +512,25 @@ export default function ClientLogin() {
 
       <style>{`
         .zeply-auth-panel { display: none; }
+        .zeply-auth-form-col > div {
+          background-color: #ffffff;
+          border: 1px solid #E3EAF3;
+          border-radius: 20px;
+          padding: 28px;
+          box-shadow: 0 12px 32px rgba(7, 17, 31, 0.06);
+          box-sizing: border-box;
+        }
+        .zeply-auth-form label { font-weight: 600 !important; font-size: 0.84rem !important; }
+        .zeply-auth-form input, .zeply-auth-form select {
+          min-height: 48px;
+          font-size: 0.95rem !important;
+          border-radius: 12px !important;
+        }
+        .zeply-auth-primary { border-radius: 12px !important; min-height: 50px; font-size: 0.95rem !important; }
+        .zeply-auth-primary:hover { background-color: #0538B8 !important; }
+        @media (max-width: 640px) {
+          .zeply-auth-form-col > div { padding: 22px 20px; border-radius: 16px; }
+        }
         .zeply-auth-mobile-logo { display: flex; }
         .zeply-auth-form input,
         .zeply-auth-form select {
