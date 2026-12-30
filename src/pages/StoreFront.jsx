@@ -36,7 +36,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import CheckoutGateways from '../components/store/CheckoutGateways';
-import { resolveStoreTheme, getTemplateById, THEME_ID_ALIASES, buildSampleProducts } from '../lib/nicheTemplates';
+import { resolveStoreTheme, getTemplateById, THEME_ID_ALIASES, buildSampleProducts, normalizeNiche } from '../lib/nicheTemplates';
 import confetti from 'canvas-confetti';
 
 // Iconos oficiales de Redes Sociales en SVG de alta resolución
@@ -84,6 +84,13 @@ export default function StoreFront() {
   const [products, setProducts] = useState([]);
   const [banners, setBanners] = useState([]);
   const [activeBannerIndex, setActiveBannerIndex] = useState(0);
+  const [menuScrolled, setMenuScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setMenuScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   // Modo de Vista: 'home' (Destacados + Novedades), 'catalog' (Catálogo completo con sidebar de filtros), 'product' (Detalle individual)
   const [viewMode, setViewMode] = useState('home');
@@ -358,6 +365,17 @@ export default function StoreFront() {
       } catch (e) {
         console.warn(e);
       }
+    }
+
+    const demoNiche = resolvedTheme.template?.niche;
+    const demoOtherNiche = isDemoPreview && demoNiche && demoNiche !== 'default'
+      && normalizeNiche(foundStore.niche) !== demoNiche;
+    if (demoOtherNiche) {
+      loadedProds = buildSampleProducts({
+        niche: demoNiche,
+        productTypes: foundStore.product_types || foundStore.productType || foundStore.settings?.product_types,
+        tenantId: foundStore.id,
+      });
     }
 
     if (!loadedProds || loadedProds.length === 0) {
@@ -1015,9 +1033,9 @@ export default function StoreFront() {
     </div>
   ) : null;
   const isClothingAndShoesTheme = explicitThemeParam
-    ? (explicitThemeId === 'clothing-and-shoes' || explicitThemeId === 'urbano')
+    ? (explicitThemeId === 'clothing-and-shoes' || explicitThemeId === 'urbano' || explicitThemeId === 'ipanema-sports' || explicitThemeId === 'atlantico-moda')
     : (
-        activeThemeId === 'clothing-and-shoes' ||
+        activeThemeId === 'clothing-and-shoes' || activeThemeId === 'ipanema-sports' || activeThemeId === 'atlantico-moda' ||
         store?.selected_theme === 'clothing-and-shoes' ||
         searchParams.get('plantilla') === 'ropa-calzado' ||
         (typeof window !== 'undefined' && (
@@ -1147,9 +1165,9 @@ export default function StoreFront() {
 
   // Plantilla especializada independiente para Alta Perfumería (Fragrance Lux)
   const isFragranceTheme = explicitThemeParam
-    ? (explicitThemeId === 'fragrance-luxury' || explicitThemeId === 'perfumes' || explicitThemeId === 'perfumeria')
+    ? (explicitThemeId === 'fragrance-luxury' || explicitThemeId === 'perfumes' || explicitThemeId === 'perfumeria' || explicitThemeId === 'elixir-perfume')
     : (
-        activeThemeId === 'fragrance-luxury' ||
+        activeThemeId === 'fragrance-luxury' || activeThemeId === 'elixir-perfume' ||
         activeThemeId === 'perfumes' ||
         store?.selected_theme === 'fragrance-luxury' ||
         store?.selected_theme === 'perfumes' ||
@@ -1182,11 +1200,15 @@ export default function StoreFront() {
       <header
         style={{
           position: 'sticky',
-          top: 0,
+          top: menuScrolled ? 0 : '14px',
           zIndex: 40,
           backgroundColor: '#ffffff',
-          borderBottom: '1px solid #e2e8f0',
-          boxShadow: '0 2px 10px rgba(0,0,0,0.03)',
+          border: '1px solid #e2e8f0',
+          borderRadius: menuScrolled ? '0px' : '999px',
+          margin: menuScrolled ? '0' : '14px clamp(12px, 4vw, 48px) 0',
+          overflow: 'hidden',
+          boxShadow: menuScrolled ? '0 2px 10px rgba(0,0,0,0.03)' : '0 10px 30px rgba(7,17,31,0.10)',
+          transition: 'margin 0.35s ease, border-radius 0.35s ease, top 0.35s ease, box-shadow 0.35s ease',
         }}
       >
         {/* Banner Superior con Marquee Dinámico Infinito */}
@@ -1657,14 +1679,13 @@ export default function StoreFront() {
       {/* 2. BANNERS PROMOCIONALES                                        */}
       {/* ============================================================== */}
       {banners.length > 0 && viewMode !== 'product' && (
-        <section style={{ maxWidth: '1360px', margin: '20px auto 0', padding: '0 20px' }}>
+        <section style={{ width: '100%', margin: '0 auto' }}>
           <div
             style={{
               position: 'relative',
-              borderRadius: '24px',
+              borderRadius: '0px',
               overflow: 'hidden',
-              minHeight: '260px',
-              maxHeight: '400px',
+              minHeight: '320px',
               boxShadow: '0 6px 20px rgba(0,0,0,0.06)',
             }}
           >
@@ -1684,7 +1705,7 @@ export default function StoreFront() {
                   alt={b.title || 'Banner de tienda'}
                   style={{
                     width: '100%',
-                    height: '360px',
+                    height: 'clamp(320px, 52vh, 520px)',
                     objectFit: 'cover',
                     filter: b.textMode === 'image_only' ? 'none' : 'brightness(0.68)',
                     cursor: 'pointer',
