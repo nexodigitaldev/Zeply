@@ -55,9 +55,9 @@ function GatewayCard({ provider, store, primaryColor, showToast, gateways, onCha
   // bloqueada, con la explicación y el botón para cambiar de plan.
   if (planLocked) {
     return (
-      <div style={{ backgroundColor: '#F7F9FC', borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0', marginBottom: '20px' }}>
+      <div style={{ backgroundColor: '#F7F9FC', borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px', marginBottom: '6px' }}>
-          <img src={provider.logo} alt={provider.name} style={{ height: `${provider.logoHeight}px`, maxWidth: '140px', objectFit: 'contain', filter: 'grayscale(1)', opacity: 0.55 }} />
+          <img src={provider.logo} alt={provider.name} style={{ height: `${provider.logoHeight}px`, maxWidth: '140px', objectFit: 'contain', opacity: 0.9 }} />
           <h3 style={{ fontSize: '1.1rem', fontWeight: 900, color: '#64748b', margin: 0, fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif" }}>{provider.name}</h3>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '0.72rem', fontWeight: 800, backgroundColor: '#eef4ff', color: '#0647E8', padding: '3px 9px', borderRadius: '999px' }}>
             <Lock size={12} /> Desde el Plan Starter
@@ -97,9 +97,9 @@ function GatewayCard({ provider, store, primaryColor, showToast, gateways, onCha
   if (!platformEnabled) {
     const connectedAny = gateways.filter((g) => g.provider === provider.id && g.status !== 'DISCONNECTED');
     return (
-      <div style={{ backgroundColor: '#f8fafc', borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0', marginBottom: '20px' }}>
+      <div style={{ backgroundColor: '#f8fafc', borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px', marginBottom: '6px' }}>
-          <img src={provider.logo} alt={provider.name} style={{ height: `${provider.logoHeight}px`, maxWidth: '140px', objectFit: 'contain', filter: 'grayscale(1)', opacity: 0.55 }} />
+          <img src={provider.logo} alt={provider.name} style={{ height: `${provider.logoHeight}px`, maxWidth: '140px', objectFit: 'contain', opacity: 0.9 }} />
           <h3 style={{ fontSize: '1.1rem', fontWeight: 900, color: '#64748b', margin: 0 }}>{provider.name}</h3>
           <span style={{ fontSize: '0.72rem', fontWeight: 800, backgroundColor: '#fee2e2', color: '#b91c1c', padding: '3px 9px', borderRadius: '999px' }}>
             Deshabilitada por Zeply
@@ -127,7 +127,7 @@ function GatewayCard({ provider, store, primaryColor, showToast, gateways, onCha
   }
 
   return (
-    <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0', marginBottom: '20px' }}>
+    <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0' }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px', marginBottom: '6px' }}>
         <img src={provider.logo} alt={provider.name} style={{ height: `${provider.logoHeight}px`, maxWidth: '140px', objectFit: 'contain' }} />
         <h3 style={{ fontSize: '1.1rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>{provider.name}</h3>
@@ -304,7 +304,7 @@ export default function GatewaysTab({ store, primaryColor = '#0647E8', showToast
       </div>
 
       {planLocked && (
-        <div style={{ backgroundColor: '#F7F9FC', border: '1px solid #e2e8f0', borderRadius: '14px', padding: '14px 16px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px', marginBottom: '20px' }}>
+        <div style={{ backgroundColor: '#F7F9FC', border: '1px solid #e2e8f0', borderRadius: '14px', padding: '14px 16px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px' }}>
           <Lock size={18} color="#0647E8" style={{ flexShrink: 0 }} />
           <span style={{ fontSize: '0.88rem', color: '#334155', lineHeight: 1.55, flex: '1 1 320px' }}>
             Las pasarelas de pago en línea están disponibles <strong>desde el Plan Starter</strong> ($49.900 COP/mes)
@@ -321,12 +321,13 @@ export default function GatewaysTab({ store, primaryColor = '#0647E8', showToast
       )}
 
       {missingSchema && (
-        <div style={{ backgroundColor: '#fffbeb', border: '1px solid #fcd34d', borderRadius: '14px', padding: '14px 16px', display: 'flex', gap: '10px', color: '#92400e', fontSize: '0.87rem', marginBottom: '20px' }}>
+        <div style={{ backgroundColor: '#fffbeb', border: '1px solid #fcd34d', borderRadius: '14px', padding: '14px 16px', display: 'flex', gap: '10px', color: '#92400e', fontSize: '0.87rem' }}>
           <AlertTriangle size={18} style={{ flexShrink: 0, marginTop: '1px' }} />
           <span>Falta activar las tablas de pasarelas en Zeply. Avísanos a soporte para habilitarlas; mientras tanto tu tienda sigue vendiendo por WhatsApp.</span>
         </div>
       )}
 
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 420px), 1fr))', gap: '20px', alignItems: 'start' }}>
       <WavaConnectCard store={store} primaryColor={primaryColor} showToast={showToast} platformEnabled={platformStates.wava !== false} planLocked={planLocked} onUpgrade={onUpgrade} />
 
       {GATEWAY_PROVIDERS.filter((p) => p.id !== 'wava').map((provider) => (
@@ -343,6 +344,7 @@ export default function GatewaysTab({ store, primaryColor = '#0647E8', showToast
           onUpgrade={onUpgrade}
         />
       ))}
+      </div>
     </div>
   );
 }
