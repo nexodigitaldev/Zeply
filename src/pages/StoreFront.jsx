@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
 import EmyLandingFunnel from '../components/EmyLandingFunnel';
 import ClothingShoesLanding from '../components/templates/clothing-and-shoes/ClothingShoesLanding';
@@ -85,6 +86,7 @@ export default function StoreFront() {
   const [banners, setBanners] = useState([]);
   const [activeBannerIndex, setActiveBannerIndex] = useState(0);
   const [menuScrolled, setMenuScrolled] = useState(false);
+  const [flyItem, setFlyItem] = useState(null);
   useEffect(() => {
     const onScroll = () => setMenuScrolled(window.scrollY > 24);
     onScroll();
@@ -805,7 +807,7 @@ export default function StoreFront() {
         }}
       >
         {/* Foto Cuadrada 500x500 WebP */}
-        <div style={{ position: 'relative', width: '100%', paddingTop: '100%', backgroundColor: '#f1f5f9' }}>
+        <div style={{ position: 'relative', width: '100%', aspectRatio: activeTemplate?.cardStyle?.imageRatio || '1 / 1', backgroundColor: '#f1f5f9' }}>
           <img
             src={p.images?.[0] || p.image || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80'}
             alt={p.name}
@@ -959,6 +961,10 @@ export default function StoreFront() {
             <button
               onClick={(e) => {
                 e.stopPropagation();
+                const from = e.currentTarget.getBoundingClientRect();
+                const cartBtn = document.getElementById('zeply-cart-btn');
+                const to = cartBtn ? cartBtn.getBoundingClientRect() : { left: window.innerWidth - 70, top: 24, width: 44, height: 44 };
+                setFlyItem({ id: Date.now(), img: p.images?.[0] || p.image, x: from.left + from.width / 2, y: from.top, tx: to.left + to.width / 2, ty: to.top + to.height / 2 });
                 addToCart(p);
               }}
               style={{
@@ -968,7 +974,7 @@ export default function StoreFront() {
                 justifyContent: 'center',
                 gap: '6px',
                 padding: '9px',
-                borderRadius: '10px',
+                borderRadius: activeTemplate?.cardStyle?.radius === '4px' ? '4px' : '999px',
                 backgroundColor: addToCartColor,
                 color: '#ffffff',
                 border: 'none',
@@ -1537,6 +1543,7 @@ export default function StoreFront() {
             {/* BOTÓN DEL CARRITO */}
             <button
               onClick={() => setIsCartOpen(true)}
+              id="zeply-cart-btn"
               className={cartBadgeBouncing ? 'cart-bounce-effect' : ''}
               style={{
                 display: 'flex',
@@ -2794,8 +2801,10 @@ export default function StoreFront() {
       {/* ============================================================== */}
       {/* 6. CARRITO INTELIGENTE LATERAL SIN SCROLL EXCESIVO             */}
       {/* ============================================================== */}
+      <AnimatePresence>
       {isCartOpen && (
-        <div
+        <motion.div
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}
           style={{
             position: 'fixed',
             inset: 0,
@@ -2807,12 +2816,16 @@ export default function StoreFront() {
           }}
           onClick={() => setIsCartOpen(false)}
         >
-          <div
+          <motion.div
+            initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
+            transition={{ type: 'spring', stiffness: 320, damping: 34 }}
             style={{
               width: '100%',
               maxWidth: '430px',
               height: '100%',
-              backgroundColor: '#ffffff',
+              backgroundColor: activeTemplate?.palette?.surface || '#ffffff',
+              borderTopLeftRadius: activeTemplate?.cardStyle?.radius || '20px',
+              borderBottomLeftRadius: activeTemplate?.cardStyle?.radius || '20px',
               boxShadow: '-4px 0 25px rgba(0,0,0,0.15)',
               display: 'flex',
               flexDirection: 'column',
@@ -3149,12 +3162,29 @@ export default function StoreFront() {
                 </button>
               </div>
             )}
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
+      </AnimatePresence>
 
       {/* Footer Profesional 3 Columnas en Desktop y Centrado en Móvil */}
-      <footer style={{ borderTop: '1px solid #e2e8f0', backgroundColor: '#ffffff', padding: isMobileScreen ? '32px 16px' : '48px 32px', marginTop: '60px' }}>
+      <AnimatePresence>
+        {flyItem && (
+          <motion.img
+            key={flyItem.id}
+            src={flyItem.img}
+            alt=""
+            initial={{ x: flyItem.x - 28, y: flyItem.y - 28, scale: 1, opacity: 1, borderRadius: '14px' }}
+            animate={{ x: flyItem.tx - 14, y: flyItem.ty - 14, scale: 0.35, opacity: 0.25, borderRadius: '999px' }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.75, ease: [0.22, 0.8, 0.32, 1] }}
+            onAnimationComplete={() => setFlyItem(null)}
+            style={{ position: 'fixed', top: 0, left: 0, width: '56px', height: '56px', objectFit: 'cover', zIndex: 90, pointerEvents: 'none', boxShadow: '0 12px 28px rgba(7,17,31,0.28)' }}
+          />
+        )}
+      </AnimatePresence>
+
+      <footer style={{ borderTop: '1px solid #e2e8f0', backgroundColor: activeTemplate?.palette?.surface || '#ffffff', padding: isMobileScreen ? '32px 16px' : '48px 32px', marginTop: '60px' }}>
         <div
           style={{
             maxWidth: '1280px',
@@ -3275,8 +3305,8 @@ export default function StoreFront() {
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '8px',
-                fontSize: '0.78rem',
-                color: '#64748b',
+                fontSize: '0.72rem',
+                color: '#94a3b8', opacity: 0.85,
                 textDecoration: 'none',
                 marginTop: '4px',
                 padding: '6px 12px',
@@ -3286,7 +3316,7 @@ export default function StoreFront() {
               }}
             >
               <span>⚡ Impulsado por</span>
-              <img src="/zeply-logo.png" alt="Zeply" style={{ height: '20px', width: 'auto', verticalAlign: 'middle' }} />
+              <img src="/zeply-logo.png" alt="Zeply" style={{ height: '16px', width: 'auto', verticalAlign: 'middle', opacity: 0.8 }} />
             </a>
           </div>
         </div>
