@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { AlertTriangle, CheckCircle2, Copy, ExternalLink, Link2, PauseCircle, PlayCircle, Unlink } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Copy, ExternalLink, Link2, Lock, PauseCircle, PlayCircle, Unlink } from 'lucide-react';
 import WavaConnectCard from './WavaConnectCard';
 import {
   GATEWAY_PROVIDERS, connectGateway, fetchPlatformGateways,
   fetchStoreGateways, webhookUrlFor,
 } from '../../lib/gateways';
+import { planHasGateway } from '../../lib/plansCatalog';
 
 const STATUS_META = {
   CONNECTED: { label: 'Conectada', color: '#15803d', bg: '#dcfce7' },
@@ -12,7 +13,7 @@ const STATUS_META = {
   DISCONNECTED: { label: 'Desconectada', color: '#b91c1c', bg: '#fee2e2' },
 };
 
-function GatewayCard({ provider, store, primaryColor, showToast, gateways, onChanged, platformEnabled = true }) {
+function GatewayCard({ provider, store, primaryColor, showToast, gateways, onChanged, platformEnabled = true, planLocked = false, onUpgrade }) {
   const [environment, setEnvironment] = useState('sandbox');
   const [values, setValues] = useState({});
   const [busy, setBusy] = useState(false);
@@ -49,6 +50,49 @@ function GatewayCard({ provider, store, primaryColor, showToast, gateways, onCha
       showToast?.('No se pudo copiar. Selecciónala y cópiala manualmente.');
     }
   };
+
+  // Plan sin pasarela (Básico o prueba): la tarjeta se ve completa pero
+  // bloqueada, con la explicación y el botón para cambiar de plan.
+  if (planLocked) {
+    return (
+      <div style={{ backgroundColor: '#F7F9FC', borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0', marginBottom: '20px' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px', marginBottom: '6px' }}>
+          <img src={provider.logo} alt={provider.name} style={{ height: `${provider.logoHeight}px`, maxWidth: '140px', objectFit: 'contain', filter: 'grayscale(1)', opacity: 0.55 }} />
+          <h3 style={{ fontSize: '1.1rem', fontWeight: 900, color: '#64748b', margin: 0, fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif" }}>{provider.name}</h3>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '0.72rem', fontWeight: 800, backgroundColor: '#eef4ff', color: '#0647E8', padding: '3px 9px', borderRadius: '999px' }}>
+            <Lock size={12} /> Desde el Plan Starter
+          </span>
+        </div>
+        <p style={{ fontSize: '0.88rem', color: '#64748b', margin: '0 0 14px', lineHeight: 1.55, maxWidth: '720px' }}>
+          {provider.tagline}. Conecta tu propia cuenta: el dinero llega directo a ti y Zeply no cobra comisión por venta.
+        </p>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+          <button
+            type="button"
+            disabled
+            style={{
+              display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '12px 22px',
+              borderRadius: '12px', border: 'none', backgroundColor: '#e2e8f0', color: '#64748b',
+              fontWeight: 800, fontSize: '0.9rem', cursor: 'not-allowed',
+            }}
+          >
+            <Lock size={15} /> Conectar {provider.name} (desde Starter)
+          </button>
+          <button
+            type="button"
+            onClick={onUpgrade}
+            style={{
+              padding: '12px 22px', borderRadius: '12px', border: 'none',
+              backgroundColor: primaryColor, color: '#ffffff',
+              fontWeight: 800, fontSize: '0.9rem', cursor: 'pointer',
+            }}
+          >
+            Cambiar de plan
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   if (!platformEnabled) {
     const connectedAny = gateways.filter((g) => g.provider === provider.id && g.status !== 'DISCONNECTED');
@@ -219,7 +263,11 @@ function GatewayCard({ provider, store, primaryColor, showToast, gateways, onCha
   );
 }
 
-export default function GatewaysTab({ store, primaryColor = '#0050f0', showToast }) {
+// Plan efectivo: store.plan directo, igual que el resto del panel. La
+// prueba de 7 días (FREE_TRIAL) hoy equivale al Básico: vende por WhatsApp
+// y las pasarelas se ven bloqueadas hasta cambiar a Starter o Pro VIP.
+export default function GatewaysTab({ store, primaryColor = '#0647E8', showToast, onUpgrade }) {
+  const planLocked = !planHasGateway(store?.plan);
   const [gateways, setGateways] = useState([]);
   const [missingSchema, setMissingSchema] = useState(false);
   const [platformStates, setPlatformStates] = useState({});
@@ -234,17 +282,43 @@ export default function GatewaysTab({ store, primaryColor = '#0050f0', showToast
   useEffect(load, [store?.id]);
 
   return (
-    <div>
+    <div data-tour="payments">
       <div style={{ marginBottom: '20px' }}>
-        <h3 style={{ fontSize: '1.35rem', fontWeight: 900, color: '#0b1528', margin: '0 0 6px' }}>
+        <h3 style={{ fontSize: '1.35rem', fontWeight: 900, color: '#07111F', margin: '0 0 6px', fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif" }}>
           Pasarelas & Pagos
         </h3>
         <p style={{ fontSize: '0.9rem', color: '#64748b', margin: 0, lineHeight: 1.55, maxWidth: '760px' }}>
-          Conecta tus propias cuentas de pago. Tus credenciales se guardan cifradas en el servidor de
-          Zeply y nunca se muestran. Puedes tener Pruebas y Producción al mismo tiempo: tu tienda
-          cobra real solo con Producción.
+          {planLocked ? (
+            <>
+              Tu plan actual vende con <strong>pedidos por WhatsApp</strong>. Estas son las pasarelas que
+              puedes conectar <strong>desde el Plan Starter</strong> para cobrar en línea con tu propia cuenta.
+            </>
+          ) : (
+            <>
+              Conecta tus propias cuentas de pago. Tus credenciales se guardan cifradas en el servidor de
+              Zeply y nunca se muestran. Puedes tener Pruebas y Producción al mismo tiempo: tu tienda
+              cobra real solo con Producción.
+            </>
+          )}
         </p>
       </div>
+
+      {planLocked && (
+        <div style={{ backgroundColor: '#F7F9FC', border: '1px solid #e2e8f0', borderRadius: '14px', padding: '14px 16px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px', marginBottom: '20px' }}>
+          <Lock size={18} color="#0647E8" style={{ flexShrink: 0 }} />
+          <span style={{ fontSize: '0.88rem', color: '#334155', lineHeight: 1.55, flex: '1 1 320px' }}>
+            Las pasarelas de pago en línea están disponibles <strong>desde el Plan Starter</strong> ($49.900 COP/mes)
+            y también en el <strong>Pro VIP</strong> ($89.900 COP/mes). Tu tienda sigue vendiendo por WhatsApp mientras tanto.
+          </span>
+          <button
+            type="button"
+            onClick={onUpgrade}
+            style={{ padding: '11px 20px', borderRadius: '12px', border: 'none', backgroundColor: primaryColor, color: '#fff', fontWeight: 800, fontSize: '0.88rem', cursor: 'pointer', flexShrink: 0 }}
+          >
+            Cambiar de plan
+          </button>
+        </div>
+      )}
 
       {missingSchema && (
         <div style={{ backgroundColor: '#fffbeb', border: '1px solid #fcd34d', borderRadius: '14px', padding: '14px 16px', display: 'flex', gap: '10px', color: '#92400e', fontSize: '0.87rem', marginBottom: '20px' }}>
@@ -253,7 +327,7 @@ export default function GatewaysTab({ store, primaryColor = '#0050f0', showToast
         </div>
       )}
 
-      <WavaConnectCard store={store} primaryColor={primaryColor} showToast={showToast} platformEnabled={platformStates.wava !== false} />
+      <WavaConnectCard store={store} primaryColor={primaryColor} showToast={showToast} platformEnabled={platformStates.wava !== false} planLocked={planLocked} onUpgrade={onUpgrade} />
 
       {GATEWAY_PROVIDERS.filter((p) => p.id !== 'wava').map((provider) => (
         <GatewayCard
@@ -265,6 +339,8 @@ export default function GatewaysTab({ store, primaryColor = '#0050f0', showToast
           gateways={gateways}
           onChanged={load}
           platformEnabled={platformStates[provider.id] !== false}
+          planLocked={planLocked}
+          onUpgrade={onUpgrade}
         />
       ))}
     </div>

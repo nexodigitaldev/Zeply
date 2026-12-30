@@ -5,6 +5,7 @@ import FragranceNoirCustomizer from '../components/dashboard/FragranceNoirCustom
 import ClientSubscriptionTab from '../components/dashboard/ClientSubscriptionTab';
 import GatewaysTab from '../components/dashboard/GatewaysTab';
 import CollaboratorsTab from '../components/dashboard/CollaboratorsTab';
+import GuidedTour from '../components/dashboard/GuidedTour';
 import { tabsForPermissions } from '../lib/collaborators';
 import { planHasGateway, planHasCustomQr } from '../lib/plansCatalog';
 import { 
@@ -208,7 +209,7 @@ const NICHE_OPTIONS = {
 
 // Límites según plan
 const PLAN_LIMITS = {
-  FREE_TRIAL: { maxProducts: 30, maxBanners: 2, name: 'Prueba Gratis (7 días)', priceCOP: 0 },
+  FREE_TRIAL: { maxProducts: 30, maxBanners: 2, name: 'Prueba gratis 7 días', priceCOP: 0 },
   BASIC: { maxProducts: 30, maxBanners: 2, name: 'Plan Básico', priceCOP: 21900 },
   STARTER: { maxProducts: 100, maxBanners: 3, name: 'Plan Starter', priceCOP: 49900 },
   PRO: { maxProducts: 9999, maxBanners: 6, name: 'Plan Pro VIP', priceCOP: 89900 },
@@ -230,29 +231,15 @@ const MONTH_NAMES = [
   'Diciembre',
 ];
 
-// Datos simulados por mes para que el filtro de meses sea 100% interactivo
-const MONTH_MULTIPLIERS = {
-  'Todo el Año': { factor: 1.0, ordersCount: 14, visits: 2450, growth: '+18.4%' },
-  'Enero': { factor: 0.65, ordersCount: 7, visits: 1350, growth: '+8.2%' },
-  'Febrero': { factor: 0.78, ordersCount: 9, visits: 1600, growth: '+12.1%' },
-  'Marzo': { factor: 0.92, ordersCount: 11, visits: 1950, growth: '+15.3%' },
-  'Abril': { factor: 0.88, ordersCount: 10, visits: 1820, growth: '+10.5%' },
-  'Mayo': { factor: 1.25, ordersCount: 16, visits: 2780, growth: '+28.0%' }, // Mes de Madres
-  'Junio': { factor: 1.05, ordersCount: 13, visits: 2200, growth: '+14.2%' },
-  'Julio': { factor: 0.95, ordersCount: 11, visits: 1900, growth: '+9.8%' },
-  'Agosto': { factor: 0.90, ordersCount: 10, visits: 1850, growth: '+11.0%' },
-  'Septiembre': { factor: 1.15, ordersCount: 14, visits: 2400, growth: '+21.5%' }, // Amor y Amistad
-  'Octubre': { factor: 1.10, ordersCount: 13, visits: 2350, growth: '+17.3%' },
-  'Noviembre': { factor: 1.45, ordersCount: 19, visits: 3200, growth: '+35.6%' }, // Black Friday
-  'Diciembre': { factor: 1.85, ordersCount: 26, visits: 4500, growth: '+52.4%' }, // Navidad
-};
+// Las métricas se calculan solo desde pedidos reales registrados.
 
 export default function ClientDashboard() {
   const navigate = useNavigate();
 
   // Estados de Tienda y Navegación
   const [store, setStore] = useState(null);
-  const [activeTab, setActiveTab] = useState('overview'); // overview, createProduct, inventory, banners, orders, shipping, branding, plan
+  const [activeTab, setActiveTab] = useState('overview');
+  const [tourSignal, setTourSignal] = useState(0); // overview, createProduct, inventory, banners, orders, shipping, branding, plan
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   // Productos, Pedidos y Banners
@@ -291,6 +278,10 @@ export default function ClientDashboard() {
   // Filtros del Dashboard Analítico
   const [dashboardMonth, setDashboardMonth] = useState('Todo el Año');
   const [dashboardOrderTimeFilter, setDashboardOrderTimeFilter] = useState('ALL'); // ALL, TODAY, YESTERDAY, 7DAYS, MONTH
+  const [orderSearch, setOrderSearch] = useState('');
+  const [orderStatusFilter, setOrderStatusFilter] = useState('ALL');
+  const [gaMeasurementId, setGaMeasurementId] = useState('');
+  const [gaSavedId, setGaSavedId] = useState('');
 
   // Categorías personalizadas del comerciante
   const [customCategories, setCustomCategories] = useState([]);
@@ -357,11 +348,7 @@ export default function ClientDashboard() {
   });
 
   // Módulo de Cupones y Descuentos (Estilo Tiendanube)
-  const [coupons, setCoupons] = useState([
-    { id: 'c-1', code: 'PROMO10', type: 'percentage', value: 10, minPurchase: 100000, active: true, uses: 14 },
-    { id: 'c-2', code: 'ENVIOGRATIS', type: 'free_shipping', value: 0, minPurchase: 150000, active: true, uses: 32 },
-    { id: 'c-3', code: 'VIP20K', type: 'fixed', value: 20000, minPurchase: 200000, active: true, uses: 8 },
-  ]);
+  const [coupons, setCoupons] = useState([]);
   const [showNewCouponModal, setShowNewCouponModal] = useState(false);
   const [newCouponForm, setNewCouponForm] = useState({
     code: '',
@@ -682,6 +669,10 @@ export default function ClientDashboard() {
 
     setStore(currentStore);
 
+    const storedGaId = localStorage.getItem(`zeply_ga_measurement_id_${currentStore.slug}`) || currentStore.ga_measurement_id || currentStore.google_analytics_id || '';
+    setGaMeasurementId(storedGaId);
+    setGaSavedId(storedGaId);
+
     // Inicializar configuración según nicho
     const nicheConf = NICHE_OPTIONS[currentStore.niche] || NICHE_OPTIONS.default;
     
@@ -751,7 +742,7 @@ export default function ClientDashboard() {
     const storedCoupons = localStorage.getItem(`zeply_coupons_${currentStore.slug}`);
     if (storedCoupons) {
       try {
-        setCoupons(JSON.parse(storedCoupons));
+        setCoupons(JSON.parse(storedCoupons).filter((c) => !['c-1','c-2','c-3'].includes(c.id)));
       } catch (e) {
         console.warn(e);
       }
@@ -824,7 +815,16 @@ export default function ClientDashboard() {
     const localOrders = localStorage.getItem(`zeply_store_orders_${currentStore.slug}`);
     if (localOrders) {
       try {
-        setOrders(JSON.parse(localOrders));
+        const parsedOrders = JSON.parse(localOrders);
+        // Limpia los 5 pedidos de ejemplo que versiones anteriores sembraban.
+        const demoOrderIds = ['ord-1040', 'ord-1041', 'ord-1042', 'ord-1043', 'ord-1044'];
+        const realOrders = Array.isArray(parsedOrders)
+          ? parsedOrders.filter((o) => !demoOrderIds.includes(o?.id))
+          : [];
+        setOrders(realOrders);
+        if (realOrders.length !== (parsedOrders?.length || 0)) {
+          localStorage.setItem(`zeply_store_orders_${currentStore.slug}`, JSON.stringify(realOrders));
+        }
       } catch (e) {
         initDefaultOrders(currentStore);
       }
@@ -993,106 +993,10 @@ export default function ClientDashboard() {
     localStorage.setItem(`zeply_store_products_${curr.slug}`, JSON.stringify(demoItems));
   };
 
+  // Una tienda nueva empieza en cero: sin pedidos de ejemplo.
   const initDefaultOrders = (curr) => {
-    const demoOrders = [
-      {
-        id: 'ord-1044',
-        order_number: '#1044',
-        customer_name: 'Camila Restrepo',
-        customer_phone: '573001234567',
-        city: 'Medellín',
-        barrio: 'El Poblado',
-        address: 'Cra 43A # 1Sur-180 Apto 902',
-        notes: 'Entregar en recepción con portería 24h',
-        carrier: 'Coordinadora',
-        tracking_number: 'CR-90234120',
-        items: [{ product_name: 'Chaqueta Bomber Cuero', quantity: 1, size: 'M', color: 'Negro', price: 295000, cost: 145000 }],
-        subtotal: 295000,
-        shipping_cost: 12000,
-        total: 307000,
-        cost_total: 145000,
-        status: 'CONFIRMED',
-        created_at: new Date(Date.now() - 3600000 * 2).toISOString(), // Hoy
-      },
-      {
-        id: 'ord-1043',
-        order_number: '#1043',
-        customer_name: 'Santiago Morales',
-        customer_phone: '573109876543',
-        city: 'Bogotá D.C.',
-        barrio: 'Chicó Reservado',
-        address: 'Calle 94 # 11A-32 Casa 4',
-        notes: 'Llamar antes de llegar',
-        carrier: 'Inter Rapidísimo',
-        tracking_number: 'IR-88291039',
-        items: [{ product_name: 'Reloj Cronógrafo Signature Black', quantity: 1, size: 'Única', color: 'Negro', price: 420000, cost: 210000 }],
-        subtotal: 420000,
-        shipping_cost: 9500,
-        total: 429500,
-        cost_total: 210000,
-        status: 'SHIPPED',
-        created_at: new Date(Date.now() - 3600000 * 26).toISOString(), // Ayer
-      },
-      {
-        id: 'ord-1042',
-        order_number: '#1042',
-        customer_name: 'Valentina Ospina',
-        customer_phone: '573185554321',
-        city: 'Cali',
-        barrio: 'Ciudad Jardín',
-        address: 'Av San Joaquín # 14-25',
-        notes: 'Dejar con el vigilante',
-        carrier: 'Servientrega',
-        tracking_number: 'SV-77192834',
-        items: [{ product_name: 'Vestido Midi Silk Floral', quantity: 1, size: 'S', color: 'Rosa Pastel', price: 189000, cost: 85000 }],
-        subtotal: 189000,
-        shipping_cost: 13000,
-        total: 202000,
-        cost_total: 85000,
-        status: 'DELIVERED',
-        created_at: new Date(Date.now() - 3600000 * 72).toISOString(), // Hace 3 días
-      },
-      {
-        id: 'ord-1041',
-        order_number: '#1041',
-        customer_name: 'Andrés Felipe Gómez',
-        customer_phone: '573017778899',
-        city: 'Barranquilla',
-        barrio: 'Villa Country',
-        address: 'Calle 78 # 53-40 Apto 5B',
-        notes: 'Entregar de 2pm a 6pm',
-        carrier: 'Envía',
-        tracking_number: '',
-        items: [{ product_name: 'Pantalón Cargo Wide-Leg', quantity: 2, size: 'L', color: 'Verde Militar', price: 165000, cost: 75000 }],
-        subtotal: 330000,
-        shipping_cost: 14500,
-        total: 344500,
-        cost_total: 150000,
-        status: 'CONFIRMED',
-        created_at: new Date(Date.now() - 3600000 * 120).toISOString(),
-      },
-      {
-        id: 'ord-1040',
-        order_number: '#1040',
-        customer_name: 'Daniela Salazar',
-        customer_phone: '573154443322',
-        city: 'Bucaramanga',
-        barrio: 'Cabecera del Llano',
-        address: 'Cra 35 # 48-12',
-        notes: '',
-        carrier: 'Coordinadora',
-        tracking_number: 'CR-11928374',
-        items: [{ product_name: 'Anillo Solitario Oro 18K', quantity: 1, size: 'Talla 7', color: 'Oro Amarillo', price: 289000, cost: 130000 }],
-        subtotal: 289000,
-        shipping_cost: 13500,
-        total: 302500,
-        cost_total: 130000,
-        status: 'DELIVERED',
-        created_at: new Date(Date.now() - 3600000 * 160).toISOString(),
-      },
-    ];
-    setOrders(demoOrders);
-    localStorage.setItem(`zeply_store_orders_${curr.slug}`, JSON.stringify(demoOrders));
+    setOrders([]);
+    localStorage.setItem(`zeply_store_orders_${curr.slug}`, JSON.stringify([]));
   };
 
   const initDefaultBanners = (curr) => {
@@ -1192,7 +1096,6 @@ export default function ClientDashboard() {
     setStore(updatedStore);
     localStorage.setItem('zeply_client_session', JSON.stringify(updatedStore));
     localStorage.setItem(`zeply_store_colors_${store.slug}`, JSON.stringify(newColors));
-    showToast('✓ Paleta de colores guardada.');
   };
 
   // Guardar redes sociales
@@ -1392,7 +1295,14 @@ export default function ClientDashboard() {
   const handleCreateProduct = async (e) => {
     e.preventDefault();
 
-    const planInfo = PLAN_LIMITS[store?.plan] || PLAN_LIMITS.STARTER;
+    const planInfo = PLAN_LIMITS[store?.plan] || PLAN_LIMITS.FREE_TRIAL;
+  const planEndsAtRaw = store?.plan === 'FREE_TRIAL' || store?.status === 'TRIAL'
+    ? (store?.trial_ends_at || store?.plan_expires_at)
+    : (store?.plan_expires_at || store?.trial_ends_at);
+  const planEndsAt = planEndsAtRaw ? new Date(planEndsAtRaw) : null;
+  const planDaysLeft = planEndsAt && !isNaN(planEndsAt.getTime())
+    ? Math.ceil((planEndsAt.getTime() - Date.now()) / 86400000)
+    : null;
     if (products.length >= planInfo.maxProducts) {
       alert(`Has alcanzado el límite de ${planInfo.maxProducts} productos de tu ${planInfo.name}.`);
       setActiveTab('plan');
@@ -1643,47 +1553,53 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
     handleOpenNotificationModal(order);
   };
 
-  // Métricas avanzadas filtradas interactivas por Mes Y por Período
+  // Métricas solo desde pedidos reales (0 si la tienda aún no vende).
   const analyticsData = useMemo(() => {
-    const monthData = MONTH_MULTIPLIERS[dashboardMonth] || MONTH_MULTIPLIERS['Todo el Año'];
-    const baseRevenue = 904000;
-    const baseCost = 433920;
+    const monthIndex = MONTH_NAMES.indexOf(dashboardMonth) - 1; // -1 = Todo el Año
+    const now = new Date();
+    const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    const filtered = (orders || []).filter((o) => {
+      const d = o?.created_at ? new Date(o.created_at) : null;
+      if (!d || isNaN(d.getTime())) return dashboardMonth === 'Todo el Año' && dashboardOrderTimeFilter === 'ALL';
+      if (monthIndex >= 0 && d.getMonth() !== monthIndex) return false;
+      if (dashboardOrderTimeFilter === 'TODAY') return startOfDay(d) === startOfDay(now);
+      if (dashboardOrderTimeFilter === 'YESTERDAY') return startOfDay(d) === startOfDay(now) - 86400000;
+      if (dashboardOrderTimeFilter === '7DAYS') return d.getTime() >= startOfDay(now) - 6 * 86400000;
+      return true;
+    });
+    const valid = filtered.filter((o) => String(o?.status || '').toUpperCase() !== 'CANCELLED');
+    const totalRevenue = valid.reduce((sum, o) => sum + Number(o?.total || 0), 0);
+    const orderCost = (o) => {
+      if (Number(o?.cost_total) > 0) return Number(o.cost_total);
+      return safeGetOrderItems(o?.items).reduce(
+        (sum, it) => sum + Number(it?.cost || 0) * Number(it?.quantity || 1), 0);
+    };
+    const totalCost = valid.reduce((sum, o) => sum + orderCost(o), 0);
+    const hasCostData = totalCost > 0;
+    const netProfit = hasCostData ? totalRevenue - totalCost : 0;
+    const isWhatsAppOrder = (o) =>
+      String(o?.channel || o?.source || '').toLowerCase().includes('whatsapp');
+    const whatsappOrders = valid.filter(isWhatsAppOrder).length;
 
-    // Multiplicar según el mes seleccionado
-    let totalRevenue = Math.round(baseRevenue * monthData.factor);
-    let totalCost = Math.round(baseCost * monthData.factor);
-    let orderCount = monthData.ordersCount;
-    let liveVisits = Math.round(14 * (monthData.factor > 1 ? 1.4 : 1));
-    let monthVisits = monthData.visits;
-
-    // Modificar si hay filtro de tiempo secundario (Hoy, Ayer, 7 Días)
-    if (dashboardOrderTimeFilter === 'TODAY') {
-      totalRevenue = Math.round(totalRevenue * 0.18);
-      totalCost = Math.round(totalCost * 0.18);
-      orderCount = Math.max(1, Math.round(orderCount * 0.15));
-    } else if (dashboardOrderTimeFilter === 'YESTERDAY') {
-      totalRevenue = Math.round(totalRevenue * 0.14);
-      totalCost = Math.round(totalCost * 0.14);
-      orderCount = Math.max(1, Math.round(orderCount * 0.12));
-    } else if (dashboardOrderTimeFilter === '7DAYS') {
-      totalRevenue = Math.round(totalRevenue * 0.45);
-      totalCost = Math.round(totalCost * 0.45);
-      orderCount = Math.max(2, Math.round(orderCount * 0.40));
-    }
-
-    const netProfit = Math.max(0, totalRevenue - totalCost);
-    const profitMarginPct = totalRevenue > 0 ? Math.round((netProfit / totalRevenue) * 100) : 52;
-
-    const sortedBestSellers = [...products]
-      .sort((a, b) => (b.sales_count || 0) - (a.sales_count || 0))
+    const soldByProduct = {};
+    valid.forEach((o) => {
+      safeGetOrderItems(o?.items).forEach((it) => {
+        const name = it?.product_name || it?.name;
+        if (!name) return;
+        if (!soldByProduct[name]) soldByProduct[name] = { name, sales_count: 0, revenue: 0 };
+        soldByProduct[name].sales_count += Number(it?.quantity || 1);
+        soldByProduct[name].revenue += Number(it?.price || 0) * Number(it?.quantity || 1);
+      });
+    });
+    const sortedBestSellers = Object.values(soldByProduct)
+      .sort((a, b) => b.sales_count - a.sales_count)
       .slice(0, 4);
 
     const sortedByMargin = [...products]
+      .filter((p) => Number(p.cost_price) > 0 && Number(p.price) > 0)
       .map((p) => {
-        const cost = p.cost_price || p.price * 0.5;
-        const margin = p.price - cost;
-        const marginPct = p.price > 0 ? Math.round((margin / p.price) * 100) : 50;
-        return { ...p, unitMargin: margin, marginPct };
+        const margin = p.price - p.cost_price;
+        return { ...p, unitMargin: margin, marginPct: Math.round((margin / p.price) * 100) };
       })
       .sort((a, b) => b.unitMargin - a.unitMargin)
       .slice(0, 3);
@@ -1691,16 +1607,19 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
     return {
       totalRevenue,
       totalCost,
+      hasCostData,
       netProfit,
-      profitMarginPct,
-      orderCount,
-      growth: monthData.growth,
+      profitMarginPct: hasCostData && totalRevenue > 0 ? Math.round((netProfit / totalRevenue) * 100) : 0,
+      orderCount: valid.length,
+      whatsappOrders,
+      growth: null,
       sortedBestSellers,
       sortedByMargin,
-      liveVisitors: liveVisits,
-      monthVisits,
+      // Sin Google Analytics conectado no hay datos de visitas: siempre 0.
+      liveVisitors: 0,
+      monthVisits: 0,
     };
-  }, [products, dashboardOrderTimeFilter, dashboardMonth]);
+  }, [orders, products, dashboardOrderTimeFilter, dashboardMonth]);
 
   const nicheConfig = NICHE_OPTIONS[store?.niche] || NICHE_OPTIONS.default;
   const planInfo = PLAN_LIMITS[store?.plan] || PLAN_LIMITS.STARTER;
@@ -1722,7 +1641,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
 
   // Componente de navegación para reutilizar en Sidebar Desktop y Mobile Drawer
   const NavLinks = () => (
-    <nav style={{ padding: '18px 12px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+    <nav style={{ padding: '12px', display: 'flex', flexDirection: 'column', gap: '3px' }}>
       <span style={{ fontSize: '0.7rem', fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', padding: '0 12px', marginBottom: '6px' }}>
         Gestión de Tienda
       </span>
@@ -1733,7 +1652,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           display: canTab('overview') ? 'flex' : 'none',
           alignItems: 'center',
           gap: '12px',
-          padding: '11px 14px',
+          padding: '8px 12px',
           borderRadius: '12px',
           border: 'none',
           width: '100%',
@@ -1741,7 +1660,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           fontSize: '0.88rem',
           fontWeight: 700,
           cursor: 'pointer',
-          background: activeTab === 'overview' ? 'linear-gradient(90deg, #0050f0 0%, #008be5 100%)' : 'transparent',
+          backgroundColor: activeTab === 'overview' ? '#0647E8' : 'transparent',
           color: activeTab === 'overview' ? '#ffffff' : '#475569',
           boxShadow: activeTab === 'overview' ? '0 4px 14px rgba(0, 80, 240, 0.28)' : 'none',
         }}
@@ -1757,7 +1676,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           display: canTab('analytics') ? 'flex' : 'none',
           alignItems: 'center',
           gap: '12px',
-          padding: '11px 14px',
+          padding: '8px 12px',
           borderRadius: '12px',
           border: 'none',
           width: '100%',
@@ -1769,9 +1688,8 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           color: activeTab === 'analytics' ? primaryColor : '#475569',
         }}
       >
-        <Activity size={18} color="#16a34a" />
-        <span>Tiempo Real & Visitas</span>
-        <span style={{ marginLeft: 'auto', width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#16a34a', boxShadow: '0 0 8px #16a34a' }} />
+        <Activity size={18} />
+        <span>Visitas y tiempo real</span>
       </button>
 
       <button
@@ -1780,7 +1698,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           display: canTab('createProduct') ? 'flex' : 'none',
           alignItems: 'center',
           gap: '12px',
-          padding: '11px 14px',
+          padding: '8px 12px',
           borderRadius: '12px',
           border: 'none',
           width: '100%',
@@ -1814,7 +1732,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           display: canTab('inventory') ? 'flex' : 'none',
           alignItems: 'center',
           gap: '12px',
-          padding: '11px 14px',
+          padding: '8px 12px',
           borderRadius: '12px',
           border: 'none',
           width: '100%',
@@ -1836,7 +1754,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           display: canTab('banners') ? 'flex' : 'none',
           alignItems: 'center',
           gap: '12px',
-          padding: '11px 14px',
+          padding: '8px 12px',
           borderRadius: '12px',
           border: 'none',
           width: '100%',
@@ -1859,7 +1777,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           display: canTab('themes') ? 'flex' : 'none',
           alignItems: 'center',
           gap: '12px',
-          padding: '11px 14px',
+          padding: '8px 12px',
           borderRadius: '12px',
           border: 'none',
           width: '100%',
@@ -1882,7 +1800,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           display: canTab('landingBuilder') ? 'flex' : 'none',
           alignItems: 'center',
           gap: '12px',
-          padding: '11px 14px',
+          padding: '8px 12px',
           borderRadius: '12px',
           border: 'none',
           width: '100%',
@@ -1918,7 +1836,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           display: canTab('orders') ? 'flex' : 'none',
           alignItems: 'center',
           gap: '12px',
-          padding: '11px 14px',
+          padding: '8px 12px',
           borderRadius: '12px',
           border: 'none',
           width: '100%',
@@ -1941,7 +1859,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           display: canTab('coupons') ? 'flex' : 'none',
           alignItems: 'center',
           gap: '12px',
-          padding: '11px 14px',
+          padding: '8px 12px',
           borderRadius: '12px',
           border: 'none',
           width: '100%',
@@ -1964,7 +1882,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           display: canTab('shipping') ? 'flex' : 'none',
           alignItems: 'center',
           gap: '12px',
-          padding: '11px 14px',
+          padding: '8px 12px',
           borderRadius: '12px',
           border: 'none',
           width: '100%',
@@ -1986,7 +1904,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           display: canTab('payments') ? 'flex' : 'none',
           alignItems: 'center',
           gap: '12px',
-          padding: '11px 14px',
+          padding: '8px 12px',
           borderRadius: '12px',
           border: 'none',
           width: '100%',
@@ -2008,7 +1926,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           display: canTab('branding') ? 'flex' : 'none',
           alignItems: 'center',
           gap: '12px',
-          padding: '11px 14px',
+          padding: '8px 12px',
           borderRadius: '12px',
           border: 'none',
           width: '100%',
@@ -2030,7 +1948,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           display: canTab('profile') ? 'flex' : 'none',
           alignItems: 'center',
           gap: '12px',
-          padding: '11px 14px',
+          padding: '8px 12px',
           borderRadius: '12px',
           border: 'none',
           width: '100%',
@@ -2053,7 +1971,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
             display: 'flex',
             alignItems: 'center',
             gap: '12px',
-            padding: '11px 14px',
+            padding: '8px 12px',
             borderRadius: '12px',
             border: 'none',
             width: '100%',
@@ -2076,7 +1994,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           display: canTab('plan') ? 'flex' : 'none',
           alignItems: 'center',
           gap: '12px',
-          padding: '11px 14px',
+          padding: '8px 12px',
           borderRadius: '12px',
           border: 'none',
           width: '100%',
@@ -2088,14 +2006,17 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           color: activeTab === 'plan' ? primaryColor : '#475569',
         }}
       >
-        <ShieldCheck size={18} />
-        <span>Mi Plan ({planInfo.name})</span>
+        <ShieldCheck size={18} style={{ flexShrink: 0 }} />
+        <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.25, minWidth: 0 }}>
+          <span>Mi plan</span>
+          <span style={{ fontSize: '0.72rem', fontWeight: 600, color: '#64748b', whiteSpace: 'nowrap' }}>{planInfo.name}</span>
+        </span>
       </button>
     </nav>
   );
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: '#f8fafc', color: '#0f172a', fontFamily: 'var(--font-sans, system-ui)' }}>
+    <div style={{ display: 'flex', height: '100dvh', overflow: 'hidden', backgroundColor: '#F7F9FC', color: '#07111F', fontFamily: 'var(--font-sans, system-ui)' }}>
       {/* Toast Notification */}
       {toastMsg && (
         <div
@@ -2140,6 +2061,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
               width: '280px',
               backgroundColor: '#ffffff',
               height: '100%',
+              overflow: 'hidden',
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
@@ -2212,9 +2134,9 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          position: 'sticky',
-          top: 0,
-          height: '100vh',
+          flexShrink: 0,
+          height: '100dvh',
+          overflow: 'hidden',
           zIndex: 30,
         }}
         className="hidden md:flex"
@@ -2223,7 +2145,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           {/* HEADER DEL SIDEBAR: LOGO Y NOMBRE DE LA TIENDA */}
           <div
             style={{
-              padding: '24px 20px',
+              padding: '16px 20px',
               borderBottom: '1px solid #f1f5f9',
               display: 'flex',
               alignItems: 'center',
@@ -2281,9 +2203,9 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           {/* Tarjeta Promocional Estilo Cohete */}
           <div
             style={{
-              background: 'linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%)',
+              backgroundColor: '#eff6ff',
               borderRadius: '16px',
-              padding: '16px 14px',
+              padding: '12px 14px',
               textAlign: 'center',
               border: '1px solid #bfdbfe',
             }}
@@ -2302,7 +2224,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                 padding: '8px 12px',
                 borderRadius: '10px',
                 border: 'none',
-                background: 'linear-gradient(90deg, #0050f0 0%, #008be5 100%)',
+                backgroundColor: '#0647E8',
                 color: '#ffffff',
                 fontWeight: 800,
                 fontSize: '0.78rem',
@@ -2326,7 +2248,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
       {/* ============================================================== */}
       {/* CONTENIDO PRINCIPAL: ANCHO COMPLETO (FULL-WIDTH)               */}
       {/* ============================================================== */}
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, overflowX: 'hidden' }}>
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, height: '100dvh', overflowY: 'auto', overflowX: 'hidden' }}>
         {/* HEADER SUPERIOR CON ACCIONES Y TIENDA PÚBLICA */}
         <header
           style={{
@@ -2403,7 +2325,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
 
             {/* BOTÓN: VER TIENDA PÚBLICA */}
             <Link
-              to={`/tienda/${store?.slug}`}
+              to={`/tienda/${store?.slug}${selectedTheme ? `?theme=${selectedTheme}` : ''}`}
               target="_blank"
               style={{
                 display: 'flex',
@@ -2927,7 +2849,8 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                           Google & Tienda
                         </span>
                       </div>
-                      <p style={{ fontSize: '0.78rem', color: '#64748b', margin: '0 0 16px' }}>
+                      <p style={{ fontSize: '0.78rem', color: '#64748b', margin: '0 0 6px', wordBreak: 'break-all' }}>{`${window.location.origin}/tienda/${store?.slug}`}</p>
+                  <p style={{ fontSize: '0.78rem', color: '#64748b', margin: '0 0 16px' }}>
                         Muestra tu producto en las búsquedas de Google y de tu tienda web.
                       </p>
 
@@ -3608,228 +3531,173 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           {/* MÓDULO 5: PEDIDOS WHATSAPP CRM (EN ESPAÑOL, DEFENSIVO Y COMPLETO) */}
           {activeTab === 'orders' && (
             <div style={{ width: '100%' }}>
-              <div style={{ marginBottom: '22px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-                <div>
-                  <h2 style={{ fontSize: '1.5rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
-                    Gestión Completa de Pedidos de WhatsApp ({orders ? orders.length : 0})
-                  </h2>
-                  <p style={{ fontSize: '0.85rem', color: '#64748b', margin: '4px 0 0' }}>
-                    Actualiza el estado de las órdenes en español y envía notificaciones directas al cliente
-                  </p>
-                </div>
-                <button
-                  onClick={() => window.open(`/tienda/${store?.slug}`, '_blank')}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    padding: '9px 16px',
-                    borderRadius: '10px',
-                    backgroundColor: '#ffffff',
-                    border: '1px solid #cbd5e1',
-                    color: '#0b1528',
-                    fontWeight: 800,
-                    fontSize: '0.82rem',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <Eye size={15} />
-                  <span>Ver Tienda en Vivo</span>
-                </button>
+              <div style={{ marginBottom: '18px' }}>
+                <h2 style={{ fontSize: '1.5rem', fontWeight: 900, color: '#07111F', margin: 0 }}>
+                  Pedidos ({orders ? orders.length : 0})
+                </h2>
+                <p style={{ fontSize: '0.85rem', color: '#64748b', margin: '4px 0 0' }}>
+                  Pedidos reales de tu tienda. Gestiona el envío y escribe al cliente por WhatsApp.
+                </p>
               </div>
 
-              {(!orders || orders.length === 0) ? (
-                <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '60px 24px', textAlign: 'center', border: '1px solid #e2e8f0' }}>
-                  <div style={{ width: '64px', height: '64px', borderRadius: '50%', backgroundColor: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
-                    <ShoppingBag size={32} color="#94a3b8" />
+              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '14px' }}>
+                <input
+                  type="text"
+                  placeholder="Buscar por pedido, cliente, teléfono o ciudad"
+                  value={orderSearch}
+                  onChange={(e) => setOrderSearch(e.target.value)}
+                  style={{ flex: '1 1 260px', padding: '10px 14px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.86rem', backgroundColor: '#ffffff' }}
+                />
+                <select
+                  value={orderStatusFilter}
+                  onChange={(e) => setOrderStatusFilter(e.target.value)}
+                  style={{ padding: '10px 14px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.86rem', fontWeight: 700, backgroundColor: '#ffffff', cursor: 'pointer' }}
+                >
+                  <option value="ALL">Todos los estados</option>
+                  <option value="CONFIRMED">Confirmado</option>
+                  <option value="SHIPPED">En camino / Despachado</option>
+                  <option value="DELIVERED">Entregado</option>
+                  <option value="CANCELLED">Cancelado</option>
+                </select>
+              </div>
+
+              {(() => {
+                const q = orderSearch.trim().toLowerCase();
+                const visibleOrders = (orders || []).filter((o) => {
+                  if (orderStatusFilter !== 'ALL' && String(o?.status || 'CONFIRMED').toUpperCase() !== orderStatusFilter) return false;
+                  if (!q) return true;
+                  return [o?.order_number, o?.customer_name, o?.customer_phone, o?.city, o?.id]
+                    .some((v) => String(v || '').toLowerCase().includes(q));
+                });
+                const paymentLabel = (o) => {
+                  const raw = String(o?.payment_status || o?.paymentStatus || o?.payment_method || '').toUpperCase();
+                  if (['PAID', 'PAGADO', 'APPROVED', 'COMPLETED'].includes(raw)) return { text: 'Pagado', bg: '#dcfce7', color: '#15803d' };
+                  if (raw.includes('CONTRA') || raw === 'COD') return { text: 'Contraentrega', bg: '#fef3c7', color: '#b45309' };
+                  if (['PENDING', 'PENDIENTE'].includes(raw)) return { text: 'Pendiente', bg: '#fef3c7', color: '#b45309' };
+                  return { text: 'Sin registrar', bg: '#f1f5f9', color: '#64748b' };
+                };
+                const th = { textAlign: 'left', fontSize: '0.72rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.04em', padding: '12px 14px', borderBottom: '1px solid #e2e8f0', whiteSpace: 'nowrap' };
+                const td = { padding: '12px 14px', borderBottom: '1px solid #f1f5f9', fontSize: '0.84rem', color: '#07111F', verticalAlign: 'middle' };
+                return (
+                  <div style={{ backgroundColor: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', overflowX: 'auto' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '980px' }}>
+                      <thead>
+                        <tr>
+                          <th style={th}>Pedido</th>
+                          <th style={th}>Fecha</th>
+                          <th style={th}>Cliente</th>
+                          <th style={th}>Canal / WhatsApp</th>
+                          <th style={{ ...th, textAlign: 'right' }}>Total</th>
+                          <th style={th}>Estado pago</th>
+                          <th style={th}>Estado envío / gestión</th>
+                          <th style={th}>Artículos</th>
+                          <th style={th}>Acciones</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {visibleOrders.length === 0 ? (
+                          <tr>
+                            <td colSpan={9} style={{ padding: '48px 24px', textAlign: 'center' }}>
+                              <ShoppingBag size={30} color="#94a3b8" style={{ margin: '0 auto 10px', display: 'block' }} />
+                              <div style={{ fontSize: '1rem', fontWeight: 800, color: '#07111F' }}>
+                                {orders && orders.length > 0 ? 'Sin resultados para ese filtro' : 'Aún no tienes pedidos'}
+                              </div>
+                              <p style={{ fontSize: '0.84rem', color: '#64748b', margin: '6px auto 0', maxWidth: '420px' }}>
+                                Cuando un cliente confirme una compra en tu tienda, el pedido aparecerá aquí.
+                              </p>
+                            </td>
+                          </tr>
+                        ) : visibleOrders.map((o) => {
+                          const statusObj = getStatusLabel(o?.status);
+                          const pay = paymentLabel(o);
+                          const items = safeGetOrderItems(o?.items);
+                          const itemCount = items.reduce((sum, it) => sum + Number(it?.quantity || 1), 0);
+                          const channelRaw = String(o?.channel || o?.source || '');
+                          const channel = channelRaw.toLowerCase().includes('whatsapp')
+                            ? 'WhatsApp'
+                            : (channelRaw || 'Tienda online');
+                          return (
+                            <tr key={o?.id || o?.order_number}>
+                              <td style={{ ...td, fontWeight: 800, color: '#0647E8', whiteSpace: 'nowrap' }}>
+                                {o?.order_number || `#${o?.id || ''}`}
+                              </td>
+                              <td style={{ ...td, whiteSpace: 'nowrap', color: '#475569' }}>{safeFormatDate(o?.created_at)}</td>
+                              <td style={td}>
+                                <div style={{ fontWeight: 700 }}>{o?.customer_name || 'Cliente'}</div>
+                                {(o?.city || o?.address) && (
+                                  <div style={{ fontSize: '0.74rem', color: '#64748b' }}>
+                                    {[o?.address, o?.barrio, o?.city].filter(Boolean).join(', ')}
+                                  </div>
+                                )}
+                              </td>
+                              <td style={td}>
+                                <span style={{ fontSize: '0.74rem', fontWeight: 800, padding: '3px 9px', borderRadius: '999px', backgroundColor: channel === 'WhatsApp' ? '#dcfce7' : '#eff6ff', color: channel === 'WhatsApp' ? '#15803d' : '#0647E8' }}>
+                                  {channel}
+                                </span>
+                                {o?.customer_phone && (
+                                  <div style={{ fontSize: '0.74rem', color: '#64748b', marginTop: '4px' }}>+{String(o.customer_phone).replace(/\D/g, '')}</div>
+                                )}
+                              </td>
+                              <td style={{ ...td, textAlign: 'right', fontWeight: 900, whiteSpace: 'nowrap' }}>
+                                ${Number(o?.total || 0).toLocaleString('es-CO')}
+                              </td>
+                              <td style={td}>
+                                <span style={{ fontSize: '0.74rem', fontWeight: 800, padding: '3px 9px', borderRadius: '999px', backgroundColor: pay.bg, color: pay.color, whiteSpace: 'nowrap' }}>
+                                  {pay.text}
+                                </span>
+                              </td>
+                              <td style={td}>
+                                <select
+                                  value={String(o?.status || 'CONFIRMED').toUpperCase()}
+                                  onChange={(e) => handleUpdateOrderStatus(o.id, e.target.value)}
+                                  style={{ padding: '7px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.8rem', fontWeight: 700, backgroundColor: statusObj.bg, color: statusObj.color, cursor: 'pointer' }}
+                                >
+                                  <option value="CONFIRMED">Confirmado</option>
+                                  <option value="SHIPPED">En camino / Despachado</option>
+                                  <option value="DELIVERED">Entregado</option>
+                                  <option value="CANCELLED">Cancelado</option>
+                                </select>
+                                {(o?.carrier || o?.tracking_number) && (
+                                  <div style={{ fontSize: '0.74rem', color: '#64748b', marginTop: '4px' }}>
+                                    {[o?.carrier, o?.tracking_number ? `Guía ${o.tracking_number}` : ''].filter(Boolean).join(' · ')}
+                                  </div>
+                                )}
+                              </td>
+                              <td style={{ ...td, color: '#475569' }}>
+                                {itemCount} {itemCount === 1 ? 'artículo' : 'artículos'}
+                                {items[0]?.product_name && (
+                                  <div style={{ fontSize: '0.74rem', color: '#94a3b8', maxWidth: '180px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                    {items.map((it) => it?.product_name).filter(Boolean).join(', ')}
+                                  </div>
+                                )}
+                              </td>
+                              <td style={{ ...td, whiteSpace: 'nowrap' }}>
+                                <button
+                                  type="button"
+                                  onClick={() => setSelectedOrderForModal(o)}
+                                  style={{ padding: '8px 12px', borderRadius: '8px', backgroundColor: '#ffffff', border: '1px solid #cbd5e1', color: '#07111F', fontWeight: 800, fontSize: '0.8rem', cursor: 'pointer', marginRight: '6px' }}
+                                >
+                                  Ver
+                                </button>
+                                {o?.customer_phone && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleOpenNotificationModal(o)}
+                                    style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '8px 12px', borderRadius: '8px', backgroundColor: '#16C79A', color: '#ffffff', fontWeight: 800, fontSize: '0.8rem', border: 'none', cursor: 'pointer' }}
+                                  >
+                                    <MessageCircle size={14} />
+                                    <span>WhatsApp</span>
+                                  </button>
+                                )}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
                   </div>
-                  <h3 style={{ fontSize: '1.2rem', fontWeight: 900, color: '#0b1528', margin: '0 0 8px' }}>
-                    Aún no tienes pedidos de WhatsApp registrados
-                  </h3>
-                  <p style={{ fontSize: '0.88rem', color: '#64748b', maxWidth: '440px', margin: '0 auto 20px' }}>
-                    Tus clientes arman su carrito en tu tienda online y al confirmar el pedido, recibirás el mensaje en tu WhatsApp oficial y quedará registrado aquí.
-                  </p>
-                  <button
-                    onClick={() => window.open(`/tienda/${store?.slug}`, '_blank')}
-                    style={{
-                      padding: '11px 22px',
-                      borderRadius: '12px',
-                      backgroundColor: primaryColor,
-                      color: '#ffffff',
-                      fontWeight: 800,
-                      fontSize: '0.88rem',
-                      border: 'none',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    Probar Tienda Pública
-                  </button>
-                </div>
-              ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                  {orders.map((o) => {
-                    const statusObj = getStatusLabel(o?.status);
-                    const totalNumber = Number(o?.total || 0);
-                    return (
-                      <div
-                        key={o?.id || Math.random()}
-                        style={{
-                          backgroundColor: '#ffffff',
-                          borderRadius: '16px',
-                          padding: '20px',
-                          border: '1px solid #e2e8f0',
-                          display: 'flex',
-                          flexWrap: 'wrap',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          gap: '16px',
-                          boxShadow: '0 2px 8px rgba(0,0,0,0.02)',
-                        }}
-                      >
-                        <div style={{ flex: '1 1 360px', minWidth: '280px' }}>
-                          {/* Fila principal: Nombre del cliente, número de orden y fecha al lado sin teléfono */}
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px', flexWrap: 'wrap' }}>
-                            <span style={{ fontSize: '1.1rem', fontWeight: 900, color: '#0b1528' }}>
-                              👤 {o?.customer_name || 'Cliente'}
-                            </span>
-                            <span
-                              style={{
-                                fontSize: '0.82rem',
-                                fontWeight: 900,
-                                color: primaryColor,
-                                backgroundColor: `${primaryColor}15`,
-                                padding: '3px 10px',
-                                borderRadius: '999px',
-                                letterSpacing: '0.4px',
-                              }}
-                            >
-                              {o?.order_number || `#ORD-${o?.id || '100'}`}
-                            </span>
-                            <span
-                              style={{
-                                fontSize: '0.78rem',
-                                color: '#475569',
-                                backgroundColor: '#f1f5f9',
-                                padding: '3px 9px',
-                                borderRadius: '6px',
-                                fontWeight: 700,
-                              }}
-                            >
-                              📅 {safeFormatDate(o?.created_at)}
-                            </span>
-                          </div>
-
-                          {(o?.city || o?.barrio || o?.address) && (
-                            <div style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                              <span>📍 {o?.address || 'Dirección no especificada'}</span>
-                              {o?.barrio && (
-                                <span style={{ backgroundColor: '#eff6ff', color: '#1d4ed8', padding: '2px 8px', borderRadius: '6px', fontWeight: 700 }}>
-                                  Barrio: {o.barrio}
-                                </span>
-                              )}
-                              {o?.city && (
-                                <span style={{ fontWeight: 700, color: '#475569' }}>
-                                  • {o.city}
-                                </span>
-                              )}
-                            </div>
-                          )}
-                          {o?.carrier && (
-                            <div style={{ fontSize: '0.76rem', color: '#0d9488', marginTop: '4px', fontWeight: 700 }}>
-                              🚚 Despachado por: <strong>{o.carrier}</strong> {o.tracking_number ? `(Guía: ${o.tracking_number})` : ''}
-                            </div>
-                          )}
-                          <div style={{ fontSize: '0.82rem', color: '#475569', marginTop: '8px', display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                            {safeGetOrderItems(o?.items).map((it, idx) => (
-                              <span key={idx} style={{ backgroundColor: '#f8fafc', padding: '4px 9px', borderRadius: '6px', border: '1px solid #e2e8f0', fontSize: '0.78rem' }}>
-                                🛍️ {it?.quantity || 1}x {it?.product_name || 'Producto'} {it?.size ? `(${it.size})` : ''} {it?.color ? `• ${it.color}` : ''}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-
-                        {/* 2. Precio centrado sin 'sin comisiones 0%' */}
-                        <div style={{ minWidth: '130px', textAlign: 'center', padding: '0 12px' }}>
-                          <span style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 800, textTransform: 'uppercase', display: 'block', marginBottom: '2px' }}>
-                            Total Pedido
-                          </span>
-                          <div style={{ fontSize: '1.25rem', fontWeight: 900, color: '#0b1528' }}>
-                            ${totalNumber.toLocaleString('es-CO')}
-                          </div>
-                        </div>
-
-                        {/* 3. Acciones a la derecha: Estado, Ver, Notificar WhatsApp */}
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-                          {/* SELECTOR EN ESPAÑOL */}
-                          <select
-                            value={o?.status || 'CONFIRMED'}
-                            onChange={(e) => handleUpdateOrderStatus(o.id, e.target.value)}
-                            style={{
-                              padding: '8px 12px',
-                              borderRadius: '8px',
-                              border: '1px solid #cbd5e1',
-                              fontSize: '0.82rem',
-                              fontWeight: 700,
-                              backgroundColor: statusObj.bg,
-                              color: statusObj.color,
-                              cursor: 'pointer',
-                            }}
-                          >
-                            <option value="CONFIRMED">Confirmado</option>
-                            <option value="SHIPPED">En Camino / Despachado</option>
-                            <option value="DELIVERED">Entregado</option>
-                            <option value="CANCELLED">Cancelado</option>
-                          </select>
-
-                          {/* BOTÓN VER AL LADO DERECHO JUNTO A NOTIFICAR WHATSAPP */}
-                          <button
-                            type="button"
-                            onClick={() => setSelectedOrderForModal(o)}
-                            style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: '6px',
-                              padding: '9px 14px',
-                              borderRadius: '10px',
-                              backgroundColor: '#ffffff',
-                              border: '1px solid #cbd5e1',
-                              color: '#0b1528',
-                              fontWeight: 800,
-                              fontSize: '0.82rem',
-                              cursor: 'pointer',
-                              boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-                            }}
-                          >
-                            <Eye size={15} color={primaryColor} />
-                            <span>Ver</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => handleOpenNotificationModal(o)}
-                            style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: '6px',
-                              padding: '9px 15px',
-                              borderRadius: '10px',
-                              backgroundColor: '#16a34a',
-                              color: '#ffffff',
-                              fontWeight: 800,
-                              fontSize: '0.82rem',
-                              border: 'none',
-                              cursor: 'pointer',
-                            }}
-                          >
-                            <MessageCircle size={15} />
-                            <span>Notificar WhatsApp</span>
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
+                );
+              })()}
             </div>
           )}
 
@@ -3857,7 +3725,6 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                     💡 Consejos para Optimizar tus Envíos en Colombia
                   </h4>
                   <p style={{ fontSize: '0.82rem', color: '#1e40af', margin: 0, lineHeight: 1.5 }}>
-                    • Las compras aumentan un <strong>35%</strong> cuando ofreces <strong>Envío Gratis</strong> a partir de $150.000 COP.<br/>
                     • Para entregas el mismo día en tu ciudad, activa <strong>Domicilio Express en Moto</strong> o agrega barrios específicos (ej. Chapinero, Poblado, Cabecera).<br/>
                     • Puedes editar el precio de cualquier ciudad o barrio haciendo clic en el botón <strong>Editar</strong>.
                   </p>
@@ -4152,81 +4019,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                 </div>
               </div>
 
-              {/* ALIANZA ESTRATÉGICA CON ENVÍA Y TRANSPORTADORAS (2 COLUMNAS PERFECTAS) */}
-              <div
-                style={{
-                  marginTop: '28px',
-                  backgroundColor: '#ffffff',
-                  borderRadius: '20px',
-                  padding: '28px',
-                  border: '2px solid #10b981',
-                  boxShadow: '0 8px 25px rgba(16, 185, 129, 0.08)',
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))',
-                  gap: '24px',
-                  alignItems: 'center',
-                }}
-              >
-                {/* Columna Izquierda: Información del Convenio */}
-                <div>
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: '#ecfdf5', color: '#047857', padding: '4px 10px', borderRadius: '6px', fontSize: '0.74rem', fontWeight: 800, marginBottom: '8px' }}>
-                    <ShieldCheck size={14} />
-                    <span>ALIANZA CORPORATIVA OFICIAL ZEPLY</span>
-                  </div>
-                  <h3 style={{ fontSize: '1.25rem', fontWeight: 900, color: '#0b1528', margin: '0 0 8px' }}>
-                    Convenio Logístico con Envía & Transportadoras Nacionales
-                  </h3>
-                  <p style={{ fontSize: '0.86rem', color: '#475569', margin: 0, lineHeight: 1.6 }}>
-                    Por tener tu tienda activa en Zeply, obtienes tarifas corporativas preferenciales con descuento exclusivo en tus guías de <strong>Envía, Coordinadora e Inter Rapidísimo</strong>. Recogida programada directamente en la puerta de tu bodega o casa sin costo adicional y liquidación contraentrega directa.
-                  </p>
-                </div>
-
-                {/* Columna Derecha: Beneficios + Botón de WhatsApp */}
-                <div style={{ backgroundColor: '#f0fdf4', borderRadius: '16px', padding: '20px', border: '1px solid #bbf7d0', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.82rem', color: '#166534', fontWeight: 800 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <CheckCircle size={16} color="#16a34a" />
-                      <span>Recogidas programadas gratis en tu puerta</span>
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <CheckCircle size={16} color="#16a34a" />
-                      <span>Tarifas corporativas desde $8.500 COP</span>
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <CheckCircle size={16} color="#16a34a" />
-                      <span>Rastreo en vivo de cada paquete</span>
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <CheckCircle size={16} color="#16a34a" />
-                      <span>Pago contraentrega en todo el país</span>
-                    </div>
-                  </div>
-
-                  <a
-                    href="https://api.whatsapp.com/send?phone=573124567890&text=Hola,%20soy%20cliente%20de%20Zeply%20y%20quiero%20activar%20las%20tarifas%20corporativas%20de%20la%20Alianza%20con%20Env%C3%ADa%20para%20mi%20tienda"
-                    target="_blank"
-                    rel="noreferrer"
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: '8px',
-                      padding: '13px 20px',
-                      borderRadius: '12px',
-                      backgroundColor: '#16a34a',
-                      color: '#ffffff',
-                      fontWeight: 800,
-                      fontSize: '0.88rem',
-                      textDecoration: 'none',
-                      boxShadow: '0 4px 14px rgba(22, 163, 74, 0.3)',
-                    }}
-                  >
-                    <MessageCircle size={18} />
-                    <span>Activar Alianza con Asesor Envía por WhatsApp</span>
-                  </a>
-                </div>
-              </div>
-            </div>
+                          </div>
           )}
 
           {/* ============================================================== */}
@@ -4427,40 +4220,67 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                       Así es como tus clientes verán los botones, badges y títulos en tu tienda online
                     </p>
 
-                    {/* Mini Navbar Mockup */}
-                    <div style={{ padding: '12px 16px', borderRadius: '12px', backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
-                      <span style={{ fontWeight: 900, color: brandColors.titles, fontSize: '0.9rem' }}>{store?.name}</span>
-                      <button style={{ backgroundColor: brandColors.cartButton, color: '#fff', border: 'none', padding: '6px 12px', borderRadius: '8px', fontSize: '0.75rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '4px' }}>
-                        <ShoppingBag size={12} />
-                        <span>Carrito (2)</span>
-                      </button>
-                    </div>
-
-                    {/* Mini Product Card Mockup */}
-                    <div style={{ border: '1px solid #e2e8f0', borderRadius: '14px', padding: '14px', backgroundColor: '#ffffff', position: 'relative' }}>
-                      <div style={{ height: '120px', borderRadius: '10px', backgroundColor: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', overflow: 'hidden', marginBottom: '10px' }}>
-                        <span style={{ position: 'absolute', top: '8px', left: '8px', backgroundColor: brandColors.discountBadge, color: '#fff', padding: '3px 8px', borderRadius: '6px', fontSize: '0.7rem', fontWeight: 900 }}>
-                          -25% OFF
-                        </span>
-                        <ImageIcon size={32} color="#cbd5e1" />
-                      </div>
-                      <h4 style={{ fontSize: '0.95rem', fontWeight: 900, color: brandColors.titles, margin: '0 0 4px' }}>
-                        Vestido Midi Seda Exclusivo
-                      </h4>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
-                        <strong style={{ fontSize: '1rem', color: '#0b1528' }}>$189.000 COP</strong>
-                        <span style={{ fontSize: '0.75rem', color: '#94a3b8', textDecoration: 'line-through' }}>$250.000</span>
-                      </div>
-                      <button style={{ width: '100%', padding: '9px', borderRadius: '8px', backgroundColor: brandColors.addToCart, color: '#ffffff', fontWeight: 800, fontSize: '0.8rem', border: 'none', cursor: 'pointer' }}>
-                        Agregar al Carrito
-                      </button>
-                    </div>
+                    {(() => {
+                      const previewProduct = (products || []).find((prod) => prod?.is_active !== false) || (products || [])[0] || null;
+                      const compareAt = Number(previewProduct?.compare_at_price || 0);
+                      const price = Number(previewProduct?.price || 0);
+                      const discountPct = compareAt > price && price > 0 ? Math.round((1 - price / compareAt) * 100) : 0;
+                      return (
+                        <div style={{ border: '1px solid #e2e8f0', borderRadius: '16px', overflow: 'hidden', backgroundColor: '#F7F9FC' }}>
+                          <div style={{ padding: '12px 16px', backgroundColor: brandColors.primary, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+                            <span style={{ fontWeight: 900, color: '#ffffff', fontSize: '0.92rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                              {store?.name || 'Tu tienda'}
+                            </span>
+                            <span style={{ backgroundColor: brandColors.cartButton || brandColors.primary, color: '#ffffff', padding: '6px 12px', borderRadius: '8px', fontSize: '0.74rem', fontWeight: 800, display: 'inline-flex', alignItems: 'center', gap: '5px', border: '1px solid rgba(255,255,255,0.45)', flexShrink: 0 }}>
+                              <ShoppingBag size={12} />
+                              <span>Carrito</span>
+                            </span>
+                          </div>
+                          <div style={{ padding: '16px' }}>
+                            <div style={{ border: '1px solid #e2e8f0', borderRadius: '14px', padding: '14px', backgroundColor: '#ffffff', position: 'relative' }}>
+                              <div style={{ height: '130px', borderRadius: '10px', backgroundColor: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', overflow: 'hidden', marginBottom: '10px' }}>
+                                {discountPct > 0 && (
+                                  <span style={{ position: 'absolute', top: '8px', left: '8px', backgroundColor: brandColors.discountBadge, color: '#ffffff', padding: '3px 8px', borderRadius: '6px', fontSize: '0.7rem', fontWeight: 900, zIndex: 1 }}>
+                                    -{discountPct}% OFF
+                                  </span>
+                                )}
+                                {previewProduct?.images?.[0] ? (
+                                  <img src={previewProduct.images[0]} alt={previewProduct.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                                ) : (
+                                  <ImageIcon size={32} color="#cbd5e1" />
+                                )}
+                              </div>
+                              <h4 style={{ fontSize: '0.95rem', fontWeight: 900, color: brandColors.titles, margin: '0 0 4px' }}>
+                                {previewProduct?.name || 'Tu primer producto'}
+                              </h4>
+                              {previewProduct ? (
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
+                                  <strong style={{ fontSize: '1rem', color: '#07111F' }}>${price.toLocaleString('es-CO')} COP</strong>
+                                  {discountPct > 0 && (
+                                    <span style={{ fontSize: '0.75rem', color: '#94a3b8', textDecoration: 'line-through' }}>${compareAt.toLocaleString('es-CO')}</span>
+                                  )}
+                                </div>
+                              ) : (
+                                <p style={{ fontSize: '0.78rem', color: '#94a3b8', margin: '0 0 12px' }}>Crea un producto y aparecerá aquí con tus colores.</p>
+                              )}
+                              <button type="button" style={{ width: '100%', padding: '10px', borderRadius: '9px', backgroundColor: brandColors.addToCart || brandColors.primary, color: '#ffffff', fontWeight: 800, fontSize: '0.82rem', border: 'none', cursor: 'pointer', marginBottom: '8px' }}>
+                                Agregar al carrito
+                              </button>
+                              <button type="button" style={{ width: '100%', padding: '10px', borderRadius: '9px', backgroundColor: brandColors.primary, color: '#ffffff', fontWeight: 800, fontSize: '0.82rem', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '7px' }}>
+                                <MessageCircle size={15} />
+                                <span>Pedir por WhatsApp</span>
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })()}
                   </div>
 
-                  <div style={{ marginTop: '20px', padding: '12px', backgroundColor: '#f0fdf4', borderRadius: '10px', border: '1px solid #bbf7d0', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <CheckCircle size={16} color="#16a34a" />
-                    <span style={{ fontSize: '0.78rem', color: '#166534', fontWeight: 700 }}>
-                      ✓ Los cambios se reflejan de forma inmediata en tu tienda web pública
+                  <div style={{ marginTop: '16px', padding: '12px', backgroundColor: '#ecfdf5', borderRadius: '10px', border: '1px solid #a7f3d0', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <CheckCircle size={16} color="#16C79A" />
+                    <span style={{ fontSize: '0.78rem', color: '#065f46', fontWeight: 700 }}>
+                      Los colores se guardan automáticamente al elegirlos.
                     </span>
                   </div>
                 </div>
@@ -4561,7 +4381,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                 <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '28px', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
                   <div style={{ width: '180px', height: '180px', padding: '12px', borderRadius: '16px', border: '2px solid #0b1528', backgroundColor: '#ffffff', marginBottom: '14px', boxShadow: '0 4px 12px rgba(0,0,0,0.06)' }}>
                     <img
-                      src={`https://api.qrserver.com/v1/create-qr-code/?size=300x300${planHasCustomQr(store?.plan) ? `&color=${String(primaryColor).replace('#', '')}` : ''}&data=https://tienda-zeply.vercel.app/tienda/${store?.slug}`}
+                      src={`https://api.qrserver.com/v1/create-qr-code/?size=300x300${planHasCustomQr(store?.plan) ? `&color=${String(primaryColor).replace('#', '')}` : ''}&data=${encodeURIComponent(`${window.location.origin}/tienda/${store?.slug}`)}`}
                       alt="QR Tienda"
                       style={{ width: '100%', height: '100%' }}
                     />
@@ -4576,7 +4396,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                   </p>
 
                   <a
-                    href={`https://api.qrserver.com/v1/create-qr-code/?size=1000x1000${planHasCustomQr(store?.plan) ? `&color=${String(primaryColor).replace('#', '')}` : ''}&data=https://tienda-zeply.vercel.app/tienda/${store?.slug}`}
+                    href={`https://api.qrserver.com/v1/create-qr-code/?size=1000x1000${planHasCustomQr(store?.plan) ? `&color=${String(primaryColor).replace('#', '')}` : ''}&data=${encodeURIComponent(`${window.location.origin}/tienda/${store?.slug}`)}`}
                     download={`qr-${store?.slug}.png`}
                     target="_blank"
                     rel="noreferrer"
@@ -4721,6 +4541,31 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                     <p style={{ fontSize: '0.88rem', color: '#64748b', maxWidth: '640px', margin: '0 auto' }}>
                       Configura el nombre de tu marca, líneas de atención de WhatsApp y enlaces a tus redes sociales oficiales
                     </p>
+                  </div>
+
+                  <div style={{ backgroundColor: '#ffffff', borderRadius: '16px', padding: '18px 22px', border: '1px solid #e2e8f0', marginBottom: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
+                    <div>
+                      <div style={{ fontSize: '0.74rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Mi plan</div>
+                      <div style={{ fontSize: '1.15rem', fontWeight: 900, color: '#07111F' }}>{planInfo.name}</div>
+                    </div>
+                    <div style={{ textAlign: 'right' }}>
+                      {planDaysLeft === null ? (
+                        <span style={{ fontSize: '0.84rem', color: '#64748b' }}>Sin fecha de vencimiento registrada</span>
+                      ) : planDaysLeft > 0 ? (
+                        <>
+                          <div style={{ fontSize: '1.15rem', fontWeight: 900, color: '#16C79A' }}>
+                            {planDaysLeft} {planDaysLeft === 1 ? 'día restante' : 'días restantes'}
+                          </div>
+                          <div style={{ fontSize: '0.78rem', color: '#64748b' }}>
+                            Vence el {planEndsAt.toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' })}
+                          </div>
+                        </>
+                      ) : (
+                        <span style={{ fontSize: '0.88rem', fontWeight: 800, color: '#b91c1c' }}>
+                          Venció el {planEndsAt.toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' })}
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   <form onSubmit={handleSaveProfile} style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
@@ -4943,28 +4788,15 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                       </button>
                     </div>
 
-                    {/* Botón Guardar Perfil */}
-                    <button
-                      type="submit"
-                      style={{
-                        padding: '14px 28px',
-                        borderRadius: '12px',
-                        backgroundColor: primaryColor,
-                        color: '#ffffff',
-                        border: 'none',
-                        fontWeight: 900,
-                        fontSize: '0.98rem',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: '8px',
-                        boxShadow: `0 4px 14px ${primaryColor}40`,
-                      }}
-                    >
-                      <Check size={18} />
-                      <span>Guardar Ajustes de Identidad y Contacto</span>
-                    </button>
+                    <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                      <button
+                        type="submit"
+                        style={{ padding: '9px 18px', borderRadius: '10px', backgroundColor: '#0647E8', color: '#ffffff', border: 'none', fontWeight: 800, fontSize: '0.86rem', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '7px' }}
+                      >
+                        <Check size={15} />
+                        <span>Guardar ajustes</span>
+                      </button>
+                    </div>
                   </form>
                 </div>
               )}
@@ -5155,28 +4987,15 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                       </div>
                     </div>
 
-                    {/* Botón Guardar Políticas */}
-                    <button
-                      type="submit"
-                      style={{
-                        padding: '14px 28px',
-                        borderRadius: '12px',
-                        backgroundColor: '#7c3aed',
-                        color: '#ffffff',
-                        border: 'none',
-                        fontWeight: 900,
-                        fontSize: '0.98rem',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: '8px',
-                        boxShadow: '0 4px 14px rgba(124, 58, 237, 0.35)',
-                      }}
-                    >
-                      <Check size={18} />
-                      <span>Guardar Todas las Políticas de la Tienda</span>
-                    </button>
+                    <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                      <button
+                        type="submit"
+                        style={{ padding: '9px 18px', borderRadius: '10px', backgroundColor: '#0647E8', color: '#ffffff', border: 'none', fontWeight: 800, fontSize: '0.86rem', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '7px' }}
+                      >
+                        <Check size={15} />
+                        <span>Guardar ajustes</span>
+                      </button>
+                    </div>
                   </form>
                 </div>
               )}
@@ -5649,13 +5468,13 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                         <input
                           type="text"
                           readOnly
-                          value={`https://tienda-zeply.vercel.app/tienda/${store?.slug}?landing=${generatedLanding.product?.id}`}
+                          value={`${encodeURIComponent(`${window.location.origin}/tienda/${store?.slug}`)}?landing=${generatedLanding.product?.id}`}
                           style={{ flex: 1, padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.78rem', backgroundColor: '#ffffff' }}
                         />
                         <button
                           type="button"
                           onClick={() => {
-                            navigator.clipboard.writeText(`https://tienda-zeply.vercel.app/tienda/${store?.slug}?landing=${generatedLanding.product?.id}`);
+                            navigator.clipboard.writeText(`${encodeURIComponent(`${window.location.origin}/tienda/${store?.slug}`)}?landing=${generatedLanding.product?.id}`);
                             setLandingCopied(true);
                             setTimeout(() => setLandingCopied(false), 2000);
                           }}
@@ -5734,27 +5553,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
 
           {activeTab === 'payments' && canTab('payments') && (
             <div style={{ width: '100%' }}>
-              {planHasGateway(store?.plan) ? (
-                <GatewaysTab store={store} primaryColor={primaryColor} showToast={showToast} />
-              ) : (
-                <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '28px', border: '1px solid #e2e8f0', marginBottom: '32px' }}>
-                  <h3 style={{ fontSize: '1.2rem', fontWeight: 900, color: '#0b1528', margin: '0 0 10px' }}>
-                    Pasarela de pago en línea
-                  </h3>
-                  <p style={{ fontSize: '0.9rem', color: '#64748b', margin: '0 0 18px', maxWidth: '700px', lineHeight: 1.55 }}>
-                    Tu plan actual vende con <strong>pedidos por WhatsApp</strong>. Las pasarelas de pago
-                    para cobrar en línea con <strong>Wava (Nequi y Bre-B), Wompi, Mercado Pago y Bold</strong> están
-                    disponibles desde el <strong>Plan Starter</strong>. Sube de plan para conectarlas.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('plan')}
-                    style={{ padding: '12px 24px', borderRadius: '12px', border: 'none', backgroundColor: primaryColor, color: '#ffffff', fontWeight: 800, fontSize: '0.92rem', cursor: 'pointer' }}
-                  >
-                    Ver planes y subir a Starter
-                  </button>
-                </div>
-              )}
+              <GatewaysTab store={store} primaryColor={primaryColor} showToast={showToast} onUpgrade={() => setActiveTab('plan')} />
             </div>
           )}
 
@@ -5788,7 +5587,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                     placeholder="ej. auramodacolombia.com o mitienda.co"
                     value={customDomainInput}
                     onChange={(e) => setCustomDomainInput(e.target.value)}
-                    style={{ flex: '1 1 300px', padding: '11px 14px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.9rem' }}
+                    style={{ flex: '1 1 300px', padding: '8px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.9rem' }}
                   />
                   <button
                     type="submit"
@@ -5903,141 +5702,102 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           {/* ============================================================== */}
           {activeTab === 'analytics' && (
             <div style={{ width: '100%' }}>
-              <div style={{ marginBottom: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-                    <span style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: '#16a34a', boxShadow: '0 0 10px #16a34a' }} />
-                    <h2 style={{ fontSize: '1.5rem', fontWeight: 900, color: '#0b1528', margin: 0 }}>
-                      Tiempo real
-                    </h2>
-                  </div>
-                  <p style={{ fontSize: '0.86rem', color: '#64748b', margin: 0 }}>
-                    Actividad de compradores en vivo en tu catálogo en los últimos 5 minutos
-                  </p>
-                </div>
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: '#f0fdf4', border: '1px solid #bbf7d0', padding: '8px 16px', borderRadius: '999px', fontSize: '0.82rem', fontWeight: 800, color: '#166534' }}>
-                  <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#16a34a' }} />
-                  <span>18 Compradores Activos Ahora</span>
-                </div>
+              <div style={{ marginBottom: '20px' }}>
+                <h2 style={{ fontSize: '1.5rem', fontWeight: 900, color: '#07111F', margin: '0 0 4px' }}>
+                  Visitas y tiempo real
+                </h2>
+                <p style={{ fontSize: '0.86rem', color: '#64748b', margin: 0 }}>
+                  {gaSavedId
+                    ? 'Tu ID de Google Analytics está guardado. Las visitas se consultan en tu panel de Google Analytics.'
+                    : 'Sin Google Analytics conectado, Zeply no mide visitas: por eso todo está en cero.'}
+                </p>
               </div>
 
-              {/* Grid 1: Comportamiento en los últimos 5 min y Visitantes Activos */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '20px', marginBottom: '24px' }}>
-                {/* Tarjeta 1: Comportamiento */}
-                <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
-                  <h3 style={{ fontSize: '0.96rem', fontWeight: 800, color: '#1e293b', marginBottom: '16px' }}>
-                    Comportamiento de los visitantes (Últimos 5 min)
-                  </h3>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                    {[
-                      { min: 'Hace 1 min', visits: 18, pct: 100 },
-                      { min: 'Hace 2 min', visits: 14, pct: 78 },
-                      { min: 'Hace 3 min', visits: 11, pct: 61 },
-                      { min: 'Hace 4 min', visits: 8, pct: 44 },
-                      { min: 'Hace 5 min', visits: 12, pct: 67 },
-                    ].map((row, i) => (
-                      <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                        <span style={{ fontSize: '0.78rem', color: '#64748b', width: '70px', flexShrink: 0 }}>{row.min}</span>
-                        <div style={{ flex: 1, height: '14px', backgroundColor: '#eff6ff', borderRadius: '999px', overflow: 'hidden' }}>
-                          <div style={{ width: `${row.pct}%`, height: '100%', backgroundColor: '#0050f0', borderRadius: '999px' }} />
-                        </div>
-                        <span style={{ fontSize: '0.82rem', fontWeight: 800, color: '#0b1528', width: '40px', textAlign: 'right' }}>
-                          {row.visits}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Tarjeta 2: Métricas de Tráfico en Vivo */}
-                <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
-                  <h3 style={{ fontSize: '0.96rem', fontWeight: 800, color: '#1e293b', marginBottom: '16px' }}>
-                    Resumen de Sesiones en Vivo
-                  </h3>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
-                    <div style={{ backgroundColor: '#f8fafc', padding: '16px', borderRadius: '14px', border: '1px solid #e2e8f0' }}>
-                      <span style={{ fontSize: '0.75rem', color: '#64748b', display: 'block', marginBottom: '4px' }}>Viendo Catálogo</span>
-                      <span style={{ fontSize: '1.6rem', fontWeight: 900, color: '#0050f0' }}>12</span>
-                      <span style={{ fontSize: '0.7rem', color: '#16a34a', display: 'block', marginTop: '2px', fontWeight: 700 }}>Explorando productos</span>
-                    </div>
-
-                    <div style={{ backgroundColor: '#f0fdf4', padding: '16px', borderRadius: '14px', border: '1px solid #bbf7d0' }}>
-                      <span style={{ fontSize: '0.75rem', color: '#166534', display: 'block', marginBottom: '4px' }}>En Carrito / WhatsApp</span>
-                      <span style={{ fontSize: '1.6rem', fontWeight: 900, color: '#16a34a' }}>6</span>
-                      <span style={{ fontSize: '0.7rem', color: '#15803d', display: 'block', marginTop: '2px', fontWeight: 700 }}>A punto de confirmar</span>
-                    </div>
-
-                    <div style={{ backgroundColor: '#fff7ed', padding: '16px', borderRadius: '14px', border: '1px solid #fed7aa' }}>
-                      <span style={{ fontSize: '0.75rem', color: '#9a3412', display: 'block', marginBottom: '4px' }}>Desde Celulares</span>
-                      <span style={{ fontSize: '1.6rem', fontWeight: 900, color: '#ea580c' }}>88%</span>
-                      <span style={{ fontSize: '0.7rem', color: '#c2410c', display: 'block', marginTop: '2px', fontWeight: 700 }}>Tráfico móvil prioritario</span>
-                    </div>
-
-                    <div style={{ backgroundColor: '#faf5ff', padding: '16px', borderRadius: '14px', border: '1px solid #e9d5ff' }}>
-                      <span style={{ fontSize: '0.75rem', color: '#6b21a8', display: 'block', marginBottom: '4px' }}>Canal Principal</span>
-                      <span style={{ fontSize: '1.2rem', fontWeight: 900, color: '#7c3aed' }}>WhatsApp</span>
-                      <span style={{ fontSize: '0.7rem', color: '#7e22ce', display: 'block', marginTop: '2px', fontWeight: 700 }}>52% de compradores</span>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '14px', marginBottom: '20px' }}>
+                {[
+                  { label: 'Compradores activos ahora', value: '0' },
+                  { label: 'Visitantes hoy', value: '0' },
+                  { label: 'Visitantes este mes', value: '0' },
+                  { label: 'Tasa de conversión', value: '0%' },
+                ].map((kpi) => (
+                  <div key={kpi.label} style={{ backgroundColor: '#ffffff', borderRadius: '16px', padding: '18px 20px', border: '1px solid #e2e8f0' }}>
+                    <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#64748b' }}>{kpi.label}</div>
+                    <div style={{ fontSize: '1.6rem', fontWeight: 900, color: '#07111F', lineHeight: 1.2 }}>{kpi.value}</div>
+                    <div style={{ fontSize: '0.74rem', color: '#94a3b8' }}>
+                      {gaSavedId ? 'Dato en Google Analytics' : 'Sin conectar aún'}
                     </div>
                   </div>
-                </div>
+                ))}
               </div>
 
-              {/* Sección 2: Acumulado de hoy (Distribución de accesos y Canales) */}
-              <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '26px', border: '1px solid #e2e8f0', marginBottom: '24px' }}>
-                <h3 style={{ fontSize: '1.1rem', fontWeight: 900, color: '#0b1528', marginBottom: '16px' }}>
-                  Acumulado de hoy • Visitantes y Canales de Venta
+              <div style={{ backgroundColor: '#ffffff', borderRadius: '16px', padding: '24px', border: '1px solid #e2e8f0', maxWidth: '760px' }}>
+                <h3 style={{ fontSize: '1.05rem', fontWeight: 900, color: '#07111F', margin: '0 0 6px' }}>
+                  Conecta Google Analytics gratis
                 </h3>
+                <p style={{ fontSize: '0.85rem', color: '#64748b', margin: '0 0 14px', lineHeight: 1.55 }}>
+                  Así mides visitas reales de tu tienda sin pagar nada:
+                </p>
+                <ol style={{ fontSize: '0.86rem', color: '#334155', lineHeight: 1.7, margin: '0 0 18px', paddingLeft: '20px' }}>
+                  <li>Entra a <strong>analytics.google.com</strong> con tu cuenta de Google.</li>
+                  <li>Crea una cuenta y una propiedad con el nombre de tu tienda.</li>
+                  <li>Elige plataforma <strong>Web</strong> y escribe la dirección de tu tienda.</li>
+                  <li>Copia tu <strong>ID de medición</strong>: empieza por <strong>G-</strong> (ejemplo: G-ABC123XYZ).</li>
+                  <li>Pégalo aquí abajo y guarda. Queda asociado solo a esta tienda.</li>
+                </ol>
 
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px' }}>
-                  {/* Canales de origen */}
-                  <div>
-                    <h4 style={{ fontSize: '0.84rem', fontWeight: 800, color: '#475569', marginBottom: '12px' }}>
-                      VISITANTES POR ORIGEN (CANALES)
-                    </h4>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                      {[
-                        { name: 'WhatsApp Directo / Enlaces en Chat', visits: '158 visitas', pct: 52, color: '#16a34a' },
-                        { name: 'Instagram Bio & Stories', visits: '86 visitas', pct: 28, color: '#ec4899' },
-                        { name: 'TikTok Ads / Reels', visits: '44 visitas', pct: 14, color: '#0b1528' },
-                        { name: 'Búsqueda Directa / Dominio', visits: '18 visitas', pct: 6, color: '#0050f0' },
-                      ].map((c, i) => (
-                        <div key={i}>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', fontWeight: 700, marginBottom: '4px' }}>
-                            <span style={{ color: '#1e293b' }}>{c.name}</span>
-                            <span style={{ color: c.color }}>{c.visits} ({c.pct}%)</span>
-                          </div>
-                          <div style={{ height: '8px', backgroundColor: '#f1f5f9', borderRadius: '999px', overflow: 'hidden' }}>
-                            <div style={{ width: `${c.pct}%`, height: '100%', backgroundColor: c.color, borderRadius: '999px' }} />
-                          </div>
-                        </div>
-                      ))}
-                    </div>
+                {gaSavedId && (
+                  <div style={{ backgroundColor: '#ecfdf5', border: '1px solid #a7f3d0', borderRadius: '10px', padding: '12px 14px', fontSize: '0.84rem', color: '#065f46', marginBottom: '14px' }}>
+                    ID guardado: <strong>{gaSavedId}</strong>. Revisa tus visitas en{' '}
+                    <a href="https://analytics.google.com" target="_blank" rel="noreferrer" style={{ color: '#0647E8', fontWeight: 800 }}>
+                      analytics.google.com
+                    </a>
+                    . Zeply no inventa cifras mientras tanto.
                   </div>
+                )}
 
-                  {/* Top productos en tiempo real */}
-                  <div>
-                    <h4 style={{ fontSize: '0.84rem', fontWeight: 800, color: '#475569', marginBottom: '12px' }}>
-                      TOP PRODUCTOS MÁS VISTOS HOY EN CATÁLOGO
-                    </h4>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                      {products.slice(0, 4).map((p, idx) => (
-                        <div key={p.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 12px', borderRadius: '10px', backgroundColor: '#f8fafc', border: '1px solid #e2e8f0' }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                            <span style={{ fontWeight: 900, color: '#94a3b8', fontSize: '0.82rem' }}>#{idx + 1}</span>
-                            <div>
-                              <div style={{ fontWeight: 800, fontSize: '0.82rem', color: '#0b1528' }}>{p.name}</div>
-                              <div style={{ fontSize: '0.72rem', color: '#16a34a', fontWeight: 700 }}>${Number(p.price || 0).toLocaleString('es-CO')} COP</div>
-                            </div>
-                          </div>
-                          <span style={{ fontSize: '0.78rem', fontWeight: 800, color: '#0050f0', backgroundColor: '#eff6ff', padding: '3px 8px', borderRadius: '6px' }}>
-                            {48 - idx * 11} visitas
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const value = gaMeasurementId.trim().toUpperCase();
+                    if (!/^G-[A-Z0-9]{4,}$/.test(value)) {
+                      showToast('El ID debe empezar por G- (ejemplo: G-ABC123XYZ).');
+                      return;
+                    }
+                    localStorage.setItem(`zeply_ga_measurement_id_${store?.slug}`, value);
+                    setGaMeasurementId(value);
+                    setGaSavedId(value);
+                    showToast('✓ ID de Google Analytics guardado para esta tienda.');
+                  }}
+                  style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}
+                >
+                  <input
+                    type="text"
+                    placeholder="G-XXXXXXXXXX"
+                    value={gaMeasurementId}
+                    onChange={(e) => setGaMeasurementId(e.target.value)}
+                    style={{ flex: '1 1 220px', padding: '10px 14px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.9rem', fontWeight: 700, letterSpacing: '0.03em' }}
+                  />
+                  <button
+                    type="submit"
+                    style={{ padding: '10px 18px', borderRadius: '10px', backgroundColor: '#0647E8', color: '#ffffff', fontWeight: 800, fontSize: '0.86rem', border: 'none', cursor: 'pointer' }}
+                  >
+                    Guardar ID
+                  </button>
+                  {gaSavedId && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        localStorage.removeItem(`zeply_ga_measurement_id_${store?.slug}`);
+                        setGaMeasurementId('');
+                        setGaSavedId('');
+                        showToast('ID de Google Analytics eliminado de esta tienda.');
+                      }}
+                      style={{ padding: '10px 16px', borderRadius: '10px', backgroundColor: '#ffffff', color: '#b91c1c', fontWeight: 800, fontSize: '0.86rem', border: '1px solid #fecaca', cursor: 'pointer' }}
+                    >
+                      Quitar
+                    </button>
+                  )}
+                </form>
               </div>
             </div>
           )}
@@ -6057,14 +5817,6 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                   </p>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => window.open(`/tienda/${store?.slug}`, '_blank')}
-                  style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 18px', borderRadius: '999px', backgroundColor: '#0050f0', color: '#ffffff', fontWeight: 800, fontSize: '0.84rem', border: 'none', cursor: 'pointer', boxShadow: '0 4px 14px rgba(0, 80, 240, 0.3)' }}
-                >
-                  <Eye size={16} />
-                  <span>Ver Tienda Pública</span>
-                </button>
               </div>
 
               {/* Grid de Temas Inspirado en Tiendanube */}
@@ -6251,17 +6003,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                             type="button"
                             onClick={() => {
                               const targetSlug = store?.slug || 'tienda-demo';
-                              if (thm.id === 'clothing-and-shoes') {
-                                window.open('/plantillas/ropa-calzado', '_blank');
-                              } else if (thm.id === 'jewelry-luxury' || thm.id === 'baires-jewelry') {
-                                window.open('/plantillas/joyeria', '_blank');
-                              } else if (thm.id === 'fragrance-noir') {
-                                window.open('/plantillas/perfumes-noir', '_blank');
-                              } else if (thm.id === 'fragrance-luxury') {
-                                window.open('/plantillas/perfumes', '_blank');
-                              } else {
-                                window.open(`/tienda/${targetSlug}?theme=${thm.id}&demo=true`, '_blank');
-                              }
+                              window.open(`/tienda/${targetSlug}?theme=${thm.id}&demo=true`, '_blank');
                             }}
                             style={{
                               padding: '10px 8px',
@@ -6290,6 +6032,7 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                               const targetSlug = store?.slug || 'tienda-demo';
                               setSelectedTheme(thm.id);
                               localStorage.setItem(`zeply_theme_${targetSlug}`, thm.id);
+                              if (store?.id) supabase.from('tenants').update({ selected_theme: thm.id, primary_color: thm.color }).eq('id', store.id).then(() => {});
                               setPrimaryColor(thm.color);
                               setBrandColors({ ...brandColors, primary: thm.color, cartButton: thm.color, addToCart: thm.color });
                               localStorage.setItem(`zeply_store_colors_${targetSlug}`, JSON.stringify({ ...brandColors, primary: thm.color }));
@@ -6350,35 +6093,6 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
                     </div>
 
                     <div style={{ display: 'flex', gap: '10px' }}>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const targetSlug = store?.slug || 'tienda-demo';
-                          if (selectedTheme === 'clothing-and-shoes') {
-                            window.open('/plantillas/ropa-calzado', '_blank');
-                          } else if (selectedTheme === 'jewelry-luxury' || selectedTheme === 'baires-jewelry') {
-                            window.open('/plantillas/joyeria', '_blank');
-                          } else {
-                            window.open(`/tienda/${targetSlug}?theme=${selectedTheme}`, '_blank');
-                          }
-                        }}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '6px',
-                          padding: '10px 16px',
-                          borderRadius: '12px',
-                          backgroundColor: '#ffffff',
-                          color: '#0f172a',
-                          fontWeight: 800,
-                          fontSize: '0.82rem',
-                          border: '1.5px solid #cbd5e1',
-                          cursor: 'pointer',
-                        }}
-                      >
-                        <Eye size={15} />
-                        <span>Ver Mi Tienda</span>
-                      </button>
 
                       <button
                         type="button"
@@ -7783,6 +7497,9 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
         </div>
       )}
 
+      {store?.slug && !isCollaborator && (
+        <GuidedTour storeSlug={store.slug} onNavigate={(tab) => setActiveTab(tab)} openSignal={tourSignal} />
+      )}
       <style>{`
         @keyframes fadeInUp {
           from { opacity: 0; transform: translateY(10px); }
