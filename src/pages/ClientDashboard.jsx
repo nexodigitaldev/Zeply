@@ -1641,8 +1641,8 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
 
   // Componente de navegación para reutilizar en Sidebar Desktop y Mobile Drawer
   const NavLinks = () => (
-    <nav style={{ padding: '12px', display: 'flex', flexDirection: 'column', gap: '3px' }}>
-      <span style={{ fontSize: '0.7rem', fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', padding: '0 12px', marginBottom: '6px' }}>
+    <nav style={{ padding: '18px 14px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+      <span style={{ fontSize: '0.68rem', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', padding: '0 14px', marginBottom: '8px' }}>
         Gestión de Tienda
       </span>
 
@@ -1652,20 +1652,20 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           display: canTab('overview') ? 'flex' : 'none',
           alignItems: 'center',
           gap: '12px',
-          padding: '8px 12px',
+          padding: '10px 14px',
           borderRadius: '12px',
           border: 'none',
           width: '100%',
           textAlign: 'left',
           fontSize: '0.88rem',
-          fontWeight: 700,
+          fontWeight: 500,
           cursor: 'pointer',
           backgroundColor: activeTab === 'overview' ? '#0647E8' : 'transparent',
           color: activeTab === 'overview' ? '#ffffff' : '#475569',
           boxShadow: activeTab === 'overview' ? '0 4px 14px rgba(0, 80, 240, 0.28)' : 'none',
         }}
       >
-        <Home size={18} />
+        <Home size={19} strokeWidth={1.8} />
         <span>Dashboard</span>
       </button>
 
@@ -1676,19 +1676,19 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           display: canTab('analytics') ? 'flex' : 'none',
           alignItems: 'center',
           gap: '12px',
-          padding: '8px 12px',
+          padding: '10px 14px',
           borderRadius: '12px',
           border: 'none',
           width: '100%',
           textAlign: 'left',
           fontSize: '0.88rem',
-          fontWeight: 700,
+          fontWeight: 500,
           cursor: 'pointer',
           backgroundColor: activeTab === 'analytics' ? `${primaryColor}15` : 'transparent',
           color: activeTab === 'analytics' ? primaryColor : '#475569',
         }}
       >
-        <Activity size={18} />
+        <Activity size={19} strokeWidth={1.8} />
         <span>Visitas y tiempo real</span>
       </button>
 
@@ -1698,19 +1698,19 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           display: canTab('createProduct') ? 'flex' : 'none',
           alignItems: 'center',
           gap: '12px',
-          padding: '8px 12px',
+          padding: '10px 14px',
           borderRadius: '12px',
           border: 'none',
           width: '100%',
           textAlign: 'left',
           fontSize: '0.88rem',
-          fontWeight: 800,
+          fontWeight: 600,
           cursor: 'pointer',
           backgroundColor: activeTab === 'createProduct' ? primaryColor : 'transparent',
           color: activeTab === 'createProduct' ? '#ffffff' : primaryColor,
         }}
       >
-        <Plus size={18} />
+        <Plus size={19} strokeWidth={1.8} />
         <span>+ Crear Producto</span>
         <span
           style={{
@@ -1732,19 +1732,19 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           display: canTab('inventory') ? 'flex' : 'none',
           alignItems: 'center',
           gap: '12px',
-          padding: '8px 12px',
+          padding: '10px 14px',
           borderRadius: '12px',
           border: 'none',
           width: '100%',
           textAlign: 'left',
           fontSize: '0.88rem',
-          fontWeight: 700,
+          fontWeight: 500,
           cursor: 'pointer',
           backgroundColor: activeTab === 'inventory' ? `${primaryColor}15` : 'transparent',
           color: activeTab === 'inventory' ? primaryColor : '#475569',
         }}
       >
-        <Package size={18} />
+        <Package size={19} strokeWidth={1.8} />
         <span>Inventario & Stock ({products.length})</span>
       </button>
 
@@ -1754,19 +1754,19 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           display: canTab('banners') ? 'flex' : 'none',
           alignItems: 'center',
           gap: '12px',
-          padding: '8px 12px',
+          padding: '10px 14px',
           borderRadius: '12px',
           border: 'none',
           width: '100%',
           textAlign: 'left',
           fontSize: '0.88rem',
-          fontWeight: 700,
+          fontWeight: 500,
           cursor: 'pointer',
           backgroundColor: activeTab === 'banners' ? `${primaryColor}15` : 'transparent',
           color: activeTab === 'banners' ? primaryColor : '#475569',
         }}
       >
-        <ImageIcon size={18} />
+        <ImageIcon size={19} strokeWidth={1.8} />
         <span>Banners de Tienda ({banners.length})</span>
       </button>
 
@@ -1777,19 +1777,19 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           display: canTab('themes') ? 'flex' : 'none',
           alignItems: 'center',
           gap: '12px',
-          padding: '8px 12px',
+          padding: '10px 14px',
           borderRadius: '12px',
           border: 'none',
           width: '100%',
           textAlign: 'left',
           fontSize: '0.88rem',
-          fontWeight: 700,
+          fontWeight: 500,
           cursor: 'pointer',
           backgroundColor: activeTab === 'themes' ? `${primaryColor}15` : 'transparent',
           color: activeTab === 'themes' ? primaryColor : '#475569',
         }}
       >
-        <Layers size={18} color="#6366f1" />
+        <Layers size={19} strokeWidth={1.8} color="#6366f1" />
         <span>Temas & Diseños</span>
       </button>
 
@@ -1800,25 +1800,25 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           display: canTab('landingBuilder') ? 'flex' : 'none',
           alignItems: 'center',
           gap: '12px',
-          padding: '8px 12px',
+          padding: '10px 14px',
           borderRadius: '12px',
           border: 'none',
           width: '100%',
           textAlign: 'left',
           fontSize: '0.88rem',
-          fontWeight: 700,
+          fontWeight: 500,
           cursor: 'pointer',
           backgroundColor: activeTab === 'landingBuilder' ? `${primaryColor}15` : 'transparent',
           color: activeTab === 'landingBuilder' ? primaryColor : '#475569',
         }}
       >
-        <Sparkles size={18} color="#d97706" />
+        <Sparkles size={19} strokeWidth={1.8} color="#d97706" />
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '2px' }}>
           <span>Creador de Landing</span>
           <span
             style={{
               fontSize: '0.62rem',
-              fontWeight: 800,
+              fontWeight: 600,
               backgroundColor: '#fef3c7',
               color: '#b45309',
               padding: '1px 6px',
@@ -1836,19 +1836,19 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           display: canTab('orders') ? 'flex' : 'none',
           alignItems: 'center',
           gap: '12px',
-          padding: '8px 12px',
+          padding: '10px 14px',
           borderRadius: '12px',
           border: 'none',
           width: '100%',
           textAlign: 'left',
           fontSize: '0.88rem',
-          fontWeight: 700,
+          fontWeight: 500,
           cursor: 'pointer',
           backgroundColor: activeTab === 'orders' ? `${primaryColor}15` : 'transparent',
           color: activeTab === 'orders' ? primaryColor : '#475569',
         }}
       >
-        <ShoppingCart size={18} />
+        <ShoppingCart size={19} strokeWidth={1.8} />
         <span>Pedidos ({orders.length})</span>
       </button>
 
@@ -1859,19 +1859,19 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           display: canTab('coupons') ? 'flex' : 'none',
           alignItems: 'center',
           gap: '12px',
-          padding: '8px 12px',
+          padding: '10px 14px',
           borderRadius: '12px',
           border: 'none',
           width: '100%',
           textAlign: 'left',
           fontSize: '0.88rem',
-          fontWeight: 700,
+          fontWeight: 500,
           cursor: 'pointer',
           backgroundColor: activeTab === 'coupons' ? `${primaryColor}15` : 'transparent',
           color: activeTab === 'coupons' ? primaryColor : '#475569',
         }}
       >
-        <Percent size={18} color="#ec4899" />
+        <Percent size={19} strokeWidth={1.8} color="#ec4899" />
         <span>Cupones & Descuentos ({coupons.length})</span>
       </button>
 
@@ -1882,19 +1882,19 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           display: canTab('shipping') ? 'flex' : 'none',
           alignItems: 'center',
           gap: '12px',
-          padding: '8px 12px',
+          padding: '10px 14px',
           borderRadius: '12px',
           border: 'none',
           width: '100%',
           textAlign: 'left',
           fontSize: '0.88rem',
-          fontWeight: 700,
+          fontWeight: 500,
           cursor: 'pointer',
           backgroundColor: activeTab === 'shipping' ? `${primaryColor}15` : 'transparent',
           color: activeTab === 'shipping' ? primaryColor : '#475569',
         }}
       >
-        <Truck size={18} />
+        <Truck size={19} strokeWidth={1.8} />
         <span>Envíos & Transportadoras</span>
       </button>
 
@@ -1904,19 +1904,19 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           display: canTab('payments') ? 'flex' : 'none',
           alignItems: 'center',
           gap: '12px',
-          padding: '8px 12px',
+          padding: '10px 14px',
           borderRadius: '12px',
           border: 'none',
           width: '100%',
           textAlign: 'left',
           fontSize: '0.88rem',
-          fontWeight: 700,
+          fontWeight: 500,
           cursor: 'pointer',
           backgroundColor: activeTab === 'payments' ? `${primaryColor}15` : 'transparent',
           color: activeTab === 'payments' ? primaryColor : '#475569',
         }}
       >
-        <DollarSign size={18} />
+        <DollarSign size={19} strokeWidth={1.8} />
         <span>Pasarelas & Pagos</span>
       </button>
 
@@ -1926,19 +1926,19 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           display: canTab('branding') ? 'flex' : 'none',
           alignItems: 'center',
           gap: '12px',
-          padding: '8px 12px',
+          padding: '10px 14px',
           borderRadius: '12px',
           border: 'none',
           width: '100%',
           textAlign: 'left',
           fontSize: '0.88rem',
-          fontWeight: 700,
+          fontWeight: 500,
           cursor: 'pointer',
           backgroundColor: activeTab === 'branding' ? `${primaryColor}15` : 'transparent',
           color: activeTab === 'branding' ? primaryColor : '#475569',
         }}
       >
-        <Palette size={18} />
+        <Palette size={19} strokeWidth={1.8} />
         <span>Colores de Marca & QR</span>
       </button>
 
@@ -1948,19 +1948,19 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           display: canTab('profile') ? 'flex' : 'none',
           alignItems: 'center',
           gap: '12px',
-          padding: '8px 12px',
+          padding: '10px 14px',
           borderRadius: '12px',
           border: 'none',
           width: '100%',
           textAlign: 'left',
           fontSize: '0.88rem',
-          fontWeight: 700,
+          fontWeight: 500,
           cursor: 'pointer',
           backgroundColor: activeTab === 'profile' ? `${primaryColor}15` : 'transparent',
           color: activeTab === 'profile' ? primaryColor : '#475569',
         }}
       >
-        <Settings size={18} />
+        <Settings size={19} strokeWidth={1.8} />
         <span>Perfil & Ajustes</span>
       </button>
 
@@ -1971,19 +1971,19 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
             display: 'flex',
             alignItems: 'center',
             gap: '12px',
-            padding: '8px 12px',
+            padding: '10px 14px',
             borderRadius: '12px',
             border: 'none',
             width: '100%',
             textAlign: 'left',
             fontSize: '0.88rem',
-            fontWeight: 700,
+            fontWeight: 500,
             cursor: 'pointer',
             backgroundColor: activeTab === 'collaborators' ? `${primaryColor}15` : 'transparent',
             color: activeTab === 'collaborators' ? primaryColor : '#475569',
           }}
         >
-          <Users size={18} />
+          <Users size={19} strokeWidth={1.8} />
           <span>Colaboradores</span>
         </button>
       )}
@@ -1994,22 +1994,22 @@ ${store?.name || 'Equipo de Atencion al Cliente'}`;
           display: canTab('plan') ? 'flex' : 'none',
           alignItems: 'center',
           gap: '12px',
-          padding: '8px 12px',
+          padding: '10px 14px',
           borderRadius: '12px',
           border: 'none',
           width: '100%',
           textAlign: 'left',
           fontSize: '0.88rem',
-          fontWeight: 700,
+          fontWeight: 500,
           cursor: 'pointer',
           backgroundColor: activeTab === 'plan' ? `${primaryColor}15` : 'transparent',
           color: activeTab === 'plan' ? primaryColor : '#475569',
         }}
       >
-        <ShieldCheck size={18} style={{ flexShrink: 0 }} />
+        <ShieldCheck size={19} strokeWidth={1.8} style={{ flexShrink: 0 }} />
         <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.25, minWidth: 0 }}>
           <span>Mi plan</span>
-          <span style={{ fontSize: '0.72rem', fontWeight: 600, color: '#64748b', whiteSpace: 'nowrap' }}>{planInfo.name}</span>
+          <span style={{ fontSize: '0.72rem', fontWeight: 500, color: '#64748b', whiteSpace: 'nowrap' }}>{planInfo.name}</span>
         </span>
       </button>
     </nav>

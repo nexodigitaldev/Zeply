@@ -42,13 +42,13 @@ export default function WavaConnectCard({
     }
   };
 
-  const logoFilter = planLocked ? { filter: 'grayscale(1)', opacity: 0.55 } : {};
+  const logoFilter = planLocked ? { opacity: 0.9 } : {};
 
   return (
     <div
       style={{
         backgroundColor: planLocked ? '#F7F9FC' : '#ffffff',
-        borderRadius: '20px', padding: '28px', border: '1px solid #e2e8f0', marginBottom: '32px',
+        borderRadius: '20px', padding: '24px', border: '1px solid #e2e8f0',
       }}
     >
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '14px', marginBottom: '10px' }}>
